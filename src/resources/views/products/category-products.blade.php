@@ -1,11 +1,18 @@
 @extends('front::layouts.master', ['title' => $category->title])
 
+@php
+    /* فاز ۲۲۳ — دستهٔ والد (taxonomy) هم با همین ویو رندر می‌شود؛
+       canonical/og:url باید به خودِ دسته (route category) اشاره کند
+       نه به category-products */
+    $snr_cat_view_route = ! empty($taxonomy) ? 'front.products.category' : 'front.products.category-products';
+@endphp
+
 @push('meta')
     <meta property="og:title" content="{{ $category->meta_title ?: $category->title }}" />
-    <meta property="og:url" content="{{ route('front.products.category-products', ['category' => $category]) }}" />
+    <meta property="og:url" content="{{ route($snr_cat_view_route, ['category' => $category]) }}" />
     <meta name="description" content="{{ $category->meta_description ?: $category->description }}">
     <meta name="keywords" content="{{ $category->getTags }}">
-    <link rel="canonical" href="{{ route('front.products.category-products', ['category' => $category]) }}" />
+    <link rel="canonical" href="{{ route($snr_cat_view_route, ['category' => $category]) }}" />
 @endpush
 
 @push('befor-styles')
@@ -48,6 +55,31 @@
                 <div class="container-fluid">
                     <div class="content-box">
                         <div class="container-fluid">
+
+                            {{-- فاز ۲۲۳ — صفحهٔ دستهٔ والد: نوار کاشی زیردسته‌ها (سبک فاز ۲۲۰ /search و
+                                 نمونهٔ دیجی‌کالا) بالای شبکهٔ محصولات؛ بیرون از
+                                 #category-products-div می‌ماند تا در واکشی ایجکس فیلتر/مرتب‌سازی حذف نشود --}}
+                            @if (!empty($taxonomy) && !empty($subcategories) && count($subcategories))
+                                <div class="snr-subcat-strip mb-3" role="navigation" aria-label="زیردسته‌های {{ $category->title }}">
+                                    <a class="snr-subcat-chip is-active"
+                                       href="{{ route('front.products.category-products', ['category' => $category]) }}">
+                                        <span class="snr-subcat-chip-img snr-subcat-chip-icon" aria-hidden="true">
+                                            <i class="bi bi-basket"></i>
+                                        </span>
+                                        <span class="snr-subcat-chip-title">همه محصولات</span>
+                                    </a>
+                                    @foreach ($subcategories as $cat)
+                                        <a class="snr-subcat-chip"
+                                           href="{{ route('front.products.category', ['category' => $cat]) }}">
+                                            <span class="snr-subcat-chip-img">
+                                                <img src="{{ $cat->image ?: asset('/no-image-product.svg') }}"
+                                                     loading="lazy" alt="{{ $cat->title }}">
+                                            </span>
+                                            <span class="snr-subcat-chip-title">{{ $cat->title }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @endif
 
                             <div class="row gy-3">
 

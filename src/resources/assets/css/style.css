@@ -4434,7 +4434,9 @@ div#btncollapzion {
     bottom: -10px;
     right: 0;
     height: 3px;
-    background-color: #0547b2;
+    /* فاز ۲۲۳ — آکرسنت زیر تیترِ کارت‌ها (لاگین/ثبت‌نام/مقالات/پنل) با پوستهٔ رنگی
+       هماهنگ شد؛ قبلاً آبی هاردکد (#0547b2) با پالت پنل تنظیمات تم نخوانی داشت */
+    background-color: var(--main-color-one);
     width: 70px;
     z-index: 2;
 }
@@ -6033,15 +6035,18 @@ html {
 
 .btn-login {
     padding: 12px 5px;
-    background-color: var(--main-color-three);
-    border-color: var(--main-color-three);
+    /* فاز ۲۲۳ — دکمهٔ ارسال فرم‌های احراز هویت (کد تایید، ورود یک‌بارمصرف،
+       تغییر رمز و …) با پوستهٔ رنگی هماهنگ شد؛ قبلاً سبز ثابت قالب
+       (--main-color-three) بود و با پالت پنل تنظیمات تم عوض نمی‌شد */
+    background-color: var(--main-color-one);
+    border-color: var(--main-color-one);
     font-size: 15px;
-    border-radius: 0;
+    border-radius: 8px;
 }
 
 .btn-login:hover {
-    background-color: var(--main-color-three);
-    border-color: var(--main-color-three);
+    background-color: var(--main-color-one-hover);
+    border-color: var(--main-color-one-hover);
 }
 
 .loginTermsDesc {
@@ -8165,4 +8170,74 @@ body:has(#responsiveMenu.hiding) #back-to-top {
    ============================================================ */
 .snr-logo-dark {
     display: none !important;
+}
+
+/* ============================================================
+   فاز ۲۲۳ — لودینگ ناوبری SPA
+   ۱) نوار پیشرفتِ خود لایووایر (NProgress، سوار بر wire:navigate):
+      رنگ آن با متغیر --livewire-progress-bar-color که در CSS خودش
+      مصرف می‌شود، هم‌رنگ پوستهٔ فعال پنل تنظیمات تم می‌شود؛ ارتفاع
+      و z-index هم کمی بلندتر شد تا روی همهٔ لایه‌ها دیده شود.
+   ۲) نشانگر لودینگ گوشهٔ بالا-راست (#snr-nav-loader): با رخدادهای
+      livewire:navigating / livewire:navigated در saniar-spa.js
+      ساخته و کنترل می‌شود (بیرون از <body> تا در morph حذف نشود).
+   ============================================================ */
+:root {
+    --livewire-progress-bar-color: var(--main-color-one);
+}
+
+#nprogress .bar {
+    height: 3px !important;
+    z-index: 100000 !important;
+    opacity: .9;
+}
+
+#snr-nav-loader {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 100001;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .25), 0 0 0 1px rgba(0, 0, 0, .04);
+    -webkit-box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .25), 0 0 0 1px rgba(0, 0, 0, .04);
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.85);
+    -webkit-transform: scale(.85);
+    transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    -webkit-transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    pointer-events: none;
+}
+
+#snr-nav-loader.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    -webkit-transform: scale(1);
+}
+
+.snr-nav-spinner {
+    width: 26px;
+    height: 26px;
+    display: block;
+    border-radius: 50%;
+    border: 3px solid var(--st-primary-100, rgba(0, 0, 0, .08));
+    border-top-color: var(--main-color-one);
+    border-right-color: var(--main-color-one);
+    animation: snr-nav-spin .7s linear infinite;
+    -webkit-animation: snr-nav-spin .7s linear infinite;
+}
+
+@-webkit-keyframes snr-nav-spin {
+    to { -webkit-transform: rotate(360deg); }
+}
+
+@keyframes snr-nav-spin {
+    to { transform: rotate(360deg); }
 }

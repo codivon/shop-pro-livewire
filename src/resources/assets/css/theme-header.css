@@ -2329,6 +2329,48 @@
     .btn-filter-float span {
         display: none;
     }
+
+    /* فاز ۲۲۳ — دکمهٔ فیلتر شناور جدید صفحهٔ فروشگاه (snr-filter-fab):
+       فقط آیکون، سمت راست، گرادیان پوسته + سایهٔ نرم؛ کلاس اصلی
+       btn-filter-float برای دکمهٔ «منو» پنل کاربر سرِ جایش می‌ماند */
+    .btn-filter-float.snr-filter-fab {
+        width: 52px !important;
+        height: 52px !important;
+        padding: 0 !important;
+        border-radius: 16px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        bottom: 84px !important;
+        right: 14px !important;
+        left: auto !important;
+        color: #fff !important;
+        background: linear-gradient(135deg, var(--main-color-one) 0%, var(--main-color-one-hover) 100%) !important;
+        box-shadow: 0 10px 24px -8px var(--main-color-one-shadow), 0 2px 6px -2px rgba(0, 0, 0, .18);
+        -webkit-box-shadow: 0 10px 24px -8px var(--main-color-one-shadow), 0 2px 6px -2px rgba(0, 0, 0, .18);
+        transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        -webkit-transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+
+    .btn-filter-float.snr-filter-fab:hover {
+        filter: brightness(1.05);
+        transform: translateY(-2px);
+    }
+
+    .btn-filter-float.snr-filter-fab:active {
+        transform: scale(.92);
+    }
+
+    .btn-filter-float.snr-filter-fab .snr-fab-icon {
+        width: 22px;
+        height: 22px;
+        display: block;
+    }
+
+    .btn-filter-float.snr-filter-fab i,
+    .btn-filter-float.snr-filter-fab span {
+        display: none;
+    }
 }
 
 /* ---------- [۴] حالت تیرهٔ فاز ۲۱۹ ---------- */
@@ -3012,5 +3054,127 @@ html[data-theme="dark"] .snr-cat-grid .snr-cat-tile-title {
     /* قفل اسکرول پشت مودال (کلاس روی <html> — با گارد offcanvas تم تداخل ندارد) */
     html.snr-search-modal-open {
         overflow: hidden;
+    }
+}
+
+/* ============================================================
+   فاز ۲۲۳ — نوار کاشی زیردسته‌های صفحهٔ دستهٔ والد
+   (/search/category/… با ظاهر مدرن category-products رندر می‌شود؛
+   این نوار بالای شبکهٔ محصولات، مسیر حرکت بین زیرشاخه‌ها را می‌دهد)
+   ردیف افقی اسکرول‌شونده با snap؛ موبایل و دسکتاپ یک سبک
+   ============================================================ */
+.snr-subcat-strip {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 3px;
+    margin-bottom: 4px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+}
+
+.snr-subcat-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.snr-subcat-chip {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 96px;
+    padding: 12px 8px 10px;
+    background: #fff;
+    border: 1px solid #f1f1f3;
+    border-radius: 14px;
+    text-decoration: none;
+    transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+    -webkit-transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+}
+
+.snr-subcat-chip:hover,
+.snr-subcat-chip:focus-visible {
+    border-color: var(--main-color-one);
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .12);
+    -webkit-box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .12);
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.snr-subcat-chip:focus {
+    text-decoration: none;
+}
+
+.snr-subcat-chip-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #fafafa;
+    overflow: hidden;
+    padding: 7px;
+    flex: 0 0 auto;
+}
+
+.snr-subcat-chip-img img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+}
+
+/* کاشی «همه محصولات»: آیکون سبد در دایرهٔ رنگی پوسته */
+.snr-subcat-chip-icon {
+    background: var(--st-primary-50, var(--main-color-one-shadow));
+    color: var(--main-color-one);
+    font-size: 22px;
+}
+
+.snr-subcat-chip-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #3f4064;
+    text-align: center;
+    transition: color .2s ease;
+    -webkit-transition: color .2s ease;
+}
+
+.snr-subcat-chip:hover .snr-subcat-chip-title,
+.snr-subcat-chip.is-active .snr-subcat-chip-title {
+    color: var(--main-color-one);
+}
+
+.snr-subcat-chip.is-active {
+    border-color: var(--main-color-one);
+}
+
+/* دسکتاپ: کاشی کمی بزرگ‌تر */
+@media (min-width: 992px) {
+    .snr-subcat-chip {
+        width: 106px;
+        padding: 14px 10px 12px;
+        gap: 10px;
+    }
+
+    .snr-subcat-chip-img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .snr-subcat-chip-title {
+        font-size: 12.5px;
     }
 }

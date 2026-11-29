@@ -626,6 +626,42 @@
         return false;
     };
 
+    /* فاز ۲۲۳ — لودینگ ناوبری SPA
+       ==================================================================
+       ۱) نشانگر گوشهٔ بالا-راست (#snr-nav-loader): با livewire:navigating
+          ظاهر و با livewire:navigated جمع می‌شود؛ به documentElement (بیرون
+          از <body>) وصل می‌شود تا در morph ناوبری حذف نشود. تایمر اطمینان
+          هم دارد تا اگر رخداد پایان به هر دلیلی نیامد، لودر قفل نماند.
+       ۲) نوار پیشرفتِ خودِ لایووایر (NProgress بالای سایت) با CSS تم
+          (style.css: --livewire-progress-bar-color) هم‌رنگ پوسته شده است. */
+    var navLoader = null;
+    var navLoaderTimer = null;
+
+    function ensureNavLoader() {
+        if (navLoader || !document.documentElement) { return; }
+        navLoader = document.createElement('div');
+        navLoader.id = 'snr-nav-loader';
+        navLoader.setAttribute('aria-hidden', 'true');
+        navLoader.innerHTML = '<span class="snr-nav-spinner"></span>';
+        document.documentElement.appendChild(navLoader);
+    }
+
+    function showNavLoader() {
+        ensureNavLoader();
+        if (!navLoader) { return; }
+        clearTimeout(navLoaderTimer);
+        navLoader.classList.add('is-active');
+        navLoaderTimer = setTimeout(hideNavLoader, 10000);
+    }
+
+    function hideNavLoader() {
+        clearTimeout(navLoaderTimer);
+        if (navLoader) { navLoader.classList.remove('is-active'); }
+    }
+
+    document.addEventListener('livewire:navigating', showNavLoader);
+    document.addEventListener('livewire:navigated', hideNavLoader);
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', enhance);
     } else {

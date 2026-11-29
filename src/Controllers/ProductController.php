@@ -50,23 +50,40 @@ class ProductController extends Controller
         return view('front::products.index', compact('categories'));
     }
 
-    public function category(Category $category)
+    public function category(Request $request, Category $category)
     {
         $this->isShowable($category);
 
-        if ($category->childrenCategories()->published()->count()) {
-            return view('front::products.category', compact('category'));
+        /* برگِ بدون فرزند: مثل قبل به صفحهٔ محصولات می‌رود */
+        if (! $category->childrenCategories()->published()->count()) {
+            return redirect()->route('front.products.category-products', ['category' => $category]);
         }
 
-        return redirect()->route('front.products.category-products', ['category' => $category]);
+        /* فاز ۲۲۳ — صفحهٔ دستهٔ والد (/search/category/…) هم با همان ظاهر مدرن
+           صفحهٔ دسته‌بندی (category-products) رندر می‌شود: نوار مرتب‌سازی +
+           سایدبار فیلتر + شبکهٔ محصولاتِ کل زیردرخت؛ فقط نوار کاشیِ زیردسته‌ها
+           (تا کاربر بتواند بین زیرشاخه‌ها حرکت کند) بالای شبکه اضافه می‌شود و
+           canonical روی خودِ دسته می‌ماند. ویو قدیمی products.category دیگر
+           استفاده نمی‌شود (برای رول‌بک نگه داشته شده است). */
+        $data = $this->buildCategoryPageData($request, $category, false);
+
+        return view('front::products.category-products', $data + [
+            'taxonomy'      => true,
+            'subcategories' => front_category_children($category),
+        ]);
     }
 
     public function categoryProducts(Request $request, Category $category)
     {
         $this->isShowable($category);
 
-        // FIX مقیاس: به‌جای pluck همه idهای محصول (لیست غول‌پیکر در میلیون رکورد)،
-        // از زیردرخت دسته‌ها + whereHas ایندکس‌خور استفاده می‌شود
+        return view('front::products.category-products', $this->buildCategoryPageData($request, $category));
+    }
+
+    /* فاز ۲۲۳ — داده‌های مشترک صفحهٔ دسته‌بندی (برگ + والد) یک‌جا ساخته می‌شود؛
+       همان کوئری بهینه‌شدهٔ مقیاس (زیردرخت دسته‌ها + whereHas ایندکس‌خور) */
+    private function buildCategoryPageData(Request $request, Category $category, bool $logSearch = true): array
+    {
         $treeIds = front_category_subtree_ids($category);
 
         $products = Product::orderByStock()
@@ -89,9 +106,11 @@ class ProductController extends Controller
         $max_price = Price::where('stock', '>', 0)->whereIn('product_id', $priceScope)->max('price');
 
         // ثبت جستجو در دیتابیس
-        $this->logProductSearch($request, $products, collect([$category]), '', '');
+        if ($logSearch) {
+            $this->logProductSearch($request, $products, collect([$category]), '', '');
+        }
 
-        return view('front::products.category-products', compact('products', 'category', 'min_price', 'max_price'));
+        return compact('products', 'category', 'min_price', 'max_price');
     }
 
     public function categorySpecials(Category $category)

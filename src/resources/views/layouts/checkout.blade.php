@@ -95,11 +95,11 @@
     <link rel="stylesheet" href="{{ theme_asset('css/materialdesignicons.css?v=2') }}">
 
     {{-- استایل‌های مشترک تم (متغیرهای رنگ، content-box، bank-item، pay-table و ...) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v=190">
-    <link rel="stylesheet" href="{{ theme_asset('css/responsive.css') }}?v=176">
+    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v=192">
+    <link rel="stylesheet" href="{{ theme_asset('css/responsive.css') }}?v=177">
 
     {{-- تم تیرهٔ چک‌اوت (قوانین اختصاصی چک‌اوت انتهای همین فایل است) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=37">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=38">
 
     {{-- فاز ۲۱۰ — پوستهٔ رنگی قالب در چک‌اوت و نتیجهٔ پرداخت:
          این لایوت تا فاز ۲۰۹ تزریق متغیرهای پوسته را نداشت و
@@ -490,7 +490,7 @@
 @endif
 
 {{-- فاز ۱۸۸ — موتور SPA تم (intercept کلیک + prefetch) — data-navigate-once تا در ناوبری مجدد اجرا نشود --}}
-<script src="{{theme_asset('js/saniar-spa.js')}}?v=10" data-navigate-once></script>
+<script src="{{theme_asset('js/saniar-spa.js')}}?v=11" data-navigate-once></script>
 
 </body>
 

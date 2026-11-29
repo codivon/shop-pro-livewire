@@ -99,13 +99,17 @@
     <link rel="stylesheet" href="{{ theme_asset('plugin/swiper/swiper-bundle.min.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('plugin/timer/timer.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('plugin/bootstrap-touchspin/jquery.bootstrap-touchspin.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v=190">
-    <link rel="stylesheet" href="{{ theme_asset('css/responsive.css') }}?v=176">
+    {{-- فاز ۲۲۳ — نسخه‌ها دوباره با لایوت اصلی یکسان شد؛ دریفت قبلی
+         (style.css?v=190 مقابل ?v=192) باعث می‌شد mergeNewHead در ناوبری SPA
+         استایل‌شیت قدیمی/کش‌شده را روی نسخهٔ تازه «اضافه» کند و صفحهٔ لاگین
+         رنگ‌های پیش از پالت را نشان بدهد --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v=192">
+    <link rel="stylesheet" href="{{ theme_asset('css/responsive.css') }}?v=177">
     <link rel="stylesheet" href="{{ theme_asset('js/plugins/toastr/toastr.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/auth.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/auth.css') }}?v=1">
 
     {{-- دارک مود در صفحات ورود/ثبت‌نام --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=37">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=38">
 
     {{-- فاز ۲۱۰ — پوستهٔ رنگی قالب در صفحات ورود/ثبت‌نام:
          این لایوت تا فاز ۲۰۹ تزریق متغیرهای پوسته را نداشت و

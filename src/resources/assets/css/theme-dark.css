@@ -3340,3 +3340,38 @@ html[data-theme="dark"] .snr-search-modal-clear {
 html[data-theme="dark"] .snr-search-modal-body::-webkit-scrollbar-thumb {
     background: #3a4050;
 }
+
+/* ============================================================
+   فاز ۲۲۳ — دارک مود
+   ۱) نوار کاشی زیردسته‌های صفحهٔ دستهٔ والد (snr-subcat-strip)
+   ۲) نشانگر لودینگ SPA گوشهٔ بالا-راست (snr-nav-loader)
+   ============================================================ */
+html[data-theme="dark"] .snr-subcat-chip {
+    background: var(--dk-surface, #1e222b);
+    border-color: var(--dk-border, #2e3442);
+}
+
+html[data-theme="dark"] .snr-subcat-chip-img {
+    background: var(--dk-bg-soft, #181b22);
+}
+
+html[data-theme="dark"] .snr-subcat-chip-title {
+    color: var(--dk-text, #e6e8ee);
+}
+
+html[data-theme="dark"] .snr-subcat-chip:hover .snr-subcat-chip-title,
+html[data-theme="dark"] .snr-subcat-chip.is-active .snr-subcat-chip-title {
+    color: var(--main-color-one);
+}
+
+html[data-theme="dark"] #snr-nav-loader {
+    background: #262a33;
+    box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06);
+    -webkit-box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+html[data-theme="dark"] .snr-nav-spinner {
+    border-color: rgba(255, 255, 255, .14);
+    border-top-color: var(--main-color-one);
+    border-right-color: var(--main-color-one);
+}

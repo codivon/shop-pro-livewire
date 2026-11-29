@@ -85,6 +85,14 @@
         bottom: 95px !important;
     }
 
+    /* فاز ۲۲۳ — دکمهٔ فیلتر شناور جدید: لنگر افقی سمت راست برای
+       محدودهٔ تبلت (۷۶۸–۹۹۱) هم تضمین می‌شود */
+    .btn-filter-float.snr-filter-fab{
+        right: 14px !important;
+        left: auto !important;
+        bottom: 95px !important;
+    }
+
     .btn-comment{
         width:100%;
     }

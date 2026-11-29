@@ -175,7 +175,7 @@
     {{-- اصلاحات ظاهری ریز (هدر/محصول/صفحات) --}}
     <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=170">
     <link rel="stylesheet" href="{{ theme_asset('css/theme-product.css') }}?v=21">
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-pages.css') }}?v=2">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-pages.css') }}?v=3">
 
     {{-- /۱۵۸ — حالت شب (دارک مود) — بعد از همهٔ استایل‌ها تا بتواند بازنویسی کند --}}
     <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=37">

@@ -36,9 +36,11 @@
     {{-- start filter in desktop --}}
     {{-- فاز ۲۲۱ — snr-filters-scroll: سایدبار هم‌قد viewport می‌شود و اسکرول داخلی دارد
          (قبلاً با فیلترهای بلند، ارتفاع کل صفحه کش می‌آمد و «اسکرول عمودی اضافه
-         زیر محتوا» ساخته می‌شد + انتهای فیلترها قابل‌دسترس نبود) --}}
+         زیر محتوا» ساخته می‌شد + انتهای فیلترها قابل‌دسترس نبود)
+         فاز ۲۲۲ — top-0 حذف شد؛ جایگیری چسبان با top:120px (زیر هدر چسبان)
+         در CSS کلاس snr-filters-scroll مدیریت می‌شود --}}
     <div class="col-lg-3 d-lg-block d-none">
-        <div class="filter-items position-sticky top-0 snr-filters-scroll">
+        <div class="filter-items position-sticky snr-filters-scroll">
             <div class="container-fluid">
                 @include('front::products.partials.category-filters-body', ['scope' => 'd-'])
             </div>

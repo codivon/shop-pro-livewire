@@ -125,7 +125,8 @@ class PackagePaymentCallback extends Component
                 $licenseKey,
                 $purchase->admin_id,
                 $purchase->id,
-                $verify['download_token'] ?? null
+                $verify['download_token'] ?? null,
+                $verify['expires_at'] ?? null  // فاز ۲۱۷ اصلاحیه ۵ — حفظ تاریخ اعتبار (رفع «نامحدود»)
             );
 
             $this->redirectToIndexWithResult('success', 'پرداخت با موفقیت انجام شد',

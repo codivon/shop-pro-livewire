@@ -6,12 +6,15 @@ use App\Jobs\UpdatePackageJob;
 use App\Livewire\Admin\Packages\Concerns\InteractsWithPackages;
 use App\Models\InstalledModule;
 use App\Models\InstalledTheme;
+use App\Models\PackagePurchase;
 use App\Services\ModuleRecoveryService;
 use App\Services\PackageApiService;
 use App\Services\PackageInstallerService;
 use App\Services\PackageSubscriptionService;
 use App\Support\MarketplaceSettings;
 use App\Support\PackageMedia;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -397,6 +400,122 @@ class PackageInstalled extends Component
     {
         return app(PackageSubscriptionService::class)
             ->coverageMap($this->modules->getCollection()->pluck('slug')->all());
+    }
+
+    /*
+     * فاز ۲۱۷ اصلاحیه ۵ — خودترمیمی «نامحدود»:
+     * رکوردهایی که license_key دارند ولی license_expires_atشان null شده
+     * (مسیرهای نصبِ با توکنِ آماده/آپدیت، قبل از این اصلاحیه تاریخ را پاک
+     * می‌کردند — مثال واقعی: طرح آغازینِ رایگان). برای هر کدام «یک بار در هر
+     * رندر» اعتبار از سرور پرسیده می‌شود (اول verifyLicense، بعد purchased_license
+     * پاسخ detail)، روی رکورد ماژول و رکورد خرید نوشته می‌شود و نتیجهٔ موفق و
+     * ناموفق هر دو ۳۰ دقیقه کش می‌شود تا هر لود صفحه زنگ API نزند. خروجی این
+     * computed، نقشهٔ slug => Carbon برای نمایش فوری تاریخ در همین رندر است.
+     *
+     * @return array<string, \Illuminate\Support\Carbon>
+     */
+    public function getFixedExpiriesProperty(): array
+    {
+        $map = [];
+
+        foreach ($this->modules->getCollection() as $module) {
+            if ($module->license_expires_at || ! filled($module->license_key)) {
+                continue;
+            }
+
+            $expiry = $this->healMissingExpiry($module);
+
+            if ($expiry) {
+                $map[$module->slug] = $expiry;
+            }
+        }
+
+        return $map;
+    }
+
+    private function healMissingExpiry(InstalledModule $module): ?Carbon
+    {
+        $cacheKey = 'packages.expiry-heal.'.md5($module->slug.'|'.$module->license_key);
+
+        $cached = Cache::get($cacheKey);
+
+        if ($cached !== null) {
+            // «none» = پاسخ منفی کش‌شده؛ anything else = تاریخ کش‌شده
+            return $cached === 'none' ? null : $this->parseExpiry($cached);
+        }
+
+        $api = app(PackageApiService::class);
+
+        // ۱) مسیر اصلی: verifyLicense — قرارداد پاسخ: { valid, expires_at, ... }
+        try {
+            $verify = $api->verifyLicense($module->slug, $module->license_key);
+
+            $expiry = ($verify['valid'] ?? false)
+                ? $this->parseExpiry($verify['expires_at'] ?? null)
+                : null;
+
+            if ($expiry) {
+                $this->persistHealedExpiry($module, $expiry);
+                Cache::put($cacheKey, $expiry->toDateTimeString(), now()->addMinutes(30));
+
+                return $expiry;
+            }
+        } catch (Throwable) {
+            // خطای ارتباط — بدون کش منفی؛ بار بعدی دوباره تلاش می‌شود
+            return null;
+        }
+
+        // ۲) مسیر جایگزین: purchased_license در پاسخ detail بازار
+        try {
+            $package = $api->getPackage($module->slug, 6);
+            $data    = $package['data'] ?? $package;
+            $license = $data['purchased_license'] ?? null;
+
+            $expiry = is_array($license)
+                ? $this->parseExpiry($license['expires_at'] ?? null)
+                : null;
+
+            if ($expiry) {
+                $this->persistHealedExpiry($module, $expiry);
+                Cache::put($cacheKey, $expiry->toDateTimeString(), now()->addMinutes(30));
+
+                return $expiry;
+            }
+        } catch (Throwable) {
+            return null;
+        }
+
+        // پاسخ منفی هم کش می‌شود تا هر لود صفحه دو درخواست زده نشود
+        Cache::put($cacheKey, 'none', now()->addMinutes(30));
+
+        return null;
+    }
+
+    private function persistHealedExpiry(InstalledModule $module, Carbon $expiry): void
+    {
+        $module->forceFill(['license_expires_at' => $expiry])->save();
+
+        // رکورد خریدِ همان لایسنس هم (اگر خالی مانده) ترمیم می‌شود
+        PackagePurchase::query()
+            ->where('package_slug', $module->slug)
+            ->where('license_key', $module->license_key)
+            ->whereNull('license_expires_at')
+            ->update(['license_expires_at' => $expiry]);
+    }
+
+    private function parseExpiry(mixed $value): ?Carbon
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        try {
+            $date = Carbon::parse($value);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $date;
     }
 
     /**

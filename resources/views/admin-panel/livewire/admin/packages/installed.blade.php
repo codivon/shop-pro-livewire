@@ -48,6 +48,8 @@
                         @php
                             // پوشش اشتراک برای «همهٔ» ماژول‌های صفحه (نقشهٔ دسته‌ای کش‌شده؛ نه فقط منقضی‌های محلی) — یک‌بار در ابتدای ردیف تا هر دو ستون (وضعیت + لایسنس) استفاده کنند
                             $subCoverage = $this->subscriptions[$module->slug] ?? null;
+                            // فاز ۲۱۷ اصلاحیه ۵ — تاریخِ مؤثر: اگر رکورد محلی خالی باشد ولی خودترمیمی از سرور تاریخ گرفته باشد، همین رندر هم درست نمایش داده می‌شود
+                            $effectiveExpiry = $this->fixedExpiries[$module->slug] ?? $module->license_expires_at;
                         @endphp
                         <tr class="transition-colors hover:bg-surface-2 dark:hover:bg-night-3">
                             <td class="px-4 py-3">
@@ -102,12 +104,12 @@
                                             با اشتراک معتبر تا {{ \App\Livewire\Admin\Packages\PackageInstalled::jdate($subCoverage, 'Y/m/d') }}
                                         </span>
                                     @endif
-                                    @if ($module->license_expires_at)
-                                        {{-- لایسنس تکیِ خودِ پکیج هم برای شفافیت نمایش داده می‌شود --}}
-                                        <p class="mt-1 text-[11px] text-ink-3 dark:text-night-ink-2">لایسنس تکی: {{ \App\Livewire\Admin\Packages\PackageInstalled::jdate($module->license_expires_at, 'Y/m/d') }}</p>
+                                    @if ($effectiveExpiry)
+                                        {{-- لایسنس تکیِ خودِ پکیج هم برای شفافیت نمایش داده می‌شود (شامل تاریخِ خودترمیمی‌شده) --}}
+                                        <p class="mt-1 text-[11px] text-ink-3 dark:text-night-ink-2">لایسنس تکی: {{ \App\Livewire\Admin\Packages\PackageInstalled::jdate($effectiveExpiry, 'Y/m/d') }}</p>
                                     @endif
-                                @elseif ($module->license_expires_at)
-                                    {{ \App\Livewire\Admin\Packages\PackageInstalled::jdate($module->license_expires_at, 'Y/m/d') }}
+                                @elseif ($effectiveExpiry)
+                                    {{ \App\Livewire\Admin\Packages\PackageInstalled::jdate($effectiveExpiry, 'Y/m/d') }}
                                 @else
                                     نامحدود
                                 @endif

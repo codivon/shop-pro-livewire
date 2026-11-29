@@ -50,7 +50,8 @@ class PackageInstallerService
         string $slug,
         string $licenseKey,
         ?int $adminId = null,
-        ?string $downloadToken = null
+        ?string $downloadToken = null,
+        ?string $knownExpiresAt = null
     ): InstalledModule {
         $this->steps = [];
         $log = $this->startLog(ModuleInstallLog::ACTION_INSTALL, $slug, $adminId);
@@ -71,6 +72,15 @@ class PackageInstallerService
                 $downloadToken = $verify['download_token']
                     ?? throw new RuntimeException('token دانلود دریافت نشد.');
             }
+
+            /*
+             * فاز ۲۱۷ اصلاحیه ۵ — حفظ تاریخ پایان اعتبار لایسنس:
+             * وقتی توکن دانلود از قبل توسط فراخوانی‌کننده گرفته شده، پاسخِ
+             * verify در دسترس نیست؛ تاریخِ شناخته‌شدهٔ لایسنس (از پاسخِ verify
+             * فراخوانی‌کننده یا پاسخ خرید) به‌عنوان fallback استفاده می‌شود تا
+             * license_expires_at با null بازنویسی نشود (رفع «نامحدود»).
+             */
+            $knownExpiresAt ??= $verify['expires_at'] ?? null;
 
             // 2) دانلود ZIP
             $this->step('download', 'دانلود فایل پکیج');
@@ -123,7 +133,7 @@ class PackageInstallerService
             $this->registerModuleAutoloader($moduleName);
 
             // 6) ثبت در دیتابیس
-            $installed = $this->registerInstall($slug, $moduleName, $licenseKey, $verify ?? []);
+            $installed = $this->registerInstall($slug, $moduleName, $licenseKey, $verify ?? [], $knownExpiresAt);
 
             // 6.5) مانیفست یکپارچگی فایل‌ها (module.lock) — سخت‌سازی امنیتی
             //     مانیفست امضاشدهٔ سرور به‌ازای «نسخهٔ نصب‌شده» ذخیره و راستی‌آزمایی
@@ -215,7 +225,7 @@ class PackageInstallerService
                 throw new RuntimeException('نسخه جدیدی برای نصب وجود ندارد.');
             }
 
-            $this->install($slug, $installed->license_key, $adminId, $verify['download_token'] ?? null);
+            $this->install($slug, $installed->license_key, $adminId, $verify['download_token'] ?? null, $verify['expires_at'] ?? null);
 
             $installed->refresh();
             $log->update([
@@ -632,7 +642,8 @@ class PackageInstallerService
         string $slug,
         string $moduleName,
         string $licenseKey,
-        array $verifyData
+        array $verifyData,
+        ?string $knownExpiresAt = null
     ): InstalledModule {
         // سخت‌سازی هش واقعی پس از provision مانیفست ست می‌شود؛ اینجا placeholder
         $integrityHash = hash('sha256', 'pending-manifest-' . $slug);
@@ -643,7 +654,8 @@ class PackageInstallerService
                 'name' => $moduleName,
                 'version' => $verifyData['version'] ?? $this->readModuleVersion($moduleName),
                 'license_key' => $licenseKey,
-                'license_expires_at' => $verifyData['expires_at'] ?? null,
+                // فاز ۲۱۷ اصلاحیه ۵ — fallback به تاریخِ شناخته‌شدهٔ فراخوانی‌کننده (رفع «نامحدود»)
+                'license_expires_at' => $verifyData['expires_at'] ?? $knownExpiresAt,
                 'integrity_hash' => $integrityHash,
                 'last_verified_at' => now(),
                 'installed_at' => now(),

@@ -93,7 +93,8 @@ class PackagePaymentController extends Controller
                 $licenseKey,
                 $purchase->admin_id,
                 $purchase->id,
-                $verify['download_token'] ?? null
+                $verify['download_token'] ?? null,
+                $verify['expires_at'] ?? null  // فاز ۲۱۷ اصلاحیه ۵ — حفظ تاریخ اعتبار (رفع «نامحدود»)
             );
 
             return $this->redirectToIndexWithResult('success', 'پرداخت با موفقیت انجام شد',
@@ -175,7 +176,8 @@ class PackagePaymentController extends Controller
                 $licenseKey,
                 $purchase->admin_id,
                 $purchase->id,
-                $verify['download_token'] ?? null
+                $verify['download_token'] ?? null,
+                $verify['expires_at'] ?? null  // فاز ۲۱۷ اصلاحیه ۵ — حفظ تاریخ اعتبار (رفع «نامحدود»)
             );
 
             Log::info('Package purchase verified, install dispatched', [

@@ -454,7 +454,8 @@ trait InteractsWithPackages
                 $licenseKey,
                 auth('adminPanel')->id(),
                 null, // purchaseId در callback پر می‌شود
-                null  // downloadToken از داخل job گرفته می‌شود
+                null, // downloadToken از داخل job گرفته می‌شود
+                $purchase['expires_at'] ?? null  // فاز ۲۱۷ اصلاحیه ۵ — حفظ تاریخ اعتبار
             );
 
             $this->dispatch('toast', message: 'نصب پکیج آغاز شد — تا پایان، وضعیت «در حال نصب» نمایش داده می‌شود.', type: 'success');
@@ -546,7 +547,8 @@ trait InteractsWithPackages
             $licenseKey,
             auth('adminPanel')->id(),
             null,
-            $downloadToken   // اگر token گرفتیم، install مرحله verifyLicense را skip می‌کند
+            $downloadToken,   // اگر token گرفتیم، install مرحله verifyLicense را skip می‌کند
+            $purchase['expires_at'] ?? null  // فاز ۲۱۷ اصلاحیه ۵ — حفظ تاریخ اعتبار
         );
 
         Log::info('Package install via subscription', [
@@ -632,7 +634,8 @@ trait InteractsWithPackages
             $licenseKey,
             $adminId,
             $purchaseId,
-            $verify['download_token'] ?? null
+            $verify['download_token'] ?? null,
+            $verify['expires_at'] ?? null  // فاز ۲۱۷ اصلاحیه ۵ — حفظ تاریخ اعتبار (رفع «نامحدود»)
         );
 
         Log::info('Package reinstall with existing license', [

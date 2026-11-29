@@ -173,7 +173,7 @@
     <link rel="stylesheet" href="{{ theme_asset('css/owl.carousel.min.css') }}">
 
     {{-- اصلاحات ظاهری ریز (هدر/محصول/صفحات) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=167">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=168">
     <link rel="stylesheet" href="{{ theme_asset('css/theme-product.css') }}?v=21">
     <link rel="stylesheet" href="{{ theme_asset('css/theme-pages.css') }}">
 
@@ -736,8 +736,14 @@
                     <div class="responsive-menu d-lg-none d-block">
                         <button class="btn border-0 p-0 btn-responsive-menu" type="button"
                                 data-bs-toggle="offcanvas" data-bs-target="#responsiveMenu"
-                                aria-controls="responsive menu">
-                            <i class="bi bi-list font-30"></i>
+                                aria-controls="responsive menu"
+                                aria-label="باز کردن منوی اصلی">
+                            {{-- فاز ۲۱۹ — آیکون منوی نازک سه‌خط با طول‌های متفاوت مثل نمونهٔ دیجی‌کالا --}}
+                            <svg class="snr-burger-icon" width="26" height="26" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"
+                                 focusable="false">
+                                <path d="M3.5 6h17M3.5 12h12.5M3.5 18h8"></path>
+                            </svg>
                         </button>
                         <div class="offcanvas offcanvas-start" tabindex="-1" id="responsiveMenu"
                              aria-labelledby="responsive menu">
@@ -967,19 +973,24 @@
 @endphp
 <nav class="mobile-footer snr-bottom-nav d-lg-none d-flex" aria-label="منوی اصلی موبایل">
     <div class="parent">
-        <div class="item{{ $snrNavPath === '/blog' || str_starts_with($snrNavPath, '/blog/') ? ' active' : '' }}">
+        {{-- data-snr-active: الگوی فعال‌شدن سمت JS بعد از ناوبری SPA؛
+             «exact:/» فقط ریشه، «prefix:/blog» پیشوند مسیر؛ بدون صفت = هرگز فعال نشود
+             (سبد خرید و ناحیه کاربری نباید هرگز پیل فعال بگیرند — فاز ۲۱۹) --}}
+        <div class="item{{ $snrNavPath === '/blog' || str_starts_with($snrNavPath, '/blog/') ? ' active' : '' }}"
+             data-snr-active="prefix:/blog">
             <a href="{{ route('front.blog.index') }}">
                 <span class="snr-nav-icon"><i class="bi bi-chat-left-text"></i></span>
                 <span class="snr-nav-label">مجله</span>
             </a>
         </div>
-        <div class="item{{ $snrNavPath === '/search' || str_starts_with($snrNavPath, '/search/category') ? ' active' : '' }}">
+        <div class="item{{ $snrNavPath === '/search' || str_starts_with($snrNavPath, '/search/category') ? ' active' : '' }}"
+             data-snr-active="prefix:/search">
             <a href="{{ route('front.products.index') }}">
                 <span class="snr-nav-icon"><i class="bi bi-grid"></i></span>
                 <span class="snr-nav-label">دسته‌بندی</span>
             </a>
         </div>
-        <div class="item{{ $snrNavPath === '/' ? ' active' : '' }}">
+        <div class="item{{ $snrNavPath === '/' ? ' active' : '' }}" data-snr-active="exact:/">
             <a href="{{ route('front.index') }}">
                 <span class="snr-nav-icon"><i class="bi bi-house"></i></span>
                 <span class="snr-nav-label">خانه</span>
@@ -1034,14 +1045,14 @@
 <script src="{{theme_asset('plugin/swiper/swiper-bundle.min.js')}}" data-navigate-once></script>
 <script src="{{theme_asset('plugin/timer/timer.js')}}" data-navigate-once></script>
 <script src="{{theme_asset('plugin/bootstrap-touchspin/jquery.bootstrap-touchspin.min.js')}}" data-navigate-once></script>
-<script src="{{theme_asset('js/app.js')}}?v=169" data-navigate-once></script>
+<script src="{{theme_asset('js/app.js')}}?v=170" data-navigate-once></script>
 <script src="{{theme_asset('js/jquery-app.js')}}?v=7" data-navigate-once></script>
 
 {{-- سانیار — پلاگین‌های جانبی تمپلیت --}}
 {{-- پلاگین go-to-top حذف شد؛ دکمهٔ مستطیلی «برگشت به بالا» در theme-header.js --}}
 <script src="{{theme_asset('plugin/rasta-contact/script.js')}}" data-navigate-once></script>
 <script src="{{theme_asset('js/saniar-init.js')}}?v=167" data-navigate-once></script>
-<script src="{{theme_asset('js/theme-header.js')}}?v=31" data-navigate-once></script>
+<script src="{{theme_asset('js/theme-header.js')}}?v=32" data-navigate-once></script>
 
 {{-- اسکریپت‌های عملکردی فروشگاه --}}
 <script src="{{ theme_asset("js/plugins/sweetalert2.all.min.js") }}" data-navigate-once></script>

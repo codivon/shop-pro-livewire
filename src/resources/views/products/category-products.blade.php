@@ -22,7 +22,8 @@
         <div class="container-fluid">
 
             <!-- start breadcroumb -->
-            <div class="bread-crumb pt-3">
+            {{-- فاز ۲۱۹ — در موبایل مثل نمونهٔ دیجی‌کالا نمایش داده نمی‌شود --}}
+            <div class="bread-crumb pt-3 d-none d-lg-block">
                 <div class="container-fluid">
                     <div class="content-box">
                         <div class="container-fluid">
@@ -62,10 +63,14 @@
                                     <div class="category-sort mb-3">
                                         <div class="content-box">
                                             <div class="container-fluid">
+                                                {{-- فاز ۲۱۹ — نوار مرتب‌سازی مثل نمونهٔ دیجی‌کالا:
+                                                     آیکون تنظیمات + «مرتب سازی بر اساس:» + چیپ‌ها --}}
                                                 <div class="d-flex align-items-center flex-wrap">
-                                                    <div>
-                                                        <h5 class="font-18">مرتب سازی</h5>
-                                                        <p class="mb-0 text-muted font-16">براساس</p>
+                                                    <div class="snr-sort-title flex-shrink-0">
+                                                        <h5 class="font-16 mb-0 d-inline-flex align-items-center">
+                                                            <i class="bi bi-sliders" aria-hidden="true"></i>
+                                                            <span class="ms-2">مرتب سازی بر اساس:</span>
+                                                        </h5>
                                                     </div>
                                                     <div class="form-checks ms-md-5 ms-0 mt-md-0 mt-3">
                                                         <div class="form-check form-check-inline">

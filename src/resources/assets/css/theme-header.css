@@ -1241,24 +1241,35 @@
         position: relative;
     }
 
-    /* لوگو دقیقاً وسط عرض صفحه (مثل نمونه) — دکمهٔ منو سمت راست می‌ماند */
+    /* فاز ۲۱۹ — لوگو سمت راست و چسبیده به آیکون منو (مثل نمونهٔ دیجی‌کالا)؛
+       قبلاً وسط صفحه بود که با خواستهٔ کاربر مطابق نمونه عوض شد */
     header .logo {
-        position: absolute;
-        right: 50%;
-        top: 50%;
-        transform: translate(50%, -50%);
-        margin: 0;
+        position: static;
+        transform: none;
+        margin: 0 10px 0 0;
     }
 
     header .logo img {
-        max-height: 40px;
+        max-height: 36px;
         width: auto;
     }
 
-    /* دکمهٔ منوی همبرگری — ساده و درشت مثل نمونه */
+    /* آیکون منوی همبرگری — SVG نازک سه‌خط با طول‌های متفاوت (مثل نمونه) */
+    header .btn-responsive-menu {
+        color: var(--text-color, #232438);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    header .btn-responsive-menu .snr-burger-icon {
+        display: block;
+    }
+
+    /* عناصر قدیمی آیکون فونت در این دکمه دیگر استفاده نمی‌شوند */
     header .btn-responsive-menu i {
-        font-size: 28px;
-        line-height: 1;
+        display: none;
     }
 
     header .responsive-menu .btn {
@@ -1307,10 +1318,11 @@
         transform: none;
     }
 
-    /* نشان تعداد سبد — دایرهٔ کوچک قرمز گوشهٔ آیکون */
+    /* نشان تعداد سبد — دایرهٔ کوچک قرمز گوشهٔ چپِ آیکون (مثل نمونه) */
     .mobile-header-actions .btn-action-cart .header-cart-counter {
         top: 3px;
-        right: 1px;
+        left: 1px;
+        right: auto;
         transform: none;
         height: 18px;
         line-height: 18px;
@@ -1381,62 +1393,52 @@
     }
 
     .snr-mobile-search .search-filed .search-input {
-        height: 48px;
-        border-radius: 13px;
-        background: #f4f4f6;
-        border: 1px solid #ececf0;
+        height: 46px;
+        border-radius: 999px;
+        background: #f0f0f1;
+        border: 0;
         font-size: 16px; /* ۱۶px = بدون زوم خودکار iOS هنگام فوکوس */
-        padding: 0 44px 0 118px;
+        padding: 0 20px 0 118px;
         box-shadow: none;
         -webkit-appearance: none;
         appearance: none;
     }
 
     .snr-mobile-search .search-filed .search-input:focus {
-        border-color: #dcdee4;
+        border-color: transparent;
         box-shadow: none;
         outline: 0;
     }
 
-    /* ذره‌بین ساده خاکستری داخل فیلد (سمت راست مثل نمونه) */
+    /* ذره‌بین داخل فیلد در نمونه دیده نمی‌شود؛ دکمهٔ submit برای
+       Enter/دسترس‌پذیری می‌ماند ولی بصری مخفی است */
     .snr-mobile-search .search-filed .snr-mobile-search-btn {
-        position: absolute;
-        top: 50%;
-        right: 5px;
-        transform: translateY(-50%);
-        width: 38px;
-        height: 38px;
-        border: 0;
-        background: transparent;
-        padding: 0;
-        color: #8a8f99;
-        font-size: 20px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+        display: none;
     }
 
-    /* چیپ «آرشیو محصولات» داخل فیلد سمت چپ (مثل نمونه) */
+    /* چیپ «آرشیو محصولات» داخل فیلد سمت چپ (مثل نمونه: کپسول سفید سایه‌دار) */
     .snr-mobile-search .snr-mobile-search-archive {
         position: absolute;
         top: 50%;
-        left: 8px;
+        left: 6px;
         transform: translateY(-50%);
         display: inline-flex;
         align-items: center;
         gap: 5px;
         background: #fff;
-        border: 1px solid #e6e7ec;
-        border-radius: 11px;
-        padding: 7px 11px;
+        border: 0;
+        border-radius: 999px;
+        padding: 8px 13px;
         font-size: 12px;
-        font-weight: 500;
-        color: #3f4652;
+        font-weight: 700;
+        color: #232438;
         white-space: nowrap;
         line-height: 1;
         text-decoration: none;
-        transition: border-color .2s ease, color .2s ease;
-        -webkit-transition: border-color .2s ease, color .2s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .10);
+        -webkit-box-shadow: 0 2px 8px rgba(0, 0, 0, .10);
+        transition: color .2s ease;
+        -webkit-transition: color .2s ease;
     }
 
     .snr-mobile-search .snr-mobile-search-archive i {
@@ -1527,23 +1529,29 @@
         overflow: hidden;
         text-overflow: ellipsis;
         max-width: 100%;
-        transition: color .22s ease;
-        -webkit-transition: color .22s ease;
+        /* فاز ۲۱۹ — پدینگ پیل همیشه هست تا با فعال‌شدن، آیتم نپرد */
+        padding: 3px 13px;
+        border-radius: 999px;
+        transition: color .22s ease, background .22s ease;
+        -webkit-transition: color .22s ease, background .22s ease;
     }
 
-    /* آیتم فعال — پیل پررنگ با آیکون سفید (مثل نمونه) */
+    /* آیتم فعال مثل نمونهٔ دیجی‌کالا: آیکون رنگی + پیل رنگی پشت «برچسب» با متن سفید */
     .mobile-footer .item.active .snr-nav-icon {
-        background: var(--main-color-one);
-        box-shadow: 0 4px 10px -3px var(--main-color-one-shadow);
+        background: transparent;
+        box-shadow: none;
     }
 
     .mobile-footer .item.active .snr-nav-icon i {
-        color: #fff;
+        color: var(--main-color-one);
     }
 
     .mobile-footer .item.active .snr-nav-label {
-        color: var(--main-color-one);
+        background: var(--main-color-one);
+        color: #fff;
         font-weight: 700;
+        box-shadow: 0 4px 10px -3px var(--main-color-one-shadow);
+        -webkit-box-shadow: 0 4px 10px -3px var(--main-color-one-shadow);
     }
 
     /* نشان تعداد سبد روی آیکون */
@@ -1577,11 +1585,12 @@
     }
 
     html[data-theme="dark"] .mobile-footer .item.active .snr-nav-icon i {
-        color: #fff;
+        color: var(--main-color-one);
     }
 
     html[data-theme="dark"] .mobile-footer .item.active .snr-nav-label {
-        color: var(--main-color-one);
+        background: var(--main-color-one);
+        color: #fff;
     }
 
     html[data-theme="dark"] .mobile-footer .snr-nav-badge {
@@ -1749,5 +1758,730 @@
     /* حالت تیرهٔ حالت لیستی — جداکنندهٔ تیره به‌جای روشن */
     html[data-theme="dark"] .snr-product-col .product-box {
         border-bottom-color: #2a2d38;
+    }
+}
+
+/* =====================================================================
+   فاز ۲۱۹ — بازطراحی دقیق موبایل مطابق تصاویر نمونهٔ دیجی‌کالا
+   ۱) ویجت‌های صفحهٔ اصلی: بلوک پیش‌فرض محصولات = لیست عمودی زیر هم؛
+      اسلایدرهای محصول ۲ کارت در صفحه؛ دسته‌بندی‌ها دایره‌ای اسکرول؛
+      خدمات ۴ آیتم در ردیف؛ برندها ۴ دایره؛ کارت وبلاگ بزرگ
+   ۲) صفحهٔ فروشگاه/آرشیو: نوار مرتب‌سازی چیپی + کارت لیستی با نشان
+      تخفیف قرمز و امتیاز ستاره‌دار + دکمهٔ فیلتر شناور مربعی
+   ۳) کارت گرید موبایل: بدون دکمهٔ خرید، قیمت خط‌خورده بالای قیمت جدید
+   ===================================================================== */
+
+/* ---------- [۱] امتیاز ستاره‌دار کارت محصول (فقط موبایل دیده می‌شود) ---------- */
+.snr-card-rate {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    line-height: 1;
+}
+
+.snr-card-rate .snr-card-rate-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: #3f4652;
+}
+
+.snr-card-rate i {
+    font-size: 13px;
+    color: #f9bc25;
+}
+
+@media (max-width: 767.98px) {
+    /* در همهٔ کارت‌های موبایل (گرید دوتایی + لیست) امتیاز دیده می‌شود */
+    .product-box .snr-card-rate {
+        display: inline-flex;
+    }
+
+    /* جداکنندهٔ نقطه‌چین بین قیمت و امتیاز — فقط در حالت لیستی */
+    :is(.snr-product-col, .snr-home-list) .product-box .snr-card-rate {
+        border-right: 1px dashed #c9ccd4;
+        padding-right: 9px;
+        margin-right: 2px;
+    }
+
+    html[data-theme="dark"] .product-box .snr-card-rate .snr-card-rate-num {
+        color: #a6adba;
+    }
+
+    html[data-theme="dark"] :is(.snr-product-col, .snr-home-list) .product-box .snr-card-rate {
+        border-right-color: #3a3d47;
+    }
+}
+
+/* ---------- [۲] ویجت‌های صفحهٔ اصلی در موبایل ---------- */
+@media (max-width: 767.98px) {
+
+    /* --- بلوک پیش‌فرض محصولات (snr-home-list) → لیست عمودی زیر هم مثل نمونه --- */
+    /* اسلایدر غیرفعال می‌شود: ستون عمودی + خنثی‌سازی transform سوایپر */
+    .snr-home-list .swiper-wrapper {
+        display: flex !important;
+        flex-direction: column !important;
+        transform: none !important;
+        -webkit-transform: none !important;
+        gap: 0 !important;
+    }
+
+    /* اسلایدهای کلون حالت loop مخفی شوند تا محصول تکراری در لیست نیاید */
+    .snr-home-list .swiper-slide.swiper-slide-duplicate {
+        display: none !important;
+    }
+
+    .snr-home-list .swiper-slide {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        flex-shrink: 0;
+    }
+
+    /* ردیف لیستی: تصویر ۱۱۶px سمت راست، محتوا سمت چپ، جداکنندهٔ نازک */
+    .snr-home-list .product-box {
+        display: grid;
+        grid-template-columns: 116px minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: 2px 14px;
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 14px 4px;
+        border-bottom: 1px solid #f0f0f3;
+        height: auto;
+    }
+
+    .snr-home-list .swiper-slide:last-child .product-box {
+        border-bottom: 0;
+    }
+
+    .snr-home-list .product-box .product-image {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+        width: 116px;
+        height: 116px;
+        margin: 0;
+        flex: none;
+        align-self: center;
+    }
+
+    .snr-home-list .product-box .product-image img {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    .snr-home-list .product-box .product-timer {
+        grid-column: 2;
+        grid-row: 1;
+        min-height: 0;
+        margin: 0;
+        justify-content: flex-end;
+    }
+
+    .snr-home-list .product-box .product-timer .product-header-btn {
+        display: none;
+    }
+
+    .snr-home-list .product-box .product-title {
+        grid-column: 2;
+        grid-row: 2;
+        margin: 2px 0 0;
+    }
+
+    .snr-home-list .product-box .product-title .title {
+        height: auto;
+    }
+
+    .snr-home-list .product-box .product-title .title p {
+        font-size: 13px;
+        line-height: 1.8;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .snr-home-list .product-box .product-title .title span {
+        font-size: 11px;
+    }
+
+    /* قیمت + امتیاز در انتهای ردیف؛ دکمهٔ خرید مثل نمونه حذف می‌شود */
+    .snr-home-list .product-box .product-action {
+        grid-column: 2;
+        grid-row: 3;
+        margin-top: 4px;
+        padding: 0;
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .snr-home-list .product-box .product-action .price {
+        min-height: 0;
+        width: auto;
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        justify-content: flex-end;
+        gap: 2px;
+        text-align: right;
+    }
+
+    .snr-home-list .product-box .product-action .price .new-price {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .snr-home-list .product-box .product-action .price .old-price {
+        font-size: 11.5px;
+        margin: 0;
+    }
+
+    .snr-home-list .product-box .product-action .link {
+        display: none;
+    }
+
+    /* دکمهٔ «بیشتر» سرصفحهٔ همین بلوک — پیل پررنگ مثل نمونه */
+    .snr-home-list .header-content .link a {
+        background: var(--main-color-one);
+        color: #fff;
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        box-shadow: 0 4px 10px -3px var(--main-color-one-shadow);
+        -webkit-box-shadow: 0 4px 10px -3px var(--main-color-one-shadow);
+    }
+
+    .snr-home-list .header-content .link a i {
+        color: #fff !important;
+        font-size: 12px;
+    }
+
+    .snr-home-list .header-content .link a:hover,
+    .snr-home-list .header-content .link a:focus {
+        color: #fff;
+    }
+
+    /* --- کارت گرید دوتایی موبایل: بدون دکمهٔ خرید، قیمت خط‌خورده بالای قیمت جدید --- */
+    .product-box .product-action {
+        flex-direction: column-reverse;
+    }
+
+    .product-box .product-action .price {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .product-box .product-action .link {
+        display: none;
+    }
+
+    .product-box .product-action .snr-card-rate {
+        align-self: flex-start;
+    }
+
+    /* تصویر کارت گرید کمی جمع‌وجورتر مثل نمونه */
+    .product-box .product-image {
+        height: 150px;
+    }
+
+    /* --- نشان تخفیف: پیل قرمز با متن سفید مثل نمونه (همهٔ کارت‌ها) --- */
+    .product-box .product-timer .timer-label {
+        background: var(--main-color-one);
+        border-radius: 999px;
+        padding: 4px 12px;
+        box-shadow: 0 3px 10px -2px var(--main-color-one-shadow);
+        -webkit-box-shadow: 0 3px 10px -2px var(--main-color-one-shadow);
+    }
+
+    .product-box .product-timer .timer-label span {
+        color: #fff;
+        font-weight: 700;
+        font-size: 12px;
+    }
+
+    /* --- ویجت دسته‌بندی‌ها → اسکرول افقی دایره‌ای مثل نمونه --- */
+    .category .category-items .row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .category .category-items .row::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category .category-items [class*="col-"] {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: none;
+        padding: 0;
+    }
+
+    .category .category-item {
+        background: transparent;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+        padding: 0;
+        margin: 0 2px;
+        width: 76px;
+    }
+
+    .category .category-item a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .category .category-item .d-flex {
+        flex-direction: column;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 7px;
+        width: 100%;
+    }
+
+    .category .category-item .image {
+        width: 64px;
+        height: 64px;
+        flex: none;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+        -webkit-box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+    }
+
+    .category .category-item .image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .category .category-item .text {
+        margin: 0 !important;
+        width: 100%;
+    }
+
+    .category .category-item .text p {
+        text-align: center;
+        font-size: 11px;
+        line-height: 1.6;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    .category .category-item .light-btn {
+        display: none;
+    }
+
+    /* --- ویجت خدمات (feature) → ۴ آیتم در ردیف با آیکون دایره‌ای مثل نمونه --- */
+    .feature .row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px 8px;
+    }
+
+    .feature .row > .col {
+        padding: 0;
+        width: auto;
+        max-width: none;
+        flex: none;
+    }
+
+    .feature .feature-item {
+        flex-direction: column;
+        text-align: center;
+        padding: 10px 4px 8px;
+        background: transparent;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+        border-radius: 14px;
+        gap: 7px;
+        height: 100%;
+    }
+
+    .feature .feature-item .image {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto;
+        flex: none;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+        -webkit-box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .feature .feature-item .image img {
+        max-width: 62%;
+        max-height: 62%;
+        object-fit: contain;
+    }
+
+    .feature .feature-item .desc {
+        margin: 0 !important;
+        width: 100%;
+    }
+
+    .feature .feature-item .desc h6 {
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    /* --- کارت وبلاگ مثل نمونه: تصویر گردگوشه + متن جمع‌وجور --- */
+    .blog-slider .blog-item .image img {
+        border-radius: 14px;
+    }
+
+    .blog-slider .blog-item .title h4 {
+        font-size: 14px !important;
+        line-height: 1.8;
+    }
+
+    /* --- سرصفحهٔ بخش‌ها جمع‌وجورتر --- */
+    .header-content {
+        padding: 10px 14px !important;
+        margin-bottom: 12px !important;
+        border-radius: 14px !important;
+    }
+
+    .header-content h5 {
+        font-size: 14px !important;
+        margin: 0;
+    }
+
+    .header-content .link a {
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    /* --- اسلایدر اصلی: گوشه‌های گرد مثل نمونه --- */
+    .main-slider .slider {
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .main-slider .slider img {
+        border-radius: 16px;
+    }
+
+    /* --- ویجت گرید شماره‌دار (products-row) → ۲ ستون جمع‌وجور --- */
+    .products-row .parent .row > [class*="col-"] {
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+
+    .products-row .item {
+        padding: 10px !important;
+    }
+
+    .products-row .item .title h6 {
+        font-size: 12.5px !important;
+    }
+
+    .products-row .item .number h4 {
+        font-size: 17px !important;
+    }
+}
+
+/* ---------- [۳] صفحهٔ فروشگاه / آرشیو محصولات در موبایل ---------- */
+@media (max-width: 767.98px) {
+
+    /* نوار مرتب‌سازی: شفاف با عنوان بولد + چیپ‌های اسکرول‌شونده مثل نمونه */
+    .category-sort {
+        background: transparent !important;
+        box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+        margin-bottom: 8px !important;
+    }
+
+    .category-sort .content-box,
+    .category-sort .content-box .container-fluid {
+        background: transparent;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+        padding: 0;
+    }
+
+    .category-sort h5 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #232438;
+    }
+
+    .category-sort h5 .bi-sliders {
+        transform: rotate(90deg);
+        font-size: 16px;
+        color: #3f4652;
+    }
+
+    .category-sort .form-checks {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        margin: 0 !important;
+        padding: 2px 0;
+    }
+
+    .category-sort .form-checks::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-sort .form-checks .form-check {
+        margin: 0;
+        padding: 0;
+        border: 0 !important;
+        box-shadow: none !important;
+        -webkit-box-shadow: none !important;
+        background: transparent !important;
+        border-radius: 0 !important;
+    }
+
+    /* رادیو واقعی مخفی (دسترس‌پذیر با focus-visible روی برچسب) */
+    .category-sort .form-checks .form-check .form-check-input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        pointer-events: none;
+    }
+
+    .category-sort .form-checks .form-check .form-check-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #3f4652;
+        padding: 6px 10px;
+        cursor: pointer;
+        border-radius: 999px;
+        white-space: nowrap;
+        line-height: 1;
+        transition: color .2s ease, background .2s ease;
+        -webkit-transition: color .2s ease, background .2s ease;
+    }
+
+    .category-sort .form-checks .form-check .form-check-input:checked + .form-check-label {
+        background: #232438;
+        color: #fff;
+        font-weight: 700;
+        padding: 7px 16px;
+        box-shadow: 0 4px 10px -4px rgba(35, 36, 56, .55);
+        -webkit-box-shadow: 0 4px 10px -4px rgba(35, 36, 56, .55);
+    }
+
+    .category-sort .form-checks .form-check .form-check-input:focus-visible + .form-check-label {
+        outline: 2px solid var(--main-color-one);
+        outline-offset: 2px;
+    }
+
+    /* دکمهٔ فیلتر شناور: مربع گرد قرمز با آیکون تنظیمات افقی، پایین چپ مثل نمونه */
+    .btn-filter-float {
+        width: 56px !important;
+        height: 56px !important;
+        padding: 0 !important;
+        border-radius: 18px !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        bottom: 84px !important;
+        left: 14px !important;
+        right: auto !important;
+        background: var(--main-color-one) !important;
+        box-shadow: 0 10px 22px -6px var(--main-color-one-shadow);
+        -webkit-box-shadow: 0 10px 22px -6px var(--main-color-one-shadow);
+    }
+
+    .btn-filter-float i {
+        font-size: 22px;
+        transform: rotate(90deg);
+        margin: 0;
+    }
+
+    .btn-filter-float span {
+        display: none;
+    }
+}
+
+/* ---------- [۴] حالت تیرهٔ فاز ۲۱۹ ---------- */
+@media (max-width: 767.98px) {
+    html[data-theme="dark"] .snr-home-list .product-box {
+        border-bottom-color: #2a2d38;
+    }
+
+    html[data-theme="dark"] .category .category-item .image,
+    html[data-theme="dark"] .feature .feature-item .image {
+        background: #26262e;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+    }
+
+    html[data-theme="dark"] .category-sort h5 {
+        color: #e5e7eb;
+    }
+
+    html[data-theme="dark"] .category-sort h5 .bi-sliders {
+        color: #a6adba;
+    }
+
+    html[data-theme="dark"] .category-sort .form-checks .form-check .form-check-label {
+        color: #a6adba;
+    }
+
+    html[data-theme="dark"] .category-sort .form-checks .form-check .form-check-input:checked + .form-check-label {
+        background: #3f414d;
+        color: #fff;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+    }
+
+    html[data-theme="dark"] .snr-mobile-search .snr-mobile-search-archive {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+        -webkit-box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+    }
+}
+
+/* ---------- [۵] اصلاحات دقیق‌تر فاز ۲۱۹ (specificity و جزئیات) ---------- */
+@media (max-width: 767.98px) {
+
+    /* پدینگ ۱۰۰ پیکسلی پایهٔ اسلایدر در حالت لیست حذف می‌شود */
+    .snr-home-list .product-slider-swiper {
+        padding: 0 !important;
+    }
+
+    /* نشان تخفیف پیل قرمز — با هم‌ترازی specificity بلوک فاز ۲۱۸ */
+    .snr-product-col .product-box .product-timer .timer-label,
+    .snr-home-list .product-box .product-timer .timer-label {
+        background: var(--main-color-one);
+        border-radius: 999px;
+        padding: 4px 12px;
+        box-shadow: 0 3px 10px -2px var(--main-color-one-shadow);
+        -webkit-box-shadow: 0 3px 10px -2px var(--main-color-one-shadow);
+    }
+
+    .snr-product-col .product-box .product-timer .timer-label span,
+    .snr-home-list .product-box .product-timer .timer-label span {
+        color: #fff;
+        font-weight: 700;
+    }
+
+    /* ردیف لیستی آرشیو: قیمت و امتیاز چسبیده به هم در انتهای ردیف
+       (مثل نمونه: امتیاز در منتهی‌الیه چپ، قیمت کنار آن) و بدون دکمهٔ خرید */
+    .snr-product-col .product-box .product-action {
+        justify-content: flex-end;
+    }
+
+    .snr-product-col .product-box .product-action .link {
+        display: none;
+    }
+
+    /* جداساز نقطه‌چین بین قیمت و امتیاز در حالت لیستی */
+    .snr-product-col .product-box .snr-card-rate,
+    .snr-home-list .product-box .snr-card-rate {
+        border-right: 1px dashed #c9ccd4;
+        padding-right: 9px;
+        margin-right: 2px;
+    }
+
+    html[data-theme="dark"] .snr-product-col .product-box .snr-card-rate,
+    html[data-theme="dark"] .snr-home-list .product-box .snr-card-rate {
+        border-right-color: #3a3d47;
+    }
+
+    /* عنوان مرتب‌سازی و چیپ‌ها در یک ردیف */
+    .category-sort > .content-box > .container-fluid > .d-flex {
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+    .category-sort .snr-sort-title h5 {
+        white-space: nowrap;
+    }
+}
+
+/* ---------- [۶] نکته‌های نهایی فاز ۲۱۹ ---------- */
+@media (max-width: 767.98px) {
+
+    /* نشان تخفیف در کارت گرید موبایل مثل نمونه سمت چپ کارت می‌نشیند */
+    .product-box .product-timer {
+        justify-content: flex-end;
+    }
+
+    .snr-product-col .product-box .product-timer,
+    .snr-home-list .product-box .product-timer {
+        justify-content: flex-end;
+    }
+
+    /* چیپ «مشاهده همه» سرصفحه‌ها مثل نمونه: کپسول سفید سایه‌دار */
+    .header-content .link a {
+        background: #fff;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+        -webkit-box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+    }
+
+    .header-content .link a i {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    html[data-theme="dark"] .header-content .link a {
+        background: #26262e;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+    }
+}
+
+/* ---------- [۷] آیکون روز/شب هدر موبایل مثل نمونه (ماه در حالت روشن) ---------- */
+@media (max-width: 991.98px) {
+    .theme-toggle-btn .icon-sun {
+        display: none;
+    }
+
+    .theme-toggle-btn .icon-moon {
+        display: inline-block;
+        color: var(--text-color, #232438);
+    }
+
+    html[data-theme="dark"] .theme-toggle-btn .icon-sun {
+        display: inline-block;
+        color: #f5a623;
+    }
+
+    html[data-theme="dark"] .theme-toggle-btn .icon-moon {
+        display: none;
     }
 }

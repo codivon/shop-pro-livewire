@@ -10,8 +10,9 @@
      تخفیف‌دار از بقیه بزرگ‌تر نشود (استایل min-height در style.css) --}}
 <div class="product-timer">
     @if($product->getLowestDiscount())
+        {{-- فاز ۲۱۹ — نشان تخفیف قرمز جمع‌وجور مثل نمونهٔ دیجی‌کالا (٪۷) --}}
         <div class="timer-label">
-            <span>{{ $product->discount }}٪ تخفیف</span>
+            <span>{{ $product->discount }}٪</span>
         </div>
     @endif
 
@@ -68,6 +69,15 @@
                 <p class="old-price">{{ $product->getLowestDiscount() }}</p>
             @endif
         </div>
+        {{-- فاز ۲۱۹ — امتیاز ستاره‌دار؛ فقط در حالت لیستی موبایل دیده می‌شود.
+             نکته: در این فایل بلوک @php وجود دارد، پس از دستور @php درون‌خطی
+             (ترکیب ممنوع طبق تجربهٔ storePhpBlocks لاراول) استفاده نشده است. --}}
+        @if((float) ($product->rating ?? 0) > 0)
+            <div class="snr-card-rate" aria-label="امتیاز {{ $product->rating }} از ۵">
+                <span class="snr-card-rate-num">{{ $product->rating }}</span>
+                <i class="bi bi-star-fill" aria-hidden="true"></i>
+            </div>
+        @endif
         <div class="link">
             <a href="{{ route('front.products.show', ['product' => $product]) }}" class="btn border-0 rounded-3 main-color-one-bg">
                 <i class="bi bi-basket text-white"></i>

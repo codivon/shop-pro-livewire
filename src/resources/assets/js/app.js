@@ -239,6 +239,11 @@ document.querySelectorAll('.amazing-slider').forEach(function (root) {
 /* ========= اسلایدر ردیف محصولات (چند نمونه در صفحه) ========= */
 document.querySelectorAll('.product-slider-swiper').forEach(function (el) {
     if (saniarSliderIsLive(el)) { return; }
+
+    /* فاز ۲۱۹ — اسلایدر وبلاگ کانفیگ مستقل می‌گیرد (مثل نمونهٔ دیجی‌کالا:
+       یک کارت بزرگ + نوک کارت بعدی در موبایل) */
+    if (el.closest('.blog-slider')) { return; }
+
     saniarMarkSliderBound(el);
 
     /* فاز ۱۹۶ — loop + loopAdditionalSlides به‌درخواست کاربر:
@@ -257,12 +262,35 @@ document.querySelectorAll('.product-slider-swiper').forEach(function (el) {
         loopAdditionalSlides: productLoop.loopAdditionalSlides,
         rewind: productLoop.rewind,
         breakpoints: {
-            100:  { slidesPerView: 1, spaceBetween: 20 },
+            /* فاز ۲۱۹ — تعداد نمایش اسلایدرها در موبایل مثل نمونه: ۲ کارت در صفحه */
+            100:  { slidesPerView: 2, spaceBetween: 10 },
             576:  { slidesPerView: 2, spaceBetween: 20 },
             768:  { slidesPerView: 2, spaceBetween: 20 },
             1024: { slidesPerView: 3, spaceBetween: 20 },
             1200: { slidesPerView: 4, spaceBetween: 20 },
             1400: { slidesPerView: 5, spaceBetween: 20 },
+        },
+    });
+});
+
+/* ========= اسلایدر وبلاگ صفحهٔ اصلی (فاز ۲۱۹ — مطابق نمونهٔ موبایل) ========= */
+document.querySelectorAll('.blog-slider .product-slider-swiper').forEach(function (el) {
+    if (saniarSliderIsLive(el)) { return; }
+    saniarMarkSliderBound(el);
+
+    var postSlides = el.querySelectorAll('.swiper-slide').length;
+    var postLoop = window.saniarLoopParams(postSlides, 2, 4);
+
+    saniarSwiper(el, {
+        slidesPerView: 1.15,
+        spaceBetween: 12,
+        loop: postLoop.loop,
+        loopAdditionalSlides: postLoop.loopAdditionalSlides,
+        rewind: postLoop.rewind,
+        breakpoints: {
+            576:  { slidesPerView: 2, spaceBetween: 14 },
+            1024: { slidesPerView: 3, spaceBetween: 16 },
+            1400: { slidesPerView: 4, spaceBetween: 16 },
         },
     });
 });
@@ -293,8 +321,9 @@ document.querySelectorAll('.saniar-brands__swiper').forEach(function (el) {
             ? { delay: autoplaySpeed, disableOnInteraction: false, pauseOnMouseEnter: true }
             : false,
         breakpoints: {
-            100:  { slidesPerView: 2, spaceBetween: 10 },
-            576:  { slidesPerView: 3, spaceBetween: 10 },
+            /* فاز ۲۱۹ — برندها در موبایل مثل نمونه ۴ دایره در ردیف */
+            100:  { slidesPerView: 4, spaceBetween: 10 },
+            576:  { slidesPerView: 4, spaceBetween: 10 },
             768:  { slidesPerView: 4, spaceBetween: 12 },
             992:  { slidesPerView: 5, spaceBetween: 12 },
             1200: { slidesPerView: 6, spaceBetween: 12 },

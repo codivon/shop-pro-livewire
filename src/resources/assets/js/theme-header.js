@@ -511,25 +511,38 @@
         var path = normalize(window.location.pathname);
 
         nav.querySelectorAll('.item').forEach(function (item) {
+            /* فاز ۲۱۹ — رفع باگ «سبد خریدِ فعال در همهٔ صفحات»:
+               لینک سبد شِماره‌ای است (#offcanvasCart) و new URL آن به
+               pathname صفحهٔ جاری Resolve می‌شد ⇒ target === path ⇒ سبد
+               در همهٔ صفحات active می‌شد.
+               اکنون: لینک‌های شِماره‌ای و تریگرهای بوت‌استرپ اصلاً ملاک
+               فعال‌سازی نیستند و الگوی فعال‌شدن هر آیتم از data-snr-active
+               خوانده می‌شود (exact:/ یا prefix:/blog)؛ بدون صفت = هرگز فعال
+               نمی‌شود (سبد خرید و ناحیه کاربری). */
             var link = item.querySelector('a[href]');
 
             if (!link) { return; }
 
             var href = link.getAttribute('href');
 
-            if (!href || href === '#') { return; }
+            if (!href || href === '#' || href.charAt(0) === '#') { return; }
+            if (link.hasAttribute('data-bs-toggle')) { return; }
 
-            var target;
+            var pattern = item.getAttribute('data-snr-active');
 
-            try {
-                target = normalize(new URL(href, window.location.origin).pathname);
-            } catch (e) { return; }
+            if (!pattern) {
+                item.classList.remove('active');
+                return;
+            }
 
-            /* خانه فقط با مسیر ریشه فعال می‌شود؛ بقیه با پیشوند مسیر
-               (مثلاً /search/category-products/… زیرِ «دسته‌بندی» فعال است) */
-            var isActive = target === '/'
-                ? path === '/'
-                : (path === target || path.indexOf(target + '/') === 0);
+            var isActive = false;
+
+            if (pattern.indexOf('exact:') === 0) {
+                isActive = path === normalize(pattern.slice(6));
+            } else if (pattern.indexOf('prefix:') === 0) {
+                var target = normalize(pattern.slice(7));
+                isActive = path === target || path.indexOf(target + '/') === 0;
+            }
 
             item.classList.toggle('active', isActive);
         });

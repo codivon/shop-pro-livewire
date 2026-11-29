@@ -25,7 +25,7 @@
                 <span>{{ jdate($order->created_at)->format('Y/m/d') }}</span>
             </div>
             <div>
-                <img style="height: 30px;object-fit: contain; margin: 4px 0px" src="{{ barcode($order->id) }}" alt="barcode">
+                <img style="height: 30px;object-fit: contain; margin: 4px 0px" src="{{ barcode($order->id) }}" alt="barcode" decoding="async">
             </div>
         </div>
 

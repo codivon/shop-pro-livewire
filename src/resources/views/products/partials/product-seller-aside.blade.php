@@ -73,7 +73,7 @@
                        href="{{ route('front.showSellerStore', $selected_price->seller) }}">
                         @if($selected_price->seller->seller_info->logo)
                             <img src="{{ asset($selected_price->seller->seller_info->logo) }}"
-                                 class="rounded-circle object-fit-cover" width="22" height="22" alt="seller">
+                                 class="rounded-circle object-fit-cover" width="22" height="22" alt="seller" loading="lazy" decoding="async">
                         @else
                             <i class="bi bi-patch-check-fill main-color-one-color"></i>
                         @endif

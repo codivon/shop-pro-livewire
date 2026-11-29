@@ -12,7 +12,7 @@
                     <div class="col">
                         <a href="{{ $slider->link }}" class="feature-item d-flex align-items-center p-3 rounded-3 bg-white shadow-box">
                             <div class="image">
-                                <img src="{{ asset($slider->image) }}" alt="{{ $slider->title }}" class="img-fluid">
+                                <img src="{{ asset($slider->image) }}" alt="{{ $slider->title }}" class="img-fluid" loading="lazy" decoding="async">
                             </div>
                             <div class="desc ms-3">
                                 <h6 class="mb-0">{{ $slider->title }}</h6>

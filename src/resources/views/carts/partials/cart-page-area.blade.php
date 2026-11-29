@@ -46,7 +46,7 @@
                                                         <div class="image">
                                                             <a href="{{ route('front.products.show', ['product' => $product]) }}">
                                                                 <img src="{{ $product->image ? asset($product->image) : asset('empty.svg') }}"
-                                                                    alt="{{ $product->title }}" class="img-fluid">
+                                                                    alt="{{ $product->title }}" class="img-fluid" loading="lazy" decoding="async">
                                                             </a>
                                                         </div>
                                                     </div>

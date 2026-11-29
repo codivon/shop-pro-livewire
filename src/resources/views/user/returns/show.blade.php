@@ -53,7 +53,7 @@
             <div class="return-product-info">
                 <div class="return-product-thumb">
                     @if($item?->product?->image)
-                    <img src="{{ asset($item->product->image) }}" alt="">
+                    <img src="{{ asset($item->product->image) }}" alt="" loading="lazy" decoding="async">
                     @else
                     <div class="return-product-thumb-placeholder"><i class="fas fa-image"></i></div>
                     @endif
@@ -180,7 +180,7 @@
                 <div class="return-images-gallery">
                     @foreach($returnRequest->images as $image)
                     <a href="{{ Storage::url($image->path) }}" target="_blank" class="return-image-item">
-                        <img src="{{ Storage::url($image->path) }}" alt="">
+                        <img src="{{ Storage::url($image->path) }}" alt="" loading="lazy" decoding="async">
                     </a>
                     @endforeach
                 </div>

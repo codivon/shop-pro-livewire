@@ -11,7 +11,9 @@
                             <div class="col-12 mb-1">
                                 <div class="widget-banner">
                                     <a href="{{ $banner->link }}">
-                                        <img src="{{ asset($banner->image) }}" alt="{{ $banner->title }}">
+                                        {{-- فاز ۲۲۴ — بنرهای کنار اسلایدر در دسکتاپ بالای فولد هستند: eager؛ در موبایل خارج از دید‌اند: lazy --}}
+                                        <img src="{{ asset($banner->image) }}" alt="{{ $banner->title }}"
+                                             @if($loop->first) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif>
                                     </a>
                                 </div>
                             </div>
@@ -36,7 +38,10 @@
                     @foreach ($main_sliders as $slider)
                         <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
                             <a class="main-slider-slide" href="{{ $slider->link }}">
-                                <img src="{{ asset($slider->image) }}" alt="{{ $slider->title }}" class="img-fluid">
+                                {{-- فاز ۲۲۴ — اسلاید اول LCP صفحهٔ خانه است: eager + fetchpriority=high؛
+                                     بقیهٔ اسلایدها lazy تا تصویر اول سریع رندر شود --}}
+                                <img src="{{ asset($slider->image) }}" alt="{{ $slider->title }}" class="img-fluid"
+                                     @if($loop->first) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif>
                             </a>
                         </div>
                     @endforeach
@@ -62,7 +67,9 @@
                     @foreach ($mobile_sliders as $slider)
                         <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
                             <a class="main-slider-slide" href="{{ $slider->link }}">
-                                <img src="{{ asset($slider->image) }}" alt="{{ $slider->title }}" class="img-fluid">
+                                {{-- فاز ۲۲۴ — اسلاید اول موبایل LCP است: eager + fetchpriority=high --}}
+                                <img src="{{ asset($slider->image) }}" alt="{{ $slider->title }}" class="img-fluid"
+                                     @if($loop->first) fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif>
                             </a>
                         </div>
                     @endforeach

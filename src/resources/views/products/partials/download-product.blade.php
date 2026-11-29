@@ -40,12 +40,12 @@
                                     @if($product->gallery()->count())
                                     @foreach ($product->gallery()->orderBy('ordering')->get() as $item)
                                     <div class="carousel-item {{$loop->index==0 ? 'active' : ''}}">
-                                        <img class="d-block w-100" src="{{$item->image ? asset($item->image) : asset('/no-image-product.svg') }}" alt="{{$product->title.'-image-'.$item->id}}">
+                                        <img class="d-block w-100" src="{{$item->image ? asset($item->image) : asset('/no-image-product.svg') }}" alt="{{$product->title.'-image-'.$item->id}}" loading="lazy" decoding="async">
                                     </div>
                                     @endforeach
                                     @else
                                         <div class="carousel-item active">
-                                            <img class="d-block w-100" src="{{$product->image ? asset($product->image) : asset('/no-image-product.svg') }}" alt="{{$product->title.'-image-'.$product->id}}">
+                                            <img class="d-block w-100" src="{{$product->image ? asset($product->image) : asset('/no-image-product.svg') }}" alt="{{$product->title.'-image-'.$product->id}}" loading="lazy" decoding="async">
                                         </div>
                                     @endif
                                 </div>

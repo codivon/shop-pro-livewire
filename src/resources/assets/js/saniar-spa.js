@@ -66,6 +66,64 @@
             'یا روی سرور اجرا کنید: composer require livewire/livewire');
     }
 
+    /* ================================================================
+       فاز ۲۲۴ — پلی‌فیل «DOMContentLoaded / load» برای اسکریپت‌های پکیج‌ها
+       ================================================================
+       مسئله: اسکریپت‌های پکیج‌ها (مثل قابلیت‌های صفحهٔ /checkout) بدون
+       data-navigate-once بعد از «هر» ناوبری SPA توسط Livewire دوباره اجرا
+       می‌شوند (رفتار مستند navigate: prepNewBodyScriptTagsToRun بدون آن
+       اتریبیوت، تگ اسکریپت را clone می‌کند). اما اگر کد پکیج داخل
+       document.addEventListener('DOMContentLoaded', …) یا
+       window.addEventListener('load', …) باشد، این دو رخداد هرگز دوباره
+       اتفاق نمی‌افتند ⇒ کد اجرا می‌شود ولی مقداردهی اولیه هرگز رخ نمی‌دهد ⇒
+       قابلیت پکیج «فقط بعد از رفرش» کار می‌کند.
+
+       راه‌حل: بعد از آماده‌شدن سند، هر ثبتِ تازهٔ شنونده برای این دو رخداد
+       به‌جای ثبت واقعی، «بلافاصله» (در next tick تا کد ثبت‌کننده اول کامل
+       شود) اجرا می‌شود — یعنی همان معنایی که نویسندهٔ پکیج انتظار داشت.
+
+       نکات ایمنی:
+       • jQuery ۳ شنوندهٔ DOMContentLoaded خودش را بعد از ready حذف می‌کند و
+         دوباره ثبت نمی‌کند ⇒ متأثر نمی‌شود؛ $(fn) هم از قبل بلافاصله اجرا
+         می‌شد.
+       • رخداد document-level «load» (دریافت تصاویر و …) دست‌نخورده می‌ماند —
+         فقط window 'load' و DOMContentLoaded میان‌گیر می‌شوند.
+       • فراخوانی به‌صورت setTimeout(0) است تا اگر اسکریپت بعد از ثبت، به
+         DOM یا متغیرهای خودش نیاز داشته باشد ترتیب طبیعی حفظ شود. */
+    (function installReadyEventsPolyfill() {
+        if (window.__saniarReadyPolyfill) { return; }
+        window.__saniarReadyPolyfill = true;
+
+        function documentIsReady() {
+            return document.readyState === 'interactive' || document.readyState === 'complete';
+        }
+
+        function fireAsynchronously(type, listener) {
+            setTimeout(function () {
+                try { listener.call(document, new Event(type)); } catch (e) { /* خطای اسکریپت پکیج نباید تم را بشکند */ }
+            }, 0);
+        }
+
+        var originalDocumentAdd = document.addEventListener.bind(document);
+        var originalWindowAdd = window.addEventListener.bind(window);
+
+        document.addEventListener = function (type, listener, options) {
+            if ((type === 'DOMContentLoaded') && documentIsReady() && typeof listener === 'function') {
+                fireAsynchronously(type, listener);
+                return;
+            }
+            return originalDocumentAdd(type, listener, options);
+        };
+
+        window.addEventListener = function (type, listener, options) {
+            if ((type === 'DOMContentLoaded' || type === 'load') && documentIsReady() && typeof listener === 'function') {
+                fireAsynchronously(type, listener);
+                return;
+            }
+            return originalWindowAdd(type, listener, options);
+        };
+    })();
+
     /* اولین سگمنت مسیرهایی که باید «لود کامل» بمانند.
        فاز ۱۹۴ — «login» و «register» حذف شدند: صفحهٔ ورود/ثبت‌نام هم حالا SPA است
        (رفع «صفحهٔ لاگین رفرش می‌شود»). صفحهٔ احراز هویت سند کامل خودش را دارد و
@@ -557,6 +615,29 @@
         interceptClicks();
     }
 
+    /* فاز ۲۲۴ — پل رسمی ناوبری برای پکیج‌ها
+       ==================================================================
+       پکیج‌ها به‌جای گوش‌دادن مستقیم به DOMContentLoaded (که در SPA فقط
+       بار اول اتفاق می‌افتد) می‌توانند از دو مکانیزم تم استفاده کنند:
+       ۱) window.saniarOnNavigate(fn)  — fn بعد از هر ناوبری SPA و بعد از
+          مقداردهی اولیهٔ تم صدا زده می‌شود؛ در لود کامل هم بلافاصله اجرا
+          می‌شود تا هر دو مسیر (لود کامل + SPA) یکسان باشند.
+       ۲) رخداد سفارشی 'saniar:navigated' روی document — معادل رخداد
+          livewire:navigated لایووایر اما با تضمین اجرای reinitهای تم قبل
+          از آن. ثبت آن هم پس از آماده‌بودن سند بلافاصله صدا زده می‌شود
+          (همان پلی‌فیل بالا). */
+    window.saniarOnNavigate = function (fn) {
+        if (typeof fn !== 'function') { return; }
+
+        document.addEventListener('saniar:navigated', fn);
+    };
+
+    function dispatchSaniarNavigated() {
+        try {
+            document.dispatchEvent(new CustomEvent('saniar:navigated'));
+        } catch (e) { /* بدون CustomEvent (مرورگرهای خیلی قدیمی) — بی‌اثر */ }
+    }
+
     /* فاز ۱۹۳ — نوسازی هندلرهای delegated جی‌کوئریِ document بعد از هر ناوبری
        ====================================================================
        علامت اصلی: بعد از یک ناوبری SPA، هندلرهای delegated که در لود اول روی
@@ -605,6 +686,7 @@
         normalizeHead();       /* ضدتکرار متا/کنonical برای SEO */
         runReinits();          /* initهای تم روی DOM تازه */
         refreshJqueryDocumentHandlers(); /* فاز ۱۹۳ — احیای هندلرهای document */
+        dispatchSaniarNavigated(); /* فاز ۲۲۴ — پل رسمی پکیج‌ها، بعد از initهای تم */
     }
 
     /* فاز ۱۸۸ — ناوبری نرم عمومی برای ریدایرکت‌های JS تم
@@ -662,10 +744,19 @@
     document.addEventListener('livewire:navigating', showNavLoader);
     document.addEventListener('livewire:navigated', hideNavLoader);
 
+    /* فاز ۲۲۴ — در لود کامل هم رخداد saniar:navigated یک‌بار صدا زده می‌شود
+       تا رفتار پکیج‌هایی که به saniarOnNavigate گوش می‌دهند در هر دو مسیر
+       (لود کامل و SPA) یکسان باشد. در لود کامل، DOMContentLoaded هنوز نیامده
+       (اسکریپت انتهای body در حالت parsing اجرا می‌شود) پس ثبت آن نزد پلی‌فیل
+       میان‌گیر نمی‌شود و به‌صورت طبیعی اجرا خواهد شد. */
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', enhance);
+        document.addEventListener('DOMContentLoaded', function () {
+            enhance();
+            dispatchSaniarNavigated();
+        });
     } else {
         enhance();
+        dispatchSaniarNavigated();
     }
 
     document.addEventListener('livewire:navigated', onNavigated);

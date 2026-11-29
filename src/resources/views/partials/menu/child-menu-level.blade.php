@@ -1,9 +1,9 @@
 {{-- آیتم‌های داخل منوی ساده level-one سانیار --}}
 @if($menu->menus->isEmpty())
-    <li><a href="{{ $menu->link ?: '#' }}">{!! menu_icon($menu->icon) !!}{{ $menu->title }}</a></li>
+    <li><a href="{{ $menu->link ?: '#' }}">{!! snr_menu_icon($menu->icon) !!}{{ $menu->title }}</a></li>
 @else
     <li class="position-relative">
-        <a href="{{ $menu->link ?: '#' }}">{!! menu_icon($menu->icon) !!}{{ $menu->title }} <i class="bi bi-chevron-left"></i></a>
+        <a href="{{ $menu->link ?: '#' }}">{!! snr_menu_icon($menu->icon) !!}{{ $menu->title }} <i class="bi bi-chevron-left"></i></a>
         <ul class="level-two">
             @foreach ($menu->childrenmenus as $childMenu)
                 @include('front::partials.menu.child-menu-level', ['menu' => $childMenu])

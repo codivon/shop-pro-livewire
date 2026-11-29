@@ -16,7 +16,7 @@
         @case('megamenu')
 
             <li class="nav-item">
-                <a class="nav-link border-animate fromCenter" href="{{ $menu->link ?: '#' }}">{!! menu_icon($menu->icon) !!}{{ $menu->title }}</a>
+                <a class="nav-link border-animate fromCenter" href="{{ $menu->link ?: '#' }}">{!! snr_menu_icon($menu->icon) !!}{{ $menu->title }}</a>
             </li>
 
     @endswitch
@@ -28,7 +28,7 @@
 
             {{-- منوی دسته‌بندی — مگای دوم سانیار (sub-menu mega-container) --}}
             <li class="nav-item">
-                <a href="{{ $menu->category->link }}" class="nav-link border-animate fromCenter">{!! menu_icon($menu->icon) !!}{{ $menu->category->title }}</a>
+                <a href="{{ $menu->category->link }}" class="nav-link border-animate fromCenter">{!! snr_menu_icon($menu->icon) !!}{{ $menu->category->title }}</a>
                 <ul class="list-unstyled shadow-lg back-menu sub-menu mega-container">
                     @if(!$menu->category->getCategoriesCount() || !$menu->children)
                         <li><a href="{{ $menu->category->link }}">{{ $menu->title ?: $menu->category->title }}</a></li>
@@ -55,7 +55,7 @@
 
             {{-- منوی ساده با زیرمنو — level-one / level-two سانیار --}}
             <li class="nav-item">
-                <a class="nav-link border-animate fromCenter" href="{{ $menu->link ?: '#' }}">{!! menu_icon($menu->icon) !!}{{ $menu->title }}</a>
+                <a class="nav-link border-animate fromCenter" href="{{ $menu->link ?: '#' }}">{!! snr_menu_icon($menu->icon) !!}{{ $menu->title }}</a>
                 <ul class="level-one">
                     @foreach ($menu->childrenmenus as $childMenu)
                         @include('front::partials.menu.child-menu-level', ['menu' => $childMenu])

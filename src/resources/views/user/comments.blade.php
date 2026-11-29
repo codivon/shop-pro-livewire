@@ -22,7 +22,7 @@
                     <div class="order-item">
                         <div class="order-item-status">
                             <div class="order-item-status-item">
-                                <a href="{{ $comment->product->link() }}"><img src="{{ $comment->product->image ? asset($comment->product->image) : asset('/no-image-product.svg') }}" alt="{{ $comment->product->title }}" width="80"></a>
+                                <a href="{{ $comment->product->link() }}"><img src="{{ $comment->product->image ? asset($comment->product->image) : asset('/no-image-product.svg') }}" alt="{{ $comment->product->title }}" width="80" loading="lazy" decoding="async"></a>
                             </div>
                             <div class="order-item-status-item dropd-status">
                                 <div class="dropdown">

@@ -5,11 +5,15 @@
 }
 
 @font-face {
+    /* فاز ۲۲۴ — font-display:swap تا متن فارسی با فونت جایگزین فوراً رندر شود
+       و منتظر دانلود فونت نماند (بهبود FCP و حذف متن نامرئی) */
+    font-display: swap;
     font-family: 'main-font';
     src: url('../plugin/iran-yekan/iranyekanwebregularfanum.woff') format('woff');
 }
 
 @font-face {
+    font-display: swap;
     font-family: 'title-font';
     src: url('../plugin/iran-yekan/IRANSansWeb-FaNum-Black.woff2') format('woff');
 }

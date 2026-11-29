@@ -23,7 +23,7 @@
                                     <div class="comments-product-col-gallery mt-5 pt-3 text-center">
                                         <a href="{{route('front.products.show',$product)}}">
                                             <img src="{{$product->image}}"
-                                                 style="max-width: 100%;" alt="{{$product->title}}">
+                                                 style="max-width: 100%;" alt="{{$product->title}}" loading="lazy" decoding="async">
                                         </a>
                                     </div>
                                 </div>

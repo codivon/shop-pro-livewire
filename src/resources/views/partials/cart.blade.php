@@ -28,7 +28,7 @@
                                         class="d-block js-mini-cart-link" title="{{ $product->title }}">
                                         {{-- fallback به asset هسته (فایل قبلی تم وجود نداشت و 404 می‌داد) --}}
                                         <img src="{{ $product->image ? asset($product->image) : asset('no-image-product.svg') }}"
-                                             alt="{{ $product->title }}" class="img-fluid">
+                                             alt="{{ $product->title }}" class="img-fluid" loading="lazy" decoding="async">
                                     </a>
                                 </div>
                             </div>
@@ -81,7 +81,7 @@
                     <div class="factor">
                         <div class="title">
                             <div class="d-flex align-items-center">
-                                <img src="{{ theme_asset('images/shopping-bag.png') }}" class="img-fluid" alt="">
+                                <img src="{{ theme_asset('images/shopping-bag.png') }}" class="img-fluid" alt="" loading="lazy" decoding="async">
                                 <h6 class="font-16">سفارش شما</h6>
                             </div>
                         </div>
@@ -111,7 +111,7 @@
             @else
                 <div class="item">
                     <div class="cart-canvas-empty text-center py-5">
-                        <img src="{{ theme_asset('images/empty-cart.svg') }}" alt="سبد خرید خالی" class="img-fluid mb-3" width="160">
+                        <img src="{{ theme_asset('images/empty-cart.svg') }}" alt="سبد خرید خالی" class="img-fluid mb-3" width="160" loading="lazy" decoding="async">
                         <p class="text-muted mb-3">سبد خرید شما خالی است ...</p>
                         <a href="{{ route('front.index') }}" class="btn main-color-one-bg rounded-pill border-0">مشاهده محصولات</a>
                     </div>

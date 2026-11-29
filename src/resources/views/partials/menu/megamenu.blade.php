@@ -16,7 +16,7 @@
                     {{-- فاز ۱۸۵ — کلاس main-menu-sub-active-li «هنگام لود» روی هیچ ردیفی
                          نباید باشد؛ فقط با هاور (jquery-app.js) ردیف فعال هایلایت می‌شود --}}
                     <li @if(!empty($childMenu->category->background_image) || !empty($childMenu->category->image)) data-cat-image="{{ asset($childMenu->category->background_image ?: $childMenu->category->image) }}" @endif>
-                        <a href="{{ $childMenu->category->link }}">{{ $childMenu->title ?: $childMenu->category->title }}{!! menu_icon($childMenu->category->icon) !!}</a>
+                        <a href="{{ $childMenu->category->link }}">{{ $childMenu->title ?: $childMenu->category->title }}{!! snr_menu_icon($childMenu->category->icon) !!}</a>
                         {{-- محتوای این ul در پنل ثابت snr-mega-flyout کپی می‌شود (jquery-app.js) --}}
                         <ul class="main-menu-sub back-menu">
                             @if(!$childMenu->category->getCategoriesCount() || !$childMenu->children)
@@ -74,11 +74,11 @@
                 @case('normal')
                     @if($childMenu->menus->isEmpty())
                         <li>
-                            <a href="{{ $childMenu->link ?: '#' }}">{{ $childMenu->title }}{!! menu_icon($childMenu->icon) !!}</a>
+                            <a href="{{ $childMenu->link ?: '#' }}">{{ $childMenu->title }}{!! snr_menu_icon($childMenu->icon) !!}</a>
                         </li>
                     @else
                         <li>
-                            <a href="{{ $childMenu->link ?: '#' }}">{{ $childMenu->title }}{!! menu_icon($childMenu->icon) !!}</a>
+                            <a href="{{ $childMenu->link ?: '#' }}">{{ $childMenu->title }}{!! snr_menu_icon($childMenu->icon) !!}</a>
                             <ul class="main-menu-sub back-menu">
                                 @foreach ($childMenu->childrenmenus as $childMenu2)
                                     <li><a href="{{ $childMenu2->type === 'category' ? $childMenu2->category->link : ($childMenu2->link ?: '#') }}">{{ $childMenu2->type === 'category' ? ($childMenu2->title ?: $childMenu2->category->title) : $childMenu2->title }}</a></li>

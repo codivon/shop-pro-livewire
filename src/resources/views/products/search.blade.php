@@ -30,7 +30,7 @@
                             {{-- عنوان و آمار نتایج --}}
                             <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
                                 <div class="title d-flex align-items-center">
-                                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
+                                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
                                     <h5 class="font-16 ms-3">نتایج <span class="main-color-one-color d-inline-block">جستجو</span></h5>
                                 </div>
                                 <div class="search-stats d-flex align-items-center gap-2 flex-wrap">
@@ -113,7 +113,7 @@
                                                     <div class="subcategory-card shadow-box rounded-3 p-3 text-center h-100">
                                                         <a href="{{ route('front.products.category-products', $category->slug) }}">
                                                             <div class="category-image mb-3">
-                                                                <img src="{{ $category->image ? asset($category->image) : theme_asset('images/category-default.png') }}" alt="{{ $category->title }}" class="img-fluid">
+                                                                <img src="{{ $category->image ? asset($category->image) : theme_asset('images/category-default.png') }}" alt="{{ $category->title }}" class="img-fluid" loading="lazy" decoding="async">
                                                             </div>
                                                             <h5 class="font-16 mb-0">{{ $category->title }}</h5>
                                                         </a>
@@ -133,7 +133,7 @@
                                                     <div class="brand-card shadow-box rounded-3 p-3 text-center h-100">
                                                         <a href="{{ route('front.brands.show', $brand->slug ?? $brand->id) }}">
                                                             <div class="brand-logo mb-2">
-                                                                <img src="{{ $brand->image ? asset($brand->image) : theme_asset('images/brand-default.png') }}" alt="{{ $brand->name }}" class="img-fluid">
+                                                                <img src="{{ $brand->image ? asset($brand->image) : theme_asset('images/brand-default.png') }}" alt="{{ $brand->name }}" class="img-fluid" loading="lazy" decoding="async">
                                                             </div>
                                                             <h6 class="font-14 mb-0">{{ $brand->name }}</h6>
                                                         </a>

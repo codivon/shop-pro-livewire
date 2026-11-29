@@ -21,7 +21,7 @@
                         @foreach ($coworker_sliders as $slider)
                             <div class="col-md-2 col-4 item">
                                 <a href="brands/{{ $slider->link }}">
-                                    <img src="{{ $slider->image ? asset($slider->image) : asset('/no-image-product.svg') }}" alt="{{ $slider->title }}" class="img-fluid">
+                                    <img src="{{ $slider->image ? asset($slider->image) : asset('/no-image-product.svg') }}" alt="{{ $slider->title }}" class="img-fluid" loading="lazy" decoding="async">
                                 </a>
                             </div>
                         @endforeach

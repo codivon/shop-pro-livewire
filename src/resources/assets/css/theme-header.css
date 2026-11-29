@@ -3178,3 +3178,387 @@ html[data-theme="dark"] .snr-cat-grid .snr-cat-tile-title {
         font-size: 12.5px;
     }
 }
+
+/* ============================================================
+   فاز ۲۲۴ — بازطراحی زیبای منوی کناری موبایل (#responsiveMenu)
+   ============================================================
+   • پنل با پهنای منطقی ۳۳۰px و گردگوشهٔ نرم در لبهٔ چپ
+   • هدر با نوار گرادیان پوستهٔ رنگی (هم‌خوان تنظیمات تم پنل)
+   • کارت «ورود | ثبت‌نام / حساب کاربری من» بالای منو
+     (جایگزین سرچ‌بار حذف‌شده به درخواست کاربر)
+   • آیتم‌های منو کارتیِ مدرن با هاور رنگی، آیکون داخل حلقهٔ رنگی
+     و چرخش نرم شِورون زیرمنو
+   • زیرمنو با تورفتگی و پس‌زمینهٔ ملایم + انیمیشن باز شدن
+   • فوتر اختصاصی منو با میان‌بر «دسته‌بندی‌ها» و «تماس با ما»
+   • سازگار با دارک مود
+   ============================================================ */
+
+/* ---------- پنل آفسکانس ---------- */
+#responsiveMenu.offcanvas {
+    width: 330px;
+    max-width: 88vw;
+    border: 0;
+    border-radius: 0 26px 26px 0; /* لبهٔ چپِ گرد — پنل از راست باز می‌شود */
+}
+
+#responsiveMenu .offcanvas-header.snr-menu-top {
+    position: relative;
+    padding: 20px 22px 16px;
+    background: #fff;
+    border-bottom: 1px solid rgba(120, 130, 145, .12);
+    overflow: hidden;
+}
+
+/* نوار گرادیان بالای هدر — هم‌رنگ پوستهٔ فعال پنل مدیریت (متغیر --st-gradient) */
+#responsiveMenu .snr-menu-top::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 4px;
+    background: var(--st-gradient, linear-gradient(90deg,
+        var(--main-color-one, #275fe0),
+        color-mix(in srgb, var(--main-color-one, #275fe0) 55%, #8134af)));
+    pointer-events: none;
+}
+
+#responsiveMenu .snr-menu-top .offcanvas-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+}
+
+/* ---------- بدنهٔ منو ---------- */
+#responsiveMenu .offcanvas-body.snr-menu-body {
+    padding: 14px 12px 10px;
+    overscroll-behavior: contain;
+}
+
+/* ---------- کارت ورود / حساب کاربری ---------- */
+.snr-menu-account {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px 16px;
+    margin: 0 4px 14px;
+    border-radius: 18px;
+    background: linear-gradient(120deg,
+        color-mix(in srgb, var(--main-color-one, #275fe0) 10%, #fff),
+        color-mix(in srgb, var(--main-color-one, #275fe0) 4%, #fff));
+    border: 1px solid color-mix(in srgb, var(--main-color-one, #275fe0) 18%, transparent);
+    text-decoration: none;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    -webkit-transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.snr-menu-account:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--main-color-one, #275fe0) 40%, transparent);
+    box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--main-color-one, #275fe0) 55%, transparent);
+}
+
+.snr-menu-account-ico {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: var(--main-color-one, #275fe0);
+    color: #fff;
+    font-size: 22px;
+    overflow: hidden;
+    box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--main-color-one, #275fe0) 65%, transparent);
+}
+
+.snr-menu-account-ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.snr-menu-account-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.snr-menu-account-meta strong {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--color-site, #333);
+}
+
+.snr-menu-account-meta > span {
+    font-size: 11.5px;
+    color: var(--text-muted, #565757);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.snr-menu-account-arrow {
+    margin-right: auto;
+    margin-inline-start: auto;
+    color: var(--text-muted-two, #929292);
+    font-size: 14px;
+    transition: transform .25s ease, color .2s ease;
+    -webkit-transition: transform .25s ease, color .2s ease;
+}
+
+.snr-menu-account:hover .snr-menu-account-arrow {
+    transform: translateX(-4px);
+    color: var(--main-color-one, #275fe0);
+}
+
+/* ---------- آیتم‌های منو ---------- */
+#responsiveMenu .rm-item-menu {
+    padding: 2px 4px;
+}
+
+#responsiveMenu .rm-item-menu li.nav-item {
+    padding: 0;
+    margin-bottom: 6px;
+    background: #fff;
+    border: 1px solid rgba(120, 130, 145, .12);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color .25s ease, box-shadow .25s ease;
+    -webkit-transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+/* کلاس قدیمی bg-ul-f7 روی li — پس‌زمینهٔ یکدست برای همهٔ آیتم‌ها */
+#responsiveMenu .rm-item-menu li.nav-item.bg-ul-f7 {
+    background: #fff;
+}
+
+#responsiveMenu .rm-item-menu li.nav-item:hover,
+#responsiveMenu .rm-item-menu li.nav-item:focus-within {
+    border-color: color-mix(in srgb, var(--main-color-one, #275fe0) 35%, transparent);
+    box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--main-color-one, #275fe0) 45%, transparent);
+}
+
+#responsiveMenu .rm-item-menu li.nav-item > a.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 13px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-site, #333);
+    text-decoration: none;
+    transition: color .2s ease;
+    -webkit-transition: color .2s ease;
+}
+
+#responsiveMenu .rm-item-menu li.nav-item > a.nav-link:hover {
+    color: var(--main-color-one, #275fe0);
+}
+
+/* آیکون قلم‌ای دی‌آی (mdi) داخل حلقهٔ رنگی ملایم */
+#responsiveMenu .rm-item-menu li.nav-item > a.nav-link > span[style] > i,
+#responsiveMenu .rm-item-menu li.nav-item > a.nav-link > i {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--main-color-one, #275fe0) 9%, #fff);
+    color: var(--main-color-one, #275fe0);
+    font-size: 16px;
+}
+
+/* ردیف‌های زیرمنو: بدون کارت تکراری */
+#responsiveMenu .rm-item-menu li.nav-item ul.navbar-nav {
+    background: color-mix(in srgb, var(--main-color-one, #275fe0) 4%, #f8f9fc);
+    border-top: 1px dashed rgba(120, 130, 145, .16);
+    padding: 6px 8px;
+    transition: opacity .25s ease;
+    -webkit-transition: opacity .25s ease;
+}
+
+#responsiveMenu .rm-item-menu li.nav-item ul.navbar-nav li {
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    margin-bottom: 2px;
+    padding: 0;
+}
+
+#responsiveMenu .rm-item-menu li.nav-item ul.navbar-nav li a.nav-link {
+    padding: 11px 14px 11px 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted, #565757);
+    border-radius: 10px;
+}
+
+#responsiveMenu .rm-item-menu li.nav-item ul.navbar-nav li a.nav-link:hover {
+    background: color-mix(in srgb, var(--main-color-one, #275fe0) 8%, transparent);
+    color: var(--main-color-one, #275fe0);
+}
+
+/* عمق دوم زیرمنو */
+#responsiveMenu .rm-item-menu li.nav-item ul.navbar-nav li ul.navbar-nav {
+    background: transparent;
+    border-top: 0;
+    padding: 2px 6px;
+}
+
+/* شِورون زیرمنو — مدرن با چرخش نرم */
+#responsiveMenu .rm-item-menu .showSubMenu {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    margin: 0 4px 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #f4f5f9;
+    color: var(--text-muted, #565757);
+    font-size: 14px;
+    transition: background .25s ease, color .25s ease, transform .3s ease;
+    -webkit-transition: background .25s ease, color .25s ease, transform .3s ease;
+}
+
+/* چرخش داخلی قدیمی (style.css روی i::before) خنثی می‌شود؛ چرخش روی خودِ
+   دکمه اعمال می‌شود تا شِورون «چپ → پایین» با یک انیمیشن تمیز بچرخد */
+#responsiveMenu .rm-item-menu li .showSubMenu.open i::before {
+    transform: none;
+}
+
+#responsiveMenu .rm-item-menu .showSubMenu:hover {
+    background: color-mix(in srgb, var(--main-color-one, #275fe0) 12%, #fff);
+    color: var(--main-color-one, #275fe0);
+}
+
+#responsiveMenu .rm-item-menu .showSubMenu.open {
+    background: var(--main-color-one, #275fe0);
+    color: #fff;
+    transform: rotate(90deg);
+}
+
+#responsiveMenu .rm-item-menu .showSubMenu i {
+    margin: 0;
+    color: inherit;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+/* ---------- فوتر منو ---------- */
+.snr-menu-foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(120, 130, 145, .12);
+    background: #fff;
+}
+
+.snr-menu-foot-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 10px;
+    border-radius: 13px;
+    background: #f4f5f9;
+    border: 1px solid rgba(120, 130, 145, .1);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--color-site, #333);
+    text-decoration: none;
+    transition: background .25s ease, color .25s ease, border-color .25s ease;
+    -webkit-transition: background .25s ease, color .25s ease, border-color .25s ease;
+}
+
+.snr-menu-foot-link:hover {
+    background: color-mix(in srgb, var(--main-color-one, #275fe0) 10%, #fff);
+    border-color: color-mix(in srgb, var(--main-color-one, #275fe0) 30%, transparent);
+    color: var(--main-color-one, #275fe0);
+}
+
+.snr-menu-foot-link i {
+    font-size: 15px;
+}
+
+/* ---------- دارک مود ---------- */
+html[data-theme="dark"] #responsiveMenu.offcanvas {
+    background: var(--dk-bg-soft, #181b22);
+}
+
+html[data-theme="dark"] #responsiveMenu .offcanvas-header.snr-menu-top,
+html[data-theme="dark"] .snr-menu-foot {
+    background: var(--dk-bg-soft, #181b22);
+    border-bottom-color: var(--dk-border, #2e3442);
+    border-top-color: var(--dk-border, #2e3442);
+}
+
+html[data-theme="dark"] .snr-menu-account {
+    background: linear-gradient(120deg,
+        color-mix(in srgb, var(--main-color-one, #5b8af5) 16%, transparent),
+        color-mix(in srgb, var(--main-color-one, #5b8af5) 6%, transparent));
+    border-color: color-mix(in srgb, var(--main-color-one, #5b8af5) 30%, transparent);
+}
+
+html[data-theme="dark"] .snr-menu-account-meta strong {
+    color: var(--dk-text, #e6e8ee);
+}
+
+html[data-theme="dark"] .snr-menu-account-meta > span {
+    color: var(--dk-text-soft, #a7adbb);
+}
+
+html[data-theme="dark"] #responsiveMenu .rm-item-menu li.nav-item,
+html[data-theme="dark"] #responsiveMenu .rm-item-menu li.nav-item.bg-ul-f7 {
+    background: var(--dk-surface, #1e222b);
+    border-color: var(--dk-border, #2e3442);
+}
+
+html[data-theme="dark"] #responsiveMenu .rm-item-menu li.nav-item > a.nav-link {
+    color: var(--dk-text, #e6e8ee);
+}
+
+html[data-theme="dark"] #responsiveMenu .rm-item-menu li.nav-item > a.nav-link > span[style] > i,
+html[data-theme="dark"] #responsiveMenu .rm-item-menu li.nav-item > a.nav-link > i {
+    background: color-mix(in srgb, var(--main-color-one, #5b8af5) 16%, transparent);
+    color: var(--main-color-one, #5b8af5);
+}
+
+html[data-theme="dark"] #responsiveMenu .rm-item-menu li.nav-item ul.navbar-nav {
+    background: color-mix(in srgb, var(--main-color-one, #5b8af5) 7%, var(--dk-bg-soft, #181b22));
+    border-top-color: var(--dk-border, #2e3442);
+}
+
+html[data-theme="dark"] #responsiveMenu .rm-item-menu li.nav-item ul.navbar-nav li a.nav-link {
+    color: var(--dk-text-soft, #a7adbb);
+}
+
+html[data-theme="dark"] #responsiveMenu .rm-item-menu li.nav-item ul.navbar-nav li a.nav-link:hover {
+    background: color-mix(in srgb, var(--main-color-one, #5b8af5) 14%, transparent);
+    color: var(--dk-text, #e6e8ee);
+}
+
+html[data-theme="dark"] #responsiveMenu .rm-item-menu .showSubMenu {
+    background: var(--dk-surface-2, #242936);
+    color: var(--dk-text-soft, #a7adbb);
+}
+
+html[data-theme="dark"] .snr-menu-foot-link {
+    background: var(--dk-surface, #1e222b);
+    border-color: var(--dk-border, #2e3442);
+    color: var(--dk-text, #e6e8ee);
+}
+
+html[data-theme="dark"] .snr-menu-foot-link:hover {
+    background: color-mix(in srgb, var(--main-color-one, #5b8af5) 14%, transparent);
+    color: var(--dk-text, #e6e8ee);
+}

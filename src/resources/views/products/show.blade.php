@@ -143,7 +143,7 @@
                                         <div class="gallery-main-slider owl-carousel owl-theme" id="gallery-main-slider">
                                             @foreach ($gallerySlides as $gallerySlide)
                                                 <div class="item">
-                                                    <img class="product-main-image" src="{{ $gallerySlide['src'] }}" alt="{{ $product->title }}"/>
+                                                    <img class="product-main-image" src="{{ $gallerySlide['src'] }}" alt="{{ $product->title }}" decoding="async"/>
                                                 </div>
                                             @endforeach
                                         </div>
@@ -155,7 +155,7 @@
                                                             <a href="javascript:void(0)" class="js-gallery-thumb {{ $slideIndex === 0 ? 'active' : '' }}"
                                                                data-index="{{ $slideIndex }}"
                                                                data-image="{{ $gallerySlide['src'] }}">
-                                                                <img src="{{ $gallerySlide['src'] }}" alt="{{ $product->title }}"/></a>
+                                                                <img src="{{ $gallerySlide['src'] }}" alt="{{ $product->title }}" loading="lazy" decoding="async"/></a>
                                                         </li>
                                                     @endforeach
                                                 </ul>
@@ -249,7 +249,7 @@
                                     <div class="product-slider related-products-slider">
                                         <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
                                             <div class="title d-flex align-items-center">
-                                                <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
+                                                <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
                                                 <h5 class="font-16 ms-3">محصولات <span class="main-color-one-color d-inline-block">مرتبط</span></h5>
                                             </div>
                                         </div>
@@ -754,7 +754,7 @@
                  /۱۸۴ — ?v=5: اندازهٔ متناسب (عرض هم با طول مقیاس می‌شود) + چینش راست/وسط/چپ با dt-pa-wrap --}}
             <link rel="stylesheet" href="{{ theme_asset('css/pages/products/price-alert.css') }}?v=5">
             @if(str_starts_with($paBtnIcon, 'mdi'))
-                <link rel="stylesheet" href="{{ theme_asset('css/materialdesignicons.css?v=2') }}">
+                <link rel="stylesheet" href="{{ theme_asset('css/materialdesignicons.css?v=3') }}">
             @endif
         @endpush
 

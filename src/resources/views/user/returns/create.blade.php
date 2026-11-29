@@ -58,7 +58,7 @@
         <div class="return-form-card-body">
             <div class="return-product-banner">
                 @if($orderItem->product?->image)
-                <img src="{{ asset($orderItem->product->image) }}" alt="">
+                <img src="{{ asset($orderItem->product->image) }}" alt="" loading="lazy" decoding="async">
                 @else
                 <div style="width:70px;height:70px;border-radius:10px;background:#f8fafc;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                     <i class="fas fa-image text-muted"></i>

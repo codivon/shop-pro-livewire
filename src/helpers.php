@@ -1805,3 +1805,159 @@ if (!function_exists('front_trust_badges')) {
         return $badges;
     }
 }
+
+/**
+ * فاز ۲۲۴ — آیکون منوها برای «همهٔ کاربران» (مهمان هم) + زیرمجموعهٔ داینامیک MDI
+ * ============================================================================
+ * مشکل: کلاس‌های mdi-* منوها (انتخاب‌شده از آیکون‌پیکر پنل مدیریت) فقط برای
+ * کاربر واردشده نمایش داده می‌شدند؛ چون CSS کامل متریال‌دیزاین‌آیکون‌ها (190KB)
+ * فقط در حالت لاگین لود می‌شد و برای مهمان فقط یک زیرمجموعهٔ ۳۳ گلیفی inline
+ * در head وجود داشت ⇒ آیکون‌های متریال منو برای بازدیدکنندهٔ عادی «خالی» بود.
+ *
+ * راه‌حل: این helper جای menu_icon() در پارشال‌های منو نشسته و:
+ *   ۱) خروجی همان menu_icon() را برمی‌گرداند (رفتار دست‌نخورده)،
+ *   ۲) نام گلیف‌های mdi استفاده‌شده در صفحه را در یک registry جمع می‌کند،
+ *   ۳) snr_mdi_subset_style() در انتهای body یک <style> با فقط همان گلیف‌ها
+ *      + @font-face با unicode-range رندر می‌کند؛ فایل فونت کامل MDI
+ *      (woff2، cacheable) فقط وقتی دانلود می‌شود که صفحه واقعاً گلیف mdi دارد.
+ * نتیجه: مهمان‌ها هم همهٔ آیکون‌های منو را می‌بینند، بدون هزینهٔ CSS کامل.
+ */
+if (!function_exists('snr_menu_icon')) {
+    function snr_menu_icon(?string $value, string $spacing = '0.4rem'): string
+    {
+        global $snr_mdi_glyphs;
+
+        $html = trim(\App\Support\IconRegistry::render($value));
+
+        /* جمع‌آوری گلیف‌های mdi برای زیرمجموعهٔ داینامیک مهمان‌ها */
+        $class = \App\Support\IconRegistry::iconClass($value);
+        if (preg_match_all('/\bmdi-([a-z0-9-]+)\b/i', $class, $matches)) {
+            $snr_mdi_glyphs = $snr_mdi_glyphs ?? [];
+            foreach ($matches[1] as $name) {
+                $name = strtolower($name);
+                if (! in_array($name, $snr_mdi_glyphs, true)) {
+                    $snr_mdi_glyphs[] = $name;
+                }
+            }
+        }
+
+        return $html;
+    }
+}
+
+if (!function_exists('snr_mdi_glyph_codepoints')) {
+    /**
+     * نقشهٔ name => codepoint گلیف‌های MDI (کش ۲۴ ساعته).
+     * منبع اصلی: نقشهٔ آیکون‌پیکر پنل مدیریت (MDI 7.4.47 — ۷۴۰۰ آیکون) که
+     * هم‌نسخهٔ فونت v7 تم است؛ اگر در پروژهٔ میزبان موجود نبود، فالبک:
+     * استخراج از CSS رسمی خودِ تم (MDI 4.2.95).
+     */
+    function snr_mdi_glyph_codepoints(): array
+    {
+        try {
+            return Cache::remember('saniar_mdi_codepoints_v2', now()->addHours(24), function () {
+                $map = [];
+
+                /* ۱) نقشهٔ آیکون‌پیکر پنل مدیریت — هم‌نسخهٔ فونت v7 تم */
+                try {
+                    if (function_exists('resource_path')) {
+                        $pickerMapPath = resource_path('views/admin-panel/mdi-icons-map.php');
+
+                        if (is_file($pickerMapPath)) {
+                            $pickerMap = require $pickerMapPath;
+
+                            if (is_array($pickerMap)) {
+                                foreach ($pickerMap as $name => $code) {
+                                    $map[strtolower((string) $name)] = strtolower((string) $code);
+                                }
+                            }
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    /* نقشهٔ پنل در دسترس نیست — از فالبک CSS استفاده می‌شود */
+                }
+
+                if (! empty($map)) {
+                    return $map;
+                }
+
+                /* ۲) فالبک — استخراج از CSS رسمی خود تم */
+                $css = @file_get_contents(__DIR__ . '/resources/assets/css/vendor/materialdesignicons.min.css');
+
+                if (! $css) {
+                    return [];
+                }
+
+                if (preg_match_all('/\.mdi-([a-z0-9-]+)::before\s*\{\s*content:\s*"\\\\?([0-9a-fA-F]+)"/i', $css, $matches, PREG_SET_ORDER)) {
+                    foreach ($matches as $m) {
+                        $map[strtolower($m[1])] = strtolower($m[2]);
+                    }
+                }
+
+                return $map;
+            });
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+}
+
+if (!function_exists('snr_mdi_subset_style')) {
+    /**
+     * رندر <style> زیرمجموعهٔ MDI در انتهای body — برای همهٔ کاربران:
+     * مهمان CSS کامل MDI ندارد و کاملاً به این زیرمجموعه وابسته است؛
+     * کاربر واردشده هم به آن نیاز دارد چون CSS کامل تم فقط گلیف‌های
+     * MDI نسخهٔ ۴ را دارد و آیکون‌های تازه‌تر پیکر پنل را پوشش نمی‌دهد.
+     * خروجی: '' یا رشتهٔ HTML کامل.
+     */
+    function snr_mdi_subset_style(): string
+    {
+        global $snr_mdi_glyphs;
+
+        $glyphs = $snr_mdi_glyphs ?? [];
+        $glyphs = array_values(array_unique($glyphs));
+
+        if (empty($glyphs)) {
+            return '';
+        }
+
+        $map = snr_mdi_glyph_codepoints();
+
+        if (empty($map)) {
+            return '';
+        }
+
+        $rules = [];
+        $ranges = [];
+
+        foreach ($glyphs as $name) {
+            $code = $map[$name] ?? null;
+
+            if (! $code) {
+                continue;
+            }
+
+            $rules[] = sprintf('.mdi-%s::before{content:"\\%s"}', $name, $code);
+            $ranges[] = sprintf('U+%s', strtoupper($code));
+        }
+
+        if (empty($rules)) {
+            return '';
+        }
+
+        $fontUrl = function_exists('theme_asset')
+            ? theme_asset('fonts/materialdesignicons-webfont.woff2')
+            : '';
+
+        $css = sprintf(
+            '@font-face{font-family:"Material Design Icons";font-display:block;'
+            . 'src:url("%s") format("woff2");unicode-range:%s;}',
+            $fontUrl,
+            implode(',', $ranges)
+        );
+
+        $css .= implode('', $rules);
+
+        return '<style data-snr-mdi-subset>' . $css . '</style>';
+    }
+}

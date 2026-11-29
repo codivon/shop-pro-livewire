@@ -28,7 +28,7 @@
                                         <div class="product-row-desc-item">
                                             <div class="product-row-img">
                                                 <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
-                                                     alt="{{ $product->title }}" width="100">
+                                                     alt="{{ $product->title }}" width="100" loading="lazy" decoding="async">
                                             </div>
                                             <div class="product-row-title">
                                                 <h6>{{ $product->title }}</h6>

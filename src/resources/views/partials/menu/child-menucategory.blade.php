@@ -1,7 +1,7 @@
 {{-- منوی نوع category سطح اول — سانیار --}}
 @if(!$menu->category->getCategoriesCount() || !$menu->children)
     <li class="nav-item">
-        <a class="nav-link border-animate fromCenter" href="{{ $menu->category->link }}">{!! menu_icon($menu->icon) !!}{{ $menu->title ?: $menu->category->title }}</a>
+        <a class="nav-link border-animate fromCenter" href="{{ $menu->category->link }}">{!! snr_menu_icon($menu->icon) !!}{{ $menu->title ?: $menu->category->title }}</a>
     </li>
 @else
     <li class="nav-item main-menu-head">

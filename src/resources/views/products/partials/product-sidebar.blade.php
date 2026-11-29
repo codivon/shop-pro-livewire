@@ -4,7 +4,7 @@
             <div class="mini-buy-box-product-info">
                 <img src="{{$product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
                      class="mini-buy-box-product-info-img" alt="{{$product->title}}"
-                     style="margin-left: 5px">
+                     style="margin-left: 5px" loading="lazy" decoding="async">
                 <div class="mini-buy-box-product-info-info" style="width: 170px">
                     <div class="title">{{$product->title}}</div>
                     @if ($product->addableToCart())

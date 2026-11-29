@@ -16,7 +16,7 @@
                                 <input type="radio" class="custom-control-input form-control" name="carrier_id" id="carrier-{{ $carrier->id }}" value="{{ $carrier->id}}" {{ $cart->carrier_id == $carrier->id ? 'checked' : '' }}>
                                 <label for="carrier-{{ $carrier->id }}" class="custom-control-label">
                                     @if ($carrier->image)
-                                        <img src="{{ asset($carrier->image) }}" class="checkout-additional-options-checkbox-image" />
+                                        <img src="{{ asset($carrier->image) }}" class="checkout-additional-options-checkbox-image" loading="lazy" decoding="async" />
                                     @endif
 
                                     <div class="content-box">

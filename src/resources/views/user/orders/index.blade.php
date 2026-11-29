@@ -163,7 +163,7 @@
                             @foreach($orderProducts as $item)
                                 <div class="order-item-product-list-item">
                                     @if($item->product && $item->product->image)
-                                        <img src="{{ asset($item->product->image) }}" alt="{{ $item->title }}" class="img-thumbnail" width="70" height="70">
+                                        <img src="{{ asset($item->product->image) }}" alt="{{ $item->title }}" class="img-thumbnail" width="70" height="70" loading="lazy" decoding="async">
                                     @else
                                         <div class="img-thumbnail d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
                                             <i class="bi bi-image text-muted"></i>

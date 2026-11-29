@@ -21,10 +21,10 @@
 <img src="{{ $__snrLogoLight }}"
      alt="{{ $__snrLogoAlt }}"
      class="img-fluid snr-logo snr-logo-light{{ $__snrLogoExtra !== '' ? ' ' . $__snrLogoExtra : '' }}"
-     @if (!empty($__snrLogoWidth)) width="{{ $__snrLogoWidth }}" @endif>
+     @if (!empty($__snrLogoWidth)) width="{{ $__snrLogoWidth }}" @endif decoding="async">
 @if ($__snrLogoDark !== '')
     <img src="{{ $__snrLogoDark }}"
          alt="{{ $__snrLogoAlt }}"
          class="img-fluid snr-logo snr-logo-dark{{ $__snrLogoExtra !== '' ? ' ' . $__snrLogoExtra : '' }}"
-         @if (!empty($__snrLogoWidth)) width="{{ $__snrLogoWidth }}" @endif>
+         @if (!empty($__snrLogoWidth)) width="{{ $__snrLogoWidth }}" @endif decoding="async">
 @endif

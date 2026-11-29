@@ -1,12 +1,12 @@
 @if(isset($menu->category))
     @if(!$menu->category->getCategoriesCount() || !$menu->children)
         <li class="item-menu-2">
-            <a href="{{ $menu->category->link }}" class="list-category-menu-2">{!! menu_icon($menu->icon) !!}{{ $menu->category->title }}</a>
+            <a href="{{ $menu->category->link }}" class="list-category-menu-2">{!! snr_menu_icon($menu->icon) !!}{{ $menu->category->title }}</a>
 
         </li>
     @else
         <li class="item-menu-2">
-            <a href="{{ $menu->category->link }}" class="list-category-menu-2">{!! menu_icon($menu->icon) !!}{{ $menu->category->title }}</a>
+            <a href="{{ $menu->category->link }}" class="list-category-menu-2">{!! snr_menu_icon($menu->icon) !!}{{ $menu->category->title }}</a>
 
             <ul class="megamenu-level-3 row">
                 <li class="list-category">

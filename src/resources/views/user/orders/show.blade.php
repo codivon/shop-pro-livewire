@@ -387,7 +387,7 @@
                             <div class="bg-light py-2 px-3 d-flex justify-content-between align-items-center flex-wrap border-bottom">
                                 <div class="d-flex align-items-center gap-2">
                                     @if($group['seller_logo'])
-                                        <img src="{{ $group['seller_logo'] }}" width="32" height="32" class="rounded-circle object-fit-cover">
+                                        <img src="{{ $group['seller_logo'] }}" width="32" height="32" class="rounded-circle object-fit-cover" loading="lazy" decoding="async">
                                     @else
                                         <i class="bi bi-shop fs-4 text-secondary"></i>
                                     @endif
@@ -498,7 +498,7 @@
                                             @if($item->product)
                                                 <a href="{{route('front.products.show',$item->product)}}">
                                                     <img src="{{ $item->product->image ? asset($item->product->image) : '/empty.svg' }}"
-                                                         class="rounded-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                                         class="rounded-3" style="width: 80px; height: 80px; object-fit: cover;" loading="lazy" decoding="async">
                                                 </a>
 
                                             @else

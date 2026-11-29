@@ -99,7 +99,7 @@
     <link rel="stylesheet" href="{{ theme_asset('css/responsive.css') }}?v=176">
 
     {{-- تم تیرهٔ چک‌اوت (قوانین اختصاصی چک‌اوت انتهای همین فایل است) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=34">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=37">
 
     {{-- فاز ۲۱۰ — پوستهٔ رنگی قالب در چک‌اوت و نتیجهٔ پرداخت:
          این لایوت تا فاز ۲۰۹ تزریق متغیرهای پوسته را نداشت و

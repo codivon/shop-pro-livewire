@@ -246,8 +246,37 @@
            همان عبارت فوراً (بدون درخواست شبکه) باز می‌شود. */
         var lastResults = null; /* { q: 'عبارت', data: {...} } */
 
-        /* ---------- اتصال به هر فرم جستجو (دسکتاپ + موبایل) ---------- */
+        /* فاز ۲۲۱ — واکشی پیشنهادها به‌صورت مشترک درآمد
+           (پنل‌های دسکتاپ + فرم منوی موبایل + مودال جستجوی موبایل) */
+        var controller = null;
+
+        /* فاز ۱۸۵ — در صورت خطای شبکه/۵۰۲، یک تلاش مجدد بی‌صدا انجام می‌شود */
+        var fetchSuggest = function (term, done, isRetry) {
+            if (controller && controller.abort) { controller.abort(); }
+            if (window.AbortController) { controller = new AbortController(); }
+
+            fetch(suggestUrl + '?q=' + encodeURIComponent(term), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                signal: controller ? controller.signal : undefined
+            })
+                .then(function (res) { return res.ok ? res.json() : Promise.reject(res); })
+                .then(done)
+                .catch(function () {
+                    /* ۵۰۲/خطای شبکه → یک تلاش مجدد (فقط یک‌بار) */
+                    if (!isRetry) {
+                        window.setTimeout(function () { fetchSuggest(term, done, true); }, 600);
+                    }
+                });
+        };
+
+        /* ---------- اتصال به هر فرم جستجو (دسکتاپ + فرم داخل منوی موبایل) ---------- */
         document.querySelectorAll('.search-form').forEach(function (form) {
+            /* فاز ۲۲۱ — نوار جستجوی هدر موبایل پنلِ درجا نمی‌گیرد؛
+               لمس آن «مودال جستجوی موبایل» را باز می‌کند (initMobileSearchModal پایین‌تر).
+               اگر JS مودال به هر دلیلی اجرا نشود، همین فرم همچنان با Enter
+               به‌روش معمول به صفحهٔ نتایج می‌رود (کاهش تدریجی). */
+            if (form.classList.contains('snr-mobile-search-form')) { return; }
+
             var input = form.querySelector('input[name="q"]');
             if (!input || input.dataset.sr2Bound === '1') { return; }
             input.dataset.sr2Bound = '1';
@@ -263,26 +292,6 @@
             };
 
             var timer = null;
-            var controller = null;
-
-            /* فاز ۱۸۵ — در صورت خطای شبکه/۵۰۲، یک تلاش مجدد بی‌صدا انجام می‌شود */
-            var fetchSuggest = function (term, done, isRetry) {
-                if (controller && controller.abort) { controller.abort(); }
-                if (window.AbortController) { controller = new AbortController(); }
-
-                fetch(suggestUrl + '?q=' + encodeURIComponent(term), {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    signal: controller ? controller.signal : undefined
-                })
-                    .then(function (res) { return res.ok ? res.json() : Promise.reject(res); })
-                    .then(done)
-                    .catch(function () {
-                        /* ۵۰۲/خطای شبکه → یک تلاش مجدد (فقط یک‌بار) */
-                        if (!isRetry) {
-                            window.setTimeout(function () { fetchSuggest(term, done, true); }, 600);
-                        }
-                    });
-            };
 
             /* فوکوس / کلیک → پنل مناسب با مقدار فعلی فیلد:
                - فیلد خالی یا کمتر از ۲ کاراکتر → اخیر + پرطرفدار + اسلایدر
@@ -395,6 +404,229 @@
             });
         });
 
+        /* =========================================================
+           فاز ۲۲۱ — مودال جستجوی موبایل
+           لمس نوار جستجوی هدر در موبایل، به‌جای پنل درجا، یک شیت
+           تمام‌عرض از پایین باز می‌کند که «دقیقاً» همان محتوای پنل
+           دسکتاپ را دارد: جستجوهای اخیر + پرطرفدار + بنر + اسلایدر
+           جستجو، و با تایپ، بعد از مکث، همان نتایج زندهٔ دسکتاپ.
+           - فیلد واقعی زیرین فوکوس نمی‌گیرد (کیبورد روی فیلد مودال باز می‌شود)
+           - بعد از بستن/ناوبری SPA مودال خودکار بازسازی می‌شود
+           - اگر JS اجرا نشود، فرم زیرین به‌روش معمول کار می‌کند
+           ========================================================= */
+        function initMobileSearchModal() {
+            var trigger = document.querySelector('.snr-mobile-search .search-input');
+            if (!trigger || trigger.dataset.snrModalBound === '1') { return; }
+            trigger.dataset.snrModalBound = '1';
+
+            /* ---------- ساخت مودال (یک‌بار؛ بعد از هر ناوبری در صورت نیاز بازسازی) ---------- */
+            var modal = document.getElementById('snrSearchModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'snrSearchModal';
+                modal.className = 'snr-search-modal';
+                modal.setAttribute('role', 'dialog');
+                modal.setAttribute('aria-modal', 'true');
+                modal.setAttribute('aria-label', 'جستجو در فروشگاه');
+                modal.innerHTML =
+                    '<div class="snr-search-modal-backdrop" data-snr-modal-close></div>' +
+                    '<div class="snr-search-modal-sheet" role="document">' +
+                        '<div class="snr-search-modal-head">' +
+                            '<button type="button" class="snr-search-modal-close" data-snr-modal-close aria-label="بستن جستجو"><i class="bi bi-arrow-right"></i></button>' +
+                            '<div class="snr-search-modal-field">' +
+                                '<i class="bi bi-search snr-search-modal-glass" aria-hidden="true"></i>' +
+                                '<input type="text" name="q" class="form-control snr-search-modal-input"' +
+                                       ' autocomplete="off" enterkeyhint="search" inputmode="search"' +
+                                       ' placeholder="جستجو در همه کالاها ..." aria-label="جستجو در فروشگاه">' +
+                                '<button type="button" class="snr-search-modal-clear" data-snr-modal-clear hidden aria-label="پاک کردن عبارت جستجو"><i class="bi bi-x-lg"></i></button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="snr-search-modal-body"></div>' +
+                    '</div>';
+                document.body.appendChild(modal);
+            }
+
+            var sheetInput = modal.querySelector('.snr-search-modal-input');
+            var sheetBody = modal.querySelector('.snr-search-modal-body');
+            var clearBtn = modal.querySelector('[data-snr-modal-clear]');
+
+            /* مقصد جستجو فقط از pathname (مقاوم در برابر هاست اشتباه — فاز ۱۸۵) */
+            var searchPath = '/search';
+            try {
+                var srcForm = trigger.closest('form') || document.getElementById('search-form');
+                var pathHelper = document.createElement('a');
+                pathHelper.href = (srcForm && srcForm.getAttribute('action')) || '/search';
+                searchPath = pathHelper.pathname || '/search';
+            } catch (e) { /* پیش‌فرض /search */ }
+
+            var isOpen = false;
+            var modalTimer = null;
+            var MODAL_DEBOUNCE = 500; /* جستجو بعد از مکثِ تایپ اجرا می‌شود */
+
+            var loadingHtml = function () {
+                return '<div class="sr2-empty"><i class="bi bi-arrow-repeat"></i> در حال جستجو…</div>';
+            };
+
+            var goSearch = function (term) {
+                term = (term || '').trim();
+                if (!term) { return; }
+                pushRecent(term);
+                closeModal();
+                var target = searchPath + '?q=' + encodeURIComponent(term);
+                if (window.saniarSoftNavigate) {
+                    window.saniarSoftNavigate(target);
+                } else {
+                    window.location.href = target;
+                }
+            };
+
+            var closeModal = function () {
+                if (!isOpen) { return; }
+                isOpen = false;
+                modal.classList.remove('open');
+                document.documentElement.classList.remove('snr-search-modal-open');
+                stopPromoRotation();
+                if (sheetInput && typeof sheetInput.blur === 'function') { sheetInput.blur(); }
+                /* محتوا بعد از پایان انیمیشن پاک می‌شود تا بسته‌شدن نرم باشد */
+                window.setTimeout(function () {
+                    if (!isOpen) { sheetBody.innerHTML = ''; }
+                }, 280);
+            };
+
+            var openModal = function () {
+                if (isOpen) {
+                    if (sheetInput) { sheetInput.focus(); }
+                    return;
+                }
+                isOpen = true;
+                modal.classList.add('open');
+                document.documentElement.classList.add('snr-search-modal-open');
+
+                /* حالت اولیه — همان رفتار پنل دسکتاپ:
+                   عبارت ≥۲ کاراکتر → همان نتایج (کش) یا واکشی زنده؛
+                   خالی → اخیر + پرطرفدار + بنر + اسلایدر */
+                var q = (sheetInput.value || '').trim();
+                if (q.length >= 2) {
+                    if (lastResults && lastResults.q === q && lastResults.data) {
+                        renderResults(sheetBody, lastResults.data, q);
+                    } else {
+                        sheetBody.innerHTML = loadingHtml();
+                        fetchSuggest(q, function (data) {
+                            if (!isOpen || (sheetInput.value || '').trim() !== q) { return; }
+                            lastResults = { q: q, data: data };
+                            renderResults(sheetBody, data, q);
+                        });
+                    }
+                } else {
+                    sheetBody.innerHTML = loadingHtml();
+                    fetchSuggest('', function (data) {
+                        if (!isOpen || (sheetInput.value || '').trim().length >= 2) { return; }
+                        renderEmptyState(sheetBody, data);
+                    });
+                }
+
+                /* فوکوس پس از شروع انیمیشن شیت → کیبورد برای فیلد مودال باز می‌شود */
+                window.setTimeout(function () {
+                    if (isOpen && sheetInput) { sheetInput.focus(); }
+                }, 240);
+            };
+
+            var fetchIdleBody = function () {
+                sheetBody.innerHTML = loadingHtml();
+                fetchSuggest('', function (data) {
+                    if (!isOpen || (sheetInput.value || '').trim().length >= 2) { return; }
+                    renderEmptyState(sheetBody, data);
+                });
+            };
+
+            /* ---------- باز کردن مودال ---------- */
+            /* pointerdown فقط فوکوس/کیبوردِ فیلد زیرین را خنثی می‌کند؛
+               خودِ مودال با «کلیک/تپ» باز می‌شود تا اگر کاربر با لمس روی
+               نوار خواست صفحه را اسکرول کند، مودال به‌اشتباه باز نشود
+               (کلیک پس از لغو pointerdown طبق spec همچنان آتش می‌شود،
+               ولی در ژست اسکرول اصلاً آتش نمی‌گیرد).
+               در مرورگرهایی که preventDefaultِ pointerdown را برای فوکوس
+               نمی‌پذیرند، هندلر «focus» پایین‌تر فیلد را blur می‌کند. */
+            trigger.addEventListener('pointerdown', function (e) {
+                if (e.button !== undefined && e.button !== 0) { return; }
+                e.preventDefault();
+            });
+            trigger.addEventListener('click', function (e) {
+                e.preventDefault();
+                openModal();
+            });
+            trigger.addEventListener('focus', function () {
+                if (typeof trigger.blur === 'function') { trigger.blur(); }
+                openModal();
+            });
+
+            /* ---------- بستن: پس‌زمینه / دکمهٔ بازگشت / Escape ---------- */
+            modal.addEventListener('click', function (e) {
+                if (e.target.closest('[data-snr-modal-close]')) {
+                    e.preventDefault();
+                    closeModal();
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && isOpen) { closeModal(); }
+            });
+
+            /* ---------- پاک کردن عبارت ---------- */
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    sheetInput.value = '';
+                    clearBtn.hidden = true;
+                    sheetInput.focus();
+                    fetchIdleBody();
+                });
+            }
+
+            /* ---------- جستجوی زنده — بعد از مکث تایپ (شبیه دسکتاپ) ---------- */
+            sheetInput.addEventListener('input', function () {
+                window.clearTimeout(modalTimer);
+                if (clearBtn) { clearBtn.hidden = !(sheetInput.value || '').length; }
+                var q = (sheetInput.value || '').trim();
+
+                if (q.length < 2) {
+                    modalTimer = window.setTimeout(function () {
+                        if (!isOpen) { return; }
+                        fetchIdleBody();
+                    }, MODAL_DEBOUNCE);
+                    return;
+                }
+
+                modalTimer = window.setTimeout(function () {
+                    if (!isOpen || (sheetInput.value || '').trim() !== q) { return; }
+
+                    sheetBody.innerHTML = loadingHtml();
+
+                    fetchSuggest(q, function (data) {
+                        if (!isOpen || (sheetInput.value || '').trim() !== q) { return; }
+                        lastResults = { q: q, data: data };
+                        renderResults(sheetBody, data, q);
+                    });
+                }, MODAL_DEBOUNCE);
+            });
+
+            /* ---------- Enter (دکمهٔ جستجوی کیبورد موبایل) ---------- */
+            sheetInput.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter') { return; }
+                e.preventDefault();
+                goSearch(sheetInput.value);
+            });
+
+            /* ---------- چیپ‌های اخیر/پرطرفدار → جستجوی همان عبارت ---------- */
+            sheetBody.addEventListener('click', function (e) {
+                var chipEl = e.target.closest('.js-sr2-term');
+                if (!chipEl) { return; }
+                e.preventDefault();
+                goSearch(chipEl.getAttribute('data-term') || '');
+            });
+        }
+
+        initMobileSearchModal();
+
         /* ---------- سازگاری با بلوک قدیمی (panel#search-result) ---------- */
         var legacyPanel = document.getElementById('search-result');
         if (legacyPanel) { legacyPanel.remove(); }
@@ -477,8 +709,12 @@
             var COLLAPSE_AFTER = 50;  /* فاصلهٔ رو به پایین از آخرین تغییر وضعیت */
             var EXPAND_AFTER = 28;    /* فاصلهٔ رو به بالا از آخرین تغییر وضعیت */
             var NEAR_TOP = 140;       /* نزدیک ابتدای صفحه همیشه باز */
+            var TOGGLE_COOLDOWN = 340; /* فاز ۲۲۱ — قفل کوتاه بعد از هر تغییر وضعیت (میلی‌ثانیه) */
             var lastToggleY = window.pageYOffset || 0;
+            /* مقدار اولیه طوری است که اولین ارزیابی هرگز داخل کول‌داون نیفتد */
+            var lastToggleAt = -TOGGLE_COOLDOWN;
             var ticking = false;
+            var recheckTimer = null;
 
             var update = function () {
                 ticking = false;
@@ -492,6 +728,7 @@
                 var isMobile = window.matchMedia('(max-width: 991.98px)').matches;
                 var forced = liveRow.classList.contains('snr-search-forced');
                 var collapsed = liveHeader.classList.contains('snr-search-collapsed');
+                var now = (window.performance && performance.now) ? performance.now() : Date.now();
 
                 if (!isMobile) {
                     /* دسکتاپ همیشه باز */
@@ -508,11 +745,41 @@
                     return;
                 }
 
+                /* فاز ۲۲۱ — رفع کامل چشمکِ «ظاهر/مخفی شدن مداوم»:
+                   هدر موبایل چسبان (sticky) است؛ جمع‌شدنش ارتفاع محتوای
+                   بالای viewport را کم می‌کند و مرورگر (scroll anchoring)
+                   برای جلوگیری از پرشِ محتوا، خودش scrollY را جابه‌جا می‌کند.
+                   همین جابه‌جایی خودش یک رخداد scroll تازه می‌سازد و در نسخهٔ
+                   قبل، بلافاصله شرط بازشدن را فعال می‌کرد ⇒ حلقهٔ بی‌پایانِ
+                   جمع‌شدن → بازشدن → جمع‌شدن (چشمک) بدون هیچ اسکرول کاربر.
+                   راه‌حل: بعد از هر تغییر وضعیت، تا پایان «کول‌داون» هیچ تصمیم
+                   جدیدی گرفته نمی‌شود و نقطهٔ مرجع (lastToggleY) روی y واقعیِ
+                   «بعد از جابه‌جاییِ مرورگر» قفل می‌ماند ⇒ حلقه قطع می‌شود.
+                   اگر باگ در مرورگرهایی بدون scroll anchoring هم دیده می‌شد،
+                   همین قفل نوسانِ فنری (rubber-band) را هم خنثی می‌کند. */
+                if (now - lastToggleAt < TOGGLE_COOLDOWN) {
+                    lastToggleY = y;
+                    /* ارزیابی نهایی پس از پایان کول‌داون — تا حالت‌های معلق
+                       (مثل بازشدنِ نزدیک ابتدای صفحه که کاربر توقف کرده)
+                       بدون نیاز به اسکرول بعدی هم اعمال شوند */
+                    if (!recheckTimer) {
+                        recheckTimer = window.setTimeout(function () {
+                            recheckTimer = null;
+                            if (!ticking) {
+                                ticking = true;
+                                window.requestAnimationFrame(update);
+                            }
+                        }, TOGGLE_COOLDOWN);
+                    }
+                    return;
+                }
+
                 if (!collapsed) {
                     /* باز است؛ فقط جمع‌شدنِ یک‌طرفه و «پیوسته» */
                     if (y > NEAR_TOP && (y - lastToggleY) >= COLLAPSE_AFTER) {
                         liveHeader.classList.add('snr-search-collapsed');
                         lastToggleY = y;
+                        lastToggleAt = now;
                     } else if (y <= NEAR_TOP) {
                         /* نزدیک ابتدا — نقطهٔ مرجع همان‌جا قفل می‌شود */
                         lastToggleY = y;
@@ -522,6 +789,7 @@
                     if (y <= NEAR_TOP || (lastToggleY - y) >= EXPAND_AFTER) {
                         liveHeader.classList.remove('snr-search-collapsed');
                         lastToggleY = y;
+                        lastToggleAt = now;
                     }
                 }
             };

@@ -173,12 +173,12 @@
     <link rel="stylesheet" href="{{ theme_asset('css/owl.carousel.min.css') }}">
 
     {{-- اصلاحات ظاهری ریز (هدر/محصول/صفحات) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=169">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=170">
     <link rel="stylesheet" href="{{ theme_asset('css/theme-product.css') }}?v=21">
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-pages.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-pages.css') }}?v=2">
 
     {{-- /۱۵۸ — حالت شب (دارک مود) — بعد از همهٔ استایل‌ها تا بتواند بازنویسی کند --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=36">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=37">
 
     {{-- CSS عملکردی مشترک (توست‌ها + آیکون‌های منوهای داینامیک) --}}
     <link rel="stylesheet" href="{{ theme_asset('js/plugins/toastr/toastr.css') }}">
@@ -840,32 +840,13 @@
 
                     {{-- پنل جستجوی لحظه‌ای توسط theme-header.js ساخته می‌شود --}}
 
-                    {{-- فاز ۲۰۳ — اسلایدر جستجو (گروه «اسلایدر جستجو» بخش اسلایدرها):
-                         تصویرهای این گروه در حالت خالیِ پنل جستجو به‌صورت یک اسلایدر
-                         تمام‌عرض و کامل «زیر» جستجوهای اخیر و پرطرفدار نمایش داده می‌شوند
-                         (چرخش خودکار + دات‌های قابل کلیک + توقف با هاور؛ دسکتاپ و موبایل).
-                         قالب مخفی است؛ theme-header.js آن را داخل پنل کلون می‌کند.
+                    {{-- فاز ۲۲۱ — قالب اسلایدر جستجو به بیرون ستونِ فقط‌دسکتاپ
+                         منتقل شد تا در مودال جستجوی موبایل هم در دسترس باشد؛
+                         خود قالب hidden است و در هیچ حالتی دیده نمی‌شود.
                          مهم: دستور PHP در این layout باید همیشه بلوکی نوشته شود؛
                          ترکیب فرم درون‌خطی (با پرانتز) با بلوک‌های PHP باعث
                          بلعیده‌شدن نیمهٔ فایل توسط storePhpBlocks لاراول و
                          خطای «unexpected token» هنگام کامپایل می‌شود. --}}
-                    @php
-                        $searchSliders = function_exists('get_search_sliders') ? get_search_sliders() : collect();
-                    @endphp
-                    @if($searchSliders->count())
-                        <div id="saniarSearchPromo" hidden aria-hidden="true">
-                            @foreach($searchSliders as $promoSlider)
-                                <a href="{{ $promoSlider->link ?: '#' }}"
-                                   class="snr-search-promo-item {{ $loop->first ? 'is-active' : '' }}"
-                                   data-title="{{ $promoSlider->title }}"
-                                   tabindex="-1">
-                                    <img src="{{ asset($promoSlider->image) }}"
-                                         alt="{{ $promoSlider->title ?: 'اسلایدر جستجو' }}"
-                                         loading="lazy" decoding="async">
-                                </a>
-                            @endforeach
-                        </div>
-                    @endif
                 </div>
             </div>
             {{-- پایان جستجو --}}
@@ -924,6 +905,29 @@
 
         </div>
     </div>
+
+    {{-- فاز ۲۲۱ — قالب اسلایدر جستجو (گروه «اسلایدر جستجو» بخش اسلایدرها):
+         تصویرهای این گروه در حالت خالیِ پنل/مودال جستجو، به‌صورت یک اسلایدر
+         تمام‌عرض «زیر» جستجوهای اخیر و پرطرفدار کلون می‌شود.
+         قالب از ستون فقط‌دسکتاپ به این‌جا منتقل شد تا در مودال موبایل هم موجود باشد.
+         template مخفی است؛ theme-header.js آن را داخل پنل/مودال کلون می‌کند. --}}
+    @php
+        $searchSliders = function_exists('get_search_sliders') ? get_search_sliders() : collect();
+    @endphp
+    @if($searchSliders->count())
+        <div id="saniarSearchPromo" hidden aria-hidden="true">
+            @foreach($searchSliders as $promoSlider)
+                <a href="{{ $promoSlider->link ?: '#' }}"
+                   class="snr-search-promo-item {{ $loop->first ? 'is-active' : '' }}"
+                   data-title="{{ $promoSlider->title }}"
+                   tabindex="-1">
+                    <img src="{{ asset($promoSlider->image) }}"
+                         alt="{{ $promoSlider->title ?: 'اسلایدر جستجو' }}"
+                         loading="lazy" decoding="async">
+                </a>
+            @endforeach
+        </div>
+    @endif
 
     {{-- فاز ۲۱۸ — نوار جستجوی هدر موبایل (شبیه نمونهٔ دیجی‌کالا):
          جستجو از داخل منوی کناری به خود هدر منتقل شد؛ هنگام اسکرول به پایین
@@ -1052,7 +1056,7 @@
 {{-- پلاگین go-to-top حذف شد؛ دکمهٔ مستطیلی «برگشت به بالا» در theme-header.js --}}
 <script src="{{theme_asset('plugin/rasta-contact/script.js')}}" data-navigate-once></script>
 <script src="{{theme_asset('js/saniar-init.js')}}?v=167" data-navigate-once></script>
-<script src="{{theme_asset('js/theme-header.js')}}?v=33" data-navigate-once></script>
+<script src="{{theme_asset('js/theme-header.js')}}?v=34" data-navigate-once></script>
 
 {{-- اسکریپت‌های عملکردی فروشگاه --}}
 <script src="{{ theme_asset("js/plugins/sweetalert2.all.min.js") }}" data-navigate-once></script>

@@ -3294,3 +3294,49 @@ html[data-theme="dark"] .filter-items .btn-outline-site:hover {
     border-color: var(--main-color-one);
     color: #fff;
 }
+
+/* ============================================================
+   فاز ۲۲۱ — حالت تیرهٔ مودال جستجوی موبایل (snr-search-modal)
+   ساختار/استایل روشن در theme-header.css قرار دارد.
+   ============================================================ */
+html[data-theme="dark"] .snr-search-modal-sheet {
+    background: var(--dk-bg-soft, #181b22);
+    box-shadow: 0 -18px 50px rgba(0, 0, 0, .55);
+    -webkit-box-shadow: 0 -18px 50px rgba(0, 0, 0, .55);
+}
+
+html[data-theme="dark"] .snr-search-modal-sheet::before {
+    background: #33373f;
+}
+
+html[data-theme="dark"] .snr-search-modal-head {
+    background: var(--dk-bg-soft, #181b22);
+    border-bottom-color: var(--dk-border, #2e3442);
+}
+
+html[data-theme="dark"] .snr-search-modal-close {
+    background: #23262d;
+    color: #cfd3da;
+}
+
+html[data-theme="dark"] .snr-search-modal-input {
+    background: #23262d;
+    color: var(--dk-text, #e6e8ee);
+}
+
+html[data-theme="dark"] .snr-search-modal-input:focus {
+    background: #23262d;
+}
+
+html[data-theme="dark"] .snr-search-modal-glass {
+    color: #7d8492;
+}
+
+html[data-theme="dark"] .snr-search-modal-clear {
+    background: #33373f;
+    color: #cfd3da;
+}
+
+html[data-theme="dark"] .snr-search-modal-body::-webkit-scrollbar-thumb {
+    background: #3a4050;
+}

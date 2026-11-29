@@ -19,3 +19,56 @@ html[data-theme="dark"] .brand-page-logo {
     background: var(--dk-surface-2, #242936);
     border-color: var(--dk-border, #2e3442);
 }
+
+/* ============================================================
+   فاز ۲۲۱ — صفحهٔ محصولات دسته‌بندی (category-products)
+   ۱) سایدبار فیلتر دسکتاپ («فیلترینگ») هم‌قدِ viewport می‌شود و
+      اسکرول داخلی دارد:
+      قبلاً با دسته‌های پرِفیلتر (مثل گوشی موبایل)، ارتفاع سایدبار
+      چند برابر صفحه می‌شد؛ چون ستون‌های بوت‌استرپ هم‌قد می‌شوند،
+      کل صفحه هم همان‌قدر کش می‌آمد ⇒ «اسکرول عمودی اضافه زیر
+      محتوای سایت» + بخش انتهایی فیلترها هم غیرقابل‌دسترس بود.
+      اکنون سایدبار داخل خودش اسکرول می‌شود و ارتفاع صفحه طبیعی است.
+   ۲) کلاس snr-filters-scroll در
+      products/partials/category-filters.blade.php به سایدبار دسکتاپ
+      اضافه شده است.
+   ============================================================ */
+.snr-filters-scroll {
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #c7ccd6 transparent;
+}
+
+.snr-filters-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.snr-filters-scroll::-webkit-scrollbar-thumb {
+    background: #c7ccd6;
+    border-radius: 999px;
+}
+
+.snr-filters-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.snr-filters-scroll::-webkit-scrollbar-thumb:hover {
+    background: #9aa3b2;
+}
+
+/* کمی فاصلهٔ داخلی انتهای فیلترها تا زیر آخرین آیتم زیر اسکرول‌بار پنهان نشود */
+.snr-filters-scroll::after {
+    content: '';
+    display: block;
+    height: 6px;
+}
+
+html[data-theme="dark"] .snr-filters-scroll {
+    scrollbar-color: #3a4050 transparent;
+}
+
+html[data-theme="dark"] .snr-filters-scroll::-webkit-scrollbar-thumb {
+    background: #3a4050;
+}

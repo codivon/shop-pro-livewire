@@ -105,7 +105,7 @@
     <link rel="stylesheet" href="{{ theme_asset('css/auth.css') }}">
 
     {{-- دارک مود در صفحات ورود/ثبت‌نام --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=34">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=37">
 
     {{-- فاز ۲۱۰ — پوستهٔ رنگی قالب در صفحات ورود/ثبت‌نام:
          این لایوت تا فاز ۲۰۹ تزریق متغیرهای پوسته را نداشت و

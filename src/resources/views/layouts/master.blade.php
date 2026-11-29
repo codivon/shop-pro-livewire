@@ -173,12 +173,12 @@
     <link rel="stylesheet" href="{{ theme_asset('css/owl.carousel.min.css') }}">
 
     {{-- اصلاحات ظاهری ریز (هدر/محصول/صفحات) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=168">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=169">
     <link rel="stylesheet" href="{{ theme_asset('css/theme-product.css') }}?v=21">
     <link rel="stylesheet" href="{{ theme_asset('css/theme-pages.css') }}">
 
     {{-- /۱۵۸ — حالت شب (دارک مود) — بعد از همهٔ استایل‌ها تا بتواند بازنویسی کند --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=35">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-dark.css') }}?v=36">
 
     {{-- CSS عملکردی مشترک (توست‌ها + آیکون‌های منوهای داینامیک) --}}
     <link rel="stylesheet" href="{{ theme_asset('js/plugins/toastr/toastr.css') }}">
@@ -1045,14 +1045,14 @@
 <script src="{{theme_asset('plugin/swiper/swiper-bundle.min.js')}}" data-navigate-once></script>
 <script src="{{theme_asset('plugin/timer/timer.js')}}" data-navigate-once></script>
 <script src="{{theme_asset('plugin/bootstrap-touchspin/jquery.bootstrap-touchspin.min.js')}}" data-navigate-once></script>
-<script src="{{theme_asset('js/app.js')}}?v=170" data-navigate-once></script>
+<script src="{{theme_asset('js/app.js')}}?v=171" data-navigate-once></script>
 <script src="{{theme_asset('js/jquery-app.js')}}?v=7" data-navigate-once></script>
 
 {{-- سانیار — پلاگین‌های جانبی تمپلیت --}}
 {{-- پلاگین go-to-top حذف شد؛ دکمهٔ مستطیلی «برگشت به بالا» در theme-header.js --}}
 <script src="{{theme_asset('plugin/rasta-contact/script.js')}}" data-navigate-once></script>
 <script src="{{theme_asset('js/saniar-init.js')}}?v=167" data-navigate-once></script>
-<script src="{{theme_asset('js/theme-header.js')}}?v=32" data-navigate-once></script>
+<script src="{{theme_asset('js/theme-header.js')}}?v=33" data-navigate-once></script>
 
 {{-- اسکریپت‌های عملکردی فروشگاه --}}
 <script src="{{ theme_asset("js/plugins/sweetalert2.all.min.js") }}" data-navigate-once></script>

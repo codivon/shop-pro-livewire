@@ -978,6 +978,18 @@ html[data-theme="dark"] #responsiveMenu button {
     color: var(--dk-text);
 }
 
+/* فاز ۲۲۰ — فلشِ بازکردن زیرمنوها (آیکون arrow دسته‌بندی‌ها در سایدبار موبایل)
+   در حالت تیره دیده شود: رنگ صریح به‌جای اتکای صرف به ارث‌بری از li */
+html[data-theme="dark"] #responsiveMenu .showSubMenu,
+html[data-theme="dark"] .rm-item-menu .showSubMenu {
+    color: var(--dk-text);
+}
+
+html[data-theme="dark"] #responsiveMenu .showSubMenu i,
+html[data-theme="dark"] .rm-item-menu .showSubMenu i {
+    color: var(--dk-text-soft);
+}
+
 /* ---------- ۸) صفحهٔ محصول ---------- */
 
 /* جعبهٔ قیمت و خرید */

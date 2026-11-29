@@ -163,6 +163,19 @@ document.querySelectorAll('.js-home-slider').forEach(function (el) {
 /* ============== پیشنهاد لحظه‌ای ============== */
 document.querySelectorAll('.js-moment-slider').forEach(function (el) {
     if (saniarSliderIsLive(el)) { return; }
+
+    /* فاز ۲۲۰ — در موبایل «محصولات کنار اسلایدر» به‌جای اسلایدر تک‌کارتی،
+       شبکهٔ ثابت ۲تایی (۲ کارت کنار هم × ۲ ردیف) مثل نمونهٔ مرجع می‌شود؛
+       سوایپر در موبایل اصلاً مقداردهی نمی‌شود و چیدمان با CSS گرید است
+       (.snr-moment-grid در theme-header.css) تا هیچ transform/inline-style
+       سوایپری با گرید تداخل نکند. دسکتاپ مثل قبل اسلایدر عمودی می‌ماند. */
+    var momentIsMobile = window.matchMedia && window.matchMedia('(max-width: 991.98px)').matches;
+    if (momentIsMobile) {
+        saniarMarkSliderBound(el);
+        el.classList.add('snr-moment-grid');
+        return;
+    }
+
     saniarMarkSliderBound(el);
     var progressBar = el.querySelector('.swiper-progress-bar');
     var momentLoop = window.saniarLoopParams(el.querySelectorAll('.swiper-slide').length, 1, 6);

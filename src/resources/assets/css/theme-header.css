@@ -2466,22 +2466,356 @@
 }
 
 /* ---------- [۷] آیکون روز/شب هدر موبایل مثل نمونه (ماه در حالت روشن) ---------- */
+/* فاز ۲۲۰ — رفع «نمایش ندادن آیکون کلید روز/شب در موبایل»:
+   theme-dark.css بعد از این فایل لود می‌شود و با اولویت برابر،
+   آیکون ماه حالت روشن را display:none می‌کرد ⇒ کلید در موبایل خالی می‌شد.
+   با !important قانون‌های این بلوک (که عمداً فقط برای موبایل نوشته شده‌اند)
+   همیشه برنده می‌مانند؛ در حالت تیره هم قانون‌های پرچم‌دار خود بلوک
+   (اولویت انتخابگری بالاتر) درست کار می‌کنند:
+     • حالت روشن ⇒ ماه،  • حالت تیره ⇒ خورشید نارنجی */
 @media (max-width: 991.98px) {
     .theme-toggle-btn .icon-sun {
-        display: none;
+        display: none !important;
     }
 
     .theme-toggle-btn .icon-moon {
-        display: inline-block;
-        color: var(--text-color, #232438);
+        display: inline-block !important;
+        color: var(--text-color, #232438) !important;
     }
 
     html[data-theme="dark"] .theme-toggle-btn .icon-sun {
-        display: inline-block;
-        color: #f5a623;
+        display: inline-block !important;
+        color: #f5a623 !important;
     }
 
     html[data-theme="dark"] .theme-toggle-btn .icon-moon {
+        display: none !important;
+    }
+}
+
+/* فاز ۲۲۰ — رنگ صریح فلش زیرمنوها در منوی موبایل (حالت روشن)؛
+   تا فلشِ دسته‌بندی‌ها هرگز بی‌رنگ/نامرئی نشود */
+.rm-item-menu .showSubMenu,
+#responsiveMenu .showSubMenu {
+    color: #4b5563;
+}
+
+.rm-item-menu .showSubMenu i,
+#responsiveMenu .showSubMenu i {
+    color: #6b7280;
+}
+
+html[data-theme="dark"] .rm-item-menu .showSubMenu,
+html[data-theme="dark"] #responsiveMenu .showSubMenu {
+    color: var(--dk-text, #e6e8ee);
+}
+
+html[data-theme="dark"] .rm-item-menu .showSubMenu i,
+html[data-theme="dark"] #responsiveMenu .showSubMenu i {
+    color: var(--dk-text-soft, #a7adbb);
+}
+
+/* ============================================================
+   فاز ۲۲۰ — بستهٔ اصلاحات فرانت:
+   ۱) صفحهٔ دسته‌بندی‌ها (/search) → کاشی‌های هم‌تراز مثل نمونهٔ باسلام
+      (تصویر مربع بالا + نام حداکثر دومخط با رزرو ارتفاع؛ نام دوخطی
+      دیگر چیدمان را نمی‌شکند؛ دسکتاپ و موبایل یک سبک + دارک مود)
+   ۲) ستون «محصولات کنار اسلایدر» صفحهٔ اصلی در موبایل → شبکهٔ ثابت
+      ۲تایی (۲ کارت کنار هم × ۲ ردیف)
+   ۳) اسلایدر شگفت‌انگیز در موبایل → کارت فشردهٔ دوستونه (تصویر + اطلاعات
+      کنار هم؛ توضیحات و لیبل‌های بلند حذف؛ تایمر و قیمت جمع‌وجور)
+   ============================================================ */
+
+/* ---------- [۱] کاشی‌های دسته‌بندی صفحهٔ /search ---------- */
+.snr-cat-grid .snr-cat-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    height: 100%;
+    background: #fff;
+    border: 1px solid #f1f1f3;
+    border-radius: 16px;
+    padding: 12px 8px 10px;
+    text-decoration: none;
+    transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+    -webkit-transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+}
+
+.snr-cat-grid .snr-cat-tile:hover,
+.snr-cat-grid .snr-cat-tile:focus-visible {
+    border-color: var(--main-color-one);
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .12);
+    -webkit-box-shadow: 0 6px 18px -6px rgba(0, 0, 0, .12);
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.snr-cat-grid .snr-cat-tile:focus {
+    text-decoration: none;
+}
+
+.snr-cat-grid .snr-cat-tile-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #fafafa;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 6px;
+    flex: 0 0 auto;
+}
+
+/* مرورگرهای قدیمی بدون پشتیبانی aspect-ratio */
+@supports not (aspect-ratio: 1) {
+    .snr-cat-grid .snr-cat-tile-img {
+        height: 72px;
+    }
+}
+
+.snr-cat-grid .snr-cat-tile-img img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+}
+
+.snr-cat-grid .snr-cat-tile-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    width: 100%;
+    min-height: calc(2 * 1.75em); /* رزرو دو خط ⇒ همهٔ کاشی‌های ردیف هم‌قد */
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.75;
+    color: #3f4064;
+    text-align: center;
+    transition: color .2s ease;
+    -webkit-transition: color .2s ease;
+}
+
+.snr-cat-grid .snr-cat-tile:hover .snr-cat-tile-title {
+    color: var(--main-color-one);
+}
+
+/* دسکتاپ: کمی بزرگ‌تر و نفس‌دارتر */
+@media (min-width: 992px) {
+    .snr-cat-grid .snr-cat-tile {
+        padding: 16px 10px 12px;
+        gap: 10px;
+    }
+
+    .snr-cat-grid .snr-cat-tile-title {
+        font-size: 13.5px;
+    }
+
+    @supports not (aspect-ratio: 1) {
+        .snr-cat-grid .snr-cat-tile-img {
+            height: 96px;
+        }
+    }
+}
+
+/* حالت تیرهٔ کاشی‌ها */
+html[data-theme="dark"] .snr-cat-grid .snr-cat-tile {
+    background: var(--dk-surface, #1e222b);
+    border-color: var(--dk-border, #2e3442);
+}
+
+html[data-theme="dark"] .snr-cat-grid .snr-cat-tile-img {
+    background: var(--dk-bg-soft, #181b22);
+}
+
+html[data-theme="dark"] .snr-cat-grid .snr-cat-tile-title {
+    color: var(--dk-text, #e6e8ee);
+}
+
+/* ---------- [۲] «محصولات کنار اسلایدر» در موبایل → شبکهٔ ثابت ۲تایی ---------- */
+/* کلاس snr-moment-grid در app.js فقط برای موبایل روی .js-moment-slider می‌نشیند؛
+   سوایپر در موبایل مقداردهی نمی‌شود تا هیچ transform/inline-style با گرید نجنگد */
+@media (max-width: 991.98px) {
+    .js-moment-slider.snr-moment-grid .swiper-wrapper {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        transform: none !important;
+        -webkit-transform: none !important;
+    }
+
+    .js-moment-slider.snr-moment-grid .swiper-slide {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+    }
+
+    .js-moment-slider.snr-moment-grid .swiper-slide .product-box {
+        height: 100%;
+    }
+
+    .js-moment-slider.snr-moment-grid .swiper-progress-bar {
         display: none;
+    }
+
+    /* کارت جمع‌وجور برای نصف عرض */
+    .js-moment-slider.snr-moment-grid .product-box .product-image {
+        height: 130px;
+    }
+
+    .js-moment-slider.snr-moment-grid .product-box .product-title .title p {
+        font-size: 12.5px;
+    }
+
+    /* شمارندهٔ شگفت‌انگیز داخل کارت ۲تایی جا نمی‌شود؛ نشان ٪ کافی است */
+    .js-moment-slider.snr-moment-grid .product-box .product-timer .timer {
+        display: none;
+    }
+}
+
+/* ---------- [۳] اسلایدر شگفت‌انگیز در موبایل → کارت فشردهٔ دوستونه ---------- */
+@media (max-width: 991.98px) {
+    .amazing-slider-slider .slider-item {
+        padding: 12px !important;
+        padding-bottom: 12px !important;
+    }
+
+    .amazing-slider-slider .slider-item > .row {
+        flex-wrap: nowrap;
+        align-items: stretch;
+        margin: 0;
+    }
+
+    /* ستون تصویر (در RTL سمت راست) */
+    .amazing-slider-slider .slider-item > .row > .col-lg-4 {
+        flex: 0 0 38%;
+        width: 38%;
+        max-width: 38%;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .amazing-slider-slider .slider-item .image img {
+        max-height: 150px !important;
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+    }
+
+    /* ستون اطلاعات (سمت چپ) */
+    .amazing-slider-slider .slider-item > .row > .col-lg-8 {
+        flex: 1 1 auto;
+        width: auto;
+        max-width: none;
+        padding: 0 12px 0 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* تایمر فشردهٔ یک‌ردیفه */
+    .amazing-slider-slider .slider-item .timer .countdown {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+        text-align: right;
+    }
+
+    .amazing-slider-slider .slider-item .timer .countdown-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        background: #f6f6f7;
+        border-radius: 8px;
+        padding: 3px 8px;
+        margin: 0;
+    }
+
+    .amazing-slider-slider .slider-item .timer .countdown-value {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--main-color-one);
+    }
+
+    .amazing-slider-slider .slider-item .timer .countdown-label {
+        font-size: 10px;
+        font-weight: 600;
+        color: #8a8f99;
+    }
+
+    /* عنوان دومخط جمع‌وجور + نشان تخفیف هم‌ردیف */
+    .amazing-slider-slider .slider-item .title {
+        height: auto !important;
+        overflow: visible;
+        margin-top: 8px;
+    }
+
+    .amazing-slider-slider .slider-item .title h3 {
+        font-size: 13.5px !important;
+        line-height: 1.8;
+        white-space: normal !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        max-width: 100%;
+    }
+
+    .amazing-slider-slider .slider-item .title .d-flex {
+        align-items: center;
+    }
+
+    .amazing-slider-slider .slider-item .title .discount {
+        margin-top: 0 !important;
+        font-size: 11px;
+        padding: 3px 8px;
+    }
+
+    /* توضیحات بلند و لیبل‌ها در کارت فشرده جایی ندارند */
+    .amazing-slider-slider .slider-item .short-desc {
+        display: none !important;
+        height: auto;
+        margin: 0;
+    }
+
+    .amazing-slider-slider .slider-item .meta {
+        display: none !important;
+    }
+
+    /* قیمت + دکمهٔ خرید فشرده در انتهای کارت */
+    .amazing-slider-slider .slider-item .foot {
+        margin-top: auto;
+        padding-top: 8px;
+    }
+
+    .amazing-slider-slider .slider-item .foot .price h6 {
+        font-size: 16px !important;
+    }
+
+    .amazing-slider-slider .slider-item .foot .price h6.old-price {
+        font-size: 11px !important;
+    }
+
+    .amazing-slider-slider .slider-item .foot .link .btn {
+        padding: 7px 12px;
+        font-size: 14px;
+        border-radius: 10px;
+    }
+
+    /* در کارت فشرده فقط آیکون سبد — مثل نمونهٔ مرجع */
+    .amazing-slider-slider .slider-item .foot .link .btn span {
+        display: none;
+    }
+
+    /* حالت تیرهٔ تایمر فشرده */
+    html[data-theme="dark"] .amazing-slider-slider .slider-item .timer .countdown-item {
+        background: #26262e;
+    }
+
+    html[data-theme="dark"] .amazing-slider-slider .slider-item .timer .countdown-label {
+        color: var(--dk-text-muted, #818898);
     }
 }

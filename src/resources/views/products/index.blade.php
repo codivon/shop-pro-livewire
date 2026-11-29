@@ -42,25 +42,25 @@
                                     </div>
                                 </div>
 
-                                <div class="category-items">
-                                    <div class="row g-3">
+                                {{-- فاز ۲۲۰ — کاشی‌های دسته‌بندی مثل نمونهٔ باسلام:
+                                     تصویر مربع بالا + نام زیر آن (حداکثر دو خط با رزرو ارتفاع)؛
+                                     همهٔ کاشی‌ها هم‌قد می‌مانند و نام دوخطی دیگر چیدمان را خراب نمی‌کند.
+                                     ۴ کاشی در هر ردیف موبایل و ۶ کاشی در دسکتاپ؛ بدون دکمهٔ اضافه. --}}
+                                <div class="category-items snr-cat-grid">
+                                    <div class="row g-2 g-md-3 justify-content-center">
 
                                         @foreach($categories as $category)
-                                            <div class="col-lg-3 col-md-4 col-sm-6 col-6">
-                                                <div class="subcategory-card shadow-box rounded-3 p-3 text-center h-100">
-                                                    <a href="{{ route('front.products.category', ['category' => $category]) }}">
-                                                        <div class="subcategory-image mb-3">
-                                                            <img src="{{ $category->image ?: asset('/no-image-product.svg') }}"
-                                                                 loading="lazy" alt="{{ $category->title }}" class="img-fluid">
-                                                        </div>
-                                                        <h5 class="font-16 mb-2">{{ $category->title }}</h5>
-                                                    </a>
-                                                    <a href="{{ route('front.products.category', ['category' => $category]) }}"
-                                                       class="btn border-0 main-color-one-bg rounded-pill font-14">
-                                                        <span class="text-white">مشاهده محصولات</span>
-                                                        <i class="bi bi-chevron-double-left text-white"></i>
-                                                    </a>
-                                                </div>
+                                            <div class="col-3 col-md-3 col-lg-2">
+                                                <a href="{{ route('front.products.category', ['category' => $category]) }}"
+                                                   class="snr-cat-tile"
+                                                   aria-label="{{ $category->title }}">
+                                                    <span class="snr-cat-tile-img">
+                                                        <img src="{{ $category->image ?: asset('/no-image-product.svg') }}"
+                                                             loading="lazy" decoding="async"
+                                                             alt="{{ $category->title }}" class="img-fluid">
+                                                    </span>
+                                                    <span class="snr-cat-tile-title">{{ $category->title }}</span>
+                                                </a>
                                             </div>
                                         @endforeach
 

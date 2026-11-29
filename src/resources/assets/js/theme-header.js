@@ -436,6 +436,16 @@
          تا پنل نتایج زنده بریده نشود.
        • آیتم فعال منوی پایین بر اساس مسیر جاری دقیق‌سازی می‌شود
          (هماهنگ با رندر سمت سرور در layout).
+       فاز ۲۲۰ — رفع چشمک‌زدن مداوم نوار جستجو:
+       قبلاً مقایسه با «اسکرول فریم قبلی» (±۸px) بود؛ چون جمع‌شدن خود هدر
+       ارتفاع صفحه را تغییر می‌دهد و حرکت‌های لرزان/برگشتیِ اواسط اسکرول هم
+       علامت‌شان مدام عوض می‌شود، نوار در یک نوسان کوچک مدام باز/جمع می‌شد.
+       اکنون منطق هیسترزیس (مثل نمونه‌های مرجع):
+         • فاصله از «آخرین نقطهٔ تغییر وضعیت» ملاک است، نه فریم قبلی؛
+         • جمع‌شدن فقط بعد از ~۵۰px اسکرول پیوسته به پایین (بالاتر از ۱۶۰px)؛
+         • بازشدن فقط بعد از ~۲۸px اسکرول به بالا (یا نزدیکی ابتدای صفحه)؛
+         • بین دو آستانه «ناحیهٔ مرده» است و هیچ تغییری نمی‌کند ⇒ دیگر
+           هیچ نوسان کوچکی چشمک ایجاد نمی‌کند.
        ========================================================= */
     function initMobileHeaderUX() {
         var header = document.querySelector('header');
@@ -464,7 +474,10 @@
         if (!window.__snrHeaderScrollBound) {
             window.__snrHeaderScrollBound = true;
 
-            var lastY = window.pageYOffset || 0;
+            var COLLAPSE_AFTER = 50;  /* فاصلهٔ رو به پایین از آخرین تغییر وضعیت */
+            var EXPAND_AFTER = 28;    /* فاصلهٔ رو به بالا از آخرین تغییر وضعیت */
+            var NEAR_TOP = 140;       /* نزدیک ابتدای صفحه همیشه باز */
+            var lastToggleY = window.pageYOffset || 0;
             var ticking = false;
 
             var update = function () {
@@ -478,16 +491,39 @@
                 var y = window.pageYOffset || 0;
                 var isMobile = window.matchMedia('(max-width: 991.98px)').matches;
                 var forced = liveRow.classList.contains('snr-search-forced');
+                var collapsed = liveHeader.classList.contains('snr-search-collapsed');
 
-                if (isMobile && !forced && y > lastY + 8 && y > 160) {
-                    /* اسکرول به پایین ⇒ جستجو جمع شود */
-                    liveHeader.classList.add('snr-search-collapsed');
-                } else if (!isMobile || y < lastY - 8 || y <= 160) {
-                    /* اسکرول به بالا / ابتدای صفحه / دسکتاپ ⇒ باز شود */
-                    liveHeader.classList.remove('snr-search-collapsed');
+                if (!isMobile) {
+                    /* دسکتاپ همیشه باز */
+                    if (collapsed) {
+                        liveHeader.classList.remove('snr-search-collapsed');
+                    }
+                    lastToggleY = y;
+                    return;
                 }
 
-                lastY = y;
+                if (forced) {
+                    /* در حال تایپ/فوکوس — وضعیت دست‌نخورده */
+                    lastToggleY = y;
+                    return;
+                }
+
+                if (!collapsed) {
+                    /* باز است؛ فقط جمع‌شدنِ یک‌طرفه و «پیوسته» */
+                    if (y > NEAR_TOP && (y - lastToggleY) >= COLLAPSE_AFTER) {
+                        liveHeader.classList.add('snr-search-collapsed');
+                        lastToggleY = y;
+                    } else if (y <= NEAR_TOP) {
+                        /* نزدیک ابتدا — نقطهٔ مرجع همان‌جا قفل می‌شود */
+                        lastToggleY = y;
+                    }
+                } else {
+                    /* جمع است؛ فقط بازشدنِ یک‌طرفه و «پیوسته» */
+                    if (y <= NEAR_TOP || (lastToggleY - y) >= EXPAND_AFTER) {
+                        liveHeader.classList.remove('snr-search-collapsed');
+                        lastToggleY = y;
+                    }
+                }
             };
 
             window.addEventListener('scroll', function () {

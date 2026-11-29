@@ -99,7 +99,8 @@
                                             <div class="row g-3">
                                                 @foreach($products as $product)
                                                     {{-- وقتی سایدبار فیلتر نیست، محصولات ۴تایی در ردیف --}}
-                                                    <div class="col-6 col-sm-6 col-md-6 {{ $has_filter ? 'col-lg-4' : 'col-lg-3' }} category-product-div">
+                                                    {{-- فاز ۲۱۸: snr-product-col = در موبایل به‌صورت ردیف لیستی تمام‌عرض نمایش داده می‌شود --}}
+                                                    <div class="col-6 col-sm-6 col-md-6 {{ $has_filter ? 'col-lg-4' : 'col-lg-3' }} category-product-div snr-product-col">
                                                         @include('front::products.partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
                                                     </div>
                                                 @endforeach

@@ -93,7 +93,7 @@
                                     @if($products->count() > 0)
                                         <div class="row g-3">
                                             @foreach($products as $product)
-                                                <div class="col-lg-3 col-md-4 col-sm-6 col-6">
+                                                <div class="col-lg-3 col-md-4 col-sm-6 col-6 snr-product-col">
                                                     @include('front::products.partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
                                                 </div>
                                             @endforeach

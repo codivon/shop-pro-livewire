@@ -173,7 +173,7 @@
     <link rel="stylesheet" href="{{ theme_asset('css/owl.carousel.min.css') }}">
 
     {{-- اصلاحات ظاهری ریز (هدر/محصول/صفحات) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=166">
+    <link rel="stylesheet" href="{{ theme_asset('css/theme-header.css') }}?v=167">
     <link rel="stylesheet" href="{{ theme_asset('css/theme-product.css') }}?v=21">
     <link rel="stylesheet" href="{{ theme_asset('css/theme-pages.css') }}">
 
@@ -782,6 +782,7 @@
             {{-- پایان لوگو --}}
 
             {{-- اکشن موبایل (سبد + حساب) — فاز ۲۱۴: چیپ‌های کوچک و مدرن --}}
+            {{-- فاز ۲۱۸: ترتیب مطابق نمونهٔ دیجی‌کالا (روز/شب ← حساب ← سبد) و آیکون‌های ساده بدون پس‌زمینه --}}
             <div class="d-lg-none d-block col-6 order-lg-5 order-2">
                 <div class="d-flex align-items-center justify-content-end mobile-header-actions">
                     {{-- کلید روز/شب (موبایل) --}}
@@ -791,14 +792,6 @@
                         <i class="bi bi-sun icon-sun"></i>
                         <i class="bi bi-moon-stars icon-moon"></i>
                     </button>
-                    <a class="btn btn-light no-highlight btn-action-cart"
-                       data-bs-toggle="offcanvas" href="#offcanvasCart" role="button"
-                       aria-controls="offcanvasCart" aria-label="سبد خرید">
-                        <i class="bi bi-basket"></i>
-                        <span class="header-cart-counter main-color-one-bg d-inline-block rounded-pill">
-                            {{ $cart ? $cart->products()->count() : 0 }}
-                        </span>
-                    </a>
                     <div class="dropdown">
                         @if(auth('web')->check())
                             <a href="#" data-bs-toggle="dropdown" aria-expanded="false" role="button"
@@ -815,6 +808,14 @@
                             </a>
                         @endif
                     </div>
+                    <a class="btn btn-light no-highlight btn-action-cart"
+                       data-bs-toggle="offcanvas" href="#offcanvasCart" role="button"
+                       aria-controls="offcanvasCart" aria-label="سبد خرید">
+                        <i class="bi bi-basket"></i>
+                        <span class="header-cart-counter main-color-one-bg d-inline-block rounded-pill">
+                            {{ $cart ? $cart->products()->count() : 0 }}
+                        </span>
+                    </a>
                 </div>
             </div>
             {{-- پایان اکشن موبایل --}}
@@ -917,6 +918,30 @@
 
         </div>
     </div>
+
+    {{-- فاز ۲۱۸ — نوار جستجوی هدر موبایل (شبیه نمونهٔ دیجی‌کالا):
+         جستجو از داخل منوی کناری به خود هدر منتقل شد؛ هنگام اسکرول به پایین
+         با JS کلاس snr-search-collapsed روی header می‌آید و این نوار جمع می‌شود --}}
+    <div class="snr-mobile-search d-lg-none">
+        <div class="search-form snr-mobile-search-form">
+            <form action="{{ route('front.products.index') }}" id="search-form-mobile-header">
+                <div class="search-filed">
+                    <input type="text" name="q" class="form-control search-input"
+                           autocomplete="off" placeholder="جستجو در همه کالاها ..."
+                           aria-label="جستجو در فروشگاه">
+                    <button type="submit" class="btn snr-mobile-search-btn" aria-label="جستجو">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <a href="{{ route('front.products.index') }}" class="snr-mobile-search-archive">
+                        آرشیو محصولات
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </div>
+            </form>
+
+            {{-- پنل جستجوی لحظه‌ای توسط theme-header.js ساخته می‌شود (اتصال خودکار به .search-form) --}}
+        </div>
+    </div>
 </header>
 
 {{-- شروع مگا منو --}}
@@ -931,35 +956,56 @@
 {{-- فوتر --}}
 @include('front::partials.footer')
 
-{{-- منوی پایین موبایل --}}
-<div class="mobile-footer d-lg-none d-flex">
+{{-- منوی پایین موبایل — فاز ۲۱۸: بازطراحی کامل شبیه نمونهٔ دیجی‌کالا --}}
+{{-- پنج آیتم با آیکون + برچسب؛ آیتم فعال (خانه/دسته‌بندی/مجله) با پیل رنگی --}}
+@php
+    /* وضعیت فعال سمت سرور (برای لود کامل و اولین رندر SPA)؛
+       بعد از هر ناوبری SPA هم initBottomNavActive در theme-header.js دقیق‌سازی می‌کند */
+    $snrNavPath = request()->getPathInfo();
+    $snrNavPath = rtrim($snrNavPath, '/');
+    if ($snrNavPath === '') { $snrNavPath = '/'; }
+@endphp
+<nav class="mobile-footer snr-bottom-nav d-lg-none d-flex" aria-label="منوی اصلی موبایل">
     <div class="parent">
-        <div class="item" onclick="topFunction()">
-            <i class="bi bi-chevron-up font-20"></i>
-        </div>
-        <div class="item">
-            <a href="{{ route('front.index') }}">
-                <i class="bi bi-house font-20"></i>
+        <div class="item{{ $snrNavPath === '/blog' || str_starts_with($snrNavPath, '/blog/') ? ' active' : '' }}">
+            <a href="{{ route('front.blog.index') }}">
+                <span class="snr-nav-icon"><i class="bi bi-chat-left-text"></i></span>
+                <span class="snr-nav-label">مجله</span>
             </a>
         </div>
-        <div class="item item-float">
-            <a data-bs-toggle="offcanvas" href="#offcanvasCart" role="button"
-               aria-controls="offcanvasCart">
-                <i class="bi bi-bag font-20"></i>
-            </a>
-        </div>
-        <div class="item">
+        <div class="item{{ $snrNavPath === '/search' || str_starts_with($snrNavPath, '/search/category') ? ' active' : '' }}">
             <a href="{{ route('front.products.index') }}">
-                <i class="bi bi-archive"></i>
+                <span class="snr-nav-icon"><i class="bi bi-grid"></i></span>
+                <span class="snr-nav-label">دسته‌بندی</span>
+            </a>
+        </div>
+        <div class="item{{ $snrNavPath === '/' ? ' active' : '' }}">
+            <a href="{{ route('front.index') }}">
+                <span class="snr-nav-icon"><i class="bi bi-house"></i></span>
+                <span class="snr-nav-label">خانه</span>
+            </a>
+        </div>
+        <div class="item">
+            <a data-bs-toggle="offcanvas" href="#offcanvasCart" role="button"
+               aria-controls="offcanvasCart" aria-label="سبد خرید">
+                <span class="snr-nav-icon">
+                    <i class="bi bi-basket"></i>
+                    @if ($cart && $cart->products()->count())
+                        <span class="snr-nav-badge">{{ $cart->products()->count() }}</span>
+                    @endif
+                </span>
+                <span class="snr-nav-label">سبد خرید</span>
             </a>
         </div>
         <div class="item">
             <a href="{{ auth('web')->check() ? route('front.user.profile') : route('login') }}">
-                <i class="bi bi-person"></i>
+                {{-- bi-emoji-smile در زیرمجموعهٔ فونت آیکون‌ها نیست؛ bi-person به‌جای آن --}}
+                <span class="snr-nav-icon"><i class="bi bi-person"></i></span>
+                <span class="snr-nav-label">ناحیه کاربری</span>
             </a>
         </div>
     </div>
-</div>
+</nav>
 
 {{-- سبد خرید کشویی (offcanvas) --}}
 @include('front::partials.cart')
@@ -995,7 +1041,7 @@
 {{-- پلاگین go-to-top حذف شد؛ دکمهٔ مستطیلی «برگشت به بالا» در theme-header.js --}}
 <script src="{{theme_asset('plugin/rasta-contact/script.js')}}" data-navigate-once></script>
 <script src="{{theme_asset('js/saniar-init.js')}}?v=167" data-navigate-once></script>
-<script src="{{theme_asset('js/theme-header.js')}}?v=30" data-navigate-once></script>
+<script src="{{theme_asset('js/theme-header.js')}}?v=31" data-navigate-once></script>
 
 {{-- اسکریپت‌های عملکردی فروشگاه --}}
 <script src="{{ theme_asset("js/plugins/sweetalert2.all.min.js") }}" data-navigate-once></script>

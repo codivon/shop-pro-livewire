@@ -428,6 +428,130 @@
     (window.saniarReinit = window.saniarReinit || []).push(function () { initHeaderSearch(); });
 
     /* =========================================================
+       فاز ۲۱۸ — هدر موبایل شبیه نمونهٔ دیجی‌کالا:
+       • اسکرول به پایین ⇒ نوار جستجوی هدر جمع می‌شود (کلاس snr-search-collapsed
+         روی header می‌آید و CSS ارتفاعش را صفر می‌کند)؛ اسکرول به بالا یا
+         بازگشت به ابتدای صفحه ⇒ دوباره نمایش داده می‌شود.
+       • فوکوس روی فیلد جستجو ⇒ نوار همیشه باز می‌ماند (snr-search-forced)
+         تا پنل نتایج زنده بریده نشود.
+       • آیتم فعال منوی پایین بر اساس مسیر جاری دقیق‌سازی می‌شود
+         (هماهنگ با رندر سمت سرور در layout).
+       ========================================================= */
+    function initMobileHeaderUX() {
+        var header = document.querySelector('header');
+        var searchRow = document.querySelector('.snr-mobile-search');
+
+        if (!header) { return; }
+
+        /* بعد از هر ناوبری SPA دوباره باز شود (اسکرول به ابتدای صفحه می‌رود) */
+        header.classList.remove('snr-search-collapsed');
+
+        if (searchRow && searchRow.dataset.snrUxBound !== '1') {
+            searchRow.dataset.snrUxBound = '1';
+
+            /* فوکوس/کلیک داخل نوار ⇒ جمع نشود */
+            searchRow.addEventListener('focusin', function () {
+                searchRow.classList.add('snr-search-forced');
+                header.classList.remove('snr-search-collapsed');
+            });
+
+            searchRow.addEventListener('focusout', function () {
+                searchRow.classList.remove('snr-search-forced');
+            });
+        }
+
+        /* اتصال scroll فقط یک‌بار در عمر صفحه (هدر با SPA تعویض می‌شود ولی window نه) */
+        if (!window.__snrHeaderScrollBound) {
+            window.__snrHeaderScrollBound = true;
+
+            var lastY = window.pageYOffset || 0;
+            var ticking = false;
+
+            var update = function () {
+                ticking = false;
+
+                var liveRow = document.querySelector('.snr-mobile-search');
+                var liveHeader = document.querySelector('header');
+
+                if (!liveHeader || !liveRow) { return; }
+
+                var y = window.pageYOffset || 0;
+                var isMobile = window.matchMedia('(max-width: 991.98px)').matches;
+                var forced = liveRow.classList.contains('snr-search-forced');
+
+                if (isMobile && !forced && y > lastY + 8 && y > 160) {
+                    /* اسکرول به پایین ⇒ جستجو جمع شود */
+                    liveHeader.classList.add('snr-search-collapsed');
+                } else if (!isMobile || y < lastY - 8 || y <= 160) {
+                    /* اسکرول به بالا / ابتدای صفحه / دسکتاپ ⇒ باز شود */
+                    liveHeader.classList.remove('snr-search-collapsed');
+                }
+
+                lastY = y;
+            };
+
+            window.addEventListener('scroll', function () {
+                if (ticking) { return; }
+                ticking = true;
+                window.requestAnimationFrame(update);
+            }, { passive: true });
+        }
+    }
+
+    function initBottomNavActive() {
+        var nav = document.querySelector('.snr-bottom-nav');
+
+        if (!nav) { return; }
+
+        var normalize = function (p) {
+            p = (p || '/').replace(/\/+$/, '');
+            return p === '' ? '/' : p;
+        };
+
+        var path = normalize(window.location.pathname);
+
+        nav.querySelectorAll('.item').forEach(function (item) {
+            var link = item.querySelector('a[href]');
+
+            if (!link) { return; }
+
+            var href = link.getAttribute('href');
+
+            if (!href || href === '#') { return; }
+
+            var target;
+
+            try {
+                target = normalize(new URL(href, window.location.origin).pathname);
+            } catch (e) { return; }
+
+            /* خانه فقط با مسیر ریشه فعال می‌شود؛ بقیه با پیشوند مسیر
+               (مثلاً /search/category-products/… زیرِ «دسته‌بندی» فعال است) */
+            var isActive = target === '/'
+                ? path === '/'
+                : (path === target || path.indexOf(target + '/') === 0);
+
+            item.classList.toggle('active', isActive);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+            initMobileHeaderUX();
+            initBottomNavActive();
+        });
+    } else {
+        initMobileHeaderUX();
+        initBottomNavActive();
+    }
+
+    /* SPA — بعد از هر ناوبری، هدر و منوی پایین تازه‌اند */
+    (window.saniarReinit = window.saniarReinit || []).push(function () {
+        initMobileHeaderUX();
+        initBottomNavActive();
+    });
+
+    /* =========================================================
        همگام‌سازی سبد خرید پس از افزودن ای‌جکسی
        بازنویسی: «بروزرسانی درجا»
          مشکل قبلی: جایگزینی کامل گرهٔ offcanvas در حالی که سایدبار باز بود

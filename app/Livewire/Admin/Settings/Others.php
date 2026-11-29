@@ -226,6 +226,19 @@ class Others extends Component
 
     public string $dt_pre_order_badge_text = '';
 
+    /* ---------------- ورود و بازیابی رمز عبور (قابلیت‌های فروشگاه) ---------------- */
+
+    /*
+     * کلیدهای قدیمی هسته — کنترلرهای Auth صفحات فرانت را با این شرط ۴۰۴ می‌کنند:
+     *   PasswordResetLinkController::create → option('forgot_password_link', 'off') == 'off'
+     *   LoginWithCodeController::create     → option('login_with_code', 'off') == 'off'
+     * فرمت ذخیره on/off است (هم‌فرمت با SmsSettings که همین کلیدها را در تب
+     * «رویدادهای پیامکی» دارد) — تا از هر دو صفحه مقدار یکسانی خوانده/نوشته شود.
+     */
+    public bool $forgot_password_link = false;
+
+    public bool $login_with_code = false;
+
     // فاز ۱۷۷ — بنر جستجوی هدر (پایین پنل جستجوی لحظه‌ای فرانت)
     // خالی بودن عنوان یعنی بنر نمایش داده نمی‌شود
     public string $dt_search_banner_title = '';
@@ -317,6 +330,10 @@ class Others extends Component
         $this->dt_pre_order_status = option('dt_pre_order_status', '1') == '1';
         $this->dt_pre_order_button_text = (string) (option('dt_pre_order_button_text') ?: 'ثبت پیش‌فروش');
         $this->dt_pre_order_badge_text = (string) (option('dt_pre_order_badge_text') ?: 'پیش‌فروش');
+
+        // ورود/بازیابی رمز — پیش‌فرض هسته «off» است؛ یعنی تا مدیر فعال نکند صفحات فرانت ۴۰۴ می‌دهند
+        $this->forgot_password_link = option('forgot_password_link', 'off') == 'on';
+        $this->login_with_code = option('login_with_code', 'off') == 'on';
 
         // فاز ۱۷۷ — بنر جستجو
         $this->dt_search_banner_title = (string) option('dt_search_banner_title', '');
@@ -436,6 +453,8 @@ class Others extends Component
             'dt_price_alert_button_align',
             'dt_price_alert_button_placement', 'dt_price_alert_modal_title', 'dt_price_alert_modal_desc',
             'dt_pre_order_status', 'dt_pre_order_button_text', 'dt_pre_order_badge_text',
+            // ورود/بازیابی رمز — کلیدهای قدیمی هسته (on/off — مالکیت مشترک با تنظیمات پیامک)
+            'forgot_password_link', 'login_with_code',
             // فاز ۱۷۷ — بنر جستجو (عنوان خالی = بدون بنر؛ لینک خالی در فرانت به تخفیف‌ها fallback می‌شود)
             'dt_search_banner_title', 'dt_search_banner_subtitle', 'dt_search_banner_link', 'dt_search_banner_image',
         ];
@@ -453,6 +472,10 @@ class Others extends Component
         // (هسته ProcessPriceAlerts/PriceObserver/Product::isPreOrderable با == '1' چک می‌کنند)
         $oneZeroOptionKeys = ['dt_price_alert_status', 'dt_pre_order_status'];
 
+        // ورود/بازیابی رمز: سوییچ‌ها «on»/«off» ذخیره می‌شوند
+        // (کنترلرهای Auth با == 'off' چک می‌کنند و SmsSettings هم on/off ذخیره می‌کند)
+        $onOffOptionKeys = ['forgot_password_link', 'login_with_code'];
+
         // قاعدهٔ «خالی بماند = پیش‌فرض»: هیچ متن/آیکون خالی ذخیره نمی‌شود
         $defaultOptionValues = [
             'dt_price_alert_button_text' => 'هشدار کاهش قیمت',
@@ -463,12 +486,15 @@ class Others extends Component
 
         $optionChanges = [];
         foreach ($optionKeys as $key) {
-            // : سوییچ‌های بولین → "true"/"false" (فرمت داده مثل قدیمی)
+            // : سوییچ‌های بولین → "true"/"false" (فرمت داده مثل قدیمی)؛
+            // ورود/بازیابی رمز → "on"/"off"؛ بقیه رشتهٔ خام
             $value = in_array($key, $boolOptionKeys, true)
                 ? ($this->{$key} ? 'true' : 'false')
                 : (in_array($key, $oneZeroOptionKeys, true)
                     ? ($this->{$key} ? '1' : '0')
-                    : (string) $this->{$key});
+                    : (in_array($key, $onOffOptionKeys, true)
+                        ? ($this->{$key} ? 'on' : 'off')
+                        : (string) $this->{$key}));
 
             // متن/آیکون خالی → پیش‌فرض
             if (isset($defaultOptionValues[$key]) && trim($value) === '') {
@@ -640,6 +666,9 @@ class Others extends Component
             'dt_pre_order_status' => 'قابلیت پیش‌فروش محصولات',
             'dt_pre_order_button_text' => 'متن دکمه پیش‌فروش',
             'dt_pre_order_badge_text' => 'متن نشان پیش‌فروش',
+            // ورود/بازیابی رمز
+            'forgot_password_link' => 'قابلیت بازیابی رمز عبور با کد تایید',
+            'login_with_code' => 'قابلیت ورود با رمز یکبار مصرف',
             // فاز ۱۷۷ — بنر جستجو
             'dt_search_banner_title' => 'عنوان بنر جستجوی هدر',
             'dt_search_banner_subtitle' => 'زیرعنوان بنر جستجوی هدر',

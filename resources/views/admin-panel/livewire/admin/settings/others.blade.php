@@ -328,6 +328,35 @@
                         </div>
                     </div>
                 </section>
+
+                {{-- ورود یکبارمصرف و بازیابی رمز عبور — کلیدهای قدیمی هسته:
+                     تا وقتی خاموش باشند کنترلرهای Auth صفحات فرانت را 404 می‌کنند --}}
+                <section>
+                    <h3 class="mb-3 flex items-center gap-2 text-sm font-bold">
+                        <x-admin-panel::icon name="key-round" class="size-4 text-brand-600 dark:text-brand-400" />
+                        ورود و بازیابی رمز عبور
+                    </h3>
+                    <div class="space-y-2.5">
+                        @include('admin-panel::livewire.admin.settings.partials.setting-switch', [
+                            'name'  => 'forgot_password_link',
+                            'icon'  => 'key-round',
+                            'title' => 'بازیابی رمز عبور با کد تایید',
+                            'desc'  => 'فعال‌سازی صفحهٔ «فراموشی رمز عبور» (/forgot-password). تا وقتی خاموش باشد، این صفحه در فرانت 404 می‌دهد.',
+                        ])
+                        @include('admin-panel::livewire.admin.settings.partials.setting-switch', [
+                            'name'  => 'login_with_code',
+                            'icon'  => 'log-in',
+                            'title' => 'ورود با رمز یکبار مصرف',
+                            'desc'  => 'فعال‌سازی صفحهٔ «ورود با کد پیامکی» (/login-with-code). تا وقتی خاموش باشد، این صفحه در فرانت 404 می‌دهد.',
+                        ])
+                    </div>
+                    <div class="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[12px] leading-6 text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
+                        <x-admin-panel::icon name="info" class="mt-0.5 size-4 shrink-0" />
+                        <span>
+                            هر دو قابلیت برای ارسال کد تایید به پنل پیامک وابسته هستند؛ ارائه‌دهندهٔ پیامک و کد پترن «ارسال کد تایید» را در «تنظیمات پیامک» تنظیم کنید. همین دو کلید در تنظیمات پیامک (تب «رویدادهای پیامکی» ← بخش ثبت‌نام، ورود و احراز هویت) هم در دسترس است و از هر دو صفحه هم‌ارزش ذخیره می‌شود.
+                        </span>
+                    </div>
+                </section>
             </div>
 
             {{-- ============ بنر جستجو (فاز ۱۷۷) ============

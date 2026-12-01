@@ -106,10 +106,29 @@ class ModuleMenuExtractor
             }
         }
 
-        // فلگ active به ریکوئست جاری وابسته است — از کش «هرگز» استفاده نشود
+        /*
+         * فلگ active به ریکوئست جاری وابسته است — از کش «هرگز» استفاده نشود.
+         * فاز ۲۱۸ اصلاحیه ۱ — «طولانی‌ترین پیشوند برنده است»: آیتمِ ریشهٔ ماژول
+         * (مثل «داشبورد نوبت‌ها» در آدرس admin/{prefix}/nobat-turbo) پیشوندِ همهٔ
+         * صفحه‌های زیرمجموعه است و با تطبیقِ سادهٔ پیشوندی، روی همهٔ صفحات پکیج
+         * is-active می‌گرفت. حالا در هر گروه فقط دقیق‌ترین آیتمِ منطبق (تطبیقِ
+         * دقیق همیشه بلندترین است، بعد پیشوندِ بلندتر) فعال می‌شود؛ یعنی روی
+         * bookings/5 فقط «نوبت‌ها» فعال است و داشبوردِ پکیج فقط روی ریشه.
+         */
         foreach ($groups as &$group) {
-            foreach ($group['items'] as &$item) {
-                $item['active'] = static::urlIsActive($item['url'] ?? '');
+            $bestLen = 0;
+            $matchLens = [];
+
+            foreach ($group['items'] as $idx => $item) {
+                $len = static::urlActiveMatchLength($item['url'] ?? '');
+                $matchLens[$idx] = $len;
+                if ($len > $bestLen) {
+                    $bestLen = $len;
+                }
+            }
+
+            foreach ($group['items'] as $idx => &$item) {
+                $item['active'] = $matchLens[$idx] > 0 && $matchLens[$idx] === $bestLen;
             }
             unset($item);
         }
@@ -179,6 +198,36 @@ class ModuleMenuExtractor
         $path    = rtrim($path, '/');
 
         return $current === $path || str_starts_with($current.'/', $path.'/');
+    }
+
+    /**
+     * طولِ تطبیقِ مسیرِ آیتم منو با مسیر فعلی (فاز ۲۱۸ اصلاحیه ۱) — صفر = بی‌تطبیق.
+     * تطبیقِ دقیق همیشه بلندترین طول را می‌گیرد تا از پیشوندِ آیتم‌های والد برنده شود.
+     */
+    protected static function urlActiveMatchLength(string $url): int
+    {
+        if ($url === '' || $url === '#') {
+            return 0;
+        }
+
+        $path = trim(parse_url($url, PHP_URL_PATH) ?? '', '/');
+
+        if ($path === '') {
+            return 0;
+        }
+
+        $current = trim(request()->decodedPath(), '/');
+        // محیط‌هایی که آدرس‌ها را با index.php سرو می‌کنند
+        $current = preg_replace('#^index\.php/#', '', $current) ?? $current;
+
+        $current = rtrim($current, '/');
+        $path    = rtrim($path, '/');
+
+        if ($current === $path) {
+            return strlen($current) + 1;
+        }
+
+        return str_starts_with($current.'/', $path.'/') ? strlen($path) + 1 : 0;
     }
 
     /**

@@ -1,5 +1,5 @@
 {{-- ============================================================
-     vitrinTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)
+     VitrinTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)
      کارت اختصاصی قالب در صفحهٔ «تنظیمات قالب» پنل مدیریت —
      دقیقاً مطابق نمونهٔ طراحی:
        • پالت‌های آماده (گرید ۴ ستونه) + شخصی‌سازی
@@ -15,7 +15,7 @@
      می‌کند؛ بقیهٔ ظاهر از کلاس‌های خود پنل (ap-card / ink / night) است.
      ============================================================ --}}
 @php
-    /** @var \Themes\vitrinTheme\src\Support\PaletteEngine[] $palettes */
+    /** @var \Themes\VitrinTheme\src\Support\PaletteEngine[] $palettes */
     $base = $preview['base'];
     $scale = $preview['scale'];
     $gradientCss = 'linear-gradient('.$preview['gradient_angle'].'deg, '.implode(', ', $preview['gradient']).')';
@@ -23,8 +23,8 @@
     $steps = [950, 900, 800, 700, 600, 500, 400, 300, 200, 100, 50];
 
     /* فاز ۲۱۰ — رنگ فونت: مقدار ذخیره‌شده یا پیش‌فرض قالب (برای نشانگر انتخابگر) */
-    $saFontColor = $fontColor !== '' ? $fontColor : \Themes\vitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR;
-    $saFontColorDark = $fontColorDark !== '' ? $fontColorDark : \Themes\vitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK;
+    $saFontColor = $fontColor !== '' ? $fontColor : \Themes\VitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR;
+    $saFontColorDark = $fontColorDark !== '' ? $fontColorDark : \Themes\VitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK;
 @endphp
 <div id="vitrin-appearance" class="ap-card overflow-hidden p-0">
 
@@ -42,7 +42,7 @@
             </span>
             <div>
                 <h2 class="text-[15px] font-bold">ظاهر و رنگ‌بندی</h2>
-                <p class="mt-0.5 text-[11px] text-ink-3 dark:text-night-ink-2">مخصوص قالب vitrinTheme — اعمال روی کل فروشگاه</p>
+                <p class="mt-0.5 text-[11px] text-ink-3 dark:text-night-ink-2">مخصوص قالب VitrinTheme — اعمال روی کل فروشگاه</p>
             </div>
         </div>
 
@@ -364,8 +364,8 @@
 
     /* فاز ۲۱۰ — پیش‌فرض‌های قالب برای دکمهٔ «پیش‌فرض» رنگ فونت */
     const saFontDefaults = {
-        light: @json(\Themes\vitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR),
-        dark: @json(\Themes\vitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK),
+        light: @json(\Themes\VitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR),
+        dark: @json(\Themes\VitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK),
     };
 
     /* ---------- ریاضی رنگ (قرینهٔ PHP) ---------- */

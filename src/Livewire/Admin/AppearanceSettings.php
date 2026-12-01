@@ -1,9 +1,9 @@
 <?php
 
-namespace Themes\vitrinTheme\src\Livewire\Admin;
+namespace Themes\VitrinTheme\src\Livewire\Admin;
 
 use Livewire\Component;
-use Themes\vitrinTheme\src\Support\PaletteEngine;
+use Themes\VitrinTheme\src\Support\PaletteEngine;
 
 /**
  * VitrinTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)

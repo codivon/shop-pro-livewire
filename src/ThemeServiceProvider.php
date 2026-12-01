@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\vitrinTheme\src;
+namespace Themes\VitrinTheme\src;
 
 use Illuminate\Support\ServiceProvider;
 use App\Models\Category;
@@ -95,13 +95,13 @@ class ThemeServiceProvider extends ServiceProvider
            همه با پیشوند «vitrin-» ثبت می‌شوند تا با کامپوننت‌های هسته/پنل
            تداخلی پیش نیاید؛ ویوها از front::livewire.* خوانده می‌شوند. */
         if (class_exists(\Livewire\Livewire::class)) {
-            \Livewire\Livewire::component('vitrin-favorites-button', \Themes\vitrinTheme\src\Livewire\FavoritesButton::class);
-            \Livewire\Livewire::component('vitrin-newsletter-box', \Themes\vitrinTheme\src\Livewire\NewsletterBox::class);
+            \Livewire\Livewire::component('vitrin-favorites-button', \Themes\VitrinTheme\src\Livewire\FavoritesButton::class);
+            \Livewire\Livewire::component('vitrin-newsletter-box', \Themes\VitrinTheme\src\Livewire\NewsletterBox::class);
 
             /* فاز ۲۰۸ — کارت اختصاصی «تنظیمات ظاهری قالب» در پنل مدیریت
                (صفحهٔ تنظیمات قالب ← بخش custom قالب فعال) — ذخیرهٔ مستقل
                پوستهٔ رنگی در option «vitrin_appearance» + تزریق CSS در فرانت. */
-            \Livewire\Livewire::component('vitrin-appearance-settings', \Themes\vitrinTheme\src\Livewire\Admin\AppearanceSettings::class);
+            \Livewire\Livewire::component('vitrin-appearance-settings', \Themes\VitrinTheme\src\Livewire\Admin\AppearanceSettings::class);
         }
 
         // share with views

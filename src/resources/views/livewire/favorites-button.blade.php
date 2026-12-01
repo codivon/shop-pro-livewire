@@ -1,7 +1,7 @@
 {{-- ============================================================
     VITRIN Theme — دکمهٔ علاقه‌مندی محصول (لایووایر ۴)
     ------------------------------------------------------------
-    کامپوننت: Themes\vitrinTheme\src\Livewire\FavoritesButton
+    کامپوننت: Themes\VitrinTheme\src\Livewire\FavoritesButton
       public: $productId / $isFavorite / $variant ('card' | 'page')
       متد:    toggle() — مهمان → ریدایرکت لاگین، عضو → افزودن/حذف درجا
     مارک‌آپ قالب ویترین:

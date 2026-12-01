@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\vitrinTheme\src\Livewire;
+namespace Themes\VitrinTheme\src\Livewire;
 
 use App\Models\Newsletter;
 use Livewire\Component;
@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
  * VitrinTheme — فرم خبرنامهٔ فوتر (لایووایر ۴)
  * ---------------------------------------------------------------------------
  * فاز ۱۸۵ — منطق همان NewsletterController::subscribe است ولی کاملاً داخل
- * خود تم: کلاس Themes\vitrinTheme\src\Livewire\NewsletterBox + ویو
+ * خود تم: کلاس Themes\VitrinTheme\src\Livewire\NewsletterBox + ویو
  * front::livewire.newsletter-box + نام «vitrin-newsletter-box».
  *
  * مزیت: فرم در هر ناوبری SPA (تعویض فوتر) بدون بایند مجدد jQuery کار می‌کند.

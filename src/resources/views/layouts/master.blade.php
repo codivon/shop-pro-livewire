@@ -16,7 +16,7 @@
     $vit_theme_cookie = $_COOKIE['vit-theme'] ?? '';
 
     try {
-        $vit_appearance_state = \Themes\vitrinTheme\src\Support\PaletteEngine::stateFromOption();
+        $vit_appearance_state = \Themes\VitrinTheme\src\Support\PaletteEngine::stateFromOption();
     } catch (\Throwable $vit_appearance_error) {
         $vit_appearance_state = null;
     }
@@ -51,7 +51,7 @@
     $vit_dark_hover = $vit_appearance_payload['dark_hover'] ?? '#c01d3d';
 
     try {
-        $vit_engine  = \Themes\vitrinTheme\src\Support\PaletteEngine::class;
+        $vit_engine  = \Themes\VitrinTheme\src\Support\PaletteEngine::class;
         $vit_rgb     = $vit_engine::hexToRgbString($vit_base);
         $vit_rgb_dk  = $vit_engine::hexToRgbString($vit_dark_base);
     } catch (\Throwable $vit_rgb_error) {

@@ -1,7 +1,7 @@
 {{-- ============================================================
     VITRIN Theme — فرم خبرنامهٔ فوتر (لایووایر ۴)
     ------------------------------------------------------------
-    کامپوننت: Themes\vitrinTheme\src\Livewire\NewsletterBox
+    کامپوننت: Themes\VitrinTheme\src\Livewire\NewsletterBox
       public: $contact / $done
       متد:    submit() — اعتبارسنجی + ذخیره + dispatch رویدادهای مرورگری
     مارک‌آپ nform قالب ویترین (W-18 خبرنامه؛ همان قرارداد پارشیال

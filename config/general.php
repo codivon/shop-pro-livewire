@@ -1,7 +1,7 @@
 <?php
-$default_images_path = 'themes/vitrinTheme/src/resources/assets/img/default/';
+$default_images_path = 'themes/VitrinTheme/src/resources/assets/img/default/';
 return [
-    'theme_name' => 'vitrinTheme',
+    'theme_name' => 'VitrinTheme',
 
     /* فاز ۲۱۴ اصلاحیه ۲ — نسخهٔ تم: با هر انتشار جدید باید افزایش یابد.
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
@@ -574,8 +574,8 @@ return [
         // این آرایه در هیچ‌جای کد مصرف نمی‌شود، پس مسیر POST از اینجا مستثنی نمی‌شد (419 می‌گرفت)
     ],
 
-    'asset_path' => 'themes/vitrinTheme/',
-    'mainfest_path' => 'themes/vitrinTheme',
+    'asset_path' => 'themes/VitrinTheme/',
+    'mainfest_path' => 'themes/VitrinTheme',
     'demo' => [
         'image' => 'img/logo.png',
         'name' => 'ویترین',
@@ -851,7 +851,7 @@ return [
     ],
 
     'links' => [
-        public_path('themes/vitrinTheme') => base_path('themes/vitrinTheme/src/resources/assets'),
+        public_path('themes/VitrinTheme') => base_path('themes/VitrinTheme/src/resources/assets'),
     ],
 
     'home-widgets' => require __DIR__ . '/../config/HomeWidgets.php',

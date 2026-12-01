@@ -10,7 +10,7 @@
      ============================================================ --}}
 @php
     try {
-        $sa_partial_state = \Themes\vitrinTheme\src\Support\PaletteEngine::stateFromOption();
+        $sa_partial_state = \Themes\VitrinTheme\src\Support\PaletteEngine::stateFromOption();
     } catch (\Throwable $sa_partial_error) {
         $sa_partial_state = null;
     }
@@ -33,8 +33,8 @@
     }
 
     try {
-        $sa_partial_rgb = \Themes\vitrinTheme\src\Support\PaletteEngine::hexToRgbString($sa_partial_payload['base'] ?? '#D62976');
-        $sa_partial_rgb_dark = \Themes\vitrinTheme\src\Support\PaletteEngine::hexToRgbString($sa_partial_payload['dark_base'] ?? ($sa_partial_payload['base'] ?? '#D62976'));
+        $sa_partial_rgb = \Themes\VitrinTheme\src\Support\PaletteEngine::hexToRgbString($sa_partial_payload['base'] ?? '#D62976');
+        $sa_partial_rgb_dark = \Themes\VitrinTheme\src\Support\PaletteEngine::hexToRgbString($sa_partial_payload['dark_base'] ?? ($sa_partial_payload['base'] ?? '#D62976'));
     } catch (\Throwable $sa_partial_rgb_error) {
         $sa_partial_rgb = '214, 41, 118';
         $sa_partial_rgb_dark = $sa_partial_rgb;

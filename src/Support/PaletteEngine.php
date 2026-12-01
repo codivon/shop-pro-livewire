@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\vitrinTheme\src\Support;
+namespace Themes\VitrinTheme\src\Support;
 
 /* ============================================================
    VitrinTheme — PaletteEngine (فاز ۲۰۸ — فاز ۲۱۰)

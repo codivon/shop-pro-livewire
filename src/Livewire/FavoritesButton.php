@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\vitrinTheme\src\Livewire;
+namespace Themes\VitrinTheme\src\Livewire;
 
 use App\Models\Favorite;
 use App\Models\Product;
@@ -10,7 +10,7 @@ use Livewire\Component;
  * VitrinTheme — دکمهٔ «علاقه‌مندی» صفحهٔ تک‌محصول (لایووایر ۴)
  * ---------------------------------------------------------------------------
  * فاز ۱۸۵ — هر چیزی که لازم دارد داخل خودِ تم است:
- *   • کلاس: Themes\vitrinTheme\src\Livewire\FavoritesButton
+ *   • کلاس: Themes\VitrinTheme\src\Livewire\FavoritesButton
  *   • ویو:  front::livewire.favorites-button
  *   • ثبت با نام «vitrin-favorites-button» در ThemeServiceProvider
  *

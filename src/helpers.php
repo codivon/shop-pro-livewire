@@ -702,7 +702,7 @@ function vitrin_widget_sellers($widget, ?int $count = null)
 
     return vitrin_widget_remember($widget, 'sellers.' . $count, function () use ($count) {
         return Seller::query()
-            ->published()
+            ->isFullActive()
             ->with(['seller_info'])
             ->withCount(['products' => fn ($q) => $q->published()])
             ->orderByDesc('products_count')
@@ -793,7 +793,7 @@ function vitrin_widget_stats($widget): array
         $stats['users'] = $widget->option('stat_users', 'yes') === 'yes'
             ? \App\Models\User::query()->count() : null;
         $stats['sellers'] = $widget->option('stat_sellers', 'yes') === 'yes'
-            ? Seller::query()->published()->count() : null;
+            ? Seller::query()->isFullActive()->count() : null;
         $stats['brands'] = $widget->option('stat_brands', 'yes') === 'yes'
             ? Brand::query()->count() : null;
 
@@ -859,15 +859,17 @@ function vitrin_widget_top_commenters($widget, ?int $count = null)
     $count = $count ?: max(1, (int) $widget->option('count', 4) ?: 4);
 
     return vitrin_widget_remember($widget, 'topcommenters.' . $count, function () use ($count) {
+        /* HAVING بدون aggregate در SQLite خطا می‌دهد → شمارش با withCount و فیلتر در PHP */
         return \App\Models\User::query()
             ->select('id', 'first_name', 'last_name')
             ->withCount(['comments' => fn ($q) => $q
                 ->where('commentable_type', \App\Models\Post::class)
                 ->where('status', 'accepted')])
-            ->having('comments_count', '>', 0)
-            ->orderByDesc('comments_count')
+            ->get()
+            ->filter(fn ($u) => (int) $u->comments_count > 0)
+            ->sortByDesc('comments_count')
             ->take($count)
-            ->get();
+            ->values();
     });
 }
 }

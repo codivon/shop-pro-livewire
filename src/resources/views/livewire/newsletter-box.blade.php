@@ -37,7 +37,7 @@
     .nl-form button:disabled { opacity: .75; cursor: wait; }
     .nl-form { flex-wrap: wrap; }
     .nl-error-msg { margin-top: 6px; color: var(--red); }
-    /* خطای اعتبارسنجی روی خود فیلد (کلاس .nl-error از @error) */
+    /* خطای اعتبارسنجی روی خود فیلد (کلاس .nl-error با directive خطا ست می‌شود) */
     .nl-form .inp.nl-error { border-color: var(--red); }
     .nl-form .inp.nl-error:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
 </style>

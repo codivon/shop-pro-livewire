@@ -14,7 +14,7 @@
 
     $vitShowCount  = $widget->option('show_product_count', 'yes') === 'yes';
     $vitShowRating = $widget->option('show_rating', 'yes') === 'yes';
-    $vitPalette    = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6'];
+    $vitPalette    = ['var(--red)', 'var(--violet)', 'var(--green)', 'var(--orange)', 'var(--teal)'];
 @endphp
 @if(count($sellers))
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

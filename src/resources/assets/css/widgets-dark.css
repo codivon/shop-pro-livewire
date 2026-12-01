@@ -1,0 +1,52 @@
+/* =====================================================================
+   VITRIN — widgets-dark.css  |  «فانوس» — بازسازی کنتراست ابزارک‌ها در تاریک
+   فقط قواعد html[data-theme="dark"] برای ویجت‌های W-01..W-90 / B-01..B-42
+   و صفحهٔ مقاله؛ حالت روشن دست‌نخورده می‌ماند.
+   قانون رنگ: هیچ رنگ جدیدی ابداع نشده — همهٔ مقادیر عیناً از سکشن دارک
+   base.css (و استایل‌های درون‌خطی خودِ ویجت‌ها) کپی شده‌اند.
+   ترتیب بارگذاری: بعد از shop.css/blog.css/... در layouts/master.blade.php.
+   ===================================================================== */
+
+/* ---------- W-43 گیفت‌کارت · W-81 گردش شانس · B-38 کتاب الکترونیکی ----------
+   جعبهٔ طلایی (.bbox.grad-gold): زمینه در هر دو حالت طلایی است، اما در تاریک
+   var(--ink) روشن می‌شود (btitle/B-38 استایل درون‌خطی) و متن روی طلایی گم
+   می‌شد. الگو از html[data-theme="dark"] .b-gold در base.css: متن تیره
+   #16121d روی طلایی. (!important فقط برای بردن از color درون‌خطی B-38) */
+html[data-theme="dark"] .bbox.grad-gold { color: #16121d !important; }
+html[data-theme="dark"] .bbox.grad-gold .bsub { color: rgba(23, 20, 28, 0.75) !important; }
+
+/* ---------- سطح طلایی عمومی (bg_style=grad-gold و کارت‌های طلایی) ----------
+   همان مشکل برای .vit-bg / .wfull / .swidget / .card / .iconline طلایی؛
+   سربرگ سکشن داخلش (sec-title / sec-more / sec-sub / sec-ico) هم تیره می‌شود
+   تا روی گرادیان طلایی خوانا بماند. */
+html[data-theme="dark"] .wfull.grad-gold,
+html[data-theme="dark"] .swidget.grad-gold,
+html[data-theme="dark"] .card.grad-gold,
+html[data-theme="dark"] .iconline.grad-gold,
+html[data-theme="dark"] .vit-bg.grad-gold { color: #16121d; }
+html[data-theme="dark"] .vit-bg.grad-gold .sec-title,
+html[data-theme="dark"] .vit-bg.grad-gold .sec-more { color: #16121d; }
+html[data-theme="dark"] .vit-bg.grad-gold .sec-sub { color: rgba(23, 20, 28, 0.75); }
+html[data-theme="dark"] .vit-bg.grad-gold .sec-ico { background: rgba(23, 20, 28, 0.12); color: #16121d; }
+
+/* ---------- W-60 ست‌برد دستگاه — آیکونِ دایرهٔ طلایی ----------
+   <span class="sec-ico grad-gold" style="color:var(--ink)"> در تاریک آیکون
+   روشن روی دایرهٔ طلایی می‌ساخت؛ متن تیره مثل خودِ حالت روشن. */
+html[data-theme="dark"] .sec-ico.grad-gold { color: #16121d !important; }
+
+/* ---------- B-03 چیپ‌های دسته‌بندی مجله ----------
+   شمارندهٔ چیپ فعال (.blogchips .chip.on .ccnt) پس‌زمینهٔ سفید نیمه‌شفاف با
+   متن قرمز داشت که روی زمینهٔ تاریک عملاً ناخوانا بود؛ الگوی چیپ تیرهٔ
+   .blogcard .bcat در سکشن دارک base.css (rgba(9,6,13,0.62)). */
+html[data-theme="dark"] .blogchips .chip.on .ccnt { background: rgba(9, 6, 13, 0.62); color: var(--ink); }
+
+/* ---------- B-21 شبکه‌های اجتماعی سایدبار · نوار اشتراک‌گذاری مقاله ----------
+   هاور .sharebtn: پس‌زمینه var(--ink) در تاریک روشن می‌شود ولی متن #fff
+   می‌ماند → ناخوانا. متن تیره، مطابق الگوی .btn-ink / .minitabs در دارک
+   base.css. برندها (tg/wa/tw) هاور رنگی اختصاصی دارند و دست‌نخورده می‌مانند. */
+html[data-theme="dark"] .sharebtn:hover:not(.tg):not(.wa):not(.tw) { color: #16121d; }
+
+/* ---------- صفحهٔ مقاله (articles/show) — بدنهٔ متن ----------
+   .a-body در blog.css رنگ ثابت #33303a دارد که روی زمینهٔ تاریک تقریباً
+   نامرئی بود (گزارش «متن‌ها نامرئی می‌شوند»). */
+html[data-theme="dark"] .a-body { color: var(--ink); }

@@ -104,6 +104,12 @@ class ThemeServiceProvider extends ServiceProvider
             \Livewire\Livewire::component('vitrin-appearance-settings', \Themes\VitrinTheme\src\Livewire\Admin\AppearanceSettings::class);
         }
 
+        /* دستور مدیریتی بازسازی مرتب ابزارک‌های تم (فقط کنسول):
+           php artisan vitrin:reset-widgets [home|posts] */
+        if ($this->app->runningInConsole()) {
+            $this->commands([\Themes\VitrinTheme\src\Console\VitrinResetWidgetsCommand::class]);
+        }
+
         // share with views
         // کامپوزرها lazy هستند (فقط هنگام رندر ویو اجرا می‌شوند)؛ بدون ثبت در
         // حالت کنسول، ویوهای تم در تست‌ها با متغیرهای تعریف‌نشده 500 می‌دهند

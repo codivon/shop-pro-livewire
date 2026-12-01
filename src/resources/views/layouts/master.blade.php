@@ -134,17 +134,21 @@
     <meta name="vitrin-login" content="{{ route('login') }}">
 
     {{-- Styles — ترتیب دقیق مطابق قالب ویترین --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-    <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/shop.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/blog.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/pages.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/profile.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/mobile.css') }}">
+    {{-- فونت وزیرمتن — میزبانی محلی (بدون وابستگی به CDN خارجی که روی برخی شبکه‌ها قطع می‌شود) --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/vazirmatn.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/shop.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/blog.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/pages.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/profile.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/mobile.css') }}?v={{ config('front.version') }}">
 
     {{-- زیرساخت اعلان‌ها و ویجت شناور (فایل‌های مستقل با کلاس‌های مختص خودشان) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/notifications-popup.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/floating-widget.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/notifications-popup.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/floating-widget.css') }}?v={{ config('front.version') }}">
+
+    {{-- بازسازی کنتراست حالت تاریک ویجت‌ها — بعد از همهٔ CSSهای قالب تا ترتیب کاسکید حفظ شود --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/widgets-dark.css') }}?v={{ config('front.version') }}">
 
     {{-- پوستهٔ رنگی پنل — بعد از همهٔ CSSها تا override کند --}}
     <style data-vitrin-appearance>
@@ -198,10 +202,10 @@
     </script>
 
     {{-- اسکریپت‌های قالب ویترین + زیرساخت اعلان‌ها/ویجت شناور --}}
-    <script src="{{ theme_asset('js/theme.js') }}"></script>
-    <script src="{{ theme_asset('js/floating-widget.js') }}"></script>
-    <script src="{{ theme_asset('js/popup-notifications.js') }}"></script>
-    <script src="{{ theme_asset('js/profile.js') }}"></script>
+    <script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}"></script>
+    <script src="{{ theme_asset('js/floating-widget.js') }}?v={{ config('front.version') }}"></script>
+    <script src="{{ theme_asset('js/popup-notifications.js') }}?v={{ config('front.version') }}"></script>
+    <script src="{{ theme_asset('js/profile.js') }}?v={{ config('front.version') }}"></script>
 
     @stack('scripts-top-js')
     @stack('scripts')

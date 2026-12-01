@@ -1,5 +1,5 @@
 <?php
-$default_images_path = 'themes/VitrinTheme/src/resources/assets/img/default/';
+
 return [
     'theme_name' => 'VitrinTheme',
 
@@ -7,7 +7,7 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.1.0',
+    'version' => '1.2.0',
 
     'sliderGroups' => [
         'home' => [
@@ -19,11 +19,11 @@ return [
                 'count' => 5,
                 'size' => '890 * 1780',
                 'images' => [
-                    $default_images_path . 'slider1.jpg',
-                    $default_images_path . 'slider2.jpg',
-                    $default_images_path . 'slider3.jpg',
-                    $default_images_path . 'slider4.jpg',
-                    $default_images_path . 'slider5.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
                 ],
             ],
             [
@@ -34,8 +34,8 @@ return [
                 'count' => 2,
                 'size' => '600 * 1800',
                 'images' => [
-                    $default_images_path . 'fullscreen.webp',
-                    $default_images_path . 'fullscreen2.webp',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/hero1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/home.jpg',
                 ],
             ],
             [
@@ -46,8 +46,8 @@ return [
                 'count' => 2,
                 'size' => '518 * 189',
                 'images' => [
-                    $default_images_path . 'slider-search1.jpg',
-                    $default_images_path . 'slider-search2.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0724a0b232f.jpg',
                 ],
             ],
             /* [
@@ -58,11 +58,11 @@ return [
                  'count' => 2,
                  'size'  => '436 * 658',
                  'images'  => [
-                     $default_images_path . 'slider1.jpg',
-                     $default_images_path . 'slider2.jpg',
-                     $default_images_path . 'slider3.jpg',
-                     $default_images_path . 'slider4.jpg',
-                     $default_images_path . 'slider5.jpg',
+                     'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
+                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
                  ],
              ],*/
             [
@@ -73,12 +73,12 @@ return [
                 'count' => 6,
                 'size' => '100 * 100',
                 'images' => [
-                    $default_images_path . 'slider6.png',
-                    $default_images_path . 'slider7.png',
-                    $default_images_path . 'slider8.png',
-                    $default_images_path . 'slider9.png',
-                    $default_images_path . 'slider10.png',
-                    $default_images_path . 'slider11.png',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/laptop.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/gaming.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/watch.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/audio.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/kitchen.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/news.jpg',
                 ],
             ],
             [
@@ -89,11 +89,11 @@ return [
                 'count' => 5,
                 'size' => '60 * 60',
                 'images' => [
-                    $default_images_path . 'return-policy.png',
-                    $default_images_path . 'origin-guarantee.png',
-                    $default_images_path . 'delivery.png',
-                    $default_images_path . 'contact-us.png',
-                    $default_images_path . 'payment-terms.png',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/guide.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/review.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/video.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/ai.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/news.jpg',
                 ],
             ],
         ],
@@ -106,11 +106,11 @@ return [
                 'count' => 5,
                 'size' => '890 * 1780',
                 'images' => [
-                    $default_images_path . 'slider1.jpg',
-                    $default_images_path . 'slider2.jpg',
-                    $default_images_path . 'slider3.jpg',
-                    $default_images_path . 'slider4.jpg',
-                    $default_images_path . 'slider5.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
                 ],
             ],
             [
@@ -121,8 +121,8 @@ return [
                 'count' => 2,
                 'size' => '600 * 1800',
                 'images' => [
-                    $default_images_path . 'fullscreen.webp',
-                    $default_images_path . 'fullscreen2.webp',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/hero1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/home.jpg',
                 ],
             ],
 
@@ -136,8 +136,8 @@ return [
                 'count' => 2,
                 'size' => '600 * 1800',
                 'images' => [
-                    $default_images_path . 'fullscreen.webp',
-                    $default_images_path . 'fullscreen2.webp',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/hero1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/home.jpg',
                 ],
             ],
         ],
@@ -153,8 +153,8 @@ return [
                 'count' => 2,
                 'size' => '300 * 820',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
-                    $default_images_path . 'banner2.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
                 ],
             ],
             [
@@ -165,9 +165,9 @@ return [
                 'count' => 3,
                 'size' => '300 * 540',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
-                    $default_images_path . 'banner2.jpg',
-                    $default_images_path . 'banner3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
                 ],
             ],
             [
@@ -178,7 +178,7 @@ return [
                 'count' => 1,
                 'size' => '300 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -189,12 +189,12 @@ return [
                 'count' => 6,
                 'size' => '170 * 220',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
-                    $default_images_path . 'banner2.jpg',
-                    $default_images_path . 'banner3.jpg',
-                    $default_images_path . 'banner4.jpg',
-                    $default_images_path . 'banner5.jpg',
-                    $default_images_path . 'banner6.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
                 ],
             ],
             [
@@ -205,7 +205,7 @@ return [
                 'count' => 1,
                 'size' => '300 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -216,7 +216,7 @@ return [
                 'count' => 1,
                 'size' => '520 * 540',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -227,7 +227,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -238,7 +238,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -249,7 +249,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -260,8 +260,8 @@ return [
                 'count' => 2,
                 'size' => '300 * 820',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
-                    $default_images_path . 'banner2.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
                 ],
             ],
             [
@@ -272,9 +272,9 @@ return [
                 'count' => 3,
                 'size' => '260 * 540',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
-                    $default_images_path . 'banner2.jpg',
-                    $default_images_path . 'banner3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
                 ],
             ],
             [
@@ -285,7 +285,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -296,7 +296,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -307,7 +307,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -318,7 +318,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -329,7 +329,7 @@ return [
                 'count' => 1,
                 'size' => '300 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -340,12 +340,12 @@ return [
                 'count' => 6,
                 'size' => '320 * 420',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
-                    $default_images_path . 'banner2.jpg',
-                    $default_images_path . 'banner3.jpg',
-                    $default_images_path . 'banner4.jpg',
-                    $default_images_path . 'banner5.jpg',
-                    $default_images_path . 'banner6.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
                 ],
             ],
             [
@@ -356,7 +356,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -367,12 +367,12 @@ return [
                 'count' => 6,
                 'size' => '180 * 300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
-                    $default_images_path . 'banner2.jpg',
-                    $default_images_path . 'banner3.jpg',
-                    $default_images_path . 'banner4.jpg',
-                    $default_images_path . 'banner5.jpg',
-                    $default_images_path . 'banner6.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
                 ],
             ],
             [
@@ -383,7 +383,7 @@ return [
                 'count' => 1,
                 'size' => '300 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -394,7 +394,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -405,7 +405,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -416,7 +416,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -427,7 +427,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
             [
@@ -438,7 +438,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    $default_images_path . 'banner1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
                 ],
             ],
         ],
@@ -452,7 +452,7 @@ return [
                 'count' => 1,
                 'size' => '280 * 320',
                 'images' => [
-                    $default_images_path . 'banner3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
                 ],
             ],
         ],
@@ -469,7 +469,7 @@ return [
             'count' => 2,
             'size' => '300 * 820',
             'images' => [
-                $default_images_path . 'banner1.jpg',
+                'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
             ],
         ],
         [

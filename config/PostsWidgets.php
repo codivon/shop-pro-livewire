@@ -3337,6 +3337,17 @@ return [
                 'input-type' => 'file',
                 'class' => 'col-md-4 col-6',
             ],
+            [
+                'title' => 'نمایش سربرگ',
+                'key' => 'show_title',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
         ],
     ],
 
@@ -4015,6 +4026,17 @@ return [
                 'type' => 'color',
                 'default' => '#e62e4d',
                 'class' => 'col-md-2 col-6',
+            ],
+            [
+                'title' => 'نمایش سربرگ',
+                'key' => 'show_title',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
             ],
         ],
     ],

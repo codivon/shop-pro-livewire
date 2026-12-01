@@ -17,7 +17,7 @@
     $vitHeight = (int) $widget->option('slider_height', 420);
     $vitDots   = $widget->option('show_bullets', 'yes') === 'yes';
     $vitArrows = $widget->option('show_arrows', 'yes') === 'yes';
-    $vitBlobs  = ['#ff7a1a', '#0e9f6e', '#8b5cf6', '#f2b420'];
+    $vitBlobs  = ['var(--orange)', 'var(--green)', 'var(--violet)', 'var(--gold)'];
 @endphp
 @if(count($sliders))
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

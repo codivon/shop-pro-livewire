@@ -51,7 +51,7 @@
               @php
                   $vitNew = $product->getLowestPrice(true);
                   $vitOld = $product->getLowestDiscount(true);
-                  $vitOff = $product->discount;
+                  $vitOff = front_product_discount_percent($product);
                   $vitStock = (int) ($product->lowestPrice->stock ?? 0);
                   $vitNewText = $vitNew !== null
                       ? vitrin_fa_num(number_format($vitNew))

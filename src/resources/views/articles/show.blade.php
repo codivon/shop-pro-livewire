@@ -147,11 +147,19 @@
         </div>
 
         {{-- ================= برچسب‌ها — همان هشتگ‌های قدیمی ================= --}}
-        @if($post->tags->isNotEmpty())
+        {{-- Post مدل تگ ندارد؛ از جدول taggables (همان الگوی Get_All_Tags در helpers) --}}
+        @php
+            $vitTagIds = \DB::table('taggables')
+                ->where('taggable_type', \App\Models\Post::class)
+                ->where('taggable_id', $post->id)
+                ->pluck('tag_id')->all();
+            $vitTags = $vitTagIds ? \App\Models\Tag::whereIn('id', $vitTagIds)->get() : collect();
+        @endphp
+        @if($vitTags->isNotEmpty())
             <div class="tagrow">
                 <span class="tagl"><svg class="ic ic14"><use href="#i-tag"/></svg> برچسب‌ها:</span>
                 <div class="tagcloud">
-                    @foreach($post->tags as $tag)
+                    @foreach($vitTags as $tag)
                         <a class="tg" href="{{ route('front.articles.index', ['tag' => $tag->slug]) }}">{{ $tag->name }}</a>
                     @endforeach
                 </div>

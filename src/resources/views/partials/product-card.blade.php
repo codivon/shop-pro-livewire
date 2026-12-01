@@ -37,7 +37,7 @@
 
     $vitNewPrice = $product->getLowestPrice(true);
     $vitOldPrice = $product->getLowestDiscount(true);
-    $vitOff = $product->discount;
+    $vitOff = front_product_discount_percent($product);
     $vitRating = (float) ($product->rating ?? 0);
     $vitTimerLeft = null;
     if ($withTimer && $product->isSpecial() && $product->special_end_date) {

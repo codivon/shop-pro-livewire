@@ -34,6 +34,7 @@
          هیچ‌چیز رندر نمی‌شود (ابزارک غیرفعال = بدون خروجی).
          ============================================================ --}}
     @foreach ($widgets as $widget)
+        @continue(empty($widget->is_active));
         <div id="widget-{{ $widget->id }}">
             @php
                 // اول چک کن آیا ماژولی این ویجت رو ثبت کرده
@@ -43,9 +44,9 @@
 
             @if ($moduleHasWidget)
                 {{-- ویجت از ماژول لود میشه --}}
-                @include($moduleView)
+                @include($moduleView, ['widget' => $widget])
             @elseif (view()->exists('front::widgets.' . $widget->key))
-                @include('front::widgets.' . $widget->key)
+                @include('front::widgets.' . $widget->key, ['widget' => $widget])
             @endif
         </div>
     @endforeach

@@ -1,7 +1,7 @@
 <?php
 // app/Http/Controllers/Front/StoryController.php
 
-namespace Themes\SaniarTheme\src\Controllers;
+namespace Themes\vitrinTheme\src\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;

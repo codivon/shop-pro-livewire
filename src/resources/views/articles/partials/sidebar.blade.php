@@ -1,128 +1,118 @@
-{{-- سایدبار مقاله — سانیار side-blog-detail (آخرین مقالات / هشتگ‌های داغ) --}}
+{{-- ============================================================
+    VITRIN Theme — سایدبار مقالات (articles/partials/sidebar)
+    ------------------------------------------------------------
+    بازنویسی با ویجت‌های سایدبار قالب ویترین (B-18/B-19/B-07/B-15/
+    B-20/B-16 از docs/WIDGETS.md §7). مستقل از دادهٔ کنترلر: داده‌ها
+    را خودش با کوئری واقعی می‌سازد تا در آرشیو و دستهٔ مقالات هم
+    همیشه پر باشد. منطق قدیمی حفظ: جستجو → front.articles.index?search
+    ، دسته‌ها → ?cat=slug ، تگ‌ها → ?tag=slug.
+    استفاده: @include('front::articles.partials.sidebar')
+    ============================================================ --}}
+@php
+    /* دسته‌های مقالات با شمارش منتشرشده‌ها
+       (رابطهٔ دسته↔مقاله در هسته: Category::post() — belongsToMany) */
+    $vitSideCats = App\Models\Category::query()
+        ->whereHas('post', fn ($q) => $q->published())
+        ->withCount(['post' => fn ($q) => $q->published()])
+        ->orderByDesc('post_count')
+        ->get();
 
-{{-- پیشنهادهایی برای شما — اسلایدر سانیار --}}
-@if(!empty($suggestions) && count($suggestions))
-    <div class="blog-slider site-slider site-slider-sm py-20">
-        <div class="container-fluid">
-            <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                <div class="title d-flex align-items-center">
-                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
-                    <h5 class="font-16 ms-3 mb-0">پیشنهادهایی <span class="main-color-one-color d-inline-block">برای شما</span></h5>
-                </div>
-                <div class="link">
-                    <a class="border-animate fromCenter pb-1 fw-bold" href="{{ route('front.articles.index',['sort=editor_pick']) }}">
-                        بیشتر
-                        <i class="bi bi-chevron-double-left main-color-one-color"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
+    $vitSideTotal = App\Models\Post::query()->published()->count();
 
-        <div class="parent">
-            <div class="container-fluid">
-                <div class="swiper product-slider-swiper">
-                    <div class="swiper-wrapper">
-                        @foreach($suggestions as $suggestion)
-                            <div class="swiper-slide">
-                                <div class="blog-item position-relative">
-                                    <a href="{{ route('front.articles.show', $suggestion->slug) }}">
-                                        <div class="image">
-                                            <img src="{{ $suggestion->image ? asset($suggestion->image) : theme_asset('images/blog-1.jpg') }}"
-                                                 alt="{{ $suggestion->title }}" class="img-fluid" loading="lazy">
-                                        </div>
-                                        <div class="title">
-                                            <div class="d-flex align-items-center justify-content-between">
-                                                <div class="title-item">
-                                                    <i class="bi bi-tag me-1"></i>
-                                                    <span class="font-12">{{ $suggestion->categories()->first()->title ?? '' }}</span>
-                                                </div>
-                                                <div class="title-item">
-                                                    <i class="bi bi-alarm me-1"></i>
-                                                    <span class="font-12">{{ jdate($suggestion->created_at)->format('d F Y') }}</span>
-                                                </div>
-                                            </div>
-                                            <h4 class="font-16 text-overflow-1 h4">
-                                                {{-- فاز ۲۰۶ — نشان ویدیو (پلی) / پادکست (هدفون) --}}
-                                                @if($suggestion->post_type=="video")
-                                                    <i class="bi bi-play-circle-fill main-color-one-color me-1"></i>
-                                                @elseif($suggestion->post_type=="podcast")
-                                                    <i class="bi bi-headphones main-color-one-color me-1"></i>
-                                                @endif
-                                                {{ $suggestion->title }}
-                                            </h4>
-                                            <div class="d-flex align-items-center mt-2">
-                                                <img class="rounded-circle me-2"
-                                                     src="{{ $suggestion->admin?->imageUrl ?? theme_asset('images/logo-default.png') }}"
-                                                     alt="{{ $suggestion->admin?->full_name ?? 'ناشناس' }} " width="24" height="24" loading="lazy">
-                                                <span class="text-muted font-12">{{ $suggestion->admin?->full_name ?? 'ناشناس' }}</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="swiper-button-next d-lg-flex d-none"></div>
-                    <div class="swiper-button-prev d-lg-flex d-none"></div>
-                    <div class="swiper-pagination"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-@endif
+    /* پرخواننده‌های مجله */
+    $vitSideTrending = App\Models\Post::query()->published()->orderByDesc('view')->limit(5)->get();
 
-{{-- جدیدترین مقالات — mini-blog-item سانیار --}}
-<div class="side-blog-detail position-sticky top-0">
-    <div class="latest-posts">
-        <div class="content-box">
-            <div class="container-fluid">
-                <div class="title-panel mb-2">
-                    <h6 class="title"><i class="bi bi-clock-history main-color-one-color me-2"></i> جدیدترین مقالات</h6>
-                </div>
-                <nav class="navbar">
-                    <ul class="navbar-nav">
-                        @foreach($latestPosts ?? [] as $latestPost)
-                            <li class="nav-item">
-                                <a href="{{ route('front.articles.show', $latestPost->slug) }}" class="nav-link">
-                                    <div class="mini-blog-item">
-                                        <div class="image">
-                                            <img src="{{ $latestPost->image ? asset($latestPost->image) : theme_asset('images/blog-1.jpg') }}" class="img-fluid" alt="{{ $latestPost->title }}" loading="lazy">
-                                        </div>
-                                        <div class="d-flex align-items-start desc flex-wrap flex-column justify-content-between">
-                                            <h5 class="title">{{ $latestPost->title }}</h5>
-                                            <div class="d-flex align-items-center">
-                                                <p class="text-muted mb-0">{{ $latestPost->admin->full_name ?? 'ناشناس' }}</p>
-                                                <p class="text-muted mb-0 ms-2">{{ jdate($latestPost->created_at)->format('d F Y') }}</p>
-                                                <div class="text-end ms-2"><i class="bi bi-arrow-left main-color-one-color"></i></div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </nav>
-            </div>
-        </div>
+    /* تگ‌های داغ — تگ‌ها روت دارند (articles.index?tag=) */
+    $vitSideTags = App\Models\Tag::query()->withCount('posts')->orderByDesc('posts_count')->limit(12)->get();
+
+    /* --- کمکی‌های نمایشی --- */
+    $vitSideViews = function ($n): string {
+        $n = (int) $n;
+        $s = $n >= 1000000 ? number_format($n / 1000000, 1, '.', '') . 'M'
+            : ($n >= 1000 ? number_format($n / 1000, 1, '.', '') . 'K' : (string) $n);
+        return vitrin_fa_num(str_replace('.', '٫', $s));
+    };
+
+    $vitSideReading = fn ($p) => max(1, (int) ceil(str_word_count(strip_tags((string) (($p->body ?: $p->content) ?? ''))) / 200));
+
+    $vitSideCatIcons = [['red', 'book'], ['gold', 'star'], ['orange', 'news'], ['violet', 'layers'], ['teal', 'bulb'], ['green', 'compass'], ['pink', 'home'], ['red', 'tag']];
+@endphp
+
+<aside class="col g16">
+
+    {{-- B-18 : sidebar search — جستجوی واقعی مقالات (پارامتر search کنترلر قدیمی) --}}
+    <div class="swidget">
+        <div class="stitle"><svg class="ic ic16 red"><use href="#i-search"/></svg> جستجو در مقالات</div>
+        <form method="get" action="{{ route('front.articles.index') }}" role="search" class="pos-rel">
+            <input class="inp" style="padding-inline-start:42px" type="text" name="search"
+                   value="{{ request('search') }}" placeholder="مثلاً: راهنمای خرید لپ‌تاپ" aria-label="جستجوی مقالات">
+            <svg class="ic ic18 sub pos-abs" style="top:14px;inset-inline-start:14px"><use href="#i-search"/></svg>
+        </form>
     </div>
 
-    {{-- هشتگ های داغ --}}
-    <div class="hashtag-container mt-3">
-        <div class="content-box">
-            <div class="container-fluid">
-                <div class="title-panel mb-2">
-                    <h6 class="title"><i class="bi bi-hash main-color-one-color me-2"></i> هشتگ های داغ</h6>
-                </div>
-                <ul class="hashtags">
-                    @foreach($hotTags ?? [] as $tag)
-                        <li>
-                            <a href="{{ route('front.articles.index', ['tag' => $tag->slug]) }}">
-                                {{ $tag->name }}
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
+    {{-- B-19 : sidebar categories — دسته‌ها با شمارش واقعی --}}
+    @if($vitSideCats->isNotEmpty())
+        <div class="swidget">
+            <div class="stitle"><svg class="ic ic16 red"><use href="#i-grid"/></svg> دسته‌های مقالات</div>
+            <a class="fitem" href="{{ route('front.articles.index') }}">
+                <svg class="ic ic14 red"><use href="#i-news"/></svg> همه مقالات
+                <span class="cnt">{{ vitrin_fa_num($vitSideTotal) }}</span>
+            </a>
+            @foreach($vitSideCats as $vitSideCat)
+                @php $vitSideIcon = $vitSideCatIcons[$loop->index % count($vitSideCatIcons)]; @endphp
+                <a class="fitem" href="{{ route('front.articles.index', ['cat' => $vitSideCat->slug]) }}">
+                    <svg class="ic ic14 {{ $vitSideIcon[0] }}"><use href="#i-{{ $vitSideIcon[1] }}"/></svg>
+                    {{ $vitSideCat->title }}
+                    <span class="cnt">{{ vitrin_fa_num($vitSideCat->post_count) }}</span>
+                </a>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- B-07 : trending week — پرخواننده‌های واقعی --}}
+    @if($vitSideTrending->isNotEmpty())
+        <div class="swidget">
+            <div class="stitle"><svg class="ic ic16 red"><use href="#i-trend"/></svg> پرخواننده‌ها</div>
+            @foreach($vitSideTrending as $vitSidePost)
+                <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitSidePost->slug]) }}">
+                    <span class="tnum">{{ vitrin_fa_num($loop->iteration) }}</span>
+                    <span>
+                        <span class="tt">{{ $vitSidePost->title }}</span>
+                        <span class="tm">
+                            <span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ $vitSideViews($vitSidePost->view) }}</span>
+                            <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num($vitSideReading($vitSidePost)) }} دقیقه</span>
+                        </span>
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- B-15 : tags cloud — تگ‌های واقعی با روت فیلتر --}}
+    @if($vitSideTags->isNotEmpty())
+        <div class="swidget">
+            <div class="stitle"><svg class="ic ic16 violet"><use href="#i-tag"/></svg> هشتگ‌های داغ</div>
+            <div class="tagcloud">
+                @foreach($vitSideTags as $vitSideTag)
+                    <a class="tg {{ $loop->iteration <= 2 ? 'big' : '' }}"
+                       href="{{ route('front.articles.index', ['tag' => $vitSideTag->slug]) }}">{{ $vitSideTag->name }}</a>
+                @endforeach
             </div>
         </div>
+    @endif
+
+    {{-- B-20 : sidebar banner --}}
+    <a class="swidget grad-deep" href="{{ route('front.index') }}" style="color:#fff;border:0">
+        <div class="row g8"><svg class="ic ic18 gold"><use href="#i-crown"/></svg><span class="fs14 fw9">باشگاه مشتریان</span></div>
+        <div class="fs11 fw6 mt6" style="color:rgba(255,255,255,.75)">امتیاز بگیر، با تخفیف خرید کن</div>
+        <span class="btn btn-white btn-sm mt12" style="width:fit-content">مشاهده</span>
+    </a>
+
+    {{-- B-16 : newsletter mini — کامپوننت لایووایر تم داخل ویجت قالب --}}
+    <div class="swidget">
+        <div class="stitle"><svg class="ic ic16 red"><use href="#i-mail"/></svg> خبرنامه {{ option('info_site_title', 'اوپاشاپ') }}</div>
+        <div class="fs11 sub mb10">تازه‌ترین مقالات و راهنماهای خرید، هفته‌ای یک ایمیل.</div>
+        @include('front::partials.vitrin-newsletter')
     </div>
-</div>
+
+</aside>

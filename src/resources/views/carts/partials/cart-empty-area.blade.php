@@ -1,19 +1,14 @@
-{{-- ناحیهٔ اصلی سبد خرید در حالت خالی — برای رندر مجدد AJAX --}}
+{{-- ============================================================
+     سبد خرید خالی — مارک‌آپ قالب ویترین (empty-state کارت cart.html)
+     ریشهٔ #cart-main-area برای رندر مجدد AJAX (پاسخ حذف آخرین آیتم) حفظ شده است.
+============================================================ --}}
 <div id="cart-main-area">
-    <div class="container-fluid">
-        <div class="content-box">
-            <div class="container-fluid">
-                <div class="text-center py-5">
-                    <img src="{{ theme_asset('images/empty-cart.svg') }}" style="max-width: 400px;"
-                        alt="سبد خرید خالی" class="mx-auto d-block img-fluid" loading="lazy" decoding="async">
-                    <h6 class="font-18 mt-4">سبد خرید شما خالی است!</h6>
-                    <p class="text-muted font-14 mt-2 mb-4">
-                        می‌توانید برای مشاهده محصولات بیشتر به صفحه اصلی بروید.
-                    </p>
-                    <a href="{{ route('front.index') }}"
-                        class="btn main-color-one-bg border-0 rounded-3">صفحه اصلی</a>
-                </div>
-            </div>
-        </div>
+    <div class="card r20 empty-state" style="padding:36px 24px">
+        <div class="eico"><svg class="ic ic32"><use href="#i-cart"/></svg></div>
+        <div class="fs14 fw8 mt8">سبد خرید شما خالی است!</div>
+        <p class="fs12 sub mt8">می‌توانید برای مشاهده محصولات بیشتر به صفحه اصلی بروید.</p>
+        <a href="{{ route('front.index') }}" class="btn btn-red btn-sm mt16">
+            <svg class="ic ic16"><use href="#i-home"/></svg> بازگشت به فروشگاه
+        </a>
     </div>
 </div>

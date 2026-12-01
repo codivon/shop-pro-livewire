@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\SaniarTheme\src\Support;
+namespace Themes\vitrinTheme\src\Support;
 
 /* ============================================================
    SaniarTheme — PaletteEngine (فاز ۲۰۸ — فاز ۲۱۰)
@@ -25,11 +25,11 @@ class PaletteEngine
     /** کلید option ذخیرهٔ پوسته (در non_language_options هسته ثبت شده — مستقل از زبان) */
     public const OPTION_KEY = 'saniar_appearance';
 
-    /** پالت پیش‌فرض (مطابق نمونهٔ طراحی) */
-    public const DEFAULT_PALETTE = 'instagram';
+    /** پالت پیش‌فرض — قرمز برند ویترین (رنگ اصلی قالب) */
+    public const DEFAULT_PALETTE = 'vitrin';
 
-    /** رنگ اصلی پیش‌فرض حالت شخصی‌سازی */
-    public const DEFAULT_CUSTOM = '#D62976';
+    /** رنگ اصلی پیش‌فرض حالت شخصی‌سازی — قرمز برند ویترین */
+    public const DEFAULT_CUSTOM = '#e62e4d';
 
     /** رنگ فونت پیش‌فرض قالب (متغیر --color-site در style.css) — حالت روشن */
     public const DEFAULT_FONT_COLOR = '#333333';
@@ -46,6 +46,16 @@ class PaletteEngine
     {
         return [
             [
+                'key'            => 'vitrin',
+                'title'          => 'قرمز ویترین',
+                'desc'           => 'رنگ اصلی و پیش‌فرض قالب ویترین',
+                'base'           => '#e62e4d',
+                'swatch'         => ['#ff5a72', '#e62e4d', '#9e1330'],
+                'gradient'       => ['#ff5a72', '#e62e4d', '#9e1330'],
+                'gradient_angle' => 140,
+                'default'        => true,
+            ],
+            [
                 'key'            => 'instagram',
                 'title'          => 'گرادیان اینستاگرامی',
                 'desc'           => 'اینستا - مدرن - جذاب',
@@ -53,7 +63,6 @@ class PaletteEngine
                 'swatch'         => ['#F58529', '#DD2A7B', '#8134AF'],
                 'gradient'       => ['#F58529', '#DD2A7B', '#8134AF', '#515BD4'],
                 'gradient_angle' => 45,
-                'default'        => true,
             ],
             [
                 'key'    => 'sapphire',
@@ -474,7 +483,7 @@ class PaletteEngine
             'font_color'      => self::DEFAULT_FONT_COLOR,
             'font_color_dark' => self::DEFAULT_FONT_COLOR_DARK,
         ]);
-        $payload['label'] = 'گرادیان اینستاگرامی (پیش‌فرض)';
+        $payload['label'] = 'قرمز ویترین (پیش‌فرض قالب)';
 
         return $payload;
     }
@@ -524,7 +533,7 @@ class PaletteEngine
         );
 
         if (self::isDefaultState($payload)) {
-            $payload['label'] = 'گرادیان اینستاگرامی (پیش‌فرض)';
+            $payload['label'] = 'قرمز ویترین (پیش‌فرض قالب)';
         }
 
         return [

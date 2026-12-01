@@ -1,52 +1,28 @@
 @extends('front::auth.layouts.master', ['title' => 'ورود به سایت'])
 
 @php
+    /* ---- منطق قدیمی: URL بازگشت ---- */
     $redirect_url = request("redirect") ?: Redirect::intended()->getTargetUrl();
 @endphp
 
 @section('content')
+    {{-- ============================================================
+         خوش‌آمدگویی (ساخت حساب) — مارک‌آپ auth.html قالب ویترین
+         لینک‌های واقعی قدیمی: تکمیل حساب کاربری + بازگشت به صفحه اصلی
+    ============================================================ --}}
 
-    <div class="row justify-content-center">
-        <div class="col-lg-4">
-
-            {{-- کارت خوش‌آمدگویی — ساختار register.html قالب سانیار --}}
-            <div class="auth-form shadow-xl rounded-3 mt-5 bg-white">
-                <div class="auth-form-title d-flex align-items-center justify-content-between title-panel mb-4 slider-title-desc-center">
-                    <h2 class="text-center h4 text-muted title-font">به {{ option('info_site_title', 'او پی شاپ') }} خوش آمدید</h2>
-                    <a href="{{ route('front.index') }}">
-                        @include('front::partials.site-logo', ['width' => 120])
-                    </a>
-                </div>
-
-                <div class="text-center mb-4">
-                    <i class="bi bi-person-check main-color-one-color font-40"></i>
-                    <h2 class="h5 fw-bold mt-3">حساب کاربری شما در {{ option('info_site_title', 'او پی شاپ') }} ساخته شد</h2>
-                    <p class="text-muted font-13 mt-2">اکنون می‌توانید به صفحه‌ای که در آن بودید بازگردید و یا با تکمیل اطلاعات حساب کاربری
-                        خود به کلیه امکانات و
-                        سرویس‌های {{ option('info_site_title', 'او پی شاپ') }} و سرویس‌های وابسته به آن دسترسی داشته باشید</p>
-                </div>
-
-                <div class="form-group">
-                    <a href="{{route('front.user.profile.edit')}}" class="d-block">
-                        <button type="button" class="main-color-one-bg py-3 btn w-100 rounded-3 border-0">
-                            تکمیل حساب کاربری
-                            <i class="bi bi-person text-white"></i>
-                        </button>
-                    </a>
-                </div>
-                <div class="text-center mt-3">
-                    <a href="{{ route('front.index') }}" class="main-color-one-color fw-bold font-14">بازگشت به صفحه‌ای اصلی</a>
-                </div>
-
-            </div>
-
-            <p class="loginTermsDesc mt-3">با ورود و یا ثبت نام در {{ option('info_site_title', 'او پی شاپ') }} شما <a class="underlined main-color-one-color fw-bold" href="/rules/">شرایط و
-                قوانین</a> استفاده از سرویس‌های سایت و <a class="underlined main-color-one-color fw-bold" href="/privacy-polices/">قوانین حریم
-                خصوصی</a> آن را می‌پذیرید.</p>
-
-        </div>
+    <div class="tc mb20">
+        <span class="soft-green" style="width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin:0 auto">
+            <svg class="ic ic24" style="color:var(--green)"><use href="#i-checkc"/></svg>
+        </span>
+        <h2 class="fs18 mt12">حساب کاربری شما در {{ option('info_site_title', 'اوپاشاپ') }} ساخته شد</h2>
+        <p class="fs12 sub fw5 mt8" style="line-height:2.1">اکنون می‌توانید به صفحه‌ای که در آن بودید بازگردید و یا با تکمیل اطلاعات حساب کاربری خود به کلیه امکانات و سرویس‌های {{ option('info_site_title', 'اوپاشاپ') }} و سرویس‌های وابسته به آن دسترسی داشته باشید</p>
     </div>
 
+    <a href="{{ route('front.user.profile.edit') }}" class="btn btn-red btn-block"><svg class="ic ic16"><use href="#i-user"/></svg> تکمیل حساب کاربری</a>
+    <div class="fs11 sub tc mt16">
+        <a href="{{ route('front.index') }}" class="red fw8">بازگشت به صفحه‌ای اصلی</a>
+    </div>
 @endsection
 
 @push('scripts')

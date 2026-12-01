@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\SaniarTheme\src\Requests;
+namespace Themes\vitrinTheme\src\Requests;
 
 use App\Models\Gateway;
 use Illuminate\Foundation\Http\FormRequest;

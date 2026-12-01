@@ -1,21 +1,18 @@
-{{-- بنرهای میانی سانیار (۴ ستون) --}}
+{{-- ویجت بنرهای میانی (۴تایی — قالب ویترین) --}}
 @php
     $variables = get_widget($widget);
     $banners = $variables['index_middle_banners'];
 @endphp
-
 @if(count($banners))
-    <div class="banner pb-20">
-        <div class="container-fluid">
-            <div class="row g-3">
-                @foreach($banners as $banner)
-                    <div class="col-lg-3 col-6">
-                        <a href="{{ $banner->link ?: '#' }}">
-                            <img loading="lazy" decoding="async" src="{{ asset($banner->image) }}" class="img-fluid rounded-3 shadow-box" alt="{{ $banner->title ?: 'بنر' }}">
-                        </a>
-                    </div>
-                @endforeach
-            </div>
+    <section class="sec reveal">
+      <div class="wrap">
+        <div class="grid gc4">
+          @foreach($banners as $banner)
+            <a class="bbox" href="{{ $banner->link ?: '#' }}" aria-label="{{ $banner->title ?: 'بنر' }}">
+              <img src="{{ asset($banner->image) }}" alt="{{ $banner->title ?: 'بنر' }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
+            </a>
+          @endforeach
         </div>
-    </div>
+      </div>
+    </section>
 @endif

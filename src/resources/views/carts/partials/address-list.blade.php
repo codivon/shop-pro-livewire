@@ -1,62 +1,36 @@
-<div class="card shadow-1 cart address-container mb-4" id="address-section"
-    data-action="{{ route('front.checkout.prices') }}">
-    <div class="card-body">
-        <div class="send-address-title">آدرس تحویل سفارش را انتخاب نمایید:</div>
-        <div class="row">
-            @foreach($addresses as $address)
-                <div class="col-xl-3 col-lg-4 col-md-6 user-address-item @if($address->active)active-address @endif"
-                    data-city="{{$address->city_id}}">
-                    <div class="custom-radio-box">
-                        <label class="custom-radio-box-label"
-                            for="select-address-{{$address->id}}"
-                            data-placeholder="{{$address->active ? 'انتخاب شده' : 'انتخاب این آدرس'}}">
-                            <input type="radio" class="d-none" id="select-address-{{$address->id}}"
-                                name="address" value="{{$address->id}}" {{$address->active ? 'checked' : ''}}>
-                            <span class="icon-address">
-                                @if($address->active)
-                                    <i class="fas fa-check"></i>
-                                @else
-                                    <i class="fas fa-circle-dot"></i>
-                                @endif
-                            </span>
-                            <span class="d-block user-address-recipient mb-2">{{$address->province_name .','. $address->city_name}}</span>
-                            <span class="d-block user-contact-items mb-3">
-                                <span class="user-contact-item">
-                                    <i class="icon fas fa-location-dot"></i>
-                                    <span class="value full-address lts-05">{{$address->address}} </span>
-                                </span>
-                                <span class="user-contact-item">
-                                    <i class="icon fas fa-phone"></i>
-                                    <span class="value">{{$address->mobile}}</span>
-                                </span>
-                                <span class="user-contact-item">
-                                    <i class="icon fas fa-user"></i>
-                                    <span class="value">{{$address->fullname}} </span>
-                                </span>
-                            </span>
+{{-- ============================================================
+     انتخاب آدرس تحویل — مارک‌آپ قالب ویترین (کارت‌های .co-addr در checkout.html)
+     • دیتای واقعی آدرس‌های کاربر (پارشیال قدیمی address-list)
+     • رادیوی واقعی name="address" داخل کارت‌ها (فرم ثبت سفارش حفظ شده)
+     • لینک ویرایش → مودال آدرس چک‌اوت (data-url / data-UpdateUrl قدیمی)
+     • دکمهٔ آدرس جدید → همان مودال (data-address-new)
+     • فعال‌سازی آدرس و بروزرسانی قیمت‌ها با JS داخلی checkout
+============================================================ --}}
+@foreach($addresses as $address)
+    <label class="co-addr {{ $address->active ? 'on' : '' }}"
+        data-co-addr="{{ $address->province_name . '، ' . $address->city_name . '، ' . $address->address }}"
+        data-city="{{ $address->city_id }}"
+        data-address-id="{{ $address->id }}"
+        data-active-url="{{ route('front.addresses.active', $address) }}">
+        <span class="badge b-green">فعلی</span>
+        <input type="radio" hidden name="address" value="{{ $address->id }}" {{ $address->active ? 'checked' : '' }}>
+        <span class="ah"><svg class="ic ic16"><use href="#i-home"/></svg> {{ $address->province_name }} ، {{ $address->city_name }}</span>
+        <span class="ab">{{ $address->address }}</span>
+        <span class="ab row g10 wrap-f">
+            <span class="row g6"><svg class="ic ic12"><use href="#i-user"/></svg> {{ $address->fullname }}</span>
+            <span class="row g6"><svg class="ic ic12"><use href="#i-phone"/></svg> <span dir="ltr">{{ $address->mobile }}</span></span>
+        </span>
+        <span class="row g6 jc-end">
+            <button type="button" class="fs11 fw8 red edit-address-link openMap"
+                data-UpdateUrl="{{ route('front.addresses.update', $address->id) }}"
+                data-url="{{ route('front.addresses.show', $address->id) }}">
+                <svg class="ic ic12"><use href="#i-sliders"/></svg> ویرایش
+            </button>
+        </span>
+    </label>
+@endforeach
 
-                            <span class="d-flex align-items-center justify-content-end">
-                                <a href="javascript:void(0)"
-                                    class="link border-bottom-0 fs-8 fw-bold edit-address-link openMap"
-                                    data-UpdateUrl="{{route('front.addresses.update',$address->id)}}"
-                                    data-url="{{route('front.addresses.show',$address->id)}}"
-                                    data-bs-toggle="modal" data-bs-target="#add-edit-address-modal">ویرایش</a>
-                            </span>
-                            <button type="button" class="change-active-button sett-address"
-                                data-action="{{route('front.addresses.active',$address)}}"></button>
-                        </label>
-                    </div>
-                </div>
-            @endforeach
-
-            <div class="col-xl-3 col-lg-4 col-md-6 user-address-item user-add-address-container">
-                <div class="user-add-address--box openMap" data-UpdateUrl="{{route('front.addresses.store')}}"
-                    data-bs-toggle="modal" data-bs-target="#add-edit-address-modal">
-                    <i class="bi bi-plus-lg"></i>
-                    <span class="lts-05">افزودن آدرس جدید</span>
-                </div>
-            </div>
-
-        </div>
-    </div>
-</div>
+<button type="button" class="co-addr-new" data-address-new>
+    <svg class="ic ic22" style="width:22px;height:22px"><use href="#i-pin"/></svg>
+    افزودن آدرس جدید
+</button>

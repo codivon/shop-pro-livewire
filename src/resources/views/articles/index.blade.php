@@ -5,105 +5,144 @@
 @endpush
 
 @section('content')
-    <div class="content articles-index-page" data-url="{{ route('front.articles.index') }}">
-        <div class="container-fluid">
+@php
+    /* ============================================================
+       آرشیو مقالات — بازنویسی بر پایهٔ گرید قالب ویترین
+       منطق قدیمی حفظ شده: فیلترهای cat/search/tag/profile کنترلر +
+       مرتب‌سازی sort (جدیدترین/پربازدید/محبوب‌ترین/پربحث‌ترین/انتخاب سردبیر)
+       ============================================================ */
 
-            @if($theAuthor)
-                {{-- اطلاعات نویسنده — سانیار content-box --}}
-                <div class="row gy-3 mb-4">
-                    <div class="col-12">
-                        <div class="content-box">
-                            <div class="container-fluid">
-                                <div class="d-flex align-items-center flex-wrap">
-                                    <div class="d-flex align-items-center ms-4 mb-3">
-                                        <img class="rounded-circle shadow-box" width="80" height="80"
-                                             src="{{ $theAuthor->imageUrl }}"
-                                             alt="{{ $theAuthor->full_name ?? 'ناشناس' }}" loading="lazy">
-                                        <div class="ms-3">
-                                            <h5 class="font-16 mb-1">
-                                                <a href="{{ route('front.articles.index', ['profile' => $theAuthor->username]) }}" class="text-decoration-none text-dark">
-                                                    {{ $theAuthor->full_name ?? 'ناشناس' }}
-                                                </a>
-                                                <span class="badge rounded-pill main-color-one-bg text-white ms-1"><i class="bi bi-patch-check-fill"></i> مدیریت</span>
-                                            </h5>
-                                            <p class="text-muted font-14 mb-0">{{ $theAuthor->bio ?? 'توضیحاتی برای نویسنده ثبت نشده است.' }}</p>
-                                        </div>
-                                    </div>
-                                    <div class="d-flex align-items-center flex-wrap ms-auto mb-3">
-                                        <span class="text-muted font-14 ms-3"><i class="bi bi-newspaper main-color-one-color me-1"></i> منتشر شده: <span class="fw-bold">{{ $theAuthor->published_posts_count }}</span></span>
-                                        <span class="text-muted font-14 ms-3"><i class="bi bi-calendar3 main-color-one-color me-1"></i> تاریخ پیوستن: <span class="fw-bold">{{ jdate($theAuthor->created_at)->format('d F Y') }}</span></span>
-                                        <div class="d-flex align-items-center">
-                                            @php
-                                                $socials = [
-                                                    'instagram' => ['icon' => '<i class="bi bi-instagram"></i>', 'name' => 'اینستاگرام'],
-                                                    'whatsapp' => ['icon' => '<i class="bi bi-whatsapp"></i>', 'name' => 'واتساپ'],
-                                                    'telegram' => ['icon' => '<i class="bi bi-telegram"></i>', 'name' => 'تلگرام'],
-                                                    'twitter' => ['icon' => '<i class="bi bi-twitter"></i>', 'name' => 'توییتر'],
-                                                    'facebook' => ['icon' => '<i class="bi bi-facebook"></i>', 'name' => 'فیسبوک'],
-                                                    'rubika' => ['icon' => '<img src="'.asset('back/app-assets/images/ico/rubika.png').'" class="me-1" width="17">', 'name' => 'روبیکا'],
-                                                    'eitaa' => ['icon' => '<img src="'.asset('back/app-assets/images/ico/eita.png').'" class="me-1" width="17">', 'name' => 'ایتا'],
-                                                    'bale' => ['icon' => '<img src="'.asset('back/app-assets/images/ico/bale.png').'" class="me-1" width="17">', 'name' => 'بله'],
-                                                ];
-                                            @endphp
+    /* مقادیر مرتب‌سازی قدیمی — دکمه‌های sopt با همان پارامتر sort */
+    $vitSort = request()->get('sort', 'latest');
 
-                                            @foreach($socials as $platform => $info)
-                                                @php $link = $theAuthor->getSocialLink($platform); @endphp
-                                                @if($link)
-                                                    <a href="{{ $link }}" class="btn btn-sm light-btn shadow-sm rounded-circle ms-1" title="{{ $info['name'] }}" target="_blank" rel="noopener noreferrer">
-                                                        {!! $info['icon'] !!}
-                                                    </a>
-                                                @endif
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+    /* فرمت فشردهٔ بازدید + رنگ آواتار */
+    $vitViews = function ($n): string {
+        $n = (int) $n;
+        $s = $n >= 1000000 ? number_format($n / 1000000, 1, '.', '') . 'M'
+            : ($n >= 1000 ? number_format($n / 1000, 1, '.', '') . 'K' : (string) $n);
+        return vitrin_fa_num(str_replace('.', '٫', $s));
+    };
+    $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
+
+    /* شبکه‌های اجتماعی نویسنده — فقط آیکون‌های مجاز قالب؛ بقیه با آیکون external */
+    $vitSocialIcons = [
+        'instagram' => 'instagram',
+        'telegram'  => 'send',
+        'whatsapp'  => 'message',
+    ];
+
+    $vitSearchLabel = request('search') ? 'نتایج جستجو برای «' . request('search') . '»'
+        : (request('cat') ? ((App\Models\Category::where('slug', request('cat'))->value('title') ?? 'مقالات') . ' — مقالات')
+        : (request('tag') ? 'مقالات برچسب «' . request('tag') . '»' : 'آرشیو مقالات'));
+@endphp
+
+<div class="wrap">
+    {{-- مسیر راهنما --}}
+    @php
+        $vitCrumbs = [['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => route('front.blog.index')]];
+        $vitCrumbs[] = ['t' => $theAuthor ? 'مقالات ' . ($theAuthor->full_name ?? 'نویسنده') : $vitSearchLabel, 'u' => null];
+    @endphp
+    @include('front::partials.vitrin-breadcrumbs')
+</div>
+
+@if($theAuthor)
+    {{-- کارت نویسنده — مارک‌آپ authorbox قالب با دادهٔ واقعی --}}
+    <section class="sec reveal">
+        <div class="wrap">
+            <div class="authorbox">
+                <span class="avatar av-64" style="background:{{ $vitPalette[($theAuthor->id ?? 0) % count($vitPalette)] }}">{{ mb_substr($theAuthor->full_name ?? 'ن', 0, 1) }}</span>
+                <div class="grow">
+                    <div class="row g8 wrap-f">
+                        <span class="fs14 fw9">{{ $theAuthor->full_name ?? 'ناشناس' }}</span>
+                        <span class="badge b-red"><svg class="ic ic12"><use href="#i-checkc"/></svg> مدیریت</span>
                     </div>
-                </div>
-                <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                    <div class="title d-flex align-items-center">
-                        <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
-                        <h5 class="font-16 ms-3 mb-0">مطالب <span class="main-color-one-color d-inline-block">منتشر شده توسط نویسنده</span></h5>
+                    <p class="adesc">{{ $theAuthor->bio ?? 'توضیحاتی برای نویسنده ثبت نشده است.' }}</p>
+                    <div class="astats">
+                        <span class="m"><svg class="ic ic14"><use href="#i-news"/></svg> {{ vitrin_fa_num($theAuthor->published_posts_count) }} مقاله</span>
+                        <span class="m"><svg class="ic ic14"><use href="#i-calendar"/></svg> عضویت: {{ jdate($theAuthor->created_at)->format('d F Y') }}</span>
+                        <span class="m row g8">
+                            @foreach(['instagram', 'whatsapp', 'telegram', 'twitter', 'facebook', 'rubika', 'eitaa', 'bale'] as $vitPlatform)
+                                @php $vitSocialLink = $theAuthor->getSocialLink($vitPlatform); @endphp
+                                @if($vitSocialLink)
+                                    <a href="{{ $vitSocialLink }}" class="sharebtn" style="width:30px;height:30px"
+                                       title="{{ $vitPlatform }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $vitPlatform }}">
+                                        <svg class="ic ic14"><use href="#i-{{ $vitSocialIcons[$vitPlatform] ?? 'external' }}"/></svg>
+                                    </a>
+                                @endif
+                            @endforeach
+                        </span>
                     </div>
-                </div>
-            @endif
-
-            {{-- مرتب‌سازی — سانیار header-content --}}
-            <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                <div class="title d-flex align-items-center">
-                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
-                    <h5 class="font-16 ms-3 mb-0">مرتب سازی <span class="main-color-one-color d-inline-block">بر اساس:</span></h5>
-                </div>
-                <div class="link d-flex align-items-center flex-wrap overflow-auto py-1">
-                    <span class="filter-link border-animate fromCenter pb-1 fw-bold {{ !request('sort') || request('sort') == 'latest' ? 'active' : '' }}"
-                          data-sort="latest">جدیدترین</span>
-                    <span class="filter-link border-animate fromCenter pb-1 fw-bold ms-4 {{ request('sort') == 'most_viewed' ? 'active' : '' }}"
-                          data-sort="most_viewed">پربازدید</span>
-                    <span class="filter-link border-animate fromCenter pb-1 fw-bold ms-4 {{ request('sort') == 'most_popular' ? 'active' : '' }}"
-                          data-sort="most_popular">محبوب‌ترین</span>
-                    <span class="filter-link border-animate fromCenter pb-1 fw-bold ms-4 {{ request('sort') == 'most_commented' ? 'active' : '' }}"
-                          data-sort="most_commented">پربحث‌ترین</span>
-                    <span class="filter-link border-animate fromCenter pb-1 fw-bold ms-4 {{ request('sort') == 'editor_pick' ? 'active' : '' }}"
-                          data-sort="editor_pick">انتخاب سردبیر</span>
                 </div>
             </div>
+        </div>
+    </section>
+@endif
 
-            <div class="row gy-3 pb-4">
-                <div class="col-12">
+{{-- cat-layout : سایدبار + ستون فهرست --}}
+<section class="sec reveal">
+    <div class="wrap">
+        <div class="cat-layout">
+
+            @include('front::articles.partials.sidebar')
+
+            <div class="col g16">
+
+                {{-- sortbar — همان مرتب‌سازی قدیمی (پارامتر sort) --}}
+                <div class="sortbar">
+                    <span class="sl">مرتب‌سازی:</span>
+                    <button type="button" class="sopt {{ $vitSort === 'latest' ? 'on' : '' }}" data-sort="latest">جدیدترین</button>
+                    <button type="button" class="sopt {{ $vitSort === 'most_viewed' ? 'on' : '' }}" data-sort="most_viewed">پربازدید</button>
+                    <button type="button" class="sopt {{ $vitSort === 'most_popular' ? 'on' : '' }}" data-sort="most_popular">محبوب‌ترین</button>
+                    <button type="button" class="sopt {{ $vitSort === 'most_commented' ? 'on' : '' }}" data-sort="most_commented">پربحث‌ترین</button>
+                    <button type="button" class="sopt {{ $vitSort === 'editor_pick' ? 'on' : '' }}" data-sort="editor_pick">انتخاب سردبیر</button>
+                    <div class="viewtoggle ms-auto">
+                        <button type="button" class="on" aria-label="نمایش شبکه‌ای"><svg class="ic ic16"><use href="#i-grid"/></svg></button>
+                        <button type="button" aria-label="نمایش لیستی"><svg class="ic ic16"><use href="#i-list"/></svg></button>
+                    </div>
+                    <span class="fs11 sub fw7">{{ vitrin_fa_num($posts->total()) }} مقاله</span>
+                </div>
+
+                {{-- گرید مقالات — کارت‌های POSTCARD قالب --}}
+                <div>
+                    <div class="sec-head">
+                        <div class="row g10">
+                            <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-news"/></svg></span>
+                            <div>
+                                <h2 class="sec-title">{{ $theAuthor ? 'مطالب منتشرشده توسط نویسنده' : $vitSearchLabel }}</h2>
+                                <div class="sec-sub">آخرین مطالب منتشرشده در مجله</div>
+                            </div>
+                        </div>
+                        <a class="sec-more" href="{{ route('front.blog.index') }}">مجله <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                    </div>
+
                     <div id="articles-container">
                         @include('front::articles.partials.articles-list', ['posts' => $posts])
                     </div>
-                    <div id="pagination-container">
-                        @include('front::articles.partials.pagination', ['posts' => $posts])
-                    </div>
                 </div>
+
+                {{-- صفحه‌بندی قالب ویترین --}}
+                <div id="pagination-container">
+                    @include('front::articles.partials.pagination', ['posts' => $posts])
+                </div>
+
             </div>
 
         </div>
     </div>
+</section>
 @endsection
 
 @push('scripts')
-    <script src="{{ theme_asset('js/pages/articles/index.js') }}?v=2"></script>
+    {{-- مرتب‌سازی: همان مقادیر قدیمی sort — ناوبری با حفظ بقیهٔ پارامترها (cat/search/tag/profile) --}}
+    <script>
+        document.querySelectorAll('.sortbar .sopt[data-sort]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var url = new URL(window.location.href);
+                if (btn.dataset.sort === 'latest') { url.searchParams.delete('sort'); }
+                else { url.searchParams.set('sort', btn.dataset.sort); }
+                url.searchParams.delete('page');
+                window.location.href = url.toString();
+            });
+        });
+    </script>
 @endpush

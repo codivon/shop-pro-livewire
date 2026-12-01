@@ -1,166 +1,139 @@
 @extends('front::layouts.master', ['title' => 'جستجو برای ' . request('q')])
 
 @section('content')
-    <main class="main-content">
-        <div class="container-fluid">
+    @php
+        /* VITRIN — نتایج جستجو: همان منطق کنترلر (محصول + دسته + برند + مقاله با آمار واقعی)
+           با تب‌های data-tabs قالب و کارت‌های vitrin */
+        $vitCrumbs = [
+            ['t' => 'محصولات', 'u' => route('front.products.index')],
+            ['t' => 'جستجو برای «' . $q . '»', 'u' => null],
+        ];
+    @endphp
+    @include('front::partials.vitrin-breadcrumbs')
 
-            <!-- start breadcroumb -->
-            <div class="bread-crumb pt-3">
-                <div class="container-fluid">
-                    <div class="content-box">
-                        <div class="container-fluid">
-                            <nav aria-label="breadcrumb" class="my-lg-0 my-2">
-                                <ol class="breadcrumb mb-0">
-                                    <li class="breadcrumb-item"><a href="{{ url('/') }}" class="font-14 text-muted">خانه</a></li>
-                                    <li class="breadcrumb-item"><a href="{{ route('front.products.index') }}" class="font-14 text-muted">محصولات</a></li>
-                                    <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">جستجو برای «{{ $q }}»</li>
-                                </ol>
-                            </nav>
-                        </div>
-                    </div>
+    <section class="sec reveal">
+        <div class="wrap">
+
+            {{-- عنوان و آمار واقعی نتایج --}}
+            <div class="row between wrap-f g12 mb16">
+                <div class="row g12 wrap-f">
+                    <h1 class="fs22">نتایج جستجو</h1>
+                    <span class="fs13 sub fw7">«{{ $q }}»</span>
+                </div>
+                <div class="row g8 wrap-f">
+                    @if($stats['products_count'])
+                        <span class="badge b-soft-ink">{{ vitrin_fa_num($stats['products_count']) }} محصول</span>
+                    @endif
+                    @if($stats['categories_count'])
+                        <span class="badge b-soft-violet">{{ vitrin_fa_num($stats['categories_count']) }} دسته</span>
+                    @endif
+                    @if($stats['brands_count'])
+                        <span class="badge b-soft-green">{{ vitrin_fa_num($stats['brands_count']) }} برند</span>
+                    @endif
+                    @if($stats['posts_count'])
+                        <span class="badge b-soft-gold">{{ vitrin_fa_num($stats['posts_count']) }} مقاله</span>
+                    @endif
                 </div>
             </div>
-            <!-- end breadcroumb -->
 
-            <div class="content py-20">
-                <div class="container-fluid">
-                    <div class="content-box">
-                        <div class="container-fluid">
+            {{-- ========== تب‌های جستجو — موتور تب قالب (data-tabs در theme.js) ========== --}}
+            <div data-tabs>
+                <div class="tabs-bar">
+                    <button class="on" data-tab="products">
+                        <svg class="ic ic14"><use href="#i-basket"/></svg> محصولات
+                        @if($stats['products_count'] > 0)
+                            <span class="fs12 sub">({{ vitrin_fa_num($stats['products_count']) }})</span>
+                        @endif
+                    </button>
+                    @if($categories->count() > 0)
+                        <button data-tab="categories">
+                            <svg class="ic ic14"><use href="#i-tag"/></svg> دسته‌بندی‌ها
+                            <span class="fs12 sub">({{ vitrin_fa_num($categories->count()) }})</span>
+                        </button>
+                    @endif
+                    @if($brands->count() > 0)
+                        <button data-tab="brands">
+                            <svg class="ic ic14"><use href="#i-award"/></svg> برندها
+                            <span class="fs12 sub">({{ vitrin_fa_num($brands->count()) }})</span>
+                        </button>
+                    @endif
+                    @if($posts->count() > 0)
+                        <button data-tab="posts">
+                            <svg class="ic ic14"><use href="#i-news"/></svg> مقالات
+                            <span class="fs12 sub">({{ vitrin_fa_num($posts->count()) }})</span>
+                        </button>
+                    @endif
+                </div>
 
-                            {{-- عنوان و آمار نتایج --}}
-                            <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                                <div class="title d-flex align-items-center">
-                                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
-                                    <h5 class="font-16 ms-3">نتایج <span class="main-color-one-color d-inline-block">جستجو</span></h5>
-                                </div>
-                                <div class="search-stats d-flex align-items-center gap-2 flex-wrap">
-                                    @if($stats['products_count'])
-                                        <span class="badge rounded-pill main-color-one-bg font-12">{{ $stats['products_count'] }} محصول</span>
-                                    @endif
-                                    @if($stats['categories_count'])
-                                        <span class="badge rounded-pill main-color-two-bg font-12">{{ $stats['categories_count'] }} دسته</span>
-                                    @endif
-                                    @if($stats['brands_count'])
-                                        <span class="badge rounded-pill bg-success font-12">{{ $stats['brands_count'] }} برند</span>
-                                    @endif
-                                    @if($stats['posts_count'])
-                                        <span class="badge rounded-pill bg-warning text-dark font-12">{{ $stats['posts_count'] }} مقاله</span>
-                                    @endif
-                                </div>
-                            </div>
+                {{-- تب محصولات --}}
+                <div class="tab-panel on" data-panel="products">
+                    @if($products->count() > 0)
+                        <div class="grid gc4 pgrid mt16">
+                            @foreach($products as $product)
+                                @include('front::partials.product-card', ['product' => $product, 'withTimer' => false])
+                            @endforeach
+                        </div>
+                        @include('front::partials.vitrin-pagination', ['paginator' => $products->appends(request()->all())])
+                    @else
+                        <div class="empty-state" style="padding:40px 20px">
+                            <div class="eico"><svg class="ic ic32"><use href="#i-search"/></svg></div>
+                            <div class="fs14 fw8">محصولی برای «{{ $q }}» یافت نشد</div>
+                            <p class="fs12 sub mt8">املای عبارت را بررسی کنید یا عبارت کوتاه‌تری بنویسید.</p>
+                        </div>
+                    @endif
+                </div>
 
-                            {{-- ========== تب‌های جستجو (بوت‌استرپ ۵) ========== --}}
-                            <ul class="nav nav-pills search-tabs mb-4" id="searchTab" role="tablist">
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab" aria-controls="products" aria-selected="true">
-                                        <i class="bi bi-basket me-1"></i> محصولات
-                                        @if($stats['products_count'] > 0)
-                                            <span class="badge rounded-pill bg-light text-dark">{{ $stats['products_count'] }}</span>
+                {{-- تب دسته‌بندی‌ها --}}
+                @if($categories->count() > 0)
+                    <div class="tab-panel" data-panel="categories">
+                        <div class="grid gc5 pgrid mt16">
+                            @foreach($categories as $category)
+                                <a class="catcircle" href="{{ route('front.products.category-products', $category->slug) }}"
+                                   aria-label="{{ $category->title }}">
+                                    <span class="cimg soft-violet">
+                                        @if($category->image)
+                                            <img src="{{ asset($category->image) }}" alt="{{ $category->title }}"
+                                                 loading="lazy" decoding="async"
+                                                 style="width:100%;height:100%;object-fit:contain">
+                                        @else
+                                            <svg class="ic ic20"><use href="#i-{{ vitrin_cat_icon($category->icon ?? '') }}"/></svg>
                                         @endif
-                                    </button>
-                                </li>
-                                @if($categories->count() > 0)
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categories" type="button" role="tab" aria-controls="categories" aria-selected="false">
-                                            <i class="bi bi-tag me-1"></i> دسته‌بندی‌ها
-                                            <span class="badge rounded-pill bg-light text-dark">{{ $categories->count() }}</span>
-                                        </button>
-                                    </li>
-                                @endif
-                                @if($brands->count() > 0)
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link" id="brands-tab" data-bs-toggle="tab" data-bs-target="#brands" type="button" role="tab" aria-controls="brands" aria-selected="false">
-                                            <i class="bi bi-award me-1"></i> برندها
-                                            <span class="badge rounded-pill bg-light text-dark">{{ $brands->count() }}</span>
-                                        </button>
-                                    </li>
-                                @endif
-                                @if($posts->count() > 0)
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link" id="posts-tab" data-bs-toggle="tab" data-bs-target="#posts" type="button" role="tab" aria-controls="posts" aria-selected="false">
-                                            <i class="bi bi-newspaper me-1"></i> مقالات
-                                            <span class="badge rounded-pill bg-light text-dark">{{ $posts->count() }}</span>
-                                        </button>
-                                    </li>
-                                @endif
-                            </ul>
-
-                            {{-- ========== محتوای تب‌ها ========== --}}
-                            <div class="tab-content" id="searchTabContent">
-
-                                {{-- تب محصولات --}}
-                                <div class="tab-pane fade show active" id="products" role="tabpanel" aria-labelledby="products-tab">
-                                    @if($products->count() > 0)
-                                        <div class="row g-3">
-                                            @foreach($products as $product)
-                                                <div class="col-lg-3 col-md-4 col-sm-6 col-6 snr-product-col">
-                                                    @include('front::products.partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                        {{ $products->appends(request()->all())->links('front::components.paginate') }}
-                                    @else
-                                        @include('front::partials.empty', ['message' => 'محصولی برای "'.$q.'" یافت نشد'])
-                                    @endif
-                                </div>
-
-                                {{-- تب دسته‌بندی‌ها --}}
-                                @if($categories->count() > 0)
-                                    <div class="tab-pane fade" id="categories" role="tabpanel" aria-labelledby="categories-tab">
-                                        <div class="row g-3">
-                                            @foreach($categories as $category)
-                                                <div class="col-lg-3 col-md-4 col-sm-6 col-6">
-                                                    <div class="subcategory-card shadow-box rounded-3 p-3 text-center h-100">
-                                                        <a href="{{ route('front.products.category-products', $category->slug) }}">
-                                                            <div class="category-image mb-3">
-                                                                <img src="{{ $category->image ? asset($category->image) : theme_asset('images/category-default.png') }}" alt="{{ $category->title }}" class="img-fluid" loading="lazy" decoding="async">
-                                                            </div>
-                                                            <h5 class="font-16 mb-0">{{ $category->title }}</h5>
-                                                        </a>
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
-
-                                {{-- تب برندها --}}
-                                @if($brands->count() > 0)
-                                    <div class="tab-pane fade" id="brands" role="tabpanel" aria-labelledby="brands-tab">
-                                        <div class="row g-3">
-                                            @foreach($brands as $brand)
-                                                <div class="col-lg-2 col-md-3 col-sm-4 col-6">
-                                                    <div class="brand-card shadow-box rounded-3 p-3 text-center h-100">
-                                                        <a href="{{ route('front.brands.show', $brand->slug ?? $brand->id) }}">
-                                                            <div class="brand-logo mb-2">
-                                                                <img src="{{ $brand->image ? asset($brand->image) : theme_asset('images/brand-default.png') }}" alt="{{ $brand->name }}" class="img-fluid" loading="lazy" decoding="async">
-                                                            </div>
-                                                            <h6 class="font-14 mb-0">{{ $brand->name }}</h6>
-                                                        </a>
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
-
-                                {{-- تب مقالات — articles-list خودش گرید سانیار را رندر می‌کند (بدون حلقه تکراری) --}}
-                                @if($posts->count() > 0)
-                                    <div class="tab-pane fade" id="posts" role="tabpanel" aria-labelledby="posts-tab">
-                                        @include('front::articles.partials.articles-list', ['posts' => $posts])
-                                    </div>
-                                @endif
-                            </div>
-
+                                    </span>
+                                    <span class="clabel">{{ $category->title }}</span>
+                                </a>
+                            @endforeach
                         </div>
                     </div>
-                </div>
+                @endif
+
+                {{-- تب برندها --}}
+                @if($brands->count() > 0)
+                    <div class="tab-panel" data-panel="brands">
+                        <div class="grid gc5 pgrid mt16">
+                            @foreach($brands as $brand)
+                                @php $vitBrandName = $brand->name; @endphp
+                                <a class="brandcard" href="{{ route('front.brands.show', $brand->slug ?? $brand->id) }}"
+                                   aria-label="{{ $vitBrandName }}">
+                                    @if($brand->image)
+                                        <img src="{{ asset($brand->image) }}" alt="{{ $vitBrandName }}" loading="lazy" decoding="async">
+                                    @else
+                                        <span class="avatar av-48" style="background:var(--soft);color:var(--red)">{{ mb_substr(trim($vitBrandName), 0, 1) }}</span>
+                                    @endif
+                                    <span class="bname">{{ $vitBrandName }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                {{-- تب مقالات — articles-list خودش گرید را رندر می‌کند (بدون حلقه تکراری) --}}
+                @if($posts->count() > 0)
+                    <div class="tab-panel" data-panel="posts">
+                        @include('front::articles.partials.articles-list', ['posts' => $posts])
+                    </div>
+                @endif
             </div>
 
         </div>
-    </main>
+    </section>
 @endsection
-
-@push('scripts')
-    <script src="{{ theme_asset('js/pages/products/search.js') }}?v=2"></script>
-@endpush

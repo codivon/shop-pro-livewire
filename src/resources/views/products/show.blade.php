@@ -1,864 +1,2264 @@
+{{-- =====================================================================
+     VITRIN Theme — صفحهٔ تک‌محصول (بازنویسی کامل بر پایهٔ product-3.html قالب ویترین)
+     ---------------------------------------------------------------------------
+     منطق قدیمی (دیتا/روت‌ها/فرم‌ها/CSRF/AJAX endpoints) عیناً حفظ شده و
+     فقط مارک‌آپ به ساختار قالب ویترین تبدیل شده است:
+       • کنترلر: ProductController@show (product, related_products, attributeGroups,
+         similar_products_count, selected_price, show_prices_chart, ProductAbilityScores,
+         reviews, Buyerscomments, questions, favorite, seller_variants,
+         initialCountStores, firstColorId, get_stores)
+       • AJAX: front.products.prices (تعویض تنوع)، front.products.get_stores
+         (فروشندگان)، front.products.getComments (مرتب‌سازی دیدگاه‌ها)،
+         front.products.getQuestions (مرتب‌سازی پرسش‌ها)، front.products.priceChart
+         (نمودار قیمت)، front.cart.store (سبد)، front.favorites.store (فال‌بک علاقه‌مندی)،
+         stock-notify (اطلاع از موجودی)، front.reviews.show/store/like/dislike،
+         front.product.comments (ثبت پرسش)
+       • جزیرهٔ تنوع‌ها: vitrin_variants_payload + id=js-product-variants-data
+       • کامپوننت علاقه‌مندی لایووایر: <livewire:vitrin-favorites-button .../>
+     ===================================================================== --}}
 @extends('front::layouts.master', ['title' => $product->meta_title ?: $product->title])
 
 @push('meta')
     @include('front::products.partials.product-meta')
 @endpush
 
-@push('befor-styles')
-    <link rel="stylesheet" href="{{ theme_asset('css/vendor/fancybox.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/owl.carousel.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/font-awesome.min.css?v=2') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/pages/products/show.css') }}?v=22">
+@push('styles')
+    {{-- استایل‌های مختص همین صفحه: بازطراحی دکمهٔ لایووایر علاقه‌مندی
+         با کلاس‌های قالب ویترین (کامپوننت لایووایر دست‌نخورده می‌ماند) + قالب فرم دیدگاه --}}
+    <style>
+        /* دکمهٔ علاقه‌مندی لایووایر — هم‌شکل btn btn-ghost قالب ویترین */
+        .vit-fav-row > [data-wire-favorites] {
+            flex: 1; min-width: 0; height: 38px; padding-inline: 16px;
+            border: 1.5px solid var(--line); border-radius: 12px; background: var(--card);
+            color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+            cursor: pointer; transition: border-color .2s, color .2s;
+        }
+        .vit-fav-row > [data-wire-favorites]:hover { border-color: var(--red); color: var(--red); }
+        .vit-fav-row > [data-wire-favorites] i.bi { display: none; }
+        .vit-fav-row > [data-wire-favorites] .tooltip-short { display: inline; position: static; font-size: 12px; }
+        .vit-fav-row > [data-wire-favorites]::before {
+            content: ""; width: 16px; height: 16px; flex-shrink: 0; background: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21C7 16.9 3 13.2 3 9.4 3 6.6 5.2 4.5 7.9 4.5c1.6 0 3.1.8 4.1 2 1-1.2 2.5-2 4.1-2C18.8 4.5 21 6.6 21 9.4c0 3.8-4 7.5-9 11.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21C7 16.9 3 13.2 3 9.4 3 6.6 5.2 4.5 7.9 4.5c1.6 0 3.1.8 4.1 2 1-1.2 2.5-2 4.1-2C18.8 4.5 21 6.6 21 9.4c0 3.8-4 7.5-9 11.6z'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+        .vit-fav-row > [data-wire-favorites].btn-option-favorites { color: var(--red); border-color: var(--red); }
+        .vit-fav-row > [data-wire-favorites].btn-option-favorites::before { fill: var(--red); }
+
+        /* امتیاز ستاره‌ای فرم ثبت دیدگاه (rv-modal قالب) */
+        .vit-stars { display: flex; gap: 4px; direction: ltr; }
+        .vit-stars input { display: none; }
+        .vit-stars label { cursor: pointer; color: #d8d4e0; transition: all .15s; }
+        .vit-stars label:hover { transform: scale(1.15); }
+        .vit-stars input:checked ~ label .ic { fill: var(--gold); color: var(--gold); }
+        .vit-chip-add { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .vit-chip-add .vit-point {
+            display: inline-flex; align-items: center; gap: 5px; background: var(--soft);
+            border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; color: var(--ink);
+        }
+        .vit-chip-add .vit-point button { border: 0; background: none; color: var(--sub); cursor: pointer; display: grid; place-items: center; }
+        .vit-chip-add .vit-point button:hover { color: var(--red); }
+        .vit-rv-meta { font-size: 11px; font-weight: 700; color: var(--sub); line-height: 2.1; }
+        .vit-rv-meta a { color: var(--red); font-weight: 800; }
+
+        /* ردیف‌های پنهان/نمایش فهرست فروشندگان */
+        .vit-store-hidden { display: none; }
+
+        /* پوشش‌های صفحه (مودال سایز / مودال دیدگاه / مودال اطلاع از موجودی) — نمایش با JS */
+        .vit-ov { position: fixed; inset: 0; z-index: 220; background: rgba(10, 8, 14, .55); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 18px; }
+        .vit-ov[hidden] { display: none; }
+        .vit-ov .rv-modal { width: min(560px, 94vw); }
+        .vit-ov .rv-modal.vit-rv-wide { width: min(760px, 94vw); }
+
+        /* کارت نمودار قیمت */
+        .vit-chart-wrap { border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 14px; background: var(--soft); }
+        .vit-chart-wrap svg { width: 100%; height: 240px; display: block; }
+        .vit-chart-labels { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .vit-chart-labels label {
+            border: 1.5px solid var(--line); background: var(--card); border-radius: 999px;
+            padding: 7px 14px; font-size: 11px; font-weight: 800; color: var(--sub); cursor: pointer;
+        }
+        .vit-chart-labels label.on { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+        /* خوانایی بلوک پرسش و پاسخ (کامپوننت front::components.comments دست‌نخورده است) */
+        .vit-qa .qa-section-head { display: flex; align-items: center; gap: 12px; }
+        .vit-qa .qa-section-head-title { font-size: 13px; font-weight: 900; display: block; }
+        .vit-qa .qa-section-head-sub { font-size: 11px; color: var(--sub); font-weight: 600; display: block; }
+        .vit-qa .qa-section-head-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--red-soft); color: var(--red); display: grid; place-items: center; font-size: 18px; }
+        .vit-qa .comments-list { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 10px; }
+        .vit-qa .comments-list > li { list-style: none; }
+        .vit-qa .article { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+        .vit-qa .question-body { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 2; }
+        .vit-qa .qa-question-meta { display: flex; gap: 14px; font-size: 10.5px; color: var(--sub); font-weight: 700; margin-top: 6px; flex-wrap: wrap; }
+        .vit-qa .qa-question-meta span { display: inline-flex; align-items: center; gap: 4px; }
+        .vit-qa .answer { margin-top: 10px; margin-inline-start: 26px; background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 2; color: var(--ink); }
+        .vit-qa .question-answer-name { font-size: 11px; font-weight: 800; margin-top: 8px; }
+        .vit-qa .form-faq textarea { width: 100%; min-height: 110px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; font-family: inherit; font-size: 12.5px; line-height: 2; background: var(--card); color: var(--ink); }
+        .vit-qa .form-faq textarea:focus { outline: none; border-color: var(--red); }
+        .vit-qa .comment-submit-btn { height: 42px; padding-inline: 22px; border: 0; border-radius: 12px; background: var(--grad-red); color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 900; cursor: pointer; margin-top: 10px; }
+        .vit-qa .qa-login-hint { display: flex; align-items: center; gap: 8px; background: var(--soft); border-radius: 12px; padding: 12px 16px; font-size: 12px; font-weight: 700; color: var(--ink); margin-top: 12px; }
+        .vit-qa .qa-empty { background: var(--soft); border-radius: 14px; padding: 18px; text-align: center; font-size: 12px; font-weight: 700; color: var(--sub); margin-top: 12px; }
+        .vit-qa .comment-replay-to { background: var(--gold-soft); color: #92620a; border-radius: 10px; padding: 8px 12px; font-size: 11px; font-weight: 800; margin-bottom: 8px; }
+        .vit-qa .comment-replay-to a { color: var(--red); cursor: pointer; }
+        .vit-qa .qa-filter ul { display: flex; gap: 10px; align-items: center; list-style: none; padding: 0; margin: 14px 0 0; flex-wrap: wrap; }
+        .vit-qa .qa-filter .nav-link { cursor: pointer; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+        .vit-qa .qa-filter .nav-link.active { color: var(--red); }
+        .vit-qa .sort-row-text { font-size: 11px; font-weight: 700; color: var(--sub); }
+        .vit-qa .paginationPager { margin-top: 14px; }
+
+        /* شناسه کالا */
+        .footer-product-id { display: flex; justify-content: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--sub); padding-top: 4px; }
+    </style>
 @endpush
 
 @section('content')
 
-    @if($product->isPhysical())
+@if ($product->isDownload())
+    {{-- ==========================================================
+         محصول دانلودی — همان صفحهٔ مستقل قدیمی (فرم خرید/دانلود/گالری و…)
+         با تمام منطق download-product قدیمی حفظ می‌شود.
+         ========================================================== --}}
+    @include('front::products.partials.download-product', ['product' => $product])
 
-        <!--single-product------------------------->
-        <div class="product-page py-20">
-            <div class="container-fluid">
-                <div class="content-box">
-                    <div class="container-fluid">
+@elseif ($product->isPhysical())
 
-                        <!-- start breadcroumb -->
-                        <div class="bread-crumb pb-3">
-                            <nav aria-label="breadcrumb">
-                                <ol class="breadcrumb mb-0">
-                                    <li class="breadcrumb-item"><a href="{{ url('/') }}" class="font-14 text-muted">خانه</a></li>
-                                    @if ($product->category)
-                                        @foreach ($product->category->parents() as $parent)
-                                            <li class="breadcrumb-item"><a
-                                                    href="{{ route('front.products.category', ['category' => $parent]) }}"
-                                                    class="font-14 text-muted">{{ $parent->title }}</a>
-                                            </li>
-                                        @endforeach
-                                        <li class="breadcrumb-item"><a
-                                                href="{{ route('front.products.category', ['category' => $product->category]) }}"
-                                                class="font-14 text-muted">{{ $product->category->title }}</a>
-                                        </li>
-                                    @endif
-                                    <li class="breadcrumb-item active main-color-one-color font-14 text-truncate" aria-current="page">{{ $product->title }}</li>
-                                </ol>
-                            </nav>
+    @php
+        /* ---------- breadcrumb ---------- */
+        $vitCrumbs = [];
+        if ($product->category) {
+            foreach ($product->category->parents() as $vitParent) {
+                $vitCrumbs[] = ['t' => $vitParent->title, 'u' => route('front.products.category', ['category' => $vitParent])];
+            }
+            $vitCrumbs[] = ['t' => $product->category->title, 'u' => route('front.products.category', ['category' => $product->category])];
+        }
+        $vitCrumbs[] = ['t' => $product->title, 'u' => null];
+    @endphp
+    @include('front::partials.vitrin-breadcrumbs')
+
+    @php
+        /* ==========================================================
+           گالری — آرایهٔ window.VITRIN_GALLERY (initGallery قالب + لایت‌باکس)
+           ========================================================== */
+        $vitGallerySlides = collect();
+        if ($product->image) {
+            $vitGallerySlides->push(['src' => asset($product->image), 'alt' => $product->image_alt ?: $product->title]);
+        }
+        foreach ($product->gallery()->orderBy('ordering')->get() as $vitGalleryItem) {
+            $vitGallerySlides->push([
+                'src' => $vitGalleryItem->image ? asset($vitGalleryItem->image) : asset('/no-image-product.svg'),
+                'alt' => $product->title,
+            ]);
+        }
+        if ($vitGallerySlides->isEmpty()) {
+            $vitGallerySlides->push(['src' => asset('/no-image-product.svg'), 'alt' => $product->title]);
+        }
+        $vitGallery = ['official' => $vitGallerySlides->values()->all(), 'buyers' => []];
+
+        /* ---------- وضعیت خرید ---------- */
+        $vitBuyable = $product->addableToCart() && $selected_price;
+
+        $vitSalePrice = null; $vitOldPrice = null; $vitOffPercent = null; $vitStock = 0;
+        $vitSellerName = null; $vitSellerUrl = null; $vitSellerLogo = null; $vitWarranty = null;
+        $vitAttrNames = collect();
+        if ($selected_price) {
+            $vitSalePrice = $selected_price->salePrice();
+            $vitOldPrice  = $selected_price->hasDiscount() ? $selected_price->regularPrice() : null;
+            $vitOffPercent = $selected_price->hasDiscount() ? $selected_price->discount() : null;
+            $vitStock = (int) $selected_price->stock;
+            $vitAttrNames = collect();
+            try { $vitAttrNames = $selected_price->get_attributes()->pluck('name')->filter()->values(); } catch (\Throwable $e) { $vitAttrNames = collect(); }
+
+            if ($selected_price->seller) {
+                $vitSellerName = $selected_price->seller->seller_info->business_name;
+                $vitSellerLogo = $selected_price->seller->seller_info->logo;
+                $vitSellerUrl  = route('front.showSellerStore', $selected_price->seller);
+            } else {
+                $vitSellerName = option('info_site_title', 'اوپاشاپ');
+            }
+
+            /* گارانتی = نام ویژگی‌های غیر-رنگیِ تنوع انتخابی (گروه گارانتی/اندازه/…) */
+            $vitColorNames = collect();
+            try {
+                $vitColorGroupIds = $attributeGroups->where('type', 'color')->pluck('id');
+                $vitColorNames = $selected_price->get_attributes()->whereIn('attribute_group_id', $vitColorGroupIds)->pluck('name')->filter()->values();
+            } catch (\Throwable $e) { $vitColorNames = collect(); }
+            $vitWarranty = $vitAttrNames->diff($vitColorNames)->implode(' ، ');
+        }
+        $vitWarranty = $vitWarranty ?: 'ضمانت اصالت و سلامت فیزیکی کالا';
+
+        /* ---------- فروشندگان (دیتای واقعی get_stores — همان خمیرِ stores-template قدیمی) ---------- */
+        $vitMultiVendor = option('multi_vendor_system_status', 'false') == 'true';
+        $vitStoreRows = collect();
+        $vitDisplayedStoresCount = 0;
+        if ($vitMultiVendor && is_array($get_stores) && !empty($get_stores['attribute_prices'])) {
+            $vitStoresProducts  = $get_stores['products']    ?? collect();
+            $vitStoresSellers   = $get_stores['sellers']     ?? collect();
+            $vitStoresPrices    = $get_stores['prices']      ?? collect();
+            $vitStoresAttrs     = $get_stores['attributes']  ?? collect();
+            foreach ($get_stores['attribute_prices'] as $vitAp) {
+                $vitStorePrice = $vitStoresPrices[$vitAp->price_id] ?? null;
+                if (!$vitStorePrice || $vitStorePrice->stock <= 0) { continue; }
+                $vitPriceAttributes = \Illuminate\Support\Facades\DB::table('attribute_price')
+                    ->where('product_id', $vitAp->product_id)
+                    ->where('price_id', $vitAp->price_id)
+                    ->get();
+                $vitGuarantees = [];
+                foreach ($vitPriceAttributes as $vitPa) {
+                    $vitGuarAttr = $vitStoresAttrs[$vitPa->attribute_id] ?? null;
+                    if ($vitGuarAttr) { $vitGuarantees[] = $vitGuarAttr->name; }
+                }
+                $vitIsSite = ($vitAp->seller_id ? ($vitStoresSellers[$vitAp->seller_id] ?? null) : null) === null;
+                $vitStoreSeller = $vitIsSite ? null : ($vitStoresSellers[$vitAp->seller_id] ?? null);
+                if (!$vitIsSite) { $vitDisplayedStoresCount++; }
+                $vitStoreRows->push([
+                    'isSite'     => $vitIsSite,
+                    'sellerInfo' => $vitStoreSeller,
+                    'price'      => $vitStorePrice,
+                    'product'    => $vitStoresProducts[$vitAp->product_id] ?? $product,
+                    'guarantees' => $vitGuarantees,
+                    'isNew'      => !($vitStoreSeller?->operation ?? null),
+                    'satisfaction' => $vitStoreSeller?->satisfaction ?? null,
+                    'operation'    => $vitStoreSeller?->operation ?? null,
+                ]);
+            }
+        }
+
+        /* تعداد فروشندگان دیگر (همان محاسبهٔ product-seller-aside قدیمی) */
+        $vitOtherSellersCount = 0;
+        if ($vitBuyable && is_array($get_stores) && !empty($get_stores['attribute_prices'])) {
+            $vitUniqueSellers = [];
+            foreach ($get_stores['attribute_prices'] as $vitAp2) {
+                $vitUniqueSellers[$vitAp2->seller_id ?? 'site'] = true;
+            }
+            $vitCurrentSeller = $selected_price->seller_id ?? 'site';
+            foreach ($vitUniqueSellers as $vitSellerKey => $vitNothing) {
+                if ($vitSellerKey != $vitCurrentSeller) { $vitOtherSellersCount++; }
+            }
+        }
+
+        /* ---------- کلیدواژه‌های مرتبط (تگ‌های واقعی محصول) ---------- */
+        $vitTags = array_values(array_filter(array_map('trim', explode(',', (string) $product->getTags))));
+
+        /* ---------- امتیازها ---------- */
+        $vitRating = $product->rating ? (float) $product->rating : null;
+        $vitReviewsCount = (int) ($product->reviews_count ?? 0);
+        $vitQuestionsCount = (int) $questions->total();
+
+        /* رنگ‌ها برای کارت شناور (گروه رنگ واقعی محصول) */
+        $vitFloatColors = collect();
+        $vitSelectedColorName = null;
+        $vitColorGroup = $attributeGroups->firstWhere('type', 'color');
+        if ($vitColorGroup && $selected_price) {
+            $vitFloatColors = $selected_price->get_attributes()->where('attribute_group_id', $vitColorGroup->id)->get()->values();
+            $vitSelectedColor = $selected_price->get_attributes()->where('attribute_group_id', $vitColorGroup->id)->first();
+            $vitSelectedColorName = $vitSelectedColor?->name;
+        }
+
+        /* امتیاز قالب‌بندی‌شده (ارقام فارسی با ممیز فارسی) */
+        $vitRatingFa = $vitRating ? vitrin_fa_num(str_replace('.', '٫', number_format($vitRating, 1))) : null;
+    @endphp
+
+    {{-- ==========================================================
+         بخش بالایی: گالری / عنوان و تنوع‌ها / باکس خرید + نوار ضمانت
+         ========================================================== --}}
+    <section class="sec reveal">
+        <div class="wrap">
+            <article class="js-product js-vit-product"
+                     data-multi-vendor="{{ option('multi_vendor_system_status', 'false') }}"
+                     data-product-id="{{ $product->id }}"
+                     data-prices-url="{{ route('front.products.prices', ['product' => $product]) }}"
+                     data-stores-url="{{ route('front.products.get_stores') }}"
+                     data-get-comments-url="{{ route('front.products.getComments') }}"
+                     data-get-questions-url="{{ route('front.products.getQuestions') }}">
+
+                <div class="prod-layout">
+
+                    {{-- ستون گالری --}}
+                    <div data-gallery>
+                        <div class="gal-main">
+                            <img src="{{ $vitGallery['official'][0]['src'] }}" alt="{{ $vitGallery['official'][0]['alt'] }}">
+                            <div class="gal-badges">
+                                @if ($vitOffPercent && $vitOffPercent > 0)
+                                    <span class="badge b-red">٪{{ vitrin_fa_num($vitOffPercent) }} تخفیف</span>
+                                @elseif(!$product->addableToCart())
+                                    <span class="badge b-soft-ink">ناموجود</span>
+                                @elseif($product->isPreOrder())
+                                    <span class="badge b-orange">{{ option('dt_pre_order_badge_text', 'پیش‌فروش') }}</span>
+                                @elseif($product->isSpecial())
+                                    <span class="badge b-orange">فروش ویژه</span>
+                                @endif
+                                <span class="badge b-soft-green">اصالت کالا</span>
+                            </div>
+                            <button type="button" class="zoomb"><svg class="ic ic14"><use href="#i-zoomin"/></svg> بزرگ‌نمایی</button>
                         </div>
-                        <!-- end breadcroumb -->
-
-                        <article class="js-product" data-multi-vendor="{{ option('multi_vendor_system_status', 'false') }}">
-
-                            <!-- start product meta -->
-                            <div class="row gy-3">
-
-                                {{-- ستون گالری --}}
-                                <div class="col-lg-4 col-md-12 col-12">
-
-                                    @if(!$product->addableToCart())
-                                        <div class="product-timeout position-relative pt-4 mb-3 text-center">
-                                            <div class="promotion-badge not-available">
-                                                نا موجود
-                                            </div>
-                                        </div>
-                                    @elseif($product->isPreOrder())
-                                        <div class="product-timeout position-relative pt-4 mb-3 text-center">
-                                            <div class="promotion-badge">
-                                                {{ option('dt_pre_order_badge_text', 'پیش‌فروش') }}
-                                            </div>
-                                        </div>
-                                    @elseif($product->isSpecial())
-                                        <div class="product-timeout position-relative pt-4 mb-3 text-center">
-                                            <div class="promotion-badge">
-                                                فروش ویژه
-                                            </div>
-                                            @if ($product->special_end_date)
-                                                <div id="product-special-end-date" class="countdown-timer mt-3" countdown data-date="{{ $product->special_end_date->format('D M d Y H:i:s O') }}">
-                                                    <span data-days="">0</span>:
-                                                    <span data-hours="">0</span>:
-                                                    <span data-minutes="">0</span>:
-                                                    <span data-seconds="">0</span>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    @endif
-
-                                    <div class="pro_gallery">
-                                        <ul class="gallery-options icon-product-box">
-                                            <li class="icon-product-box-item">
-                                                {{-- فاز ۱۸۵ — دکمهٔ علاقه‌مندی حالا کامپوننت لایووایر ۴ خود تم است؛
-                                                     مهمان به‌جای خطای ۴۰۱ کنسول، به صفحهٔ ورود هدایت می‌شود --}}
-                                                {{-- فاز ۱۸۶ — فال‌بک: اگر Livewire هنوز نصب نشده باشد، دکمهٔ AJAX کلاسیک
-                                                     نمایش داده می‌شود تا تگ خام در خروجی آشکار نشود --}}
-                                                @if (class_exists(\Livewire\Livewire::class))
-                                                    <livewire:saniar-favorites-button :product="$product" />
-                                                @else
-                                                    <button id="add-to-favorites" type="button" class="btn-option btn-option-wishes bg-transparent border-0 p-0 @if($favorite)btn-option-favorites @endif" data-product="{{$product->id}}" data-action="{{route('front.favorites.store')}}" aria-label="افزودن به علاقه‌مندی">
-                                                        <i class="bi bi-heart"></i>
-                                                        <span class="tooltip-short">افزودن به علاقه‌مندی</span>
-                                                    </button>
-                                                @endif
-                                            </li>
-
-                                            @if ($similar_products_count)
-                                                <li class="icon-product-box-item">
-                                                    <a href="{{ route('front.products.compare', ['product1' => $product->id]) }}" class="btn-option btn-option-comparison" aria-label="مقایسه محصول">
-                                                        <i class="bi bi-arrow-left-right"></i>
-                                                        <span class="tooltip-short">مقایسه محصول</span>
-                                                    </a>
-                                                </li>
-                                            @endif
-
-                                            @if ($show_prices_chart)
-                                                <li class="icon-product-box-item">
-                                                    <button type="button" class="btn-option btn-option-alarm bg-transparent border-0 p-0" data-bs-toggle="modal" data-bs-target="#price-changes-modal" aria-label="نمودار قیمت">
-                                                        <i class="bi bi-bar-chart"></i>
-                                                        <span class="tooltip-short">نمودار قیمت</span>
-                                                    </button>
-                                                </li>
-                                            @endif
-
-                                            @if (option('show_product_share_links', 1) == 1)
-                                                <li class="icon-product-box-item">
-                                                    <button type="button" class="btn-option btn-option-alarm bg-transparent border-0 p-0" data-bs-toggle="modal" data-bs-target="#shareproduct" aria-label="اشتراک گذاری">
-                                                        <i class="bi bi-share"></i>
-                                                        <span class="tooltip-short">اشتراک گذاری</span>
-                                                    </button>
-                                                </li>
-                                            @endif
-                                        </ul>
-
-                                        {{-- اسلایدر تصویر اصلی + بندانگشتی‌ها (تاج) همگام‌اند.
-                                             زوم ez-plus حذف شده؛ تعویض اسلاید با theme-product.js --}}
-                                        @php
-                                            /* اسلایدها: تصویر اصلی + گالری */
-                                            $gallerySlides = collect();
-                                            if ($product->image) {
-                                                $gallerySlides->push(['src' => asset($product->image)]);
-                                            }
-                                            foreach ($product->gallery()->orderBy('ordering')->get() as $galleryItem) {
-                                                $gallerySlides->push(['src' => $galleryItem->image ? asset($galleryItem->image) : asset('/no-image-product.svg')]);
-                                            }
-                                            if ($gallerySlides->isEmpty()) {
-                                                $gallerySlides->push(['src' => asset('/no-image-product.svg')]);
-                                            }
-                                        @endphp
-                                        <div class="gallery-main-slider owl-carousel owl-theme" id="gallery-main-slider">
-                                            @foreach ($gallerySlides as $gallerySlide)
-                                                <div class="item">
-                                                    <img class="product-main-image" src="{{ $gallerySlide['src'] }}" alt="{{ $product->title }}" decoding="async"/>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                        @if($gallerySlides->count() > 1)
-                                            <div id="gallery_01f">
-                                                <ul class="gallery-items owl-carousel owl-theme" id="gallery-slider">
-                                                    @foreach ($gallerySlides as $slideIndex => $gallerySlide)
-                                                        <li class="item">
-                                                            <a href="javascript:void(0)" class="js-gallery-thumb {{ $slideIndex === 0 ? 'active' : '' }}"
-                                                               data-index="{{ $slideIndex }}"
-                                                               data-image="{{ $gallerySlide['src'] }}">
-                                                                <img src="{{ $gallerySlide['src'] }}" alt="{{ $product->title }}" loading="lazy" decoding="async"/></a>
-                                                        </li>
-                                                    @endforeach
-                                                </ul>
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                {{-- ستون اطلاعات و خرید (پارشال product-info) --}}
-                                @include('front::products.partials.product-info')
-
-                            </div>
-                            <!-- end product meta -->
-
-                            <!-- Modal social-->
-                            <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog"
-                                 aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-                                <div class="modal-dialog modal-dialog-centered" role="document">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title" id="exampleModalCenterTitle">اشتراک گذاری در شبکه های اجتماعی
-                                            </h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div class="form-share-row">
-                                                <div class="form-share-col">
-                                                    <ul class="btn-group-share">
-                                                        <li>
-                                                            <a class="btn-share btn-share-twitter" target="_blank" href="https://twitter.com/intent/tweet?url={{ route('front.products.shortLink', ['id' => $product->id]) }}">
-                                                                <i class="bi bi-twitter"></i>
-                                                            </a>
-                                                        </li>
-                                                        <li>
-                                                            <a class="btn-share btn-share-facebook" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u={{ route('front.products.shortLink', ['id' => $product->id]) }}">
-                                                                <i class="bi bi-facebook"></i>
-                                                            </a>
-                                                        </li>
-                                                        <li>
-                                                            <a class="btn-share btn-share-whatsapp" target="_blank" href="https://api.whatsapp.com/send?text={{ route('front.products.shortLink', ['id' => $product->id]) }}">
-                                                                <i class="bi bi-whatsapp"></i>
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+                        <div class="gal-thumbs-wrap">
+                            <div class="rail gal-rail" data-rail aria-label="تصاویر محصول — برای دیدن بیشتر بکشید">
+                                <div class="rail-track gal-thumbs">
+                                    @foreach ($vitGallery['official'] as $vitSlideIndex => $vitSlide)
+                                        <button type="button" class="{{ $vitSlideIndex === 0 ? 'on' : '' }}">
+                                            <img src="{{ $vitSlide['src'] }}" alt="{{ $vitSlide['alt'] }}" loading="lazy" decoding="async">
+                                        </button>
+                                    @endforeach
                                 </div>
                             </div>
-                            <!-- Modal social-->
+                            @if (count($vitGallery['official']) > 1)
+                                <button type="button" class="gal-all" data-gal-all aria-label="مشاهده گالری کامل تصاویر">
+                                    <svg class="ic ic22"><use href="#i-image"/></svg>
+                                    <span>{{ vitrin_fa_num(count($vitGallery['official'])) }} تصویر</span>
+                                </button>
+                            @endif
+                        </div>
+                    </div>
 
-                        </article>
+                    {{-- ستون عنوان و اطلاعات --}}
+                    <div>
+                        <div class="ptitle">
+                            <h1>{{ $product->title }}</h1>
+                            @if ($product->title_en)
+                                <div class="pen">{{ $product->title_en }}</div>
+                            @endif
+                        </div>
+                        <div class="pmeta-row">
+                            @if ($vitRating)
+                                <a class="m" href="#sec-reviews">
+                                    <svg class="ic ic14 gold" style="fill:var(--gold)"><use href="#i-star"/></svg>
+                                    {{ vitrin_fa_num(number_format($vitRating, 1)) }}
+                                    ({{ vitrin_fa_num($vitReviewsCount) }} نظر)
+                                </a>
+                            @endif
+                            @if ($product->view)
+                                <span class="m"><svg class="ic ic14"><use href="#i-eye"/></svg> {{ vitrin_fa_num(number_format($product->view)) }} بازدید</span>
+                            @endif
+                            @if ($product->brand)
+                                <a class="m" href="{{ route('front.brands.show', ['brand' => $product->brand]) }}">
+                                    <svg class="ic ic14"><use href="#i-tag"/></svg> {{ $product->brand->name }}
+                                </a>
+                            @endif
+                            @if ($product->suggestionCount())
+                                <span class="m" title="{{ $product->suggestionCount() }} نفر از خریداران این کالا را پیشنهاد کرده‌اند">
+                                    <svg class="ic ic14 green"><use href="#i-thumbup"/></svg>
+                                    {{ vitrin_fa_num($product->suggestionPercent()) }}٪ رضایت خریداران
+                                </span>
+                            @endif
+                            <span class="m"><svg class="ic ic14 green"><use href="#i-shield"/></svg> اصالت و سلامت فیزیکی کالا</span>
+                        </div>
 
-                        @if(option('multi_vendor_system_status','false')=="true")
-                            <div class="box-suppliers sellers-box shadow-box rounded-3 p-3 mt-4">
-                                <div class="box-suppliers-headline-container">
-                                    <div class="headline-delivery">
-                                        <span>لیست فروشندگان این کالا</span>
-                                    </div>
-                                    <a href="{{route('seller.index')}}" target="_blank" class="link-border">کالای خود را در {{ option('info_site_title', 'او پی شاپ') }} بفروشید</a>
-                                </div>
-
-                                <div class="table-suppliers">
-                                    <div class="table-suppliers-body">
-                                        <div class="table-suppliers-store">
-
+                        {{-- ویژگی‌های شاخص کالا (spec-chip) --}}
+                        @if ($product->specialSpecifications()->count())
+                            <div class="wfull p12 mt14">
+                                <div class="grid gc2">
+                                    @foreach ($product->specialSpecifications()->take(4) as $vitSpec)
+                                        <div class="spec-chip">
+                                            <span class="k">{{ $vitSpec->name }}</span>
+                                            <span class="v">{{ $vitSpec->pivot->value }}</span>
                                         </div>
-
-                                        <span id="get-stores" class="d-none" data-action="{{route('front.products.get_stores')}}"></span>
-
-                                        @if(count($seller_variants)>2)
-                                            <div class="table-suppliers-more">
-                                                <a class="link-border">مشاهده
-                                                    <span class="show-more more-suppliers-count">( فروشنــــده / گارانتی بیشتـــــر)
-                                                    </span>
-                                                    <span class="show-less">کمتر</span>
-                                                </a>
-                                            </div>
-                                        @endif
-
-                                    </div>
+                                    @endforeach
                                 </div>
                             </div>
                         @endif
 
-                        {{-- تب‌ها (۹ ستون) + کارت خرید سریع (۳ ستون، چسبان) --}}
-                        <div class="row mt-4 gy-4">
-                            @if(count($related_products))
-                                <div class="col-12">
-                                    <div class="product-slider related-products-slider">
-                                        <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                                            <div class="title d-flex align-items-center">
-                                                <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
-                                                <h5 class="font-16 ms-3">محصولات <span class="main-color-one-color d-inline-block">مرتبط</span></h5>
-                                            </div>
-                                        </div>
-                                        <div class="swiper product-slider-swiper">
-                                            <div class="swiper-wrapper">
-                                                @foreach ($related_products as $related_product)
-                                                    <div class="swiper-slide">
-                                                        @include('front::partials.product-card', ['product' => $related_product, 'withTimer' => false, 'hoverBtns' => true])
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                            <div class="swiper-button-next d-lg-flex d-none"></div>
-                                            <div class="swiper-button-prev d-lg-flex d-none"></div>
-                                            <div class="swiper-pagination"></div>
-                                        </div>
+                        {{-- انتخاب تنوع‌ها — همان منطق حلقهٔ گروه‌های ویژگیِ product-info قدیمی --}}
+                        @php
+                            $prevAttribute = null;
+                            $groups = [];
+                            $selectedAttributesIds = [];
+                            $groupIndex = 0;
+                            /* گروه‌های تک‌گزینه‌ای (ثابت: اندازه/وضعیت کالا/اصالت …) ردیف انتخابگر
+                               نمی‌گیرند؛ اینپوت مخفی‌شان رندر می‌شود تا موتور قیمت (AJAX prices)
+                               همچنان مجموعهٔ کامل ویژگی‌ها را بگیرد. */
+                            $constantVariants = [];
+                        @endphp
+
+                        @foreach ($attributeGroups as $attributeGroup)
+                            @php
+                                $attributes = $product->get_attributes($attributeGroup, $prevAttribute, $groups, $selectedAttributesIds);
+
+                                // اگر گروه ویژگی قابل نمایش نباشد، رد شو
+                                if (!$attributes) continue;
+
+                                $groupAttributes = collect($attributes)->values();
+
+                                if ($groupAttributes->count() <= 1) {
+                                    $single = $groupAttributes->first();
+                                    if ($single) {
+                                        $selectedAttributesIds[] = $single->id;
+                                        $prevAttribute = $single;
+                                        $constantVariants[] = ['group' => $attributeGroup, 'attribute' => $single];
+                                    }
+                                    $groups[] = $attributeGroup;
+                                    $groupIndex++;
+                                    continue;
+                                }
+
+                                $isFirstGroup = ($groupIndex == 0);
+                                $hasSelectedInGroup = false;
+                                $currentSelectedAttrIds = $selectedAttributesIds;
+                            @endphp
+
+                            @if ($attributeGroup->type == 'color')
+                                {{-- انتخاب رنگ — vchip قالب ویترین (ساختار JS حفظ شده) --}}
+                                <div class="mt16 product-variants vit-vg vit-vg-color">
+                                    <div class="variant-label">
+                                        {{ $attributeGroup->name }}:
+                                        @php
+                                            /* گارد null: اگر ترکیب تنوع هیچ قیمت فروش‌پذیری نداشت
+                                               $selected_price می‌شود null — هم‌الگوی product-info قدیمی */
+                                            $selectedColor = $selected_price
+                                                ? $selected_price->get_attributes()->where('attribute_group_id', $attributeGroup->id)->first()
+                                                : null;
+                                        @endphp
+                                        <b>{{ $selectedColor ? $selectedColor->name : '' }}</b>
+                                    </div>
+                                    <div class="variant-row">
+                                        @foreach ($attributes as $attribute)
+                                            @php
+                                                // بررسی موجودی
+                                                $hasStock = $isFirstGroup
+                                                    ? $product->hasAttributeStock($attribute)
+                                                    : $product->hasAttributeStock($attribute, $currentSelectedAttrIds);
+
+                                                // بررسی انتخاب شده بودن
+                                                $isSelected = $selected_price
+                                                    ? (bool) $selected_price->get_attributes()->find($attribute->id)
+                                                    : false;
+
+                                                if ($isSelected) {
+                                                    $hasSelectedInGroup = true;
+                                                    $prevAttribute = $attribute;
+                                                    $selectedAttributesIds[] = $attribute->id;
+                                                }
+                                            @endphp
+                                            <label class="vchip js-c-ui-variant product-attribute ui-variant-color {{ $hasStock ? '' : 'unavailable' }} {{ $isSelected ? 'on selected' : '' }}"
+                                                   for="variant-color-{{ $attribute->id }}"
+                                                   title="{{ $hasStock ? $attribute->name : $attribute->name . ' (ناموجود)' }}"
+                                                   style="{{ $hasStock ? '' : 'opacity:.45;cursor:not-allowed' }}">
+                                                <input type="radio"
+                                                       title="{{ $attribute->name }}"
+                                                       data-product="{{ $product->slug }}"
+                                                       value="{{ $attribute->id }}"
+                                                       name="attributes_group[{{ $loop->parent->iteration }}][]"
+                                                       id="variant-color-{{ $attribute->id }}"
+                                                       class="js-variant-selector variant-selector"
+                                                    {{ $isSelected ? 'checked' : '' }}
+                                                    {{ $hasStock ? '' : 'disabled' }}>
+                                                <span class="sw" style="background-color: {{ $attribute->value }}"></span>
+                                                {{ $attribute->name }}
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                </div>
+
+                            @else
+                                {{-- سایر ویژگی‌ها (سایز/انتخابی/گارانتی) — vchip متنی قالب --}}
+                                <div class="mt16 product-variant product-variants vit-vg">
+                                    <div class="variant-label">
+                                        {{ $attributeGroup->name }}:
+                                        @php
+                                            /* نام تنوع انتخاب‌شده جلوی عنوان گروه — همان منطق برش
+                                               پیشوندِ هم‌نامِ گروه از product-info قدیمی */
+                                            $selectedGroupAttr = $selected_price
+                                                ? $selected_price->get_attributes()->where('attribute_group_id', $attributeGroup->id)->first()
+                                                : null;
+                                            if (!$selectedGroupAttr) {
+                                                $selectedGroupAttr = collect($attributes)->last();
+                                            }
+                                            $headingAttrName = $selectedGroupAttr ? $selectedGroupAttr->name : '';
+                                            if ($headingAttrName && mb_strpos($headingAttrName, $attributeGroup->name . ' ') === 0) {
+                                                $headingAttrName = trim(mb_substr($headingAttrName, mb_strlen($attributeGroup->name . ' ')));
+                                            }
+                                        @endphp
+                                        <b id="attributeGroup-{{ $attributeGroup->id }}">{{ $headingAttrName }}</b>
+                                    </div>
+                                    <div class="variant-row type-list">
+                                        @foreach ($attributes as $attribute)
+                                            @php
+                                                // بررسی موجودی
+                                                $hasStock = $isFirstGroup
+                                                    ? $product->hasAttributeStock($attribute)
+                                                    : $product->hasAttributeStock($attribute, $currentSelectedAttrIds);
+
+                                                // بررسی انتخاب شده بودن
+                                                $isSelected = $selected_price
+                                                    ? (bool) $selected_price->get_attributes()->find($attribute->id)
+                                                    : false;
+
+                                                if ($isSelected) {
+                                                    $hasSelectedInGroup = true;
+                                                    $prevAttribute = $attribute;
+                                                    $selectedAttributesIds[] = $attribute->id;
+                                                }
+
+                                                // تنظیم انتخاب پیش‌فرض برای آخرین آیتم در صورت عدم انتخاب
+                                                if ($loop->last && !$isSelected && !$hasSelectedInGroup) {
+                                                    $isSelected = true;
+                                                    $hasSelectedInGroup = true;
+                                                    $prevAttribute = $attribute;
+                                                    $selectedAttributesIds[] = $attribute->id;
+                                                }
+                                            @endphp
+                                            <label class="vchip js-c-ui-variant product-attribute ui-variant {{ $hasStock ? '' : 'unavailable' }} {{ $isSelected ? 'on selected' : '' }}"
+                                                   for="attribute-{{ $loop->parent->iteration }}-{{ $attribute->id }}"
+                                                   title="{{ $hasStock ? '' : 'ناموجود' }}"
+                                                   style="{{ $hasStock ? '' : 'opacity:.45;cursor:not-allowed' }}">
+                                                <input data-product="{{ $product->slug }}"
+                                                       type="radio"
+                                                       value="{{ $attribute->id }}"
+                                                       name="attributes_group[{{ $loop->parent->iteration }}][]"
+                                                       class="variant-selector"
+                                                       id="attribute-{{ $loop->parent->iteration }}-{{ $attribute->id }}"
+                                                    {{ $isSelected ? 'checked' : '' }}
+                                                    {{ $hasStock ? '' : 'disabled' }}>
+                                                {{ $attribute->name }}
+                                            </label>
+                                        @endforeach
                                     </div>
                                 </div>
                             @endif
 
-                            <div class="p-tabs p-0 col-lg-9 col-12">
-                                <div class="box-tabs-main">
-                                    <ul class="box-tabs">
-                                        @if ($product->isDownload())
-                                            <li class="box-tabs-tab">
-                                                <a> فایل های محصول</a>
-                                            </li>
-                                        @endif
-                                        @if ($product->description)
-                                            <li class="box-tabs-tab  active-tabs">
-                                                <a> مشخصات کلی</a>
-                                            </li>
-                                        @endif
-                                        @if ($product->specificationGroups()->count())
-                                            <li class="box-tabs-tab @if (!$product->description)active-tabs @endif">
-                                                <a>مشخصات فنی</a>
-                                            </li>
-                                        @endif
-                                        <li class="box-tabs-tab @if (!$product->specificationGroups()->count() and !$product->description) active-tabs @endif">
-                                            <a>نظرات</a>
-                                        </li>
-                                        <li class="box-tabs-tab">
-                                            <a>پرسش و پاسخ</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <div class="tabs-content">
-                                    <div class="tab-active-content">
-                                        @if ($product->description)
-                                            <div class="tab content-expert" style="display:block;">
-                                                <article class="shadow-box rounded-3 p-4">
-                                                    <h2 class="params-headline font-18">
-                                                        نقد و بررسی اجمالی
-                                                        <span>{{$product->title}}</span>
-                                                    </h2>
-                                                    <section class="content-expert-summary">
-                                                        <div class="is-masked">
-                                                            <div class="mask-text-product-summary">
-                                                                <p>{!! $product->description !!}</p>
-                                                            </div>
-                                                            <a class="mask-handler link-border snr-more-toggle">
-                                                                {{-- فاز ۱۷۸ — توگل کوچک متنی؛ آیکون بعد از متن مثل نمونه --}}
-                                                                <span class="show-more">مشاهده بیشتر<i class="bi bi-chevron-down snr-toggle-icon"></i></span>
-                                                                <span class="show-less">مشاهده کمتر<i class="bi bi-chevron-up snr-toggle-icon"></i></span>
-                                                            </a>
-                                                            <div class="shadow-box"></div>
-                                                        </div>
-                                                    </section>
-                                                </article>
-                                            </div>
-                                        @endif
-                                        @if ($product->specificationGroups()->count())
-                                            <div class="tab params"
-                                                 style="@if (!$product->description)display:block; @else display:none;  @endif">
-                                                {{-- بازطراحی مشخصات فنی: ردیف‌های کلید/مقدار با جداکنندهٔ
-                                                     خط‌چین و گروه‌های کارتی (استایل در theme-product.css) --}}
-                                                <article class="params-modern shadow-box rounded-3">
-                                                    <h2 class="params-headline font-18">
-                                                        مشخصات فنی
-                                                        <span>{{$product->title}}</span>
-                                                    </h2>
-                                                    @php
-                                                        // FIX مقیاس: مشخصات یک‌بار لود می‌شوند (قبلاً به‌ازای هر گروه یک کوئری = N+1)
-                                                        $product_specifications = $product->specifications;
-                                                    @endphp
-                                                    @foreach($product->specificationGroups->unique() as $group)
-                                                        <section class="params-modern-group">
-                                                            <h3 class="params-modern-group-title">
-                                                                <i class="bi bi-collection"></i>
-                                                                <span>{{ $group->name }}</span>
-                                                            </h3>
-                                                            <ul class="params-modern-rows">
-                                                                @foreach($product_specifications->where('pivot.specification_group_id', $group->id) as $specification)
-                                                                    <li class="params-modern-row">
-                                                                        <span class="params-modern-key">{{ $specification->name }}</span>
-                                                                        <span class="params-modern-value">{!! nl2br(htmlentities($specification->pivot->value)) !!}</span>
-                                                                    </li>
-                                                                @endforeach
-                                                            </ul>
-                                                        </section>
-                                                    @endforeach
-                                                </article>
-                                            </div>
-                                        @endif
-                                        <div class="tab comments" id="CommentsTab"
-                                             style="@if (!$product->specificationGroups()->count() and !$product->description)display:block; @else display:none;  @endif">
-                                            <h2 class="comments-headline font-18">امتیاز کاربران به:
-                                                <span>
-                                        <span>{{$product->title}}</span>
-                                    </span>
-                                            </h2>
-                                            <div class="comments-summary row gy-3">
-                                                <div class="col-lg-4 col-md-4 col-12">
-                                                    {{-- دکمهٔ «افزودن نظر جدید» داخل همان کارت امتیاز
-                                                         (قبلاً در باکس جدا در پایین ستون گم شده بود) --}}
-                                                    <div class="comments-summary-box shadow-box rounded-3 p-3 h-100 comments-summary-card">
-                                                        <div class="comments-side-rating-container">
-                                                            <div class="comments-side-rating text-center">
-                                                                @if ($reviews->count())
-                                                                    <div
-                                                                        class="comments-side-rating-main font-24 fw-bold main-color-one-color">{{ $product->rating }}</div>
-                                                                    <div class="comments-side-rating-desc text-muted">از ۵</div>
-                                                                @else
-                                                                    <div class="comments-side-rating-desc text-muted">هنوز امتیازی ثبت
-                                                                        نشده است
-                                                                    </div>
-                                                                @endif
-                                                            </div>
-                                                            <div class="comments-side-rating-bottom text-center">
-                                                                @if ($reviews->count())
-                                                                    <div class="product-star mb-3">
-                                                                        @for($i=1;$i<=5;$i++)
-                                                                            <i class="bi bi-star-fill @if($i<=$product->rating)active @endif"></i>
-                                                                        @endfor
-                                                                    </div>
-                                                                    <div class="comments-side-rating-all text-muted font-14">
-                                                                        از مجموع {{ $product->reviews_count }} امتیاز
-                                                                    </div>
-                                                                @else
-                                                                    <div class="product-star mb-3">
-                                                                        @for($i=1;$i<=5;$i++)
-                                                                            <i class="bi bi-star-fill"></i>
-                                                                        @endfor
-                                                                    </div>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                        @if(count($ProductAbilityScores) and $reviews->count())
-                                                            <ul class="comments-item-rating">
-                                                                @foreach($ProductAbilityScores as $ProductAbilityScore)
-                                                                    <li>
-                                                                        <div
-                                                                            class="cell">{{$ProductAbilityScore->name}}</div>
-                                                                        <div class="cell-2">
-                                                                            <div class="rating rating-general js-rating"
-                                                                                 style="width: 85%">
-                                                                                <div class="rating-rate"
-                                                                                     style="width: {{(100/5)*$ProductAbilityScore->value}}%"></div>
-                                                                            </div>
-                                                                            <span
-                                                                                class="rating-overall-word">{{$ProductAbilityScore->value}}</span>
-                                                                        </div>
-                                                                    </li>
-                                                                @endforeach
-                                                            </ul>
-                                                        @endif
-                                                        <div class="comments-summary-note">
-                                                            <span>شما هم درباره این کالا دیدگاه ثبت کنید</span>
-                                                            @if (auth('web')->check())
-                                                                <button type="button" data-bs-toggle="modal"
-                                                                        data-bs-target="#add-product-review-modal"
-                                                                        class="btn border-0 main-color-one-bg rounded-pill mt-2">
-                                                                    <i class="bi bi-chat-square-text me-1"></i>
-                                                                    افزودن نظر جدید
-                                                                </button>
-                                                            @else
-                                                                <a href="{{ route('login', ['redirect', route('front.products.show', ['product' => $product])]) }}"
-                                                                   class="btn border-0 main-color-one-bg rounded-pill mt-2">
-                                                                    افزودن نظر جدید
-                                                                    <i class="bi bi-chat-square-text me-1"></i>
-                                                                </a>
+                            @php
+                                $groups[] = $attributeGroup;
+                                $groupIndex++;
+                            @endphp
+                        @endforeach
 
+                        {{-- اینپوت‌های مخفی گروه‌های تک‌گزینه‌ای (موتور قیمت AJAX آن‌ها را حساب می‌کند) --}}
+                        @if (count($constantVariants))
+                            <div class="product-variants-constant js-product-variants-constant" aria-hidden="true">
+                                @foreach ($constantVariants as $constantVariant)
+                                    <input type="radio" value="{{ $constantVariant['attribute']->id }}"
+                                           name="attributes_group[{{ $constantVariant['group']->id }}][]"
+                                           data-product="{{ $product->slug }}"
+                                           id="attribute-constant-{{ $constantVariant['attribute']->id }}" checked>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        {{-- جزیرهٔ دادهٔ تنوع‌ها (vitrin_variants_payload) — همان قرارداد product-info قدیمی؛
+                             تعویض تنوع تا رسیدن پاسخ AJAX لحظه‌ای از همین داده اعمال می‌شود --}}
+                        <script type="application/json" id="js-product-variants-data" aria-hidden="true">{!! json_encode(vitrin_variants_payload($product), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+
+                        @if ($product->sizeType)
+                            <div class="mt14">
+                                <button type="button" class="sec-more" data-vit-size-modal>
+                                    <svg class="ic ic14"><use href="#i-list"/></svg> راهنمای سایزبندی
+                                </button>
+                            </div>
+                        @endif
+
+                        {{-- معرفی کوتاه محصول --}}
+                        @if ($product->short_description)
+                            <div class="mt20">
+                                <div class="seo-block clamped" data-vit-seoblock>
+                                    <div class="a-body">{!! nl2br($product->short_description) !!}</div>
+                                </div>
+                                <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="[data-vit-seoblock]">نمایش بیشتر</button>
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- ستون خرید (buybox) --}}
+                    <div class="buybox" data-buybox>
+                        @if ($vitBuyable)
+                            <div class="sellerline">
+                                @if ($vitSellerLogo)
+                                    <img src="{{ asset($vitSellerLogo) }}" alt="{{ $vitSellerName }}" width="32" height="32" style="border-radius:50%;object-fit:cover">
+                                @else
+                                    <span class="avatar av-32" style="background:#e62e4d">{{ mb_substr($vitSellerName, 0, 1) }}</span>
+                                @endif
+                                <div class="grow">
+                                    <div class="fs12 fw8">
+                                        فروشنده:
+                                        @if ($selected_price->seller)
+                                            <a href="{{ $vitSellerUrl }}" class="js-vit-seller">{{ $vitSellerName }}</a>
+                                        @else
+                                            <a href="{{ route('front.index') }}" class="js-vit-seller">{{ $vitSellerName }}</a>
+                                        @endif
+                                    </div>
+                                    <div class="sscore mt4">
+                                        <svg class="ic ic12" style="fill:var(--gold);color:var(--gold)"><use href="#i-star"/></svg>
+                                        {{ vitrin_fa_num(number_format($selected_price->seller?->seller_info?->satisfaction ?? 4.8, 1)) }}
+                                        <span class="fs11 fw7">| عملکرد: عالی</span>
+                                    </div>
+                                </div>
+                                <span class="badge b-soft-green">تأییدشده</span>
+                            </div>
+                        @endif
+
+                        <div class="brow">
+                            <span class="bl">گارانتی</span>
+                            <span class="bv js-vit-warranty"><svg class="ic ic14 green"><use href="#i-shield"/></svg> {{ $vitWarranty }}</span>
+                        </div>
+                        <div class="brow">
+                            <span class="bl">ارسال</span>
+                            <span class="bv js-vit-shipping"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $selected_price && $selected_price->seller ? 'توسط فروشنده' : 'از انبار فروشگاه' }}</span>
+                        </div>
+
+                        @if ($vitBuyable)
+                            <div data-vit-stockbox>
+                                @if ($vitStock > 0 && $vitStock <= 5)
+                                    <div class="stock light"><i style="width:{{ min(100, max(10, $vitStock * 20)) }}%"></i></div>
+                                    <div class="fs11 sub mt6">فقط <b class="red js-vit-stock">{{ vitrin_fa_num($vitStock) }} عدد</b> در انبار باقی مانده</div>
+                                @elseif ($vitStock > 0)
+                                    <div class="fs11 mt6 green fw8"><svg class="ic ic14 green"><use href="#i-checkc"/></svg> موجود در انبار — آماده ارسال</div>
+                                @else
+                                    <div class="fs11 mt6 red fw8">این تنوع در حال حاضر ناموجود است</div>
+                                @endif
+                            </div>
+
+                            <div class="price-now wrap-f">
+                                @if ($vitOldPrice)
+                                    <span class="lt fs12 sub js-vit-old">{{ vitrin_fa_num(number_format($vitOldPrice)) }}</span>
+                                    <span class="badge b-red js-vit-off">٪{{ vitrin_fa_num($vitOffPercent) }}</span>
+                                @endif
+                                <span class="v js-vit-price">{{ vitrin_fa_num(number_format($vitSalePrice)) }}</span>
+                                <small>تومان</small>
+                            </div>
+
+                            <button type="button"
+                                    class="btn btn-red btn-block btn-lg btn-add-to-cart add-to-cart js-vit-cart-btn"
+                                    data-price_id="{{ $selected_price->id }}"
+                                    data-action="{{ route('front.cart.store', ['product' => $product]) }}"
+                                    data-product="{{ $product->slug }}">
+                                <svg class="ic ic18"><use href="#i-cart"/></svg>
+                                {{ $product->pre_order && option('dt_pre_order_status', '1') == '1' ? option('dt_pre_order_button_text', 'ثبت پیش‌فروش') : 'افزودن به سبد خرید' }}
+                            </button>
+                        @else
+                            <div class="price-now wrap-f" style="align-items:center">
+                                <span class="badge b-soft-ink">ناموجود</span>
+                            </div>
+                            <div class="fs12 sub fw7" style="line-height:2">
+                                متاسفانه این کالا در حال حاضر موجود نیست. می‌توانید از طریق «کالاهای مشابه» در پایین صفحه، محصولات مشابه این کالا را ببینید.
+                            </div>
+                            <button id="stock_notify_btn" type="button" class="btn btn-ghost btn-block"
+                                    data-user="{{ auth('web')->check() ? auth('web')->user()->id : '' }}"
+                                    data-product="{{ $product->id }}">
+                                <svg class="ic ic16"><use href="#i-bell"/></svg>
+                                موجود شد به من اطلاع بده
+                            </button>
+                        @endif
+
+                        <div class="row g8 vit-fav-row">
+                            {{-- فاز ۱۸۵/۱۸۶ — کامپوننت لایووایر علاقه‌مندی تم + فال‌بک AJAX کلاسیک --}}
+                            @if (class_exists(\Livewire\Livewire::class))
+                                <livewire:vitrin-favorites-button :product="$product" variant="page" :key="'vitrin-favorites-'.$product->id" />
+                            @else
+                                <button id="add-to-favorites" type="button"
+                                        class="btn-option btn-option-wishes {{ !empty($favorite) ? 'btn-option-favorites' : '' }}"
+                                        data-product="{{ $product->id }}"
+                                        data-action="{{ route('front.favorites.store') }}"
+                                        aria-label="افزودن به علاقه‌مندی">
+                                    <span class="vit-fallback-label">علاقه‌مندی</span>
+                                </button>
+                            @endif
+                            @if ($similar_products_count)
+                                <a href="{{ route('front.products.compare', ['product1' => $product->id]) }}"
+                                   class="btn btn-ghost" style="width:52px" aria-label="مقایسه محصول" title="مقایسه محصول">
+                                    <svg class="ic ic16"><use href="#i-arrowl"/></svg>
+                                </a>
+                            @endif
+                            @if (option('show_product_share_links', 1) == 1)
+                                <button type="button" class="btn btn-ghost" style="width:52px" data-vit-share aria-label="اشتراک‌گذاری">
+                                    <svg class="ic ic16"><use href="#i-share"/></svg>
+                                </button>
+                            @endif
+                        </div>
+
+                        @if (option('show_product_share_links', 1) == 1)
+                            <div class="vit-share-links" hidden>
+                                <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ route('front.products.shortLink', ['id' => $product->id]) }}">
+                                    <svg class="ic ic14"><use href="#i-send"/></svg> تلگرام
+                                </a>
+                                <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text={{ route('front.products.shortLink', ['id' => $product->id]) }}">
+                                    <svg class="ic ic14"><use href="#i-message"/></svg> واتساپ
+                                </a>
+                                <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url={{ route('front.products.shortLink', ['id' => $product->id]) }}">
+                                    <svg class="ic ic14"><use href="#i-at"/></svg> توییتر
+                                </a>
+                                <a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ route('front.products.shortLink', ['id' => $product->id]) }}">
+                                    <svg class="ic ic14"><use href="#i-link"/></svg> لینکدین
+                                </a>
+                                <button type="button" class="btn btn-ghost btn-sm" data-vit-copy-link="{{ route('front.products.shortLink', ['id' => $product->id]) }}">
+                                    <svg class="ic ic14"><use href="#i-copy"/></svg> کپی لینک
+                                </button>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- نوار ضمانت‌ها (استاتیک مطابق قالب) --}}
+                <div class="guar-strip mt20">
+                    <div class="gitem"><span class="gic soft-green"><svg class="ic ic18"><use href="#i-shield"/></svg></span><div><b>اصالت کالا</b><small>ضمانت اصل بودن</small></div></div>
+                    <div class="gitem"><span class="gic soft-red"><svg class="ic ic18"><use href="#i-award"/></svg></span><div><b>گارانتی معتبر</b><small>بر اساس تنوع انتخابی</small></div></div>
+                    <div class="gitem"><span class="gic soft-orange"><svg class="ic ic18"><use href="#i-headset"/></svg></span><div><b>۷ روز هفته پشتیبانی</b><small>همه‌روزه از ۸ تا ۲۴</small></div></div>
+                    <div class="gitem"><span class="gic soft-violet"><svg class="ic ic18"><use href="#i-zap"/></svg></span><div><b>تحویل اکسپرس</b><small>امکان تحویل فوری</small></div></div>
+                    <div class="gitem"><span class="gic soft-teal"><svg class="ic ic18"><use href="#i-card"/></svg></span><div><b>پرداخت امن</b><small>درگاه بانکی معتبر</small></div></div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    {{-- ==========================================================
+         فروشندگان این کالا — دیتای واقعی get_stores / مکانیزم AJAX حفظ شده
+         ========================================================== --}}
+    @if ($vitMultiVendor)
+        <section class="sec reveal" id="sec-stores">
+            <div class="wrap">
+                <div class="card r18 p20">
+                    <div class="sec-head" style="margin-bottom:6px">
+                        <div class="row g10">
+                            <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-store"/></svg></span>
+                            <div>
+                                <h2 class="sec-title">فروشندگان این کالا</h2>
+                                <div class="sec-sub">انتخاب فروشنده بر اساس قیمت، گارانتی و سرعت ارسال</div>
+                            </div>
+                        </div>
+                        <a href="{{ route('seller.index') }}" target="_blank" class="sec-more">کالای خود را بفروشید <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                    </div>
+
+                    <div class="sellers js-vit-stores-list">
+                        @if ($vitStoreRows->count())
+                            @foreach ($vitStoreRows as $vitStoreIndex => $vitStore)
+                                @php
+                                    $vitStoreSellerName = $vitStore['isSite'] ? option('info_site_title', 'اوپاشاپ') : $vitStore['sellerInfo']->business_name;
+                                    $vitStoreUrl = !$vitStore['isSite'] ? route('front.showSellerStore', ['seller' => $vitStore['sellerInfo']->seller]) : null;
+                                @endphp
+                                <div class="seller-row {{ $vitStoreIndex > 2 ? 'vit-store-hidden' : '' }}">
+                                    <div class="s-id">
+                                        @if (!$vitStore['isSite'] && $vitStore['sellerInfo']->logo)
+                                            <img src="{{ asset($vitStore['sellerInfo']->logo) }}" alt="{{ $vitStoreSellerName }}" width="40" height="40" style="border-radius:50%;object-fit:cover">
+                                        @else
+                                            <span class="avatar av-40" style="background:{{ ['#e62e4d', '#8b5cf6', '#0e9f6e', '#f97316'][$vitStoreIndex % 4] }}">{{ mb_substr($vitStoreSellerName, 0, 1) }}</span>
+                                        @endif
+                                        <div>
+                                            <b class="s-name">
+                                                @if ($vitStoreUrl)
+                                                    <a href="{{ $vitStoreUrl }}">{{ $vitStoreSellerName }}</a>
+                                                @else
+                                                    {{ $vitStoreSellerName }}
+                                                @endif
+                                            </b>
+                                            <div class="row g8 mt4">
+                                                <span class="badge b-soft-green">کالای اصل</span>
+                                                @if ($vitStore['isSite'])
+                                                    <span class="badge b-soft-gold">فروشنده منتخب</span>
+                                                @elseif ($vitStore['isNew'])
+                                                    <span class="badge b-soft-orange">فروشنده جدید</span>
+                                                @elseif ($vitStore['operation'])
+                                                    <span class="badge b-soft-green">عملکرد {{ vitrin_fa_num($vitStore['operation']) }}</span>
+                                                @endif
+                                                @if ($vitStore['satisfaction'])
+                                                    <span class="badge b-soft-teal">{{ vitrin_fa_num($vitStore['satisfaction']) }}٪ رضایت</span>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="s-info">
+                                        <svg class="ic ic14 green"><use href="#i-shield"/></svg>
+                                        {{ count($vitStore['guarantees']) ? implode(' ، ', $vitStore['guarantees']) : '—' }}
+                                    </div>
+                                    <div class="s-price">
+                                        @if ($vitStore['price']->hasDiscount())
+                                            <span class="old">{{ vitrin_fa_num(number_format($vitStore['price']->regularPrice())) }}</span>
+                                        @endif
+                                        <b class="new">{{ vitrin_fa_num(number_format($vitStore['price']->salePrice())) }} <small>تومان</small></b>
+                                    </div>
+                                    <button type="button"
+                                            class="btn btn-red btn-sm btn-add-to-cart add-to-cart"
+                                            data-price_id="{{ $vitStore['price']->id }}"
+                                            data-action="{{ route('front.cart.store', ['product' => $vitStore['product'] ?? $product]) }}"
+                                            data-product="{{ ($vitStore['product'] ?? $product)->slug }}">
+                                        افزودن به سبد خرید
+                                    </button>
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="fs12 sub fw7 js-vit-stores-empty">هیچ فروشنده‌ای برای این تنوع یافت نشد.</div>
+                        @endif
+                    </div>
+
+                    {{-- هوک‌های قدیمی load فروشندگان (AJAX get_stores) — حفظ شده --}}
+                    <span id="get-stores" class="d-none" data-action="{{ route('front.products.get_stores') }}" hidden></span>
+                    <input name="count_stores" type="hidden" value="{{ $vitDisplayedStoresCount }}">
+                    <input name="count_stores_zero" type="hidden" value="فروشنده {{ option('info_site_title', 'اوپاشاپ') }}">
+
+                    @if ($vitStoreRows->count() > 3)
+                        <div class="mt12">
+                            <button type="button" class="sec-more" data-vit-stores-more>مشاهده فروشندگان بیشتر <svg class="ic ic14"><use href="#i-chevd"/></svg></button>
+                        </div>
+                    @endif
+
+                    <div class="sellers-note"><svg class="ic ic14"><use href="#i-info"/></svg> تعهد اصالت و سلامت فیزیکی کالا برای همه فروشندگان {{ option('info_site_title', 'اوپاشاپ') }} الزامی است.</div>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- کلیدواژه‌های مرتبط (تگ‌های واقعی محصول) --}}
+    @if (count($vitTags))
+        <section class="sec reveal">
+            <div class="wrap">
+                <div class="card r18 p20">
+                    <h2 class="fs15 fw9">کلیدواژه‌های مرتبط</h2>
+                    <div class="kw-chips mt14">
+                        @foreach (array_slice($vitTags, 0, 10) as $vitTag)
+                            <a href="{{ route('front.products.index', ['q' => $vitTag]) }}" class="kw">{{ $vitTag }}</a>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    @if ($product->description || $product->specificationGroups()->count() || true)
+        {{-- نوار تب‌های چسبان — اسکرول نرم به بخش‌ها + scrollspy --}}
+        <div class="wrap">
+            <div class="ptabs-bar" role="tablist" aria-label="بخش‌های صفحه محصول">
+                @if ($product->description)
+                    <button type="button" class="ptab on" data-ptarget="sec-intro"><svg class="ic ic16"><use href="#i-news"/></svg> معرفی</button>
+                @endif
+                @if ($show_prices_chart)
+                    <button type="button" class="ptab" data-ptarget="sec-chart"><svg class="ic ic16"><use href="#i-trend"/></svg> نمودار قیمت</button>
+                @endif
+                @if ($product->specificationGroups()->count())
+                    <button type="button" class="ptab {{ $product->description ? '' : 'on' }}" data-ptarget="sec-specs"><svg class="ic ic16"><use href="#i-list"/></svg> مشخصات</button>
+                @endif
+                <button type="button" class="ptab {{ (!$product->specificationGroups()->count() && !$product->description && !$show_prices_chart) ? 'on' : '' }}" data-ptarget="sec-reviews">
+                    <svg class="ic ic16"><use href="#i-star"/></svg> امتیاز و دیدگاه‌ها
+                    @if ($vitReviewsCount)<span class="ptab-count">{{ vitrin_fa_num($vitReviewsCount) }}</span>@endif
+                </button>
+                <button type="button" class="ptab" data-ptarget="sec-questions">
+                    <svg class="ic ic16"><use href="#i-help"/></svg> پرسش و پاسخ
+                    @if ($vitQuestionsCount)<span class="ptab-count">{{ vitrin_fa_num($vitQuestionsCount) }}</span>@endif
+                </button>
+                <span class="ptabs-spacer"></span>
+                @if (count($related_products))
+                    <button type="button" class="ptab" data-ptarget="sec-similar"><svg class="ic ic16"><use href="#i-layers"/></svg> کالاهای مشابه</button>
+                @endif
+            </div>
+        </div>
+
+        {{-- ==========================================================
+             چیدمان پایین: محتوا + کارت شناور محصول
+             ========================================================== --}}
+        <div class="wrap">
+            <div class="p3-grid">
+                <div class="p3-content">
+
+                    {{-- معرفی --}}
+                    @if ($product->description)
+                        <section class="sec reveal" id="sec-intro">
+                            <div class="card r18 p20" data-seo>
+                                <div class="row between g10">
+                                    <h2 class="fs15 fw9">معرفی {{ $product->title }}</h2>
+                                </div>
+                                <div class="seo-block clamped mt12" data-vit-introblock>
+                                    <div class="a-body">{!! $product->description !!}</div>
+                                </div>
+                                <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="[data-vit-introblock]">نمایش بیشتر</button>
+                            </div>
+                        </section>
+                    @endif
+
+                    {{-- نمودار قیمت — همان endpoint های قدیمی (front.products.priceChart) --}}
+                    @if ($show_prices_chart)
+                        <section class="sec reveal" id="sec-chart">
+                            <div class="card r18 p20">
+                                <div class="row between g10">
+                                    <h2 class="fs15 fw9">نمودار قیمت فروش</h2>
+                                    <span class="fs12 sub fw7" id="selected-chart-price-title">{{ $product->title }}</span>
+                                </div>
+                                <div class="vit-chart-wrap">
+                                    <div id="empty-chart" style="display:none" class="fs12 sub fw7">
+                                        در سی روز گذشته تغییر قیمتی برای این کالا ثبت نشده است.
+                                    </div>
+                                    <div id="chart"></div>
+                                </div>
+                                <ul class="vit-chart-labels chart-prices-label" id="chart-prices-label" style="list-style:none;padding:0;margin:12px 0 0">
+                                    @foreach ($product->prices()->orderBy('stock', 'desc')->get() as $chart_price)
+                                        <li>
+                                            <label data-action="{{ route('front.products.priceChart', ['price' => $chart_price]) }}"
+                                                   data-title="{{ $chart_price->getAttributesName() }}"
+                                                   title="{{ $chart_price->getAttributesName() }}"
+                                                   @if($loop->first) class="on" @endif>
+                                                <span>{{ $chart_price->getAttributesName() != '' ? $chart_price->getAttributesName() : $product->title }}</span>
+                                            </label>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </section>
+                    @endif
+
+                    {{-- مشخصات فنی --}}
+                    @if ($product->specificationGroups()->count())
+                        <section class="sec reveal" id="sec-specs">
+                            <div class="card r18 p20">
+                                <div class="row between g10">
+                                    <h2 class="fs15 fw9">مشخصات {{ $product->title }}</h2>
+                                </div>
+                                @php
+                                    // FIX مقیاس قدیمی: مشخصات یک‌بار لود می‌شوند (بدون N+1)
+                                    $product_specifications = $product->specifications;
+                                @endphp
+                                @foreach ($product->specificationGroups->unique() as $vitSpecGroup)
+                                    <div class="spec-group-title mt16"><svg class="ic ic16 red"><use href="#i-package"/></svg> {{ $vitSpecGroup->name }}</div>
+                                    <table class="spec-table">
+                                        <tbody>
+                                            @foreach ($product_specifications->where('pivot.specification_group_id', $vitSpecGroup->id) as $vitSpecification)
+                                                <tr>
+                                                    <th>{{ $vitSpecification->name }}</th>
+                                                    <td>{!! nl2br(htmlentities($vitSpecification->pivot->value)) !!}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                @endforeach
+                                <div class="disclaimer mt16"><svg class="ic ic14"><use href="#i-info"/></svg> هشدار: مشخصات فوق بر اساس اطلاعات ثبت‌شدهٔ فروشنده است؛ جهت اطلاع از آخرین تغییرات با فروشنده یا پشتیبانی تماس بگیرید.</div>
+                            </div>
+                        </section>
+                    @endif
+
+                    {{-- امتیاز و دیدگاه‌ها --}}
+                    <section class="sec reveal" id="sec-reviews">
+                        <div class="card r18 p20">
+                            <h2 class="fs15 fw9">امتیاز و دیدگاه کاربران</h2>
+
+                            <div class="rev-layout mt14">
+
+                                {{-- ریل سمت راست: خلاصه امتیاز + ثبت دیدگاه --}}
+                                <aside class="rev-side" aria-label="خلاصه امتیاز و ثبت دیدگاه">
+                                    <div class="rev-side-in">
+                                        <div class="rs-big">
+                                            @if ($reviews->count())
+                                                <div class="v">{{ vitrin_fa_num(number_format($vitRating, 1)) }}<small>از ۵</small></div>
+                                                <div class="st">
+                                                    @for ($vitStar = 1; $vitStar <= 5; $vitStar++)
+                                                        <svg class="ic ic14 {{ $vitStar <= round($vitRating) ? 'gold' : '' }}" style="{{ $vitStar <= round($vitRating) ? 'fill:var(--gold)' : '' }}"><use href="#i-star"/></svg>
+                                                    @endfor
+                                                </div>
+                                                <div class="c">از {{ vitrin_fa_num($vitReviewsCount) }} نظر ثبت‌شده</div>
+                                            @else
+                                                <div class="v">—</div>
+                                                <div class="c">هنوز امتیازی ثبت نشده است</div>
+                                            @endif
+                                        </div>
+
+                                        @if (count($ProductAbilityScores) && $reviews->count())
+                                            <hr class="rs-split">
+                                            <div class="rev-bars">
+                                                @foreach ($ProductAbilityScores as $vitAbilityScore)
+                                                    <div class="rev-bar">
+                                                        <span>{{ $vitAbilityScore->name }}</span>
+                                                        <span class="track"><i style="width:{{ (100 / 5) * $vitAbilityScore->value }}%"></i></span>
+                                                        <span class="pct">{{ vitrin_fa_num($vitAbilityScore->value) }}</span>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        <hr class="rs-split">
+                                        <div class="rs-note">اگر این کالا را خریده‌اید تجربه‌تان برای دیگران بنویسید.</div>
+                                        @auth('web')
+                                            <button type="button" class="btn btn-red btn-block" data-vit-review-modal><svg class="ic ic16"><use href="#i-star"/></svg> ثبت دیدگاه</button>
+                                        @else
+                                            <a href="{{ route('login', ['redirect' => route('front.products.show', ['product' => $product])]) }}" class="btn btn-red btn-block"><svg class="ic ic16"><use href="#i-star"/></svg> ثبت دیدگاه</a>
+                                        @endauth
+                                    </div>
+                                </aside>
+
+                                {{-- ستون اصلی: مرتب‌سازی + فهرست دیدگاه‌ها --}}
+                                <div class="rev-main">
+                                    @if ($reviews->count())
+                                        <div class="minitabs underline mt20" role="tablist" aria-label="مرتب‌سازی دیدگاه‌ها">
+                                            <input name="UrlGetComment" type="hidden" value="{{ route('front.products.getComments') }}">
+                                            <input name="poduct_id" type="hidden" value="{{ $product->id }}">
+                                            <input type="hidden" name="sortComment" value="new">
+                                            <button type="button" class="on" data-review-sort="new">جدیدترین</button>
+                                            <button type="button" data-review-sort="Buyerscomments">خریداران</button>
+                                            <button type="button" data-review-sort="moreLike">مفیدترین</button>
+                                        </div>
+                                    @endif
+
+                                    <div id="product-reviews-list">
+                                        <div class="col g12 mt16 js-vit-review-list">
+                                            @php
+                                                /* یکسان‌سازی دو شاخهٔ تکراری (reviews-comments قدیمی):
+                                                   حالت «خریداران» فقط دیدگاه‌های دارای suggest را نشان می‌دهد */
+                                                $displayedReviews = $Buyerscomments == 'yes'
+                                                    ? $reviews->filter(fn ($review) => (bool) $review->suggest)
+                                                    : $reviews;
+                                            @endphp
+
+                                            @if ($displayedReviews->count())
+                                                @foreach ($displayedReviews as $review)
+                                                    @php
+                                                        $vitReviewer = $review->user->fullname;
+                                                        if ($vitReviewer) { $vitReviewer = 'کاربر ' . option('info_site_title', 'اوپاشاپ'); }
+                                                        $vitReviewer = $vitReviewer ?: 'کاربر مهمان';
+                                                        $vitAvatarColors = ['#e62e4d', '#0e9f6e', '#f2b420', '#8b5cf6', '#f97316'];
+                                                        $vitAvatarColor = $vitAvatarColors[$loop->index % 5];
+                                                    @endphp
+                                                    <div class="review-card">
+                                                        <div class="rhead">
+                                                            <div class="ruser">
+                                                                <span class="avatar av-32" style="background:{{ $vitAvatarColor }}">{{ mb_substr($vitReviewer, 0, 1) }}</span>
+                                                                <div>
+                                                                    <div class="rname">{{ $vitReviewer }}</div>
+                                                                    <div class="rdate">{{ jdate($review->created_at)->format('%d %B %Y') }}</div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row g6">
+                                                                <svg class="ic ic14 gold" style="fill:var(--gold)"><use href="#i-star"/></svg>
+                                                                <span class="fs12 fw8">{{ vitrin_fa_num($review->rating) }}</span>
+                                                            </div>
+                                                        </div>
+
+                                                        @if ($review->title)
+                                                            <div class="fs12 fw9">{{ $review->title }}</div>
+                                                        @endif
+
+                                                        @if ($review->suggest || $review->seller?->seller_info?->business_name)
+                                                            <div class="rbuy">
+                                                                @if ($review->suggest)
+                                                                    @if ($review->suggest === 'yes')
+                                                                        <span class="rb-chip"><svg class="ic ic12"><use href="#i-thumbup"/></svg> خریدار این کالا را پیشنهاد می‌کند</span>
+                                                                    @elseif ($review->suggest === 'no')
+                                                                        <span class="rb-chip"><svg class="ic ic12"><use href="#i-thumbdown"/></svg> خریدار این کالا را پیشنهاد نمی‌کند</span>
+                                                                    @else
+                                                                        <span class="rb-chip"><svg class="ic ic12"><use href="#i-help"/></svg> خریدار مطمئن نیست</span>
+                                                                    @endif
+                                                                @endif
+                                                                @if ($review->seller?->seller_info?->business_name)
+                                                                    <span class="rb-chip"><svg class="ic ic12"><use href="#i-store"/></svg> خرید از فروشگاه: <b>{{ $review->seller->seller_info->business_name }}</b></span>
+                                                                @endif
+                                                            </div>
+                                                        @endif
+
+                                                        @if ($review->points->count() && ($review->points->where('type', 'positive')->count() || $review->points->where('type', 'negative')->count()))
+                                                            <div class="rattribs">
+                                                                @foreach ($review->points->where('type', 'positive') as $vitPoint)
+                                                                    <span class="rattr pos"><svg class="ic"><use href="#i-thumbup"/></svg> {{ $vitPoint->text }}</span>
+                                                                @endforeach
+                                                                @foreach ($review->points->where('type', 'negative') as $vitPoint)
+                                                                    <span class="rattr neg"><svg class="ic"><use href="#i-thumbdown"/></svg> {{ $vitPoint->text }}</span>
+                                                                @endforeach
+                                                            </div>
+                                                        @endif
+
+                                                        <p class="rtext">{!! nl2br(htmlentities($review->body)) !!}</p>
+
+                                                        <div class="rfoot">
+                                                            <div class="comment-like-container comments-likes">
+                                                                <button type="button" class="rhelp btn-like likes-count" data-action="{{ route('front.reviews.like', ['review' => $review]) }}" data-counter="{{ $review->likes_count }}">
+                                                                    <svg class="ic ic12"><use href="#i-thumbup"/></svg> مفید بود <span>{{ vitrin_fa_num($review->likes_count) }}</span>
+                                                                </button>
+                                                                <button type="button" class="rhelp btn-like dislikes-count" data-action="{{ route('front.reviews.dislike', ['review' => $review]) }}" data-counter="{{ $review->dislikes_count }}">
+                                                                    <svg class="ic ic12"><use href="#i-thumbdown"/></svg> <span>{{ vitrin_fa_num($review->dislikes_count) }}</span>
+                                                                </button>
+                                                            </div>
+                                                            @if ($review->suggest === 'yes')
+                                                                <span class="badge b-soft-green ms-auto">خرید تأییدشده</span>
                                                             @endif
                                                         </div>
                                                     </div>
+                                                @endforeach
+                                            @else
+                                                <div class="qa-item">
+                                                    <div class="q"><svg class="ic ic16 red"><use href="#i-help"/></svg> هنوز هیچ یک از خریداران نظر خود را ارسال نکرده‌اند.</div>
                                                 </div>
-                                                <div class="col-lg-8 col-md-8 col-12">
-
-                                                    @if ($reviews->count())
-                                                        <div class="comments-filter shadow-box rounded-3 p-3 mb-3">
-                                                            <div class="filter-item-main">
-                                                                <ul class="filter-items nav nav-tabs" id="myTab"
-                                                                    role="tablist">
-                                                                    <li>
-                                                        <span class="sort-row-text font-14"><i class="bi bi-sort-down"></i>
-                                                            مرتب‌سازی
-                                                            دیدگاه‌ها بر اساس:</span>
-                                                                    </li>
-                                                                    <li class="nav-item filter-items-active" data-id="new">
-                                                                        <a class="nav-link active" id="Newscomments-tab"
-                                                                           data-toggle="tab"
-                                                                           href="#Newscomments" role="tab"
-                                                                           aria-controls="Newscomments"
-                                                                           aria-selected="true">جدیدترین نظرات</a>
-
-                                                                    <li class=" nav-item" data-id="Buyerscomments">
-                                                                        <a class="nav-link " id="Buyerscomments-tab"
-                                                                           data-toggle="tab" role="tab"
-                                                                           aria-controls="Buyerscomments"
-                                                                           aria-selected="true">نظر
-                                                                            خریداران</a>
-                                                                    </li>
-                                                                    <li class="nav-item" data-id="moreLike">
-                                                                        <a class="nav-link" id="Usefulcomments-tab"
-                                                                           data-toggle="tab"
-                                                                           role="tab"
-                                                                           aria-controls="Usefulcomments"
-                                                                           aria-selected="true">مفیدترین
-                                                                            نظرات</a>
-                                                                    </li>
-
-                                                                </ul>
-                                                            </div>
-                                                        </div>
-                                                        <div id="product-comment-list">
-                                                            <div class="tab-content" id="myTabContent"
-                                                                 style="display: contents;">
-                                                                <input name="UrlGetComment" type="hidden"
-                                                                       value="{{route('front.products.getComments')}}">
-                                                                <input name="poduct_id" type="hidden"
-                                                                       value="{{route('front.products.getComments')}}">
-                                                                <div class="tab-pane fade show active" id="Newscomments"
-                                                                     role="tabpanel" aria-labelledby="Newscomments-tab">
-                                                                    @include('front::products.partials.reviews-comments')
-                                                                </div>
-                                                                <input type="hidden" name="sortComment" value="new">
-                                                            </div>
-                                                        </div>
-                                                    @else
-                                                        {{-- حالت خالی دیدگاه‌ها به‌صورت کارت مرتب --}}
-                                                        <div class="comments-empty-state shadow-box rounded-3 p-4">
-                                                            <i class="bi bi-chat-square-text"></i>
-                                                            <b>شما هم می‌توانید در مورد این کالا نظر دهید.</b>
-                                                            <span>اگر این محصول را قبلا از {{ option('info_site_title', 'او پی شاپ') }} خریده باشید، دیدگاه شما به عنوان خریدار ثبت خواهد شد.</span>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="tab js-faq-container" id="" style="display:none;">
-                                            <input name="UrlGetQuestions" type="hidden"
-                                                   value="{{route('front.products.getQuestions')}}">
-                                            <input type="hidden" name="sortQuestions" value="new">
-                                            @include('front::components.comments', ['model' => $product, 'route_link' => route('front.product.comments', ['product' => $product]), 'message' => 'هیچ دیدگاهی برای این محصول ثبت نشده است.' ])
-
-
+                                            @endif
                                         </div>
                                     </div>
-                                    <div class="footer-product-id" data-id="{{$product->id}}">
-                                        <span>شناسه کالا :</span>
-                                        <span>DKP - {{$product->id}}</span>
+
+                                    @include('front::partials.vitrin-pagination', ['paginator' => $reviews])
+
+                                    <div class="rv-cta mt20">
+                                        <div class="rv-cta-txt">
+                                            <h3 class="fs16">تجربه‌تان از این کالا را با دیگران به اشتراک بگذارید</h3>
+                                            <p class="fs12 sub mt6">خریدار این کالا هستید؟ امتیاز بدهید تا دیگران با اطمینان خرید کنند.</p>
+                                        </div>
+                                        <div class="rv-cta-btns">
+                                            @auth('web')
+                                                <button type="button" class="btn btn-red" data-vit-review-modal><svg class="ic ic16"><use href="#i-star"/></svg> ثبت امتیاز و دیدگاه</button>
+                                            @else
+                                                <a href="{{ route('login', ['redirect' => route('front.products.show', ['product' => $product])]) }}" class="btn btn-red"><svg class="ic ic16"><use href="#i-star"/></svg> ثبت امتیاز و دیدگاه</a>
+                                            @endauth
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
+                                </div><!-- /rev-main -->
+                            </div><!-- /rev-layout -->
 
-                            {{-- کارت خرید سریع (فقط دسکتاپ) --}}
-                            <div class="col-lg-3 col-12 d-none d-lg-block">
-                                @include('front::products.partials.quick-buy-box')
+                            {{-- شناسه کالا (هوک قدیمی footer-product-id) --}}
+                            <div class="footer-product-id" data-id="{{ $product->id }}">
+                                <span>شناسه کالا:</span>
+                                <span>DKP - {{ vitrin_fa_num($product->id) }}</span>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
+                    </section>
 
-            @include('front::products.partials.sizes-modal')
-            <!--single-product------------------------->
-            @if (auth('web')->check())
-                @include('front::products.partials.add-review')
-            @endif
-        </div>
-
-        @if ($show_prices_chart)
-            <!-- Modal -->
-            <div class="modal fade" id="price-changes-modal" tabindex="-1" aria-labelledby="price-changes-modal-label" aria-hidden="true">
-                <div class="modal-dialog modal-lg modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="price-changes-modal-label">نمودار قیمت فروش</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                    {{-- پرسش و پاسخ — کامپوننت قدیمی دست‌نخورده (فرم با روت front.product.comments) --}}
+                    <section class="sec reveal" id="sec-questions">
+                        <div class="card r18 p20 vit-qa">
+                            <h2 class="fs15 fw9">پرسش و پاسخ</h2>
+                            <input name="UrlGetQuestions" type="hidden" value="{{ route('front.products.getQuestions') }}">
+                            <input type="hidden" name="sortQuestions" value="new">
+                            @include('front::components.comments', [
+                                'model' => $product,
+                                'route_link' => route('front.product.comments', ['product' => $product]),
+                                'message' => 'هیچ پرسشی برای این محصول ثبت نشده است. اولین نفر باشید!'
+                            ])
                         </div>
-                        <div class="modal-body chart-area">
-                            <strong class="text-muted">{{ $product->title }}</strong>
-                            <p class="mt-1 text-muted" id="selected-chart-price-title"></p>
-                            <div>
-                                <div id="empty-chart" class="empty-chart" style="display: none">
-                                    <p>در سی روز گذشته تغییر قیمتی برای این کالا ثبت نشده است.</p>
-                                </div>
-                                <div id="chart" class="ltr"></div>
+                    </section>
+
+                </div><!-- /p3-content -->
+
+                {{-- کارت شناور محصول --}}
+                <aside class="p3-float" aria-label="کارت خرید شناور محصول">
+                    <div class="card">
+                        <div class="ff-img">
+                            <img src="{{ $vitGallery['official'][0]['src'] }}" alt="{{ $vitGallery['official'][0]['alt'] }}">
+                            @if ($vitOffPercent && $vitOffPercent > 0)
+                                <span class="badge b-red">٪{{ vitrin_fa_num($vitOffPercent) }} تخفیف</span>
+                            @endif
+                        </div>
+                        <div class="ff-title">{{ $product->title }}</div>
+                        @if ($vitRating)
+                            <div class="ff-rate">
+                                <svg class="ic ic14" style="fill:var(--gold);color:var(--gold)"><use href="#i-star"/></svg>
+                                {{ vitrin_fa_num(number_format($vitRating, 1)) }}
+                                <span class="cnt">({{ vitrin_fa_num($vitReviewsCount) }} نظر)</span>
                             </div>
-                            <ul class="chart-prices-label">
-                                @foreach ($product->prices()->orderBy('stock', 'desc')->get() as $chart_price)
+                        @endif
+                        @if ($vitFloatColors->count())
+                            <div class="ff-colors">
+                                <span class="lbl">رنگ:</span>
+                                @foreach ($vitFloatColors as $vitFloatColor)
                                     @php
-                                        $label = $chart_price->getAttributesName();
+                                        $vitColorValue = '#cccccc';
+                                        try { $vitColorValue = $vitFloatColor->value ?: '#cccccc'; } catch (\Throwable $e) {}
+                                        $vitColorIsOn = $selected_price ? (bool) $selected_price->get_attributes()->find($vitFloatColor->id) : false;
+                                        $vitColorHasStock = $product->hasAttributeStock($vitFloatColor);
                                     @endphp
-                                    <li>
-                                        <label data-action="{{ route('front.products.priceChart', ['price' => $chart_price]) }}" data-title="{{ $chart_price->getAttributesName() }}" title="{{ $chart_price->getAttributesName() }}">
-                                            <span>{{ $label != '' ? $label : $product->title }}</span>
-                                        </label>
-                                    </li>
+                                    <button type="button"
+                                            class="ff-dot {{ $vitColorIsOn ? 'on' : '' }}"
+                                            style="background:{{ $vitColorValue }};{{ $vitColorHasStock ? '' : 'opacity:.4' }}"
+                                            title="{{ $vitFloatColor->name }}"
+                                            aria-label="{{ $vitFloatColor->name }}"
+                                            data-vit-color-id="{{ $vitFloatColor->id }}"></button>
                                 @endforeach
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        @endif
-
-    @elseif($product->isDownload())
-        @include('front::products.partials.download-product',$product)
-    @endif
-
-
-    @if (option('show_product_share_links', 1) == 1)
-        <!-- Modal -->
-        <div class="modal fade" id="shareproduct" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalLabel">اشتراک گذاری</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
-                    </div>
-                    <div class="modal-body">
-
-                        <div><p>با استفاده از روش‌های زیر می‌توانید این صفحه را با دوستان خود به اشتراک بگذارید.</p></div>
-                        <ul class="share-product">
-
-                            <a target="_blank" class="telegram" href="https://t.me/share/url?url={{ route('front.products.shortLink', ['id' => $product->id]) }}">
-                                <li  class="bi bi-telegram"></li>
-                            </a>
-
-                            <a target="_blank" class="whatsapp" href="https://api.whatsapp.com/send?text={{ route('front.products.shortLink', ['id' => $product->id]) }}">
-                                <li  class="bi bi-whatsapp"></li>
-                            </a>
-                            <a target="_blank" class="twiiter" href="https://twitter.com/intent/tweet?url={{ route('front.products.shortLink', ['id' => $product->id]) }}">
-                                <li  class="bi bi-twitter"></li>
-                            </a>
-                            <a target="_blank" class="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url= {{route('front.products.shortLink', ['id' => $product->id]) }}">
-                                <li  class="bi bi-linkedin"></li>
-                            </a>
-                        </ul>
-                        <hr>
-                        <div class="filed-link dir-ltr copy-text">
-
-                            <input id="shareLink" type="text" disabled value="{{ route('front.products.shortLink', ['id' => $product->id]) }}" readonly="">
-
-                            <div class="copy-text-btn" data-bs-toggle="tooltip" data-bs-placement="right" title="کپی لینک">
-                                <i class="bi bi-copy"></i>
                             </div>
+                        @endif
+                        <div class="ff-price">
+                            @if ($vitOldPrice)
+                                <span class="old js-vit-old">{{ vitrin_fa_num(number_format($vitOldPrice)) }}</span>
+                            @endif
+                            <span class="new js-vit-price">{{ $vitBuyable ? vitrin_fa_num(number_format($vitSalePrice)) : 'ناموجود' }} <small>تومان</small></span>
+                            @if ($vitOffPercent && $vitOffPercent > 0)
+                                <span class="badge b-red js-vit-off">٪{{ vitrin_fa_num($vitOffPercent) }}</span>
+                            @endif
                         </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    @endif
-
-
-    @if(!$product->addableToCart())
-        <!-- Start Modal stocknotify -->
-        <div class="modal fade" id="modal-stock-notify" role="dialog"
-             aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-            <div class="modal-dialog modal-md send-info modal-dialog-centered"
-                 role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalCenterTitle">
-                            <i class="bi bi-geo-alt"></i>
-                            {{ trans('front::messages.products.inventory-information') }}
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                aria-label="بستن"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="form-ui dt-sl">
-                                    <form class="form-account" action="#">
-                                        <div class="row">
-                                            <div class="col-md-6 col-sm-12 mb-2">
-                                                <div class="form-row-title">
-                                                    <h4>
-                                                        {{ trans('front::messages.products.fname-and-lname') }} </h4>
-                                                </div>
-                                                <div class="form-row">
-                                                    <input class="form-control text-right"
-                                                           type="text"
-                                                           name="name"
-                                                           id="stock-name"
-                                                           placeholder=" {{ trans('front::messages.products.enter-your-name') }} " required>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 col-sm-12 mb-2">
-                                                <div class="form-row-title">
-                                                    <h4>
-                                                        {{ trans('front::messages.products.phone-number') }}
-                                                    </h4>
-                                                </div>
-                                                <div class="form-row">
-                                                    <input
-                                                        class="form-control dir-ltr text-left"
-                                                        type="text"
-                                                        name="mobile"
-                                                        id="stock-mobile"
-                                                        placeholder="09xxxxxxxxx" required>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-12 text-center">
-                                                <button id="sendStockNotifyBtn" type="button" class="btn border-0 main-color-one-bg rounded-pill" data-bs-dismiss="modal">{{ trans('front::messages.products.let-me-know') }}</button>
-                                            </div>
-                                        </div>
-                                    </form>
+                        @if ($vitBuyable)
+                            <div>
+                                <div class="fs11 sub mt6 js-vit-stocktext">
+                                    @if ($vitStock > 0 && $vitStock <= 5)
+                                        فقط <b class="red">{{ vitrin_fa_num($vitStock) }} عدد</b> در انبار باقی مانده
+                                    @elseif ($vitStock > 0)
+                                        <span class="green fw8">موجود در انبار</span>
+                                    @else
+                                        <span class="red fw8">ناموجود</span>
+                                    @endif
                                 </div>
                             </div>
+                            <button type="button"
+                                    class="btn btn-red btn-block btn-add-to-cart add-to-cart js-vit-cart-btn"
+                                    data-price_id="{{ $selected_price->id }}"
+                                    data-action="{{ route('front.cart.store', ['product' => $product]) }}"
+                                    data-product="{{ $product->slug }}">
+                                <svg class="ic ic16"><use href="#i-cart"/></svg> افزودن به سبد خرید
+                            </button>
+                        @endif
+                        <div class="ff-rows">
+                            <div class="ff-row"><svg class="ic ic14 green"><use href="#i-shield"/></svg> {{ $vitWarranty }}</div>
+                            <div class="ff-row"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $selected_price && $selected_price->seller ? 'ارسال توسط فروشنده' : 'ارسال از انبار فروشگاه' }}</div>
+                            <div class="ff-row"><svg class="ic ic14 green"><use href="#i-checkc"/></svg> ۷ روز ضمانت بازگشت بدون قید و شرط</div>
+                        </div>
+                        @if (class_exists(\Livewire\Livewire::class))
+                            <div class="vit-fav-row">
+                                <livewire:vitrin-favorites-button :product="$product" :key="'vitrin-favorites-float-'.$product->id" />
+                            </div>
+                        @endif
+                    </div>
+                </aside>
+            </div><!-- /p3-grid -->
+        </div>
+
+        {{-- کالاهای مشابه (ریل واقعی related_products) --}}
+        @if (count($related_products))
+            <section class="sec reveal" id="sec-similar">
+                <div class="wrap">
+                    <div class="sec-head" data-rail-scope>
+                        <div class="row g10">
+                            <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-layers"/></svg></span>
+                            <div>
+                                <h2 class="sec-title">کالاهای مشابه</h2>
+                                <div class="sec-sub">گزینه‌های نزدیک به این کالا</div>
+                            </div>
+                        </div>
+                        <div class="row g8 ms-auto">
+                            <div class="dots" data-dots></div>
+                            <button class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
+                            <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
+                        </div>
+                    </div>
+                    <div class="rail pw-5" data-rail>
+                        <div class="rail-track">
+                            @foreach ($related_products as $related_product)
+                                @include('front::partials.product-card', ['product' => $related_product, 'withTimer' => false])
+                            @endforeach
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <!-- End Modal stocknotify -->
+            </section>
+        @endif
     @endif
 
-    {{-- مودال مدرن هشدار کاهش قیمت (برای مهمان و کاربر عضو) --}}
-    {{-- استایل و اسکریپت این قابلیت به فایل‌های asset منتقل شده است:
-         css/pages/products/price-alert.css و js/pages/products/price-alert.js --}}
-    @if(option('dt_price_alert_status', '1') == '1')
-        @php
-            $paModalTitle = option('dt_price_alert_modal_title', 'هشدار کاهش قیمت') ?: 'هشدار کاهش قیمت';
-            $paModalDesc  = option('dt_price_alert_modal_desc', '') ?: 'به‌محض اینکه قیمت این محصول کمتر شد، همان لحظه به شما خبر می‌دهیم؛ دیگر لازم نیست صفحه را دنبال کنید.';
-
-            $paChannelRaw = trim((string) option('dt_price_alert_channels', 'sms,profile'));
-            $paChannelList = collect(explode(',', $paChannelRaw))
-                ->map(fn ($c) => trim(strtolower($c)))
-                ->filter(fn ($c) => in_array($c, ['sms', 'profile'], true))
-                ->unique()->values()->all();
-            $paChannelList = $paChannelList ?: ['sms', 'profile'];
-
-            $paIsUser = auth('web')->check();
-            $paUserMobile = $paIsUser ? (auth('web')->user()->mobile ?: auth('web')->user()->username) : '';
-
-            // نقشهٔ رنگ — هم‌قرارداد با مودال/دکمه
-            $paColorMap = [
-                'red'    => ['#ef394e', '#c8102e'],
-                'orange' => ['#f97316', '#ea580c'],
-                'green'  => ['#10b981', '#059669'],
-                'teal'   => ['#06b6d4', '#0891b2'],
-                'purple' => ['#8b5cf6', '#7c3aed'],
-                'dark'   => ['#334155', '#0f172a'],
-            ];
-
-            /* /۱۸۲ — رنگ دلخواه (color picker پنل) + رنگ متن دکمه:
-               اگر رنگ = «custom» → از option رنگ دلخواه با استپ دومِ تیره‌شدهٔ خودکار؛
-               رنگ متن به‌صورت --dt-pa-fg روی مودال هم اعمال می‌شود (آیکون/دکمهٔ ارسال) */
-            $paHexSanM = function (string $v, string $fallback): string {
-                $v = trim($v);
-                if ($v === '') return $fallback;
-                if (! str_starts_with($v, '#')) $v = '#' . $v;
-                if (preg_match('/^#([0-9a-fA-F]{3})$/', $v)) {
-                    $v = '#' . $v[1] . $v[1] . $v[2] . $v[2] . $v[3] . $v[3];
-                }
-                return preg_match('/^#[0-9a-fA-F]{6}$/', $v) ? strtolower($v) : $fallback;
-            };
-            $paDarkenM = function (string $hex, float $amt = 0.18): string {
-                $hex = ltrim($hex, '#');
-                if (strlen($hex) === 3) $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
-                if (! preg_match('/^[0-9a-fA-F]{6}$/', $hex)) return '#c8102e';
-                $out = '#';
-                for ($i = 0; $i < 3; $i++) {
-                    $out .= str_pad(dechex((int) max(0, min(255, (int) round(hexdec(substr($hex, $i * 2, 2)) * (1 - $amt))))), 2, '0', STR_PAD_LEFT);
-                }
-                return $out;
-            };
-
-            $paColorKey = (string) (option('dt_price_alert_button_color', 'red') ?: 'red');
-            if ($paColorKey === 'custom') {
-                $paBg  = $paHexSanM((string) option('dt_price_alert_button_color_custom', '#ef394e'), '#ef394e');
-                $paBg2 = $paDarkenM($paBg);
-            } else {
-                [$paBg, $paBg2] = $paColorMap[$paColorKey] ?? $paColorMap['red'];
-            }
-            $paFg = $paHexSanM((string) option('dt_price_alert_button_text_color', '#ffffff'), '#ffffff');
-
-            /* /۱۸۰ — آیکون دکمه: اگر mdi بود، فونت MDI باید برای «مهمان» هم لود شود؛
-               قبلاً materialdesignicons.css فقط برای کاربر وارد‌شده لود می‌شد و
-               مهمان آیکون دکمهٔ هشدار را اصلاً نمی‌دید (تغییر آیکون در پنل بی‌اثر) */
-            $paBtnIcon = trim((string) (option('dt_price_alert_button_icon', 'mdi mdi-bell-ring-outline') ?: 'mdi mdi-bell-ring-outline'));
-        @endphp
-
-        @push('styles')
-            {{-- /۱۸۰ — نسخهٔ کش (?v=2): قبلاً بدون نسخه بود و تغییرات CSS به مرورگر نمی‌رسید
-                 /۱۸۱ — ?v=3: مقادیر اندازهٔ دکمه (sm/md/lg) به‌روز شد + اعمال اینلاین اندازه
-                 /۱۸۲ — ?v=4: پشتیبانی از رنگ متن (--dt-pa-fg) برای دکمه/آیکون/دکمهٔ ارسال مودال
-                 /۱۸۴ — ?v=5: اندازهٔ متناسب (عرض هم با طول مقیاس می‌شود) + چینش راست/وسط/چپ با dt-pa-wrap --}}
-            <link rel="stylesheet" href="{{ theme_asset('css/pages/products/price-alert.css') }}?v=5">
-            @if(str_starts_with($paBtnIcon, 'mdi'))
-                <link rel="stylesheet" href="{{ theme_asset('css/materialdesignicons.css?v=3') }}">
-            @endif
-        @endpush
-
-        <div class="dt-pa-overlay" id="dt_pa_overlay" aria-hidden="true">
-            <div class="dt-pa-modal" role="dialog" aria-modal="true" aria-labelledby="dt_pa_title"
-                 data-product="{{ $product->id }}"
-                 data-user="{{ $paIsUser ? '1' : '0' }}"
-                 data-action="{{ route('front.price-alert.store') }}"
-                 style="--dt-pa-bg: {{ $paBg }}; --dt-pa-bg2: {{ $paBg2 }}; --dt-pa-fg: {{ $paFg }};">
-
-                <button type="button" class="dt-pa-close" aria-label="بستن" title="بستن">&times;</button>
-
-                {{-- حالت اصلی --}}
-                <div class="dt-pa-body" id="dt_pa_body">
-                    <div class="dt-pa-icon"><i class="bi bi-bell" aria-hidden="true"></i></div>
-                    <h3 class="dt-pa-title" id="dt_pa_title">{{ $paModalTitle }}</h3>
-                    <p class="dt-pa-desc">{{ $paModalDesc }}</p>
-
-                    <div class="dt-pa-channels" role="group" aria-label="راه اطلاع‌رسانی">
-                        @if(in_array('sms', $paChannelList))
-                            <button type="button" class="dt-pa-channel is-on" data-channel="sms" aria-pressed="true">
-                                <span class="dt-pa-channel-ico"><i class="bi bi-phone" aria-hidden="true"></i></span>
-                                <span class="dt-pa-channel-txt">
-                                    <strong>پیامک موبایل</strong>
-                                    <small>به‌محض کاهش قیمت، پیامک اطلاع‌رسانی می‌گیرید</small>
-                                </span>
-                                <span class="dt-pa-check"><i class="bi bi-check" aria-hidden="true"></i></span>
-                            </button>
-                        @endif
-
-                        @if($paIsUser && in_array('profile', $paChannelList))
-                            <button type="button" class="dt-pa-channel is-on" data-channel="profile" aria-pressed="true">
-                                <span class="dt-pa-channel-ico"><i class="bi bi-person" aria-hidden="true"></i></span>
-                                <span class="dt-pa-channel-txt">
-                                    <strong>اعلان در پروفایل</strong>
-                                    <small>در صفحهٔ «اعلان‌ها»ی پروفایل کاربری شما ذخیره می‌شود</small>
-                                </span>
-                                <span class="dt-pa-check"><i class="bi bi-check" aria-hidden="true"></i></span>
-                            </button>
-                        @elseif(!$paIsUser && in_array('profile', $paChannelList))
-                            <div class="dt-pa-channel is-locked" aria-disabled="true">
-                                <span class="dt-pa-channel-ico"><i class="bi bi-lock" aria-hidden="true"></i></span>
-                                <span class="dt-pa-channel-txt">
-                                    <strong>اعلان در پروفایل</strong>
-                                    <small>مخصوص کاربران عضو — با <a href="{{ route('login') }}">ورود به حساب</a> فعال می‌شود</small>
-                                </span>
-                            </div>
-                        @endif
-                    </div>
-
-                    <div id="dt_pa_guest_fields">
-                        @if($paIsUser)
-                            <p class="dt-pa-hint">
-                                <i class="bi bi-phone" aria-hidden="true"></i>
-                                پیامک به شمارهٔ حساب شما (<b>{{ $paUserMobile }}</b>) ارسال می‌شود.
-                            </p>
-                        @else
-                            <div class="dt-pa-field">
-                                <label for="dt_pa_name">نام و نام خانوادگی (اختیاری)</label>
-                                <input type="text" class="dt-pa-input" id="dt_pa_name" placeholder="نام شما" maxlength="100" autocomplete="name">
-                            </div>
-                            <div class="dt-pa-field">
-                                <label for="dt_pa_mobile">شماره موبایل</label>
-                                <input type="tel" class="dt-pa-input" id="dt_pa_mobile" dir="ltr" inputmode="numeric"
-                                       placeholder="09xxxxxxxxx" maxlength="11" autocomplete="tel">
-                            </div>
-                        @endif
-                    </div>
-
-                    <p class="dt-pa-error" id="dt_pa_error" hidden></p>
-
-                    <button type="button" class="dt-pa-submit" id="dt_pa_submit">
-                        <i class="bi bi-bell" aria-hidden="true"></i>
-                        فعال‌سازی هشدار
-                    </button>
-
-                    <p class="dt-pa-note">با هر افت قیمت فقط یک‌بار خبردار می‌شوید؛ بعد از آن می‌توانید دوباره هشدار بگذارید.</p>
+    {{-- ==========================================================
+         مودال سایز بندی (دیتای واقعی sizeType)
+         ========================================================== --}}
+    @if ($product->sizeType)
+        <div class="vit-ov" id="vit-size-ov" hidden>
+            <div class="rv-modal vit-rv-wide">
+                <div class="rv-head">
+                    <div class="rv-title">راهنمای سایزبندی</div>
+                    <button type="button" class="rv-x" data-vit-ov-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
                 </div>
-
-                {{-- حالت موفقیت --}}
-                <div class="dt-pa-success" id="dt_pa_success" hidden>
-                    <div class="dt-pa-success-ico"><i class="bi bi-check" aria-hidden="true"></i></div>
-                    <h3>هشدار فعال شد!</h3>
-                    <p>به‌محض کاهش قیمت این محصول، از طریق راه‌هایی که انتخاب کردید خبرتان می‌کنیم.</p>
+                <div class="rv-body">
+                    {!! $product->sizeType->description !!}
+                    <div class="vit-chart-wrap">
+                        <table class="spec-table">
+                            <thead>
+                                <tr>
+                                    @foreach ($product->sizeType->sizes as $size)
+                                        <th scope="col">{{ $size->title }}</th>
+                                    @endforeach
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($product->sizes->groupBy('pivot.group') as $sizes)
+                                    <tr>
+                                        @foreach ($product->sizeType->sizes as $size)
+                                            @php
+                                                $group = $sizes->first()->pivot->group;
+                                                $value = $product->sizes()->where('size_id', $size->id)->where('group', $group)->first()->pivot->value ?? '';
+                                            @endphp
+                                            <td>{{ $value }}</td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     @endif
-    <!-- End Modal price-alert -->
+
+    {{-- ==========================================================
+         مودال اطلاع از موجودی (برای کالای ناموجود — منطق قدیمی stock-notify)
+         ========================================================== --}}
+    <div class="vit-ov" id="vit-stock-ov" hidden>
+        <div class="rv-modal">
+            <div class="rv-head">
+                <div class="rv-title">اطلاع از موجودی</div>
+                <button type="button" class="rv-x" data-vit-ov-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="rv-body">
+                <div class="rs-note">به‌محض موجود شدن این کالا به شما خبر می‌دهیم.</div>
+                <input class="inp" type="text" id="stock-name" name="name" placeholder="نام و نام خانوادگی">
+                <input class="inp" type="text" id="stock-mobile" name="mobile" dir="ltr" inputmode="numeric" placeholder="09xxxxxxxxx">
+                <button type="button" id="sendStockNotifyBtn" class="btn btn-red btn-block">
+                    <svg class="ic ic16"><use href="#i-bell"/></svg> به من خبر بده
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- ==========================================================
+         مودال ثبت دیدگاه — تبدیل add-review قدیمی به قالب ویترین
+         (همهٔ شناسه‌ها/نام فیلدهای قدیمی حفظ شده تا روت/CSRF/AJAX کار کند)
+         ========================================================== --}}
+    @auth('web')
+        <div class="vit-ov" id="add-product-review-modal" data-action="{{ route('front.reviews.show', ['product' => $product]) }}" hidden>
+            <div class="rv-modal vit-rv-wide">
+                <div class="rv-head">
+                    <div class="rv-title">ثبت نظر جدید <span class="fs11 sub fw7">— {{ $product->title }}</span></div>
+                    <button type="button" class="rv-x" data-vit-ov-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
+                </div>
+                <div class="rv-body">
+                    <form id="add-product-review-form" action="{{ route('front.reviews.store') }}" method="post">
+                        {{-- حفاظت ربات‌گیر (تلهٔ زمان/هانی‌پات) + کپچای اختیاری --}}
+                        {!! \App\Services\CommentProtection::hiddenFields() !!}
+                        @if(\App\Services\SecuritySettings::captchaEnabled('comments'))
+                            <div class="row g10">
+                                <x-captcha point="comments" />
+                            </div>
+                        @endif
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+
+                        {{-- امتیاز ستاره‌ای — رادیوهای مخفی + ستاره‌های قالب --}}
+                        <div class="rv-label">امتیاز شما به این کالا<b class="req">*</b></div>
+                        <div class="vit-stars" role="radiogroup" aria-label="امتیاز از ۵">
+                            @for ($i = 5; $i >= 1; $i--)
+                                <input type="radio" name="rating" id="review-star-input-{{ $i }}" value="{{ $i }}" required>
+                                <label class="review-star" for="review-star-input-{{ $i }}"
+                                       data-value="{{ $i }}" data-text="{{ [1 => 'خیلی بد', 2 => 'بد', 3 => 'معمولی', 4 => 'خوب', 5 => 'عالی'][$i] }}"
+                                       aria-label="{{ vitrin_fa_num($i) }} ستاره از ۵">
+                                    <svg class="ic ic22"><use href="#i-star"/></svg>
+                                </label>
+                            @endfor
+                        </div>
+                        <div class="vit-rv-meta" id="review-rating-text"></div>
+
+                        @if (auth('web')->user()->hasBoughtProduct($product))
+                            {{-- پیشنهاد به دیگران — ساختار و شناسه‌های قدیمی حفظ شده --}}
+                            <div class="rv-label mt12">خرید این محصول را به دیگران ...</div>
+                            <div class="row g8 wrap-f">
+                                <label class="btn btn-ghost btn-sm" for="review-suggest-yes">
+                                    <input class="d-none" type="radio" id="review-suggest-yes" name="suggest" value="yes" style="display:none">
+                                    <svg class="ic ic14 green"><use href="#i-thumbup"/></svg> پیشنهاد می‌کنم
+                                </label>
+                                <label class="btn btn-ghost btn-sm" for="review-suggest-not-sure">
+                                    <input class="d-none" type="radio" id="review-suggest-not-sure" name="suggest" value="not_sure" style="display:none">
+                                    <svg class="ic ic14 gold"><use href="#i-help"/></svg> مطمئن نیستم
+                                </label>
+                                <label class="btn btn-ghost btn-sm" for="review-suggest-no">
+                                    <input class="d-none" type="radio" id="review-suggest-no" name="suggest" value="no" style="display:none">
+                                    <svg class="ic ic14 red"><use href="#i-thumbdown"/></svg> پیشنهاد نمی‌کنم
+                                </label>
+                            </div>
+                        @endif
+
+                        <div class="rv-label mt12">عنوان نظر شما<b class="req">*</b></div>
+                        <input class="inp" name="title" type="text" placeholder="عنوان نظر خود را بنویسید" required>
+
+                        {{-- نقاط قوت/ضعف — ساختار و شناسه‌های قدیمی حفظ شده --}}
+                        <div class="row g10 wrap-f mt12">
+                            <div class="col g6" id="advantages" style="flex:1;min-width:220px">
+                                <div class="rv-label">نقاط قوت</div>
+                                <div class="frow g6">
+                                    <input class="inp" type="text" id="advantage-input" autocomplete="off" value="" placeholder="یک نقطه قوت بنویسید">
+                                    <button class="btn btn-ghost js-icon-form-add" type="button" aria-label="افزودن" style="width:44px"><svg class="ic ic16"><use href="#i-plus"/></svg></button>
+                                </div>
+                                <div class="vit-chip-add form-comment-dynamic-labels js-advantages-list"></div>
+                            </div>
+                            <div class="col g6" id="disadvantages" style="flex:1;min-width:220px">
+                                <div class="rv-label">نقاط ضعف</div>
+                                <div class="frow g6">
+                                    <input class="inp" type="text" id="disadvantage-input" autocomplete="off" value="" placeholder="یک نقطه ضعف بنویسید">
+                                    <button class="btn btn-ghost js-icon-form-add" type="button" aria-label="افزودن" style="width:44px"><svg class="ic ic16"><use href="#i-plus"/></svg></button>
+                                </div>
+                                <div class="vit-chip-add form-comment-dynamic-labels js-disadvantages-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="rv-label mt12">متن نظر شما<b class="req">*</b></div>
+                        <textarea name="body" class="inp" rows="5" placeholder="متن خود را بنویسید" required></textarea>
+
+                        <button type="submit" class="rv-submit ready" style="margin-top:6px">
+                            <svg class="ic ic16"><use href="#i-send"/></svg> ثبت نظر
+                        </button>
+                        <p class="rv-note">با «ثبت نظر» موافقت خود را با قوانین انتشار محتوا در {{ option('info_site_title', 'اوپاشاپ') }} اعلام می‌کنم.</p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endauth
+
+    {{-- ==========================================================
+         نوار خرید چسبان پایین صفحه (product-3.html) — theme.js پس از
+         گذر از buybox آن را نشان می‌دهد؛ همان موتور افزودن به سبد قدیمی
+         ========================================================== --}}
+    @if ($vitBuyable)
+        <div class="sticky-buy">
+            <div class="wrap-w row between g12">
+                <div class="row g12 grow">
+                    <span class="fs13 fw8 clamp1">{{ $product->title }}</span>
+                    <span class="fs15 fw9 red shrink0"><span class="js-vit-price">{{ vitrin_fa_num(number_format($vitSalePrice)) }}</span> <small class="fs11 sub fw7">تومان</small></span>
+                </div>
+                <button type="button"
+                        class="btn btn-red btn-sm shrink0 btn-add-to-cart add-to-cart js-vit-cart-btn"
+                        data-price_id="{{ $selected_price->id }}"
+                        data-action="{{ route('front.cart.store', ['product' => $product]) }}"
+                        data-product="{{ $product->slug }}">
+                    <svg class="ic ic16"><use href="#i-cart"/></svg> افزودن به سبد
+                </button>
+            </div>
+        </div>
+    @endif
+
+@endif
 
 @endsection
 
-{{-- پوش ez-plus حذف شد: زوم تصویر محصول کاملأ برداشته شده --}}
-
 @push('scripts')
-     <script src="{{theme_asset('js/theia-sticky-sidebar.min.js')}}" data-navigate-once></script>
-     <script src="{{ theme_asset('js/vendor/jquery.fancybox.min.js') }}" data-navigate-once></script>
-     <script src="{{ theme_asset('js/plugins/apexcharts/apexcharts.js') }}" data-navigate-once></script>
-     @if(option('dt_price_alert_status', '1') == '1')
-        {{-- /۱۸۰ — نسخهٔ کش ?v=2 --}}
-        <script src="{{ theme_asset('js/pages/products/price-alert.js') }}?v=3"></script>
-     @endif
-   <script src="{{ theme_asset('js/pages/products/show.js') }}?v=25"></script>
-   <script src="{{ theme_asset('js/pages/comments.js') }}?v=3"></script>
-   {{-- منطق لحظه‌ای قیمت + تعویض تصویر گالری (بدون اسکریپت اینلاین) --}}
-   <script src="{{ theme_asset('js/theme-product.js') }}?v=7"></script>
+    <script>
+        /* ---------- داده‌های صفحه برای theme.js (لایت‌باکس گالری و…) ---------- */
+        window.VITRIN_GALLERY = @js($vitGallery);
+        @if ($vitBuyable)
+        window.VITRIN_PRODUCT = {
+            title: @js($product->title),
+            img: @js($vitGallery['official'][0]['src']),
+            color: @js($vitFloatColors->firstWhere(fn ($c) => $selected_price->get_attributes()->find($c->id))?->name),
+            seller: @js($vitSellerName),
+            price: @js(vitrin_fa_num(number_format($vitSalePrice)) . ' تومان')
+        };
+        @endif
+    </script>
+
+    <script>
+        /* =====================================================================
+           لایهٔ صفحهٔ تک‌محصول — ویترین (product-3)
+           منطق AJAX قدیمی حفظ شده: prices / get-stores / getComments /
+           getQuestions / priceChart / cart.store / reviews.* / product.comments
+           ===================================================================== */
+        (function () {
+            'use strict';
+
+            var root = document.querySelector('.js-vit-product');
+            if (!root) return;
+
+            var FA_D = '۰۱۲۳۴۵۶۷۸۹';
+            function fa(s) {
+                return String(s == null ? '' : s)
+                    .replace(/[0-9]/g, function (d) { return FA_D[+d]; })
+                    .replace(/,/g, '٬');
+            }
+            function csrf() {
+                var m = document.querySelector('meta[name="csrf-token"]');
+                return m ? m.getAttribute('content') : '';
+            }
+            function toast(msg) {
+                if (window.vitrinToast) { window.vitrinToast(msg, null); }
+            }
+
+            /* ---------- گالری: دکمهٔ «گالری کامل» + لایت‌باکس عکس‌ها ---------- */
+            var galBtn = document.querySelector('[data-gal-all]');
+            if (galBtn) galBtn.addEventListener('click', function () {
+                if (typeof window.VitrinLightboxOpen === 'function') window.VitrinLightboxOpen();
+            });
+            document.querySelectorAll('[data-lb-open]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    if (typeof window.VitrinLightboxOpen === 'function') window.VitrinLightboxOpen();
+                });
+            });
+
+            /* ---------- تب‌های چسبان: اسکرول نرم + scrollspy (لایهٔ product-3) ---------- */
+            var bar = document.querySelector('.ptabs-bar');
+            if (bar) {
+                var tabs = Array.prototype.slice.call(bar.querySelectorAll('.ptab'));
+                var secs = tabs
+                    .map(function (t) { return document.getElementById(t.getAttribute('data-ptarget')); })
+                    .filter(Boolean);
+                function setActive(id) {
+                    tabs.forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-ptarget') === id); });
+                    var on = bar.querySelector('.ptab.on');
+                    if (on && bar.scrollWidth > bar.clientWidth + 2) {
+                        var r = on.getBoundingClientRect(), b2 = bar.getBoundingClientRect();
+                        if (r.left < b2.left - 1 || r.right > b2.right + 1) {
+                            var delta = (r.left + r.right) / 2 - (b2.left + b2.right) / 2;
+                            bar.scrollTo({ left: bar.scrollLeft + delta, behavior: 'smooth' });
+                        }
+                    }
+                }
+                tabs.forEach(function (t) {
+                    t.addEventListener('click', function () {
+                        var el = document.getElementById(t.getAttribute('data-ptarget'));
+                        if (!el) return;
+                        setActive(t.getAttribute('data-ptarget'));
+                        var top = el.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop) - 88;
+                        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                    });
+                });
+                if ('IntersectionObserver' in window && secs.length) {
+                    var obs = new IntersectionObserver(function (ents) {
+                        ents.forEach(function (en) { if (en.isIntersecting) setActive(en.target.id); });
+                    }, { rootMargin: '-25% 0px -55% 0px' });
+                    secs.forEach(function (s) { obs.observe(s); });
+                }
+            }
+
+            /* ---------- پوشش‌های صفحه (باز/بستن) ---------- */
+            function openOv(id) { var ov = document.getElementById(id); if (ov) ov.hidden = false; }
+            function closeOv(ov) { if (ov) ov.hidden = true; }
+            document.addEventListener('click', function (e) {
+                var closer = e.target.closest('[data-vit-ov-close]');
+                if (closer) { closeOv(closer.closest('.vit-ov')); return; }
+                if (e.target.classList && e.target.classList.contains('vit-ov')) closeOv(e.target);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') document.querySelectorAll('.vit-ov:not([hidden])').forEach(closeOv);
+            });
+
+            var sizeBtn = document.querySelector('[data-vit-size-modal]');
+            if (sizeBtn) sizeBtn.addEventListener('click', function () { openOv('vit-size-ov'); });
+
+            /* ---------- اشتراک‌گذاری ---------- */
+            var shareBtn = document.querySelector('[data-vit-share]');
+            if (shareBtn) shareBtn.addEventListener('click', function () {
+                var box = document.querySelector('.vit-share-links');
+                if (box) box.hidden = !box.hidden;
+            });
+            document.querySelectorAll('[data-vit-copy-link]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var link = b.getAttribute('data-vit-copy-link');
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(link).then(function () { toast('لینک صفحه کپی شد'); });
+                    }
+                });
+            });
+
+            /* =====================================================
+               موتور تنوع — جزیرهٔ vitrin_variants_payload + endpoint prices
+               ===================================================== */
+            var island = document.getElementById('js-product-variants-data');
+            if (island === null) {
+                island = document.createElement('script');
+                island.type = 'application/json';
+                island.id = 'js-product-variants-data';
+                island.setAttribute('aria-hidden', 'true');
+                island.textContent = '[]';
+                root.appendChild(island);
+            }
+
+            function payload() {
+                try { return JSON.parse(island.textContent) || []; } catch (e) { return []; }
+            }
+            function checkedIds() {
+                return Array.prototype.slice.call(root.querySelectorAll('input.variant-selector:checked'))
+                    .map(function (i) { return String(i.value); });
+            }
+            function sameSet(a, b) {
+                if (a.length !== b.length) return false;
+                var s = a.slice().sort().join('|'), t = b.slice().sort().join('|');
+                return s === t;
+            }
+            function findRow(ids) {
+                var rows = payload();
+                if (!ids.length) return rows[0] || null;
+                var exact = rows.filter(function (r) { return sameSet((r.attrs || []).map(String), ids); });
+                if (exact.length) return exact[0];
+                var sub = rows.filter(function (r) {
+                    return ids.every(function (id) { return (r.attrs || []).map(String).indexOf(id) !== -1; });
+                });
+                return sub.length ? sub[0] : null;
+            }
+            function colorNames() {
+                return Array.prototype.slice.call(root.querySelectorAll('.vit-vg-color input.variant-selector:checked'))
+                    .map(function (i) {
+                        var lbl = i.closest('label');
+                        return lbl ? lbl.textContent.trim() : '';
+                    }).filter(Boolean);
+            }
+            function warrantyText(row) {
+                var names = row && row.attr_names ? row.attr_names.slice() : [];
+                var colors = colorNames();
+                var rest = names.filter(function (n) { return colors.indexOf(n) === -1; });
+                return rest.length ? rest.join(' ، ') : 'ضمانت اصالت و سلامت فیزیکی کالا';
+            }
+            function setStockUI(stock) {
+                var box = root.querySelector('[data-vit-stockbox]');
+                if (!box) return;
+                var bar = box.querySelector('.stock');
+                var txt = box.querySelector('.js-vit-stock');
+                var stockText = root.querySelector('.js-vit-stocktext');
+                var light = '';
+                if (stock > 0 && stock <= 5) {
+                    light = '<div class="stock light"><i style="width:' + Math.min(100, Math.max(10, stock * 20)) + '%"></i></div>' +
+                            '<div class="fs11 sub mt6">فقط <b class="red js-vit-stock">' + fa(stock) + ' عدد</b> در انبار باقی مانده</div>';
+                } else if (stock > 0) {
+                    light = '<div class="fs11 mt6 green fw8"><svg class="ic ic14 green"><use href="#i-checkc"/></svg> موجود در انبار — آماده ارسال</div>';
+                } else {
+                    light = '<div class="fs11 mt6 red fw8">این تنوع در حال حاضر ناموجود است</div>';
+                }
+                box.innerHTML = light;
+                if (stockText) {
+                    stockText.innerHTML = stock > 0 && stock <= 5
+                        ? 'فقط <b class="red">' + fa(stock) + ' عدد</b> در انبار باقی مانده'
+                        : (stock > 0 ? '<span class="green fw8">موجود در انبار</span>' : '<span class="red fw8">ناموجود</span>');
+                }
+            }
+            function applyRow(row) {
+                if (!row) return;
+                document.querySelectorAll('.js-vit-price').forEach(function (el) { el.textContent = fa(row.sale); });
+                document.querySelectorAll('.js-vit-old').forEach(function (el) {
+                    if (row.discount && +row.discount > 0) { el.textContent = fa(row.price); el.hidden = false; el.style.display = ''; }
+                    else { el.style.display = 'none'; }
+                });
+                document.querySelectorAll('.js-vit-off').forEach(function (el) {
+                    if (row.discount && +row.discount > 0) { el.textContent = '٪' + fa(row.discount); el.style.display = ''; }
+                    else { el.style.display = 'none'; }
+                });
+                setStockUI(+row.stock || 0);
+                document.querySelectorAll('.js-vit-warranty .ic').forEach(function (ic) { ic.style.display = ''; });
+                document.querySelectorAll('.js-vit-warranty').forEach(function (el) {
+                    var icon = el.querySelector('.ic');
+                    el.textContent = warrantyText(row);
+                    if (icon) el.insertBefore(icon, el.firstChild);
+                });
+                document.querySelectorAll('.js-vit-cart-btn').forEach(function (btn) {
+                    btn.setAttribute('data-price_id', row.id);
+                    if (+row.stock <= 0) { btn.setAttribute('disabled', 'disabled'); btn.style.opacity = '.6'; }
+                    else { btn.removeAttribute('disabled'); btn.style.opacity = ''; }
+                });
+                /* کارت شناور: هم‌گام‌سازی دات‌های رنگ */
+                document.querySelectorAll('.ff-dot[data-vit-color-id]').forEach(function (dot) {
+                    dot.classList.toggle('on', (row.attrs || []).map(String).indexOf(dot.getAttribute('data-vit-color-id')) !== -1);
+                });
+                /* سربرگ گروه‌ها: نام تنوع انتخاب‌شده */
+                root.querySelectorAll('.vit-vg').forEach(function (grp) {
+                    var checked = grp.querySelector('input.variant-selector:checked');
+                    var strong = grp.querySelector('.variant-label b');
+                    if (checked && strong) {
+                        var lbl = checked.closest('label');
+                        var name = lbl ? lbl.textContent.trim() : '';
+                        var headEl = strong.getAttribute('id');
+                        var groupName = grp.querySelector('.variant-label').textContent.split(':')[0].trim();
+                        if (headEl && name && name.indexOf(groupName + ' ') === 0) name = name.slice(groupName.length + 1);
+                        strong.textContent = name;
+                    }
+                });
+            }
+            function syncFromIsland() { applyRow(findRow(checkedIds())); }
+
+            root.addEventListener('change', function (e) {
+                if (!e.target.matches || !e.target.matches('input.variant-selector')) return;
+                syncFromIsland();
+                fetchPrices(checkedIds());
+                refreshSellers();
+            });
+
+            var priceBusy = false;
+            function fetchPrices(ids) {
+                var url = root.getAttribute('data-prices-url');
+                if (!url || priceBusy) return;
+                priceBusy = true;
+                var u = new URL(url, window.location.origin);
+                ids.forEach(function (id) { u.searchParams.append('groups[]', id); });
+                fetch(u.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } })
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        /* هم‌گام‌سازی وضعیت چک/دیزبل چیپ‌ها از پاسخ سرور */
+                        doc.querySelectorAll('input.variant-selector').forEach(function (inp) {
+                            var mine = root.querySelector('input.variant-selector[name="' + inp.getAttribute('name') + '"][value="' + inp.getAttribute('value') + '"]');
+                            if (!mine) return;
+                            mine.disabled = inp.disabled;
+                            mine.checked = inp.checked;
+                            var lbl = mine.closest('label');
+                            if (lbl) {
+                                lbl.classList.toggle('on', inp.checked);
+                                lbl.classList.toggle('selected', inp.checked);
+                                lbl.style.opacity = inp.disabled ? '.45' : '';
+                                lbl.style.cursor = inp.disabled ? 'not-allowed' : '';
+                            }
+                        });
+                        /* جزیرهٔ تنوع‌های تازه از سرور */
+                        var isl = doc.getElementById('js-product-variants-data');
+                        if (isl && island) { island.textContent = isl.textContent; }
+                        /* نام فروشندهٔ تنوع جدید از کارت خرید سریع سرور */
+                        var sellerEl = doc.querySelector('.js-mini-buy-box .qbm-value');
+                        if (sellerEl) {
+                            document.querySelectorAll('.js-vit-seller').forEach(function (el) { el.textContent = sellerEl.textContent.trim(); });
+                        }
+                        syncFromIsland();
+                    })
+                    .catch(function () { /* Endpoint قدیمی؛ شکست شبکه نباید صفحه را بشکند */ })
+                    .finally(function () { priceBusy = false; });
+            }
+
+            /* =====================================================
+               فروشندگان — endpoint قدیمی front.products.get_stores
+               ===================================================== */
+            function renderStoresHtml(html) {
+                var list = document.querySelector('.js-vit-stores-list');
+                if (!list) return;
+                var doc;
+                try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch (e) { return; }
+                var trs = doc.querySelectorAll('tr.table-suppliers-row');
+                var out = [];
+                trs.forEach(function (tr, idx) {
+                    var nameEl = tr.querySelector('h6 a');
+                    var name = nameEl ? nameEl.textContent.trim() : '';
+                    var url = (nameEl && nameEl.getAttribute('href') && nameEl.getAttribute('href') !== '#') ? nameEl.getAttribute('href') : null;
+                    var tds = tr.querySelectorAll('td');
+                    var guarantee = tds[2] ? tds[2].textContent.trim() : '—';
+                    var oldEl = tds[3] ? tds[3].querySelector('del') : null;
+                    var newEl = tds[3] ? tds[3].querySelector('.fw-bold') : null;
+                    var satisEl = tr.querySelector('.text-success');
+                    var btn = tr.querySelector('.add-to-cart');
+                    var color = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#f97316'][idx % 4];
+                    var chips = '<span class="badge b-soft-green">کالای اصل</span>';
+                    if (satisEl && satisEl.textContent.trim()) {
+                        chips += '<span class="badge b-soft-teal">' + fa(satisEl.textContent.trim()) + '٪ رضایت</span>';
+                    }
+                    out.push(
+                        '<div class="seller-row">' +
+                            '<div class="s-id">' +
+                                '<span class="avatar av-40" style="background:' + color + '">' + (name ? name.charAt(0) : 'ف') + '</span>' +
+                                '<div><b class="s-name">' + (url ? '<a href="' + url + '">' + name + '</a>' : name) + '</b>' +
+                                '<div class="row g8 mt4">' + chips + '</div></div>' +
+                            '</div>' +
+                            '<div class="s-info"><svg class="ic ic14 green"><use href="#i-shield"/></svg> ' + (guarantee || '—') + '</div>' +
+                            '<div class="s-price">' +
+                                (oldEl ? '<span class="old">' + fa(oldEl.textContent.trim()) + '</span>' : '') +
+                                '<b class="new">' + (newEl ? fa(newEl.textContent.trim()) : '—') + ' <small>تومان</small></b>' +
+                            '</div>' +
+                            '<button type="button" class="btn btn-red btn-sm btn-add-to-cart add-to-cart"' +
+                                (btn ? ' data-price_id="' + btn.getAttribute('data-price_id') + '" data-action="' + btn.getAttribute('data-action') + '" data-product="' + (btn.getAttribute('data-product') || '') + '"' : ' disabled') +
+                                '>افزودن به سبد خرید</button>' +
+                        '</div>'
+                    );
+                });
+                if (out.length) { list.innerHTML = out.join(''); }
+                else { list.innerHTML = '<div class="fs12 sub fw7">هیچ فروشنده‌ای برای این تنوع یافت نشد.</div>'; }
+                var cnt = doc.querySelector('input[name="count_stores"]');
+                setSellerCount(cnt ? (+cnt.value || 0) : out.length);
+            }
+            function setSellerCount(n) {
+                var rowLink = document.getElementById('seller-count-row');
+                var span = document.querySelector('.js-seller-count');
+                if (span) span.textContent = fa(n);
+                if (rowLink) rowLink.hidden = !n;
+            }
+            var storesBusy = false;
+            function refreshSellers() {
+                if ((root.getAttribute('data-multi-vendor') || 'false') !== 'true' || storesBusy) return;
+                var storesAction = document.getElementById('get-stores');
+                if (!storesAction) return;
+                var first = root.querySelector('.product-variants input.variant-selector:checked');
+                if (!first) return;
+                storesBusy = true;
+                var fd = new FormData();
+                fd.append('product_id', root.getAttribute('data-product-id'));
+                fd.append('color_id', first.value);
+                fetch(storesAction.getAttribute('data-action'), {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    body: fd
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res && res.has_stores && res.html) { renderStoresHtml(res.html); }
+                        else {
+                            var list = document.querySelector('.js-vit-stores-list');
+                            if (list) list.innerHTML = '<div class="fs12 sub fw7">هیچ فروشنده‌ای برای این تنوع یافت نشد.</div>';
+                            setSellerCount(0);
+                        }
+                    })
+                    .catch(function () { /* خطای شبکه نباید صفحه را بشکند */ })
+                    .finally(function () { storesBusy = false; });
+            }
+
+            /* نمایش/بستن فروشندگان بیشتر */
+            var moreStoresBtn = document.querySelector('[data-vit-stores-more]');
+            if (moreStoresBtn) moreStoresBtn.addEventListener('click', function () {
+                var hidden = document.querySelectorAll('.js-vit-stores-list .vit-store-hidden');
+                var closing = hidden.length && hidden[0].style.display !== 'flex';
+                hidden.forEach(function (row) { row.style.display = closing ? 'flex' : ''; });
+                moreStoresBtn.innerHTML = closing
+                    ? 'نمایش کمتر <svg class="ic ic14"><use href="#i-chevd"/></svg>'
+                    : 'مشاهده فروشندگان بیشتر <svg class="ic ic14"><use href="#i-chevd"/></svg>';
+            });
+
+            /* =====================================================
+               افزودن به سبد — endpoint قدیمی front.cart.store
+               ===================================================== */
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('.add-to-cart');
+                if (!btn) return;
+                if (!btn.hasAttribute('data-action') || !btn.hasAttribute('data-price_id')) return;
+                e.preventDefault();
+                var fd = new FormData();
+                fd.append('quantity', '1');
+                fd.append('price_id', btn.getAttribute('data-price_id'));
+                fetch(btn.getAttribute('data-action'), {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    body: fd
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res && res.status === 'success') {
+                            toast('با موفقیت به سبد خرید اضافه شد');
+                            var cnt = document.querySelector('.hcart .cnt');
+                            if (res.cart_count != null) {
+                                if (cnt) { cnt.textContent = fa(res.cart_count); }
+                                else {
+                                    var hcart = document.querySelector('.hcart');
+                                    if (hcart) {
+                                        cnt = document.createElement('span');
+                                        cnt.className = 'cnt';
+                                        cnt.textContent = fa(res.cart_count);
+                                        hcart.appendChild(cnt);
+                                    }
+                                }
+                            }
+                        } else {
+                            toast((res && res.message) ? res.message : 'خطا در افزودن به سبد');
+                        }
+                    })
+                    .catch(function () { toast('خطا در ارتباط با سرور'); });
+            });
+
+            /* =====================================================
+               اطلاع از موجودی — endpoint قدیمی stock-notify
+               ===================================================== */
+            var notifyBtn = document.getElementById('stock_notify_btn');
+            function postStockNotify(data, done) {
+                var fd = new FormData();
+                Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+                fetch((window.BASE_URL || '') + '/stock-notify', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    body: fd
+                })
+                    .then(function () { done && done(); })
+                    .catch(function () { toast('خطا در ارتباط با سرور'); });
+            }
+            if (notifyBtn) {
+                notifyBtn.addEventListener('click', function () {
+                    if (notifyBtn.getAttribute('data-user')) {
+                        postStockNotify({ product_id: notifyBtn.getAttribute('data-product') }, function () {
+                            toast('نام شما در لیست اطلاع از موجودی این محصول قرار گرفت.');
+                        });
+                    } else {
+                        openOv('vit-stock-ov');
+                    }
+                });
+            }
+            var sendStockBtn = document.getElementById('sendStockNotifyBtn');
+            if (sendStockBtn) {
+                sendStockBtn.addEventListener('click', function () {
+                    var pid = notifyBtn ? notifyBtn.getAttribute('data-product') : root.getAttribute('data-product-id');
+                    var name = document.getElementById('stock-name');
+                    var mobile = document.getElementById('stock-mobile');
+                    postStockNotify({ product_id: pid, name: name ? name.value : '', mobile: mobile ? mobile.value : '' }, function () {
+                        closeOv(document.getElementById('vit-stock-ov'));
+                        toast('نام شما در لیست اطلاع از موجودی این محصول قرار گرفت.');
+                    });
+                });
+            }
+
+            /* =====================================================
+               نمودار قیمت — endpoint قدیمی front.products.priceChart
+               ===================================================== */
+            var chartBox = document.getElementById('chart');
+            if (chartBox) {
+                var chartLabels = document.querySelectorAll('#chart-prices-label label');
+                function drawChart(data) {
+                    /* data: {1:{date,price,discount_price},...30:...} — 1 = دیروز … 30 = ۳۰ روز قبل */
+                    var days = [];
+                    for (var d = 30; d >= 1; d--) { if (data[d] && data[d].price != null) days.push(data[d]); }
+                    var emptyEl = document.getElementById('empty-chart');
+                    if (!days.length) {
+                        chartBox.innerHTML = '';
+                        if (emptyEl) emptyEl.style.display = 'block';
+                        return;
+                    }
+                    if (emptyEl) emptyEl.style.display = 'none';
+                    var prices = [], sales = [];
+                    days.forEach(function (p) { prices.push(+p.price); if (p.discount_price != null) sales.push(+p.discount_price); });
+                    var all = prices.concat(sales);
+                    var min = Math.min.apply(null, all), max = Math.max.apply(null, all);
+                    if (max === min) { max = min + 1; }
+                    var W = 600, H = 220, PAD = 26;
+                    function pt(i, v, len) {
+                        var x = PAD + (i * (W - PAD * 2)) / Math.max(1, len - 1);
+                        var y = H - PAD - ((v - min) * (H - PAD * 2)) / (max - min);
+                        return x.toFixed(1) + ',' + y.toFixed(1);
+                    }
+                    function line(vals, color, dash) {
+                        var pts = vals.map(function (v, i) { return pt(i, v, vals.length); }).join(' ');
+                        return '<polyline fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"' + (dash ? ' stroke-dasharray="5 4"' : '') + ' points="' + pts + '"/>';
+                    }
+                    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+                        '<line x1="' + PAD + '" y1="' + (H - PAD) + '" x2="' + (W - PAD) + '" y2="' + (H - PAD) + '" stroke="var(--line)"/>' +
+                        line(prices, 'var(--red)', false) +
+                        (sales.length === prices.length && sales.length ? line(sales, 'var(--gold)', true) : '') +
+                        '<text x="' + (W - PAD) + '" y="' + (H - 6) + '" text-anchor="end" font-size="10" fill="var(--sub)">' + days[days.length - 1].date + '</text>' +
+                        '<text x="' + PAD + '" y="' + (H - 6) + '" font-size="10" fill="var(--sub)">' + days[0].date + '</text>' +
+                        '</svg>';
+                    chartBox.innerHTML = svg;
+                }
+                function loadChart(label) {
+                    chartLabels.forEach(function (l) { l.classList.toggle('on', l === label); });
+                    var titleEl = document.getElementById('selected-chart-price-title');
+                    if (titleEl) titleEl.textContent = label.getAttribute('data-title') || titleEl.textContent;
+                    fetch(label.getAttribute('data-action'), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                        .then(function (r) { return r.json(); })
+                        .then(function (res) { drawChart(res.data || {}); })
+                        .catch(function () { /* شکست شبکه نباید صفحه را بشکند */ });
+                }
+                chartLabels.forEach(function (l) { l.addEventListener('click', function () { loadChart(l); }); });
+                if (chartLabels.length) loadChart(chartLabels[0]);
+            }
+
+            /* =====================================================
+               مرتب‌سازی دیدگاه‌ها — endpoint قدیمی front.products.getComments
+               ===================================================== */
+            function buildReviewCard(article) {
+                var author = article.querySelector('.review-author');
+                var authorName = author ? author.textContent.trim() : 'کاربر مهمان';
+                var dateEl = article.querySelector('.review-meta');
+                var date = dateEl ? dateEl.textContent.replace(/^\s*[^A-Za-zآ-ی]*/, '').trim() : (dateEl ? dateEl.textContent.trim() : '');
+                var ratingEl = article.querySelector('.rating-badge');
+                var rating = ratingEl ? parseFloat(ratingEl.textContent) : 0;
+                var suggestEl = article.querySelector('.user-suggest');
+                var suggestText = suggestEl ? suggestEl.textContent.trim() : '';
+                var suggestNeg = suggestEl ? suggestEl.classList.contains('suggest-no') : false;
+                var storeBadge = article.querySelector('.store-badge');
+                var body = article.querySelector('.review-body');
+                var points = Array.prototype.slice.call(article.querySelectorAll('.review-point'));
+                var likeBtn = article.querySelector('.btn-like.likes-count');
+                var dislikeBtn = article.querySelector('.btn-like.dislikes-count');
+                var buyerBadge = article.querySelector('.buyer-badge');
+                var html = '<div class="review-card">' +
+                    '<div class="rhead"><div class="ruser">' +
+                    '<span class="avatar av-32" style="background:#e62e4d">' + authorName.charAt(0) + '</span>' +
+                    '<div><div class="rname">' + authorName + '</div><div class="rdate">' + date + '</div></div></div>' +
+                    '<div class="row g6"><svg class="ic ic14 gold" style="fill:var(--gold)"><use href="#i-star"/></svg>' +
+                    '<span class="fs12 fw8">' + fa(rating) + '</span></div></div>';
+                if (suggestText || (storeBadge && storeBadge.textContent.trim())) {
+                    html += '<div class="rbuy">';
+                    if (suggestText) {
+                        html += '<span class="rb-chip"><svg class="ic ic12"><use href="#i-' + (suggestNeg ? 'thumbdown' : 'thumbup') + '"/></svg> ' + suggestText + '</span>';
+                    }
+                    if (storeBadge && storeBadge.textContent.trim()) {
+                        html += '<span class="rb-chip"><svg class="ic ic12"><use href="#i-store"/></svg> ' + storeBadge.textContent.trim() + '</span>';
+                    }
+                    html += '</div>';
+                }
+                if (points.length) {
+                    html += '<div class="rattribs">';
+                    points.forEach(function (p) {
+                        var neg = p.classList.contains('point-negative');
+                        html += '<span class="rattr ' + (neg ? 'neg' : 'pos') + '"><svg class="ic"><use href="#i-' + (neg ? 'thumbdown' : 'thumbup') + '"/></svg> ' + p.textContent.trim() + '</span>';
+                    });
+                    html += '</div>';
+                }
+                if (body) html += '<p class="rtext">' + body.innerHTML + '</p>';
+                if (likeBtn || dislikeBtn) {
+                    html += '<div class="rfoot"><div class="comment-like-container comments-likes">';
+                    if (likeBtn) {
+                        html += '<button type="button" class="rhelp btn-like likes-count" data-action="' + (likeBtn.getAttribute('data-action') || '') + '" data-counter="' + (likeBtn.getAttribute('data-counter') || '0') + '">' +
+                            '<svg class="ic ic12"><use href="#i-thumbup"/></svg> مفید بود <span>' + fa(likeBtn.getAttribute('data-counter') || '0') + '</span></button>';
+                    }
+                    if (dislikeBtn) {
+                        html += '<button type="button" class="rhelp btn-like dislikes-count" data-action="' + (dislikeBtn.getAttribute('data-action') || '') + '" data-counter="' + (dislikeBtn.getAttribute('data-counter') || '0') + '">' +
+                            '<svg class="ic ic12"><use href="#i-thumbdown"/></svg> <span>' + fa(dislikeBtn.getAttribute('data-counter') || '0') + '</span></button>';
+                    }
+                    html += '</div>';
+                    if (buyerBadge) html += '<span class="badge b-soft-green ms-auto">خرید تأییدشده</span>';
+                    html += '</div>';
+                }
+                html += '</div>';
+                return html;
+            }
+            function buildPagination(pager) {
+                if (!pager) return '';
+                var links = Array.prototype.slice.call(pager.querySelectorAll('a[href]'));
+                if (!links.length) return '';
+                function pageNum(a) {
+                    var m = (a.getAttribute('href') || '').match(/page=(\d+)/);
+                    return m ? +m[1] : null;
+                }
+                var nums = links.map(pageNum).filter(function (n) { return n; });
+                if (!nums.length) return '';
+                var cur = Math.min.apply(null, nums.filter(function (n) { return n > 1; }).concat([nums[0]]));
+                var max = Math.max.apply(null, nums);
+                var html = '<div class="pagination" style="margin-top:18px">';
+                var prev = links.find(function (a) { return a.getAttribute('rel') === 'prev' || /قبلی/.test(a.textContent); });
+                if (prev) html += '<a href="' + prev.getAttribute('href') + '" aria-label="قبلی"><svg class="ic ic16"><use href="#i-arrowr"/></svg></a>';
+                for (var p = 1; p <= max; p++) {
+                    if (p === cur) { html += '<button class="on">' + fa(p) + '</button>'; }
+                    else {
+                        var match = links.filter(function (a) { return pageNum(a) === p; })[0];
+                        html += '<a href="' + (match ? match.getAttribute('href') : '?page=' + p) + '">' + fa(p) + '</a>';
+                    }
+                }
+                var next = links.find(function (a) { return a.getAttribute('rel') === 'next' || /بعدی/.test(a.textContent); });
+                if (next) html += '<a href="' + next.getAttribute('href') + '" aria-label="بعدی"><svg class="ic ic16"><use href="#i-arrowl"/></svg></a>';
+                html += '</div>';
+                return html;
+            }
+            var reviewList = document.querySelector('.js-vit-review-list');
+            var reviewPagerWrap = reviewList ? reviewList.closest('#product-reviews-list').parentElement : null;
+            document.querySelectorAll('[data-review-sort]').forEach(function (tabBtn) {
+                tabBtn.addEventListener('click', function () {
+                    document.querySelectorAll('[data-review-sort]').forEach(function (b) { b.classList.toggle('on', b === tabBtn); });
+                    var sortInput = document.querySelector('input[name="sortComment"]');
+                    if (sortInput) sortInput.value = tabBtn.getAttribute('data-review-sort');
+                    var urlInput = document.querySelector('input[name="UrlGetComment"]');
+                    if (!urlInput || !reviewList) return;
+                    var u = new URL(urlInput.value, window.location.origin);
+                    u.searchParams.append('product_id', root.getAttribute('data-product-id'));
+                    u.searchParams.append('sortComment', tabBtn.getAttribute('data-review-sort'));
+                    fetch(u.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } })
+                        .then(function (r) { return r.text(); })
+                        .then(function (html) {
+                            var doc = new DOMParser().parseFromString(html, 'text/html');
+                            var cards = Array.prototype.slice.call(doc.querySelectorAll('.article.review-article'))
+                                .map(buildReviewCard);
+                            reviewList.innerHTML = cards.length ? cards.join('') :
+                                '<div class="qa-item"><div class="q"><svg class="ic ic16 red"><use href="#i-help"/></svg> هنوز هیچ دیدگاهی برای این حالت ثبت نشده است.</div></div>';
+                            var pager = doc.querySelector('.paginationPager');
+                            var oldPager = reviewPagerWrap ? reviewPagerWrap.querySelector('.pagination') : null;
+                            if (oldPager) oldPager.remove();
+                            if (reviewPagerWrap && pager) reviewPagerWrap.insertAdjacentHTML('beforeend', buildPagination(pager));
+                        })
+                        .catch(function () { /* شکست شبکه نباید صفحه را بشکند */ });
+                });
+            });
+
+            /* =====================================================
+               مرتب‌سازی پرسش‌ها — endpoint قدیمی front.products.getQuestions
+               ===================================================== */
+            var qaBox = document.querySelector('.vit-qa');
+            if (qaBox) {
+                /* مرتب‌سازی پرسش‌ها — قرارداد کامپوننت قدیمی: ul#myTab > li.nav-item[data-id] > a.nav-link */
+                qaBox.querySelectorAll('#myTab .nav-item').forEach(function (item) {
+                    item.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        var link = item.querySelector('.nav-link');
+                        qaBox.querySelectorAll('#myTab .nav-link').forEach(function (l) { l.classList.remove('active'); });
+                        if (link) link.classList.add('active');
+                        var urlInput = qaBox.querySelector('input[name="UrlGetQuestions"]');
+                        if (!urlInput) return;
+                        var u = new URL(urlInput.value, window.location.origin);
+                        u.searchParams.append('product_id', root.getAttribute('data-product-id'));
+                        u.searchParams.append('sortComment', item.getAttribute('data-id') || 'new');
+                        fetch(u.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } })
+                            .then(function (r) { return r.text(); })
+                            .then(function (html) {
+                                var doc = new DOMParser().parseFromString(html, 'text/html');
+                                var items = Array.prototype.slice.call(doc.querySelectorAll('.article.qa-article')).map(function (art) {
+                                    var q = art.querySelector('.question-body');
+                                    var answers = Array.prototype.slice.call(art.querySelectorAll('.answer'));
+                                    var meta = art.querySelector('.qa-question-meta');
+                                    var likeBtn = art.querySelector('.btn-like.likes-count');
+                                    var dislikeBtn = art.querySelector('.btn-like.dislikes-count');
+                                    var html2 = '<div class="qa-item"><div class="q"><svg class="ic ic16 red"><use href="#i-help"/></svg> ' + (q ? q.innerHTML : '') + '</div>';
+                                    if (meta) html2 += '<div class="qa-question-meta" style="margin:8px 0 0 26px">' + meta.innerHTML + '</div>';
+                                    answers.forEach(function (a) {
+                                        var p = a.querySelector('p');
+                                        var nameEl = a.querySelector('.question-answer-name');
+                                        html2 += '<div class="a">' + (nameEl ? nameEl.innerHTML + ' ' : 'پاسخ ') + (p ? p.innerHTML : '') + '</div>';
+                                    });
+                                    if (likeBtn || dislikeBtn) {
+                                        html2 += '<div class="comment-like-container comments-likes" style="margin-top:10px">';
+                                        if (likeBtn) html2 += '<button type="button" class="rhelp btn-like likes-count" data-action="' + likeBtn.getAttribute('data-action') + '" data-counter="' + likeBtn.getAttribute('data-counter') + '"><svg class="ic ic12"><use href="#i-thumbup"/></svg> مفید بود <span>' + fa(likeBtn.getAttribute('data-counter')) + '</span></button> ';
+                                        if (dislikeBtn) html2 += '<button type="button" class="rhelp btn-like dislikes-count" data-action="' + dislikeBtn.getAttribute('data-action') + '" data-counter="' + dislikeBtn.getAttribute('data-counter') + '"><svg class="ic ic12"><use href="#i-thumbdown"/></svg> <span>' + fa(dislikeBtn.getAttribute('data-counter')) + '</span></button>';
+                                        html2 += '</div>';
+                                    }
+                                    html2 += '</div>';
+                                    return html2;
+                                });
+                                var target = qaBox.querySelector('#product-comment-list');
+                                if (target) {
+                                    target.innerHTML = items.length ? items.join('') : '<div class="qa-empty">هیچ پرسشی برای این محصول ثبت نشده است.</div>';
+                                    var pager = doc.querySelector('.paginationPager');
+                                    target.insertAdjacentHTML('beforeend', buildPagination(pager));
+                                }
+                            })
+                            .catch(function () { /* شکست شبکه نباید صفحه را بشکند */ });
+                    });
+                });
+
+                /* فرم ثبت پرسش — endpoint قدیمی front.product.comments (AJAX) */
+                var qaForm = document.getElementById('comments-form');
+                if (qaForm) {
+                    qaForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        var fd = new FormData(qaForm);
+                        fetch(qaForm.getAttribute('action'), {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                            body: fd
+                        })
+                            .then(function (r) { return r.json(); })
+                            .then(function (res) {
+                                if (res && res.status === 'success') {
+                                    qaForm.reset();
+                                    var replay = qaForm.querySelector('.comment-replay-to');
+                                    var cid = qaForm.querySelector('input[name="comment_id"]');
+                                    if (replay) replay.style.display = 'none';
+                                    if (cid) cid.value = '';
+                                    toast('پرسش شما ثبت شد و پس از تأیید نمایش داده می‌شود');
+                                } else {
+                                    toast('خطا در ثبت پرسش');
+                                }
+                            })
+                            .catch(function () { toast('خطا در ارتباط با سرور'); });
+                    });
+                    /* پاسخ به پرسش — همان هوک‌های قدیمی .js-add-answer-btn */
+                    qaBox.addEventListener('click', function (e) {
+                        var replyBtn = e.target.closest('.js-add-answer-btn');
+                        if (!replyBtn) return;
+                        e.preventDefault();
+                        var cid = qaForm.querySelector('input[name="comment_id"]');
+                        var replay = qaForm.querySelector('.comment-replay-to');
+                        var ta = qaForm.querySelector('textarea[name="body"]');
+                        if (replyBtn.getAttribute('data-id') && cid) cid.value = replyBtn.getAttribute('data-id');
+                        if (replay) {
+                            replay.style.display = 'block';
+                            var spanEl = replay.querySelector('span');
+                            if (spanEl) spanEl.textContent = 'در پاسخ به ' + (replyBtn.getAttribute('data-name') || 'این پرسش');
+                            var cancel = replay.querySelector('a');
+                            if (cancel) {
+                                cancel.onclick = function (ev) {
+                                    ev.preventDefault();
+                                    replay.style.display = 'none';
+                                    if (cid) cid.value = '';
+                                    return false;
+                                };
+                            }
+                        }
+                        if (ta) ta.focus();
+                    });
+                }
+            }
+
+            /* =====================================================
+               لایک/دیسلایک دیدگاه‌ها و پاسخ‌ها — endpoint های قدیمی
+               ===================================================== */
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('.btn-like');
+                if (!btn) return;
+                var action = btn.getAttribute('data-action');
+                if (!action) return;
+                e.preventDefault();
+                var likeBtn = btn.classList.contains('likes-count');
+                fetch(action, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        var rev = res && res.review ? res.review : null;
+                        var wrap = btn.closest('.comments-likes');
+                        if (rev && wrap) {
+                            var lk = wrap.querySelector('.likes-count span'), dk = wrap.querySelector('.dislikes-count span');
+                            if (lk) lk.textContent = fa(rev.likes_count != null ? rev.likes_count : btn.getAttribute('data-counter'));
+                            if (dk && rev.dislikes_count != null) dk.textContent = fa(rev.dislikes_count);
+                        }
+                        if (likeBtn) btn.classList.add('on');
+                        toast('نظر شما ثبت شد');
+                    })
+                    .catch(function () { toast('برای ثبت نظر باید وارد حساب کاربری شوید'); });
+            });
+
+            /* =====================================================
+               مودال ثبت دیدگاه — همان شناسه‌های add-review قدیمی
+               ===================================================== */
+            var reviewModal = document.getElementById('add-product-review-modal');
+            if (reviewModal) {
+                /* پیش‌بارگذاری نظر قبلی کاربر (reviews.show قدیمی) */
+                fetch(reviewModal.getAttribute('data-action'), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        var rev = res && res.review ? res.review : null;
+                        if (!rev) return;
+                        var form = reviewModal.querySelector('#add-product-review-form');
+                        if (!form) return;
+                        if (rev.rating) { var rIn = form.querySelector('input[name="rating"][value="' + rev.rating + '"]'); if (rIn) rIn.checked = true; }
+                        if (rev.title) { var tIn = form.querySelector('input[name="title"]'); if (tIn) tIn.value = rev.title; }
+                        if (rev.body) { var bIn = form.querySelector('textarea[name="body"]'); if (bIn) bIn.value = rev.body; }
+                        if (rev.suggest) { var sIn = form.querySelector('input[name="suggest"][value="' + rev.suggest + '"]'); if (sIn) sIn.checked = true; }
+                        (rev.points || []).forEach(function (p) {
+                            var list = form.querySelector(p.type === 'negative' ? '.js-disadvantages-list' : '.js-advantages-list');
+                            if (!list) return;
+                            var chip = document.createElement('span');
+                            chip.className = 'vit-point js-' + (p.type === 'negative' ? 'disadvantage' : 'advantage') + '-item';
+                            chip.innerHTML = p.text + ' <button type="button" class="js-icon-form-remove" aria-label="حذف"><svg class="ic ic12"><use href="#i-x"/></svg></button>';
+                            var hid = document.createElement('input');
+                            hid.type = 'hidden';
+                            hid.name = p.type === 'negative' ? 'review[disadvantages][]' : 'review[advantages][]';
+                            hid.value = p.text;
+                            chip.appendChild(hid);
+                            list.appendChild(chip);
+                        });
+                    })
+                    .catch(function () { /* مهمان/بدون نظر قبلی — پیش‌بارگذاری نداریم */ });
+
+                document.querySelectorAll('[data-vit-review-modal]').forEach(function (b) {
+                    b.addEventListener('click', function () { openOv('add-product-review-modal'); });
+                });
+
+                /* متن امتیاز ستاره‌ها */
+                var ratingText = reviewModal.querySelector('#review-rating-text');
+                reviewModal.querySelectorAll('.vit-stars input').forEach(function (inp) {
+                    inp.addEventListener('change', function () {
+                        var lbl = reviewModal.querySelector('.vit-stars label[for="' + inp.id + '"]');
+                        if (ratingText && lbl) ratingText.textContent = lbl.getAttribute('data-text');
+                    });
+                });
+
+                /* نقاط قوت/ضعف — همان رفتار js-icon-form-add قدیمی */
+                function wirePoints(containerId, inputId, listSel, hiddenName, itemClass) {
+                    var container = reviewModal.querySelector('#' + containerId);
+                    if (!container) return;
+                    var input = reviewModal.querySelector('#' + inputId);
+                    var list = reviewModal.querySelector(listSel);
+                    var addBtn = container.querySelector('.js-icon-form-add');
+                    function addItem() {
+                        if (!input || !list) return;
+                        if (input.value.trim().length < 1) return;
+                        if (list.querySelectorAll('.' + itemClass).length >= 5) return;
+                        var chip = document.createElement('span');
+                        chip.className = 'vit-point ' + itemClass;
+                        chip.innerHTML = input.value.trim() + ' <button type="button" class="js-icon-form-remove" aria-label="حذف"><svg class="ic ic12"><use href="#i-x"/></svg></button>';
+                        var hid = document.createElement('input');
+                        hid.type = 'hidden';
+                        hid.name = hiddenName;
+                        hid.value = input.value.trim();
+                        chip.appendChild(hid);
+                        list.appendChild(chip);
+                        input.value = '';
+                        input.focus();
+                    }
+                    if (addBtn) addBtn.addEventListener('click', addItem);
+                    if (input) input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
+                }
+                wirePoints('advantages', 'advantage-input', '.js-advantages-list', 'review[advantages][]', 'js-advantage-item');
+                wirePoints('disadvantages', 'disadvantage-input', '.js-disadvantages-list', 'review[disadvantages][]', 'js-disadvantage-item');
+                reviewModal.addEventListener('click', function (e) {
+                    var rm = e.target.closest('.js-icon-form-remove');
+                    if (rm) { e.preventDefault(); rm.closest('.vit-point').remove(); }
+                });
+
+                /* ارسال فرم — endpoint قدیمی front.reviews.store */
+                var reviewForm = reviewModal.querySelector('#add-product-review-form');
+                if (reviewForm) {
+                    reviewForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        var fd = new FormData(reviewForm);
+                        fetch(reviewForm.getAttribute('action'), {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                            body: fd
+                        })
+                            .then(function (r) { return r.text(); })
+                            .then(function (txt) {
+                                if (String(txt).indexOf('success') !== -1) {
+                                    toast('دیدگاه شما ثبت شد و پس از تأیید منتشر می‌شود');
+                                    closeOv(reviewModal);
+                                    reviewForm.reset();
+                                    reviewModal.querySelectorAll('.vit-point').forEach(function (chip) { chip.remove(); });
+                                } else {
+                                    toast('خطا در ثبت دیدگاه');
+                                }
+                            })
+                            .catch(function () { toast('خطا در ارتباط با سرور'); });
+                    });
+                }
+            }
+        })();
+    </script>
 @endpush

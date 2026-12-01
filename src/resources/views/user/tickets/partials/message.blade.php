@@ -1,31 +1,20 @@
+{{-- پیام تیکت — بابل گفت‌وگوی قالب ویترین (profile-ticket-detail.html: tk-msg)
+    own=true  → پیام کاربر (سمت من، tk-msg me)
+    own=false → پاسخ پشتیبانی/ادمین (tk-msg them) --}}
+<div class="tk-msg {{ $own ? 'me' : 'them' }}">
+    @if(!$own && $message->admin_id && $message->admin)
+        <span class="who"><svg class="ic"><use href="#i-headset"/></svg> {{ $message->admin->fullname }} — پشتیبانی</span>
+    @endif
+    <div class="tk-bubble">
+        {{ $message->message }}
 
-{{-- پیام تیکت — کامپوننت گفتگوی قالب سانیار (ticket-message.html) --}}
-<div class="comment shadow-none {{ $own ? '' : 'active' }}">
-    <div class="comment-author-ava">
-        @if($message->admin_id)
-            <img src="{{ $message->admin->imageUrl }}" alt="avatar" title="{{ $message->admin->fullname }}" loading="lazy" decoding="async" />
-        @else
-            <img src="{{ $message->user->imageUrl }}" alt="avatar" title="{{ $message->user->fullname }}" loading="lazy" decoding="async" />
-        @endif
+        {{-- فایل‌های پیوست — همان دیتای قدیمی --}}
+        @foreach ($message->files as $file)
+            <a class="tk-attach" target="_blank" title="{{ asset($file->file) }}" href="{{ asset($file->file) }}">
+                <svg class="ic"><use href="#i-download"/></svg>
+                <span><b>فایل {{ vitrin_fa_num($loop->iteration) }}</b><small>مشاهده و دانلود پیوست</small></span>
+            </a>
+        @endforeach
     </div>
-    <div class="comment-body">
-        <p class="comment-text">{{ $message->message }}</p>
-
-        <div class="message-files">
-            @foreach ($message->files as $file)
-                <a target="_blank" title="{{ asset($file->file) }}" href="{{ asset($file->file) }}">فایل {{ $loop->iteration }}</a>
-            @endforeach
-        </div>
-
-        <div class="comment-footer">
-            <span class="comment-meta">
-                @if($message->admin_id)
-                    {{ $message->admin->fullname }}
-                @else
-                    {{ $message->user->fullname }}
-                @endif
-            </span>
-            <div class="comment-date float-end"><span class="comment-meta">{{ jdate($message->created_at)->ago() }}</span></div>
-        </div>
-    </div>
+    <time>{{ vitrin_fa_num(jdate($message->created_at)->ago()) }} @if($own)<svg class="ic"><use href="#i-checkc"/></svg>@endif</time>
 </div>

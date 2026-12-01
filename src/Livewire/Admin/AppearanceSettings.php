@@ -1,9 +1,9 @@
 <?php
 
-namespace Themes\SaniarTheme\src\Livewire\Admin;
+namespace Themes\vitrinTheme\src\Livewire\Admin;
 
 use Livewire\Component;
-use Themes\SaniarTheme\src\Support\PaletteEngine;
+use Themes\vitrinTheme\src\Support\PaletteEngine;
 
 /**
  * SaniarTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)

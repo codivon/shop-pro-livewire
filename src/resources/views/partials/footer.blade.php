@@ -1,212 +1,133 @@
-{{-- فوتر سانیار — فاز ۲۰۴ (بازطراحی دقیق مطابق نمونهٔ کاربر) --}}
-{{-- ساختار: نوار تماس (تلفن/ایمیل/آدرس/شبکه‌های اجتماعی) → ستون‌های لینک
-     → نوار خبرنامه → دربارهٔ ما (لوگو + نشان‌های اعتماد + متن) → نوار کپی‌رایت --}}
-<footer class="footer snr-footer">
-    <div class="container-fluid">
+{{-- ============================================================
+     VITRIN Theme — فوتر فروشگاه (trust-strip + footer-main + fcopy)
+     لینک‌ها از گروه‌های لینک پنل ادمین + شبکه‌های اجتماعی از تنظیمات
+     ============================================================ --}}
 
-        {{-- فاز ۱۹۳/۲۰۴ — فیلدهای بدون مقدار رندر نمی‌شوند تا فاصلهٔ خالی نسازند --}}
-        @php
-            $footerHasTel      = trim((string) option('info_tel', '')) !== '';
-            $footerSupportTel  = trim((string) option('info_support_phone', '')) !== '';
-            $footerHasEmail    = trim((string) option('info_email', '')) !== '';
-            /* فاز ۲۰۴ — ریشه‌یابی «متن زیر عنوان آدرس، آدرس نیست»:
-               قبلاً info_footer_text (متن بلند سئوی فوتر) زیر عنوانِ «آدرس شرکت»
-               رندر می‌شد؛ آدرس واقعی فروشگاه در option('info_address') است
-               (همان فیلدی که صفحهٔ تماس هم استفاده می‌کند). */
-            $footerAddress     = trim((string) option('info_address', ''));
-            $footerSocialKeys  = [
-                'social_telegram'  => ['bi-telegram',      'تلگرام'],
-                'social_instagram' => ['bi-instagram',     'اینستاگرام'],
-                'social_whatsapp'  => ['bi-whatsapp',      'واتس‌اپ'],
-                'social_aparat'    => ['bi-play-btn-fill', 'آپارات'],
-                'social_eitaa'     => ['bi-send-fill',     'ایتا'],
-                'social_rubika'    => ['bi-gem',           'روبیکا'],
-                'social_bale'      => ['bi-chat-square',   'بله'],
-                'social_x'         => ['bi-twitter-x',     'توییتر (ایکس)'],
-                'social_facebook'  => ['bi-facebook',      'فیسبوک'],
-                'social_youtube'   => ['bi-youtube',       'یوتیوب'],
-                'social_linkedin'  => ['bi-linkedin',      'لینکدین'],
-            ];
-            /* فاز ۲۰۴ — قبلاً کلید ناموجودِ social_twitter چک می‌شد و بقیهٔ
-               شبکه‌های پنل (آپارات/ایتا/روبیکا/بله/ایکس/فیسبوک/لینکدین) اصلاً
-               دیده نمی‌شدند؛ اکنون همهٔ کلیدهای صفحهٔ تنظیمات شبکه‌های اجتماعی
-               پشتیبانی می‌شوند. */
-            $footerSocials     = collect($footerSocialKeys)
-                ->filter(fn ($v, $k) => trim((string) option($k, '')) !== '');
-            $footerHasSocials  = $footerSocials->isNotEmpty();
-            $footerFilledGroups = collect($footer_links)->filter(
-                fn ($group) => $links->where('link_group_id', $group['key'])->isNotEmpty()
-            );
-            /* متن بلند «دربارهٔ ما» مثل نمونه: اول متن فوتر، بعد درباره‌ما، بعد توضیح کوتاه */
-            $footerAboutText = trim((string) option('info_footer_text', ''))
-                ?: trim((string) option('info_about_us', ''))
-                ?: trim((string) option('info_short_description', ''));
-        @endphp
+@php
+    $vitSiteTitle = option('info_site_title', 'اوپاشاپ');
+    $vitLogo = trim((string) option('info_logo', ''));
 
-        {{-- ۱) نوار تماس — آیکون + عنوان در یک سطر، مقدار زیرش (مطابق نمونه) --}}
-        @if ($footerHasTel || $footerHasEmail || trim((string) $footerAddress) !== '' || $footerHasSocials)
-        <div class="snr-footer-contact">
-            <div class="snr-footer-contact-grid">
-                @if ($footerHasTel)
-                <div class="snr-contact-cell">
-                    <h4 class="snr-contact-title">
-                        <i class="bi bi-telephone" aria-hidden="true"></i>
-                        <span>شماره‌های ارتباطی</span>
-                    </h4>
-                    <div class="snr-contact-value" dir="rtl">
-                        <a href="tel:{{ preg_replace('/\s+/', '', option('info_tel', '')) }}" dir="ltr">{{ option('info_tel', '') }}</a>
-                        @if ($footerSupportTel)
-                            <span class="snr-contact-sep">-</span>
-                            <a href="tel:{{ preg_replace('/\s+/', '', option('info_support_phone', '')) }}" dir="ltr">{{ option('info_support_phone', '') }}</a>
+    /* متن دربارهٔ ما */
+    $vitAboutText = trim((string) option('info_footer_text', ''))
+        ?: trim((string) option('info_about_us', ''))
+        ?: trim((string) option('info_short_description', ''));
+
+    /* شبکه‌های اجتماعی */
+    $vitSocialKeys = [
+        'social_instagram' => ['i-instagram', 'اینستاگرام'],
+        'social_telegram'  => ['i-send',      'تلگرام'],
+        'social_whatsapp'  => ['i-message',   'واتس‌اپ'],
+        'social_eitaa'     => ['i-send',      'ایتا'],
+        'social_x'         => ['i-at',        'توییتر (ایکس)'],
+        'social_aparat'    => ['i-video',     'آپارات'],
+        'social_youtube'   => ['i-video',     'یوتیوب'],
+        'social_linkedin'  => ['i-external',  'لینکدین'],
+        'social_rubika'    => ['i-message',   'روبیکا'],
+        'social_bale'      => ['i-message',   'بله'],
+    ];
+    $vitSocials = collect($vitSocialKeys)->filter(fn ($v, $k) => trim((string) option($k, '')) !== '');
+
+    /* گروه‌های لینک پنل که واقعاً لینک دارند */
+    $vitFilledGroups = collect($footer_links)->filter(
+        fn ($group) => $links->where('link_group_id', $group['key'])->isNotEmpty()
+    )->values();
+
+    /* نشان‌های اعتماد پنل (تب مجوزها) */
+    $vitBadges = [];
+    try { $vitBadges = front_trust_badges(); } catch (\Throwable $e) { $vitBadges = []; }
+@endphp
+
+<footer>
+    {{-- نوار اعتماد --}}
+    <div class="trust-strip">
+        <div class="wrap-w">
+            <div class="trust"><span class="ico soft-green"><svg class="ic ic20"><use href="#i-truck"/></svg></span><div><div class="t1">ارسال سریع</div><div class="t2">به سراسر ایران</div></div></div>
+            <div class="trust"><span class="ico soft-red"><svg class="ic ic20"><use href="#i-shield"/></svg></span><div><div class="t1">ضمانت اصالت</div><div class="t2">کالای اصل و اورجینال</div></div></div>
+            <div class="trust"><span class="ico soft-orange"><svg class="ic ic20"><use href="#i-refresh"/></svg></span><div><div class="t1">۷ روز بازگشت</div><div class="t2">بدون قید و شرط</div></div></div>
+            <div class="trust"><span class="ico soft-violet"><svg class="ic ic20"><use href="#i-wallet"/></svg></span><div><div class="t1">پرداخت امن</div><div class="t2">درگاه بانکی معتبر</div></div></div>
+            <div class="trust"><span class="ico soft-teal"><svg class="ic ic20"><use href="#i-headset"/></svg></span><div><div class="t1">پشتیبانی ۲۴/۷</div><div class="t2">همه‌روزه کنار شما</div></div></div>
+        </div>
+    </div>
+
+    <div class="footer-main">
+        <div class="wrap-w">
+            <div class="footer-grid">
+                {{-- ستون برند --}}
+                <div class="fcol">
+                    <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
+                        @if($vitLogo)
+                            <img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-height:40px">
+                        @else
+                            <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+                            <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">{{ $vitSiteTitle }}</span></span>
                         @endif
-                    </div>
-                </div>
-                @endif
-                @if ($footerHasEmail)
-                <div class="snr-contact-cell">
-                    <h4 class="snr-contact-title">
-                        <i class="bi bi-envelope" aria-hidden="true"></i>
-                        <span>ایمیل‌های ارتباطی</span>
-                    </h4>
-                    <div class="snr-contact-value">
-                        <a href="mailto:{{ option('info_email', '') }}" dir="ltr">{{ option('info_email', '') }}</a>
-                    </div>
-                </div>
-                @endif
-                @if (trim((string) $footerAddress) !== '')
-                <div class="snr-contact-cell">
-                    <h4 class="snr-contact-title">
-                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                        <span>آدرس شرکت</span>
-                    </h4>
-                    <div class="snr-contact-value">
-                        <span>{{ $footerAddress }}</span>
-                    </div>
-                </div>
-                @endif
-                @if ($footerHasSocials)
-                <div class="snr-contact-cell">
-                    <h4 class="snr-contact-title">
-                        <i class="bi bi-share" aria-hidden="true"></i>
-                        <span>فروشگاه در رسانه‌ها</span>
-                    </h4>
-                    <div class="snr-contact-value">
-                        <div class="snr-footer-socials">
-                            @foreach($footerSocials as $key => [$icon, $label])
-                                <a href="{{ option($key) }}" target="_blank" rel="noopener nofollow"
-                                   aria-label="{{ $label }}" title="{{ $label }}">
-                                    <i class="bi {{ $icon }}"></i>
+                    </a>
+                    @if($vitAboutText)
+                        <p class="fdesc">{{ $vitAboutText }}</p>
+                    @endif
+                    @if($vitSocials->isNotEmpty())
+                        <div class="fsoc">
+                            @foreach($vitSocials as $key => [$icon, $label])
+                                <a href="{{ option($key) }}" target="_blank" rel="noopener nofollow" aria-label="{{ $label }}" title="{{ $label }}">
+                                    <svg class="ic ic18"><use href="#{{ $icon }}"/></svg>
                                 </a>
                             @endforeach
                         </div>
-                    </div>
+                    @endif
                 </div>
-                @endif
-            </div>
-        </div>
-        @endif
 
-        {{-- ۲) ستون‌های لینک — گروه‌های بدون هیچ لینک نمایش داده نمی‌شوند --}}
-        @if ($footerFilledGroups->isNotEmpty())
-        <div class="snr-footer-links">
-            <div class="row row-cols-2 row-cols-lg-4 gy-4">
-                @foreach($footerFilledGroups as $group)
-                    <div class="col">
-                        <div class="snr-links-col">
-                            <h4 class="snr-links-title">{{ option('link_groups_' . $group['key'], $group['name']) }}</h4>
-                            <ul>
-                                @foreach($links->where('link_group_id', $group['key']) as $link)
-                                    <li>
-                                        <a href="{{ $link->link }}">
-                                            <span>{{ $link->title }}</span>
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
+                {{-- ستون‌های لینک پنل ادمین --}}
+                @foreach($vitFilledGroups->take(3) as $vitGroup)
+                    <div class="fcol">
+                        <div class="ftitle">{{ option('link_groups_' . $vitGroup['key'], $vitGroup['name']) }}</div>
+                        <ul>
+                            @foreach($links->where('link_group_id', $vitGroup['key'])->take(6) as $vitLink)
+                                <li><a href="{{ $vitLink->link }}">{{ $vitLink->title }}</a></li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endforeach
-            </div>
-        </div>
-        @endif
 
-        {{-- ۳) نوار خبرنامه (خبرنامهٔ فعلی که درست است، دست‌نخورده ماند) --}}
-        <div class="snr-footer-newsletter">
-            <div class="snr-nl-head">
-                <span class="snr-nl-icon" aria-hidden="true"><i class="bi bi-megaphone"></i></span>
-                <div>
-                    <h4 class="snr-nl-title">عضویت در خبرنامه</h4>
-                    <p class="snr-nl-sub">از تخفیف‌ها و محصولات تازه باخبر شوید</p>
-                </div>
-            </div>
-            {{-- فاز ۱۸۵ — خبرنامهٔ فوتر کامپوننت لایووایر ۴ خود تم؛ فال‌بک: فرم کلاسیک --}}
-            @if (class_exists(\Livewire\Livewire::class))
-                <livewire:saniar-newsletter-box />
-            @else
-                <form id="newsletter-form" method="post" action="{{ route('front.newsletter.subscribe') }}"
-                      class="footer-newsletter-form d-flex gap-2" novalidate>
-                    @csrf
-                    <input type="text" name="contact" class="form-control rounded-pill border-0"
-                           placeholder="آدرس ایمیل یا شماره موبایل خود را وارد کنید"
-                           aria-label="ایمیل یا شماره موبایل برای خبرنامه">
-                    <button class="btn main-color-one-bg rounded-pill border-0" type="submit">ارسال</button>
-                </form>
-            @endif
-        </div>
+                {{-- ستون مجله (وقتی گروه کم است کامل‌تر می‌شود) --}}
+                @if($vitFilledGroups->count() < 4)
+                    <div class="fcol">
+                        <div class="ftitle">مجله {{ $vitSiteTitle }}</div>
+                        <ul>
+                            <li><a href="{{ route('front.blog.index') }}">آخرین مقالات</a></li>
+                            <li><a href="{{ route('front.articles.index') }}">همه مقالات</a></li>
+                            <li><a href="{{ route('front.products.specials') }}">شگفت‌انگیزها</a></li>
+                            <li><a href="{{ route('front.products.discount') }}">تخفیف‌ها</a></li>
+                        </ul>
+                    </div>
+                @endif
 
-        {{-- ۴) دربارهٔ ما — لوگو راست، نشان‌های اعتماد چپ، متن زیر، «اطلاعات بیشتر» پایین-چپ (مطابق نمونه) --}}
-        @php($snr_badges = front_trust_badges())
-        @if ($footerAboutText !== '' || $snr_badges)
-        <div class="snr-footer-about">
-            <div class="snr-about-top">
-                {{-- فاز ۲۱۵ — لوگوی دوحالتهٔ روشن/تیره --}}
-                @include('front::partials.site-logo', ['class' => 'snr-about-logo'])
-                @if($snr_badges)
-                    <div class="snr-footer-badges">
-                        @foreach ($snr_badges as $snr_badge)
-                            {{-- فاز ۲۰۷ — مجوزها از تنظیمات (تب مجوزها): html / تصویر / لینک --}}
-                            @if ($snr_badge['type'] === 'html')
-                                {!! $snr_badge['code'] !!}
-                            @elseif ($snr_badge['type'] === 'image')
-                                @if ($snr_badge['link'] !== '')
-                                    <a href="{{ $snr_badge['link'] }}" target="_blank" rel="nofollow noopener"
-                                       class="snr-footer-badge-link" title="{{ $snr_badge['title'] }}">
-                                        <img loading="lazy" decoding="async" src="{{ $snr_badge['image'] }}"
-                                             alt="{{ $snr_badge['title'] ?: 'مجوز' }}" class="snr-footer-badge-img">
+                {{-- نشان‌های اعتماد --}}
+                @if($vitBadges)
+                    <div class="fbadge">
+                        @foreach($vitBadges as $vitBadge)
+                            @if($vitBadge['type'] === 'html')
+                                {!! $vitBadge['code'] !!}
+                            @elseif($vitBadge['type'] === 'image')
+                                @if($vitBadge['link'] !== '')
+                                    <a href="{{ $vitBadge['link'] }}" target="_blank" rel="nofollow noopener" title="{{ $vitBadge['title'] }}">
+                                        <img loading="lazy" src="{{ $vitBadge['image'] }}" alt="{{ $vitBadge['title'] ?: 'مجوز' }}" class="zb" style="height:52px;object-fit:contain">
                                     </a>
                                 @else
-                                    <img loading="lazy" decoding="async" src="{{ $snr_badge['image'] }}"
-                                         alt="{{ $snr_badge['title'] ?: 'مجوز' }}" class="snr-footer-badge-img">
+                                    <img loading="lazy" src="{{ $vitBadge['image'] }}" alt="{{ $vitBadge['title'] ?: 'مجوز' }}" class="zb" style="height:52px;object-fit:contain">
                                 @endif
                             @else
-                                <a href="{{ $snr_badge['link'] }}" target="_blank" rel="nofollow noopener"
-                                   class="snr-footer-badge-text" title="{{ $snr_badge['title'] }}">
-                                    {{ $snr_badge['title'] ?: 'مجوز' }}
-                                </a>
+                                <div class="zb">{{ $vitBadge['title'] ?: 'نماد اعتماد' }}</div>
                             @endif
                         @endforeach
                     </div>
                 @endif
             </div>
-            @if ($footerAboutText !== '')
-                <p class="snr-about-text">
-                    {{ $footerAboutText }}
-                </p>
-                <div class="snr-about-more-row">
-                    <a href="{{ route('front.contact.index') }}" class="snr-about-more">
-                        اطلاعات بیشتر
-                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                    </a>
-                </div>
-            @endif
         </div>
-        @endif
 
-        {{-- ۵) نوار کپی‌رایت --}}
-        <div class="snr-footer-copy">
-            <p class="mb-0">
-                تمامی حقوق این فروشگاه متعلق به <strong>{{ option('info_site_title', 'او پی شاپ') }}</strong> می‌باشد.
-            </p>
-        </div>
+        {{-- نوار کپی‌رایت --}}
+        <div class="fcopy"><div class="wrap-w">
+            <span>© {{ vitrin_fa_num(jdate(now())->format('Y')) }} {{ $vitSiteTitle }} — تمامی حقوق محفوظ است.</span>
+            <span>ساخته شده با قالب <b class="red">VITRIN</b></span>
+        </div></div>
     </div>
 </footer>

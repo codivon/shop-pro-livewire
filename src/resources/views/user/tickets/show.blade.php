@@ -1,131 +1,146 @@
 @extends('front::user.layouts.master')
 
-@section('user-content')
+@section('pf-title', 'تیکت پشتیبانی')
 
-    {{-- مشاهده تیکت — بازطراحی کامل فاز ۲۰۰ --}}
-    <div class="usp-scope">
+@section('panel')
 
-        {{-- سربرگ صفحه --}}
-        <div class="usp-page-head">
-            <div class="usp-page-head-title">
-                <span class="usp-page-head-icon" aria-hidden="true"><i class="bi bi-ticket-detailed"></i></span>
-                <div>
-                    <h2>{{ $ticket->subject }}</h2>
-                    <p>کد تیکت #{{ $ticket->id }} • تاریخ ایجاد {{ jdate($ticket->created_at)->format('%d %B %Y') }}</p>
+    {{-- مشاهده تیکت — مارک‌آپ profile-ticket-detail.html قالب ویترین (گفت‌وگوی واقعی + فرم پاسخ) --}}
+    <div class="tk-hero">
+        <div class="tk-hero-top">
+            <span class="tk-hero-ic"><svg class="ic"><use href="#i-headset"/></svg></span>
+            <div class="tk-hero-t">
+                <h2>{{ $ticket->subject }}</h2>
+                <div class="tkmeta">
+                    <span><svg class="ic ic12" style="width:12px;height:12px"><use href="#i-ticket"/></svg> کد تیکت: <b>{{ vitrin_fa_num($ticket->id) }}</b></span>
+                    <span>ثبت: {{ vitrin_fa_num(jdate($ticket->created_at)->format('%d %B %Y')) }}</span>
                 </div>
             </div>
-            <a href="{{ route('front.tickets.index') }}" class="btn btn-sm btn-light">
-                <i class="bi bi-arrow-right"></i> بازگشت به لیست تیکت ها
-            </a>
+            <div class="tk-hero-chips">
+                @switch($ticket->status)
+                    @case('pending')
+                        <span class="tk-chip"><svg class="ic"><use href="#i-clock"/></svg> در انتظار پاسخ</span>
+                        @break
+                    @case('answered')
+                        <span class="tk-chip"><svg class="ic"><use href="#i-checkc"/></svg> پاسخ داده شده</span>
+                        @break
+                    @case('open')
+                        <span class="tk-chip"><svg class="ic"><use href="#i-chat"/></svg> باز</span>
+                        @break
+                    @default
+                        <span class="tk-chip"><svg class="ic"><use href="#i-checkc"/></svg> بسته</span>
+                @endswitch
+                <span class="tk-chip">{{ $ticket->priorityText() }}</span>
+            </div>
         </div>
+    </div>
 
-        {{-- خلاصه وضعیت تیکت --}}
-        <div class="usp-card">
-            <div class="usp-card-body">
-                <div class="usp-info-grid">
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-chat-left-text"></i> موضوع تیکت</h6>
-                        <p>{{ $ticket->subject }}</p>
-                    </div>
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-clock"></i> تاریخ ایجاد</h6>
-                        <p>{{ jdate($ticket->created_at)->format('%d %B %Y') }}</p>
-                    </div>
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-exclamation-triangle"></i> اولویت</h6>
-                        <p>{{ $ticket->priorityText() }}</p>
-                    </div>
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-activity"></i> وضعیت</h6>
-                        <p>
-                            <span class="usp-badge {{ $ticket->status == 'answered' ? 'is-success' : ($ticket->status == 'close' ? 'is-danger' : 'is-warning') }}"><i class="bi bi-circle-fill"></i> {{ $ticket->statusText() }}</span>
-                            <span class="text-muted font-14">#{{ $ticket->id }}</span>
-                        </p>
+    <div class="tk-grid">
+        {{-- ستون گفت‌وگو --}}
+        <div class="tk-main">
+            <div class="tk-chat">
+                <div class="tk-chat-head">
+                    <span class="tk-agent"><svg class="ic"><use href="#i-headset"/></svg></span>
+                    <div>
+                        <b>گفت‌وگوی تیکت {{ vitrin_fa_num($ticket->id) }}</b>
+                        <small><svg class="ic"><use href="#i-info"/></svg> پاسخ پشتیبانی در همین گفت‌وگو ثبت می‌شود</small>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        {{-- گفت وگوها --}}
-        <div class="usp-card">
-            <div class="usp-card-head">
-                <h4>گفت وگو</h4>
-            </div>
-            <div class="usp-card-body">
-
-                <div class="ticket-message orders">
-
-                    {{-- Messages--}}
+                <div class="tk-msgs">
+                    {{-- Messages — همان حلقهٔ قدیمی با پارشال message.blade.php --}}
                     @foreach ($ticket->messages()->oldest()->get() as $message)
-
                         @if ($loop->first)
-                            <div class="divider">
-                                <div class="divider-text">{{ jdate($message->created_at)->ago() }}</div>
-                            </div>
+                            <span class="tk-day">{{ vitrin_fa_num(jdate($message->created_at)->format('%d %B %Y')) }}</span>
                         @endif
 
-                        <div class="order-item">
-                            @if ($message->admin_id)
-                                @include('front::user.tickets.partials.message', ['own' => true])
-                            @else
-                                @include('front::user.tickets.partials.message', ['own' => false])
-                            @endif
-                        </div>
-
+                        @if ($message->admin_id)
+                            @include('front::user.tickets.partials.message', ['own' => false])
+                        @else
+                            @include('front::user.tickets.partials.message', ['own' => true])
+                        @endif
                     @endforeach
-
                 </div>
 
-            </div>
-        </div>
-
-        {{-- Reply Form --}}
-        <div class="usp-card">
-            <div class="usp-card-head">
-                <h4>ثبت پیام جدید</h4>
-            </div>
-            <div class="usp-card-body">
-                <form class="form" id="ticket-update-form" data-redirect="{{ route('front.tickets.show', ['ticket' => $ticket]) }}" action="{{ route('front.tickets.update', ['ticket' => $ticket]) }}" method="post" enctype="multipart/form-data">
+                {{-- فرم پاسخ واقعی — route('front.tickets.update') PUT --}}
+                <form id="ticket-update-form" data-redirect="{{ route('front.tickets.show', ['ticket' => $ticket]) }}"
+                      action="{{ route('front.tickets.update', ['ticket' => $ticket]) }}" method="post" enctype="multipart/form-data">
                     @csrf
                     @method('put')
-
-                    <div class="form-body">
-                        <div class="row">
-
-                            <div class="col-12">
-                                <div class="form-group">
-                                    <label for="message">پیام</label>
-                                    <textarea id="message" class="form-control" rows="4" name="message"></textarea>
-                                </div>
-                            </div>
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label>فایل های پیوست</label>
-                                    <input type="file" class="form-control" name="upload_files[]"  multiple>
-                                </div>
-                            </div>
-
-                            <div class="col-12 pb-3">
-                                <div class="parent-btn">
-                                    <button id="submit-btn" class="btn border-0 main-color-one-bg waves-effect waves-light py-2 px-5">
-                                        ثبت پیام
-                                        <i class="bi bi-check-lg text-white"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                        </div>
+                    <div class="tk-compose">
+                        <label class="tk-at" for="tk-files" aria-label="پیوست فایل" style="cursor:pointer">
+                            <svg class="ic"><use href="#i-download"/></svg>
+                        </label>
+                        <input type="file" id="tk-files" name="upload_files[]" multiple accept="image/png,image/jpeg,.zip" style="display:none">
+                        <textarea rows="1" name="message" placeholder="پیام خود را بنویسید..." aria-label="متن پیام"></textarea>
+                        <button type="submit" class="tk-send" aria-label="ارسال پیام"><svg class="ic"><use href="#i-send"/></svg></button>
                     </div>
+                    <div class="tk-hint"><svg class="ic ic12"><use href="#i-info"/></svg> پاسخ شما در همین گفت‌وگو ثبت می‌شود؛ برای پیوست فایل از دکمه گیره استفاده کنید (حداکثر ۵ مگابایت).</div>
                 </form>
             </div>
         </div>
 
+        {{-- ستون کناری --}}
+        <aside class="tk-aside">
+            <div class="tk-acard">
+                <h3><svg class="ic"><use href="#i-info"/></svg> اطلاعات تیکت</h3>
+                <div class="tk-rows">
+                    <div class="tk-row"><span>کد تیکت</span><b>{{ vitrin_fa_num($ticket->id) }}</b></div>
+                    <div class="tk-row"><span>موضوع</span><b>{{ $ticket->subject }}</b></div>
+                    <div class="tk-row"><span>اولویت</span><b>{{ $ticket->priorityText() }}</b></div>
+                    <div class="tk-row">
+                        <span>وضعیت</span>
+                        <b>
+                            @switch($ticket->status)
+                                @case('pending') در انتظار پاسخ @break
+                                @case('answered') پاسخ داده شده @break
+                                @case('open') باز @break
+                                @default بسته
+                            @endswitch
+                        </b>
+                    </div>
+                    <div class="tk-row"><span>تاریخ ثبت</span><b>{{ vitrin_fa_num(jdate($ticket->created_at)->format('%d %B %Y')) }}</b></div>
+                </div>
+            </div>
+            <div class="tk-acard">
+                <h3><svg class="ic"><use href="#i-headset"/></svg> راه‌های دیگر</h3>
+                <div class="tk-rows">
+                    <div class="tk-row"><span>گفت‌وگوی آنلاین</span><b class="green">۲۴ ساعته</b></div>
+                </div>
+                <a class="btn btn-ghost btn-block mt10" href="{{ route('front.tickets.index') }}"><svg class="ic ic16"><use href="#i-arrowr"/></svg> بازگشت به لیست تیکت‌ها</a>
+            </div>
+        </aside>
     </div>
+
 @endsection
 
 @push('scripts')
-    <script src="{{ theme_asset('js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/localization/messages_fa.min.js') }}?v=2"></script>
+    <script>
+        (function () {
+            'use strict';
 
-    <script src="{{ theme_asset('js/pages/tickets/show.js') }}"></script>
+            /* ارسال آجاکسی پاسخ — همان رفتار قدیمی (پاسخ success سپس ریدایرکت data-redirect) */
+            var form = document.getElementById('ticket-update-form');
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!form.querySelector('textarea[name="message"]').value.trim()) { return; }
+                var btn = form.querySelector('.tk-send');
+                if (btn) btn.disabled = true;
+                fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) {
+                        if (r.ok) { window.location.href = form.getAttribute('data-redirect'); return null; }
+                        return r.json().catch(function () { return null; }).then(function (d) {
+                            var msg = (d && d.message) ? d.message : 'ثبت پیام ناموفق بود.';
+                            if (d && d.errors) { var first = Object.values(d.errors)[0]; if (first && first[0]) msg = first[0]; }
+                            if (window.vitrinToast) { window.vitrinToast(msg); } else { alert(msg); }
+                            if (btn) btn.disabled = false;
+                        });
+                    })
+                    .catch(function () { if (btn) btn.disabled = false; });
+            });
+
+            /* اسکرول به آخرین پیام */
+            var box = document.querySelector('.tk-msgs');
+            if (box) { box.scrollTop = box.scrollHeight; }
+        })();
+    </script>
 @endpush

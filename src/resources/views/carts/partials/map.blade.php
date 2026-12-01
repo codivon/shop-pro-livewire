@@ -1,30 +1,47 @@
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('vendor/mapir/css/mapp.min.css') }}" />
-    <link rel="stylesheet" href="{{ asset('vendor/mapir/css/fa/style.css') }}" />
-    <link rel="stylesheet" href="{{theme_asset('css/map-selected-styles.css')}}" />
-@endpush
-<div class="map-container">
-    <div class="container search-box">
-        <div class="container search-box__item  flex-row">
-            <input autocomplete="off" type="text" id="search" placeholder="جستجوی آدرس" /><span class="clear-seach">&#10006;</span>
-           {{-- <div class="btn-seach">
-                <span>برو</span>
-            </div>--}}
-        </div>
-        <div class="container search-box__item search-results">
-            <div class="search-result-item"></div>
-        </div>
-    </div>
+{{-- ============================================================
+     نقشهٔ انتخاب موقعیت آدرس — بازنویسی با کلاس‌های قالب ویترین
+     (پوستهٔ .aw-map / .aw-pin از profile.css قالب)
+     شناسه‌های قدیمی حفظ شده: #search / .search-results / #map-element /
+     #center-marker و input map_api — تا اسکریپت نقشه (js/pages/addresses/
+     map-select-scripts.js) در صورت بازگشت، بدون تغییر با همین مارک‌آپ کار کند.
+     تا زمان بازگشت اسکریپت نقشه، پین ثابت و راهنمای انتخاب موقعیت نمایش داده می‌شود.
+============================================================ --}}
+<div class="aw-map pos-rel" id="show-map-box">
+    {{-- کانتینر نقشه (SDK نقشه در صورت فعال بودن داخل آن رندر می‌شود) --}}
     <div id="map-element"></div>
-    <div id="center-marker" style="background-image:url({{theme_asset('images/pin-location.svg')}})"></div>
+
+    {{-- پین مرکزی قالب --}}
+    <div class="aw-pin" id="center-marker">
+        <span class="mark"><svg class="ic"><use href="#i-pin"/></svg></span>
+        <span class="pulse"></span>
+    </div>
+
+    {{-- راهنمای موقعیت تا فعال‌شدن SDK نقشه --}}
+    <div class="nmap-hint">
+        <svg class="ic"><use href="#i-info"/></svg>
+        <span>موقعیت مکانی آدرس را روی نقشه مشخص کنید</span>
+    </div>
+    <div class="nmap-brand"><i></i> نقشه</div>
 </div>
 
-@push('scripts-top-js')
+{{-- جستجوی آدرس روی نقشه --}}
+<div class="row g8 mt12">
+    <div class="grow pos-rel">
+        <input autocomplete="off" type="text" id="search" class="inp wfull"
+            placeholder="جستجوی آدرس" aria-label="جستجوی آدرس">
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="search-clear" aria-label="پاک کردن جستجو">
+        <svg class="ic ic14"><use href="#i-x"/></svg>
+    </button>
+</div>
+<div class="search-results mt8" hidden>
+    <div class="search-result-item"></div>
+</div>
 
-
-@endpush
-
-@push('scripts')
-    {{--<script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/jquery-3.2.1.min.js"></script>--}}
-
-@endpush
+{{-- نمایش مختصات انتخابی --}}
+<div class="aw-coords mt10">
+    <svg class="ic"><use href="#i-pin"/></svg>
+    <span>مختصات انتخابی:</span>
+    <b id="map-coords-lat">—</b>
+    <b id="map-coords-lng">—</b>
+</div>

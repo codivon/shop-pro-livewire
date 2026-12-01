@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\SaniarTheme\src;
+namespace Themes\vitrinTheme\src;
 
 use Illuminate\Support\ServiceProvider;
 use App\Models\Category;
@@ -95,13 +95,13 @@ class ThemeServiceProvider extends ServiceProvider
            همه با پیشوند «saniar-» ثبت می‌شوند تا با کامپوننت‌های هسته/پنل
            تداخلی پیش نیاید؛ ویوها از front::livewire.* خوانده می‌شوند. */
         if (class_exists(\Livewire\Livewire::class)) {
-            \Livewire\Livewire::component('saniar-favorites-button', \Themes\SaniarTheme\src\Livewire\FavoritesButton::class);
-            \Livewire\Livewire::component('saniar-newsletter-box', \Themes\SaniarTheme\src\Livewire\NewsletterBox::class);
+            \Livewire\Livewire::component('vitrin-favorites-button', \Themes\vitrinTheme\src\Livewire\FavoritesButton::class);
+            \Livewire\Livewire::component('vitrin-newsletter-box', \Themes\vitrinTheme\src\Livewire\NewsletterBox::class);
 
             /* فاز ۲۰۸ — کارت اختصاصی «تنظیمات ظاهری قالب» در پنل مدیریت
                (صفحهٔ تنظیمات قالب ← بخش custom قالب فعال) — ذخیرهٔ مستقل
                پوستهٔ رنگی در option سانیار_appearance + تزریق CSS در فرانت. */
-            \Livewire\Livewire::component('saniar-appearance-settings', \Themes\SaniarTheme\src\Livewire\Admin\AppearanceSettings::class);
+            \Livewire\Livewire::component('vitrin-appearance-settings', \Themes\vitrinTheme\src\Livewire\Admin\AppearanceSettings::class);
         }
 
         // share with views

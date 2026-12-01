@@ -9,99 +9,85 @@
 @endpush
 
 @section('content')
+    @php
+        /* VITRIN — صفحهٔ دستهٔ والد:
+           همان منطق قدیمی (توضیح دسته + کاشی خودِ دسته «همه محصولات» + کاشی زیردسته‌ها)
+           با مارک‌آپ قالب ویترین (category.html: subcat-chips / seo-block / catcircle) */
+        $vitSofts = ['soft-red', 'soft-violet', 'soft-green', 'soft-orange', 'soft-pink', 'soft-teal', 'soft-gold', 'soft-ink'];
+        $vitCrumbs = [['t' => 'محصولات', 'u' => route('front.products.index')]];
+        foreach ($category->parents() as $vitParent) {
+            $vitCrumbs[] = ['t' => $vitParent->title, 'u' => route('front.products.category', ['category' => $vitParent])];
+        }
+        $vitCrumbs[] = ['t' => $category->title, 'u' => null];
+    @endphp
+    @include('front::partials.vitrin-breadcrumbs')
 
-    <!-- Start main-content -->
-    <main class="main-content">
-        <div class="container-fluid">
+    <section class="sec reveal">
+        <div class="wrap">
 
-            <!-- start breadcroumb -->
-            <div class="bread-crumb pt-3">
-                <div class="container-fluid">
-                    <div class="content-box">
-                        <div class="container-fluid">
-                            <nav aria-label="breadcrumb" class="my-lg-0 my-2">
-                                <ol class="breadcrumb mb-0">
-                                    <li class="breadcrumb-item"><a href="{{ url('/') }}" class="font-14 text-muted">خانه</a></li>
-                                    <li class="breadcrumb-item"><a href="{{ route('front.products.index') }}" class="font-14 text-muted">محصولات</a></li>
-                                    @foreach ($category->parents() as $parent)
-                                        <li class="breadcrumb-item"><a href="{{ route('front.products.category', ['category' => $parent]) }}" class="font-14 text-muted">{{ $parent->title }}</a></li>
-                                    @endforeach
-                                    <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">{{ $category->title }}</li>
-                                </ol>
-                            </nav>
+            {{-- توضیح سئوی دسته — همان {!! $category->description !!} قدیمی با قالب seo-block --}}
+            @if ($category->description)
+                <div class="seo-block clamped" id="cat-seo-block">
+                    <h2>{{ $category->title }}</h2>
+                    {!! $category->description !!}
+                    <button class="btn btn-ghost btn-sm mt8" data-moreless="#cat-seo-block">نمایش بیشتر</button>
+                </div>
+            @endif
+
+            @if($category->getCategoriesCount())
+                <div class="sec-head mt16">
+                    <div class="row g10">
+                        <span class="sec-ico soft-violet"><svg class="ic ic18"><use href="#i-layers"/></svg></span>
+                        <div>
+                            <h2 class="sec-title">{{ $category->title }}</h2>
+                            <div class="sec-sub">زیرشاخه‌های این دسته را ببینید یا همهٔ محصولاتش را مرور کنید</div>
                         </div>
                     </div>
+                    <a class="sec-more" href="{{ route('front.products.category-products', ['category' => $category]) }}">
+                        همه محصولات <svg class="ic ic14"><use href="#i-chevl"/></svg>
+                    </a>
                 </div>
-            </div>
-            <!-- end breadcroumb -->
 
-            <!-- start content -->
-            <div class="content py-20">
-                <div class="container-fluid">
-                    <div class="content-box">
-                        <div class="container-fluid">
-
-                            @if ($category->description)
-                                <div class="category-description shadow-box rounded-3 mb-4 p-4 category-background"
-                                     style="background-image: url({{ asset($category->background_image) }});">
-                                    {!! $category->description !!}
-                                </div>
-                            @endif
-
-                            @if($category->getCategoriesCount())
-                                <div class="category-items">
-                                    <div class="row g-3">
-
-                                        <div class="col-lg-3 col-md-4 col-sm-6 col-6">
-                                            <div class="subcategory-card shadow-box rounded-3 p-3 text-center h-100">
-                                                <a href="{{ route('front.products.category-products', ['category' => $category]) }}">
-                                                    <div class="subcategory-image mb-3">
-                                                        <img src="{{ $category->image ?: asset('/no-image-product.svg') }}"
-                                                             loading="lazy" alt="{{ $category->title }}" class="img-fluid">
-                                                    </div>
-                                                    <h5 class="font-16 mb-2">{{ $category->title }}</h5>
-                                                </a>
-                                                <a href="{{ route('front.products.category-products', ['category' => $category]) }}"
-                                                   class="btn border-0 main-color-one-bg rounded-pill font-14">
-                                                    <span class="text-white">همه محصولات</span>
-                                                    <i class="bi bi-chevron-double-left text-white"></i>
-                                                </a>
-                                            </div>
-                                        </div>
-
-                                        @foreach(front_category_children($category) as $cat)
-                                            <div class="col-lg-3 col-md-4 col-sm-6 col-6">
-                                                <div class="subcategory-card shadow-box rounded-3 p-3 text-center h-100">
-                                                    <a href="{{ route('front.products.category', ['category' => $cat]) }}">
-                                                        <div class="subcategory-image mb-3">
-                                                            <img src="{{ $cat->image ?: asset('/no-image-product.svg') }}"
-                                                                 loading="lazy" alt="{{ $cat->title }}" class="img-fluid">
-                                                        </div>
-                                                        <h5 class="font-16 mb-2">{{ $cat->title }}</h5>
-                                                    </a>
-                                                    <a href="{{ route('front.products.category', ['category' => $cat]) }}"
-                                                       class="btn border-0 main-color-one-bg rounded-pill font-14">
-                                                        <span class="text-white">مشاهده محصولات</span>
-                                                        <i class="bi bi-chevron-double-left text-white"></i>
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        @endforeach
-
-                                    </div>
-                                </div>
+                {{-- کاشی اول = خودِ دسته («همه محصولات») + کاشی زیردسته‌ها — همان منطق قدیمی --}}
+                <div class="grid gc5 pgrid mt16">
+                    <a class="catcircle" href="{{ route('front.products.category-products', ['category' => $category]) }}"
+                       aria-label="همه محصولات {{ $category->title }}">
+                        <span class="cimg soft-ink">
+                            @if($category->image)
+                                <img src="{{ asset($category->image) }}" alt="{{ $category->title }}"
+                                     loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain">
                             @else
-                                @include('front::partials.empty')
+                                <svg class="ic ic20"><use href="#i-basket"/></svg>
                             @endif
+                        </span>
+                        <span class="clabel">همه محصولات</span>
+                    </a>
 
-                        </div>
-                    </div>
+                    @foreach(front_category_children($category) as $cat)
+                        <a class="catcircle" href="{{ route('front.products.category', ['category' => $cat]) }}"
+                           aria-label="{{ $cat->title }}">
+                            <span class="cimg {{ $vitSofts[($loop->index + 1) % count($vitSofts)] }}">
+                                @if($cat->image)
+                                    <img src="{{ asset($cat->image) }}" alt="{{ $cat->title }}"
+                                         loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain">
+                                @else
+                                    <svg class="ic ic20"><use href="#i-{{ vitrin_cat_icon($cat->icon ?? '') }}"/></svg>
+                                @endif
+                            </span>
+                            <span class="clabel">{{ $cat->title }}</span>
+                        </a>
+                    @endforeach
                 </div>
-            </div>
-            <!-- end content -->
+            @else
+                <div class="empty-state">
+                    <div class="eico"><svg class="ic ic32"><use href="#i-layers"/></svg></div>
+                    <div class="fs14 fw8">زیردسته‌ای برای نمایش وجود ندارد</div>
+                    <p class="fs12 sub mt8">
+                        <a class="red fw8" href="{{ route('front.products.category-products', ['category' => $category]) }}">مشاهده همه محصولات این دسته</a>
+                    </p>
+                </div>
+            @endif
 
         </div>
-    </main>
-    <!-- End main-content -->
-
+    </section>
 @endsection

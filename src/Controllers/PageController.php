@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\SaniarTheme\src\Controllers;
+namespace Themes\vitrinTheme\src\Controllers;
 
 use App\Helpers\ShortcodeHelper;
 use App\Http\Controllers\Controller;

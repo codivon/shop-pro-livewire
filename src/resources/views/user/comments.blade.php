@@ -1,161 +1,82 @@
 @extends('front::user.layouts.master')
 
-@section('user-content')
+@section('pf-title', 'دیدگاه‌ها و پرسش‌ها')
 
-    {{-- نقد و نظرات — بازطراحی کامل فاز ۲۰۰ --}}
-    <div class="usp-scope">
+@section('panel')
 
-        {{-- سربرگ صفحه --}}
-        <div class="usp-page-head">
-            <div class="usp-page-head-title">
-                <span class="usp-page-head-icon is-red" aria-hidden="true"><i class="bi bi-chat-dots"></i></span>
-                <div>
-                    <h2>دیدگاه های من</h2>
-                    <p>نقدها و نظراتی که برای محصولات ثبت کرده‌اید</p>
-                </div>
-            </div>
+    {{-- دیدگاه‌های من — مارک‌آپ profile-comments.html قالب ویترین + منطق قدیمی (وضعیت/امتیاز/نقاط + حذف) --}}
+    <div class="pf-head">
+        <span class="tico"><svg class="ic ic20"><use href="#i-chat"/></svg></span>
+        <div>
+            <h2>دیدگاه‌های من</h2>
+            <p>نقدها و نظراتی که برای محصولات ثبت کرده‌اید</p>
         </div>
-
-        @if($comments->count())
-            <div class="orders">
-                @foreach($comments as $comment)
-                    <div class="order-item">
-                        <div class="order-item-status">
-                            <div class="order-item-status-item">
-                                <a href="{{ $comment->product->link() }}"><img src="{{ $comment->product->image ? asset($comment->product->image) : asset('/no-image-product.svg') }}" alt="{{ $comment->product->title }}" width="80" loading="lazy" decoding="async"></a>
-                            </div>
-                            <div class="order-item-status-item dropd-status">
-                                <div class="dropdown">
-                                    @if($comment->status == 'pending')
-                                        <span class="usp-badge is-warning">منتظر تایید</span>
-                                    @elseif($comment->status == 'accepted')
-                                        <span class="usp-badge is-success">تایید شده</span>
-                                    @else
-                                        <span class="usp-badge is-danger">تایید نشده</span>
-                                    @endif
-                                    <a class="" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="bi bi-three-dots-vertical text-dark fs-5"></i>
-                                    </a>
-
-                                    <ul class="dropdown-menu flex-column">
-                                        <li>
-                                            <button class="dropdown-item add-product-review-modal-btn" data-url="{{route('front.reviews.show',$comment->product->slug)}}" data-productId="{{$comment->product->id}}" data-bs-toggle="modal" data-bs-target="#edit-product-review-modal"><i class="bi bi-pencil"></i> ویرایش</button>
-                                        </li>
-                                        <li>
-                                            <button class="dropdown-item text-danger comment-remove-btn" data-bs-toggle="modal" data-bs-target="#comment-delete-modal" data-action="{{ route('front.comments.destroy', ['comment' => $comment]) }}"><i class="bi bi-trash text-danger"></i> حذف</button>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="order-item-detail border-0">
-                            <div class="comment-item">
-                                <div class="comment-item-desc">
-                                    <div class="comment-item-title">
-                                        <div class="product-row-title">
-                                            <h6>
-                                                <a href="{{ $comment->product->link() }}"> {{ $comment->product->title }}</a>
-                                            </h6>
-                                            <p class="fw-bold mb-0">{{$comment->title}}</p>
-                                        </div>
-                                        <div class="comment-item-rating">
-                                            <p class="mb-0 text-muted font-12">امتیاز من به محصول</p>
-                                            <div class="comment-item-rating">
-                                                @for($i=1;$i<=$comment->rating;$i++)
-                                                    <i class="bi bi-star-fill text-warning"></i>
-                                                @endfor
-                                                @for($i=$comment->rating;$i<5;$i++)
-                                                    <i class="bi bi-star text-muted"></i>
-                                                @endfor
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="comment-item-content">
-                                        <p>{!! nl2br(htmlentities($comment->body)) !!}</p>
-                                    </div>
-                                    @if ($comment->points->where('type', 'positive')->count() or  $comment->points->where('type', 'negative')->count())
-                                        <div class="d-flex flex-wrap gap-4 mt-2">
-                                            <ul class="list-unstyled mb-0">
-                                                @foreach ($comment->points->where('type', 'positive') as $point)
-                                                    <li class="text-success"><b>+</b> {{ $point->text }}</li>
-                                                @endforeach
-                                            </ul>
-
-                                            <ul class="list-unstyled mb-0">
-                                                @foreach ($comment->points->where('type', 'negative') as $point)
-                                                    <li class="text-danger"><b>-</b> {{ $point->text }}</li>
-                                                @endforeach
-                                            </ul>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        @else
-            <div class="usp-card">
-                <div class="usp-card-body">
-                    <div class="usp-empty">
-                        <span class="usp-empty-icon" aria-hidden="true"><i class="bi bi-chat-dots"></i></span>
-                        <h6>هنوز دیدگاهی ثبت نکرده‌اید</h6>
-                        <p>اولین نقد و نظر خود را دربارهٔ یکی از محصولات بنویسید تا اینجا نمایش داده شود.</p>
-                    </div>
-                </div>
-            </div>
-        @endif
-
-        @if($comments->count())
-            <div class="my-paginate mt-4 pb-3">
-                <nav aria-label="Page navigation">
-                    {{$comments->links("pagination::bootstrap-4")}}
-                </nav>
-            </div>
-        @endif
-
     </div>
 
     @if($comments->count())
-        @include('front::user.partials.edit-review',['product'=>$comment->product])
-    @endif
-@endsection
+        @foreach($comments as $comment)
+            <div class="pf-comment">
+                <div class="ch-top-row">
+                    <span class="prodref">
+                        <a href="{{ $comment->product->link() }}">
+                            <img src="{{ $comment->product->image ? asset($comment->product->image) : asset('/no-image-product.svg') }}" alt="{{ $comment->product->title }}" loading="lazy" decoding="async">
+                        </a>
+                        <a href="{{ $comment->product->link() }}" style="color:inherit;text-decoration:none"><b class="fs12 fw8">{{ $comment->product->title }}</b></a>
+                    </span>
+                    @if($comment->status == 'pending')
+                        <span class="badge b-soft-gold ms-auto"><svg class="ic ic12"><use href="#i-clock"/></svg> منتظر تایید</span>
+                    @elseif($comment->status == 'accepted')
+                        <span class="badge b-soft-green ms-auto"><svg class="ic ic12"><use href="#i-check"/></svg> تایید شده</span>
+                    @else
+                        <span class="badge b-soft-red ms-auto"><svg class="ic ic12"><use href="#i-x"/></svg> تایید نشده</span>
+                    @endif
+                </div>
 
-@push('scripts')
-    <div class="usp-scope">
-        {{-- Start comment delete --}}
-        <div class="modal fade" id="comment-delete-modal" role="dialog" aria-hidden="true">
-            <div class="modal-dialog modal-sm" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="bi bi-geo-alt"></i>
-                            حذف نقد و نظرات
-                        </h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row">
-                            <div class="col-12">
-                                <p>آیا تمایل به حذف این نظر دارید؟</p>
+                @if($comment->title)
+                    <p class="fs12 fw9 mt10">{{ $comment->title }}</p>
+                @endif
 
-                                <form id="comment-remove-form" action="#" method="POST">
-                                    <div class="text-center">
-                                        @csrf
-                                        @method('delete')
-                                        <button type="submit" class="btn btn-danger btn-md">بله حذف شود</button>
-                                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">لغو</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
+                <p class="cbody">{!! nl2br(htmlentities($comment->body)) !!}</p>
+
+                {{-- نقاط قوت و ضعف — همان دیتای قدیمی --}}
+                @if ($comment->points->where('type', 'positive')->count() or $comment->points->where('type', 'negative')->count())
+                    <div class="row g10 mt10 wrap-f fs11 fw7">
+                        <ul class="list-none row g6 wrap-f" style="list-style:none;padding:0;margin:0">
+                            @foreach ($comment->points->where('type', 'positive') as $vitPoint)
+                                <li class="green"><b>+</b> {{ $vitPoint->text }}</li>
+                            @endforeach
+                        </ul>
+                        <ul class="list-none row g6 wrap-f" style="list-style:none;padding:0;margin:0">
+                            @foreach ($comment->points->where('type', 'negative') as $vitPoint)
+                                <li style="color:var(--red)"><b>−</b> {{ $vitPoint->text }}</li>
+                            @endforeach
+                        </ul>
                     </div>
+                @endif
+
+                <div class="row g10 mt10 fs11 fw7 sub">
+                    <span><svg class="ic ic12 gold"><use href="#i-star"/></svg> امتیاز: {{ vitrin_fa_num($comment->rating) }} از ۵</span>
+                    <span>{{ vitrin_fa_num(jdate($comment->created_at)->format('%d %B %Y')) }}</span>
+                    <span class="ms-auto">
+                        {{-- حذف واقعی — همان route DELETE قدیمی --}}
+                        <form action="{{ route('front.comments.destroy', ['comment' => $comment]) }}" method="POST" style="display:inline"
+                              onsubmit="return confirm('آیا تمایل به حذف این نظر دارید؟')">
+                            @csrf
+                            @method('delete')
+                            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red)">حذف</button>
+                        </form>
+                    </span>
                 </div>
             </div>
-        </div>
-        {{-- End comment delete --}}
-    </div>
+        @endforeach
 
-    <script src="{{ theme_asset('js/pages/user/jquery-bs5-modal-compat.js') }}"></script>
-    <script src="{{ theme_asset('js/pages/profile/comment.js') }}"></script>
-@endpush
+        @include('front::partials.vitrin-pagination', ['paginator' => $comments])
+    @else
+        <div class="ot-empty card r18">
+            <svg class="ic"><use href="#i-chat"/></svg>
+            <h6 class="fs13 fw9" style="margin-top:10px">هنوز دیدگاهی ثبت نکرده‌اید</h6>
+            <p class="fs11 fw7" style="margin-top:6px">اولین نقد و نظر خود را دربارهٔ یکی از محصولات بنویسید تا اینجا نمایش داده شود.</p>
+        </div>
+    @endif
+
+@endsection

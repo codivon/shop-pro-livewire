@@ -1,47 +1,53 @@
+{{-- ============================================================
+     شیوهٔ ارسال تک‌مرسوله‌ای (نسخهٔ ۲ پارشیال قدیمی — از قبل در هیچ ویویی
+     include نمی‌شد؛ برای سازگاری به مارک‌آپ قالب ویترین برده شد)
+     • رادیوی واقعی name="carrier_id" با کلاس carrier-select-btn
+     • گارد canUseCarrier با city_id واقعی
+============================================================ --}}
 @php
     $carrier_found = false;
 @endphp
-<div id="checkout-carrier-container" class=" shopping-page">
+<div id="checkout-carrier-container" class="mt16">
 
-    <div class="w-100 display-inline-block pt-3 pb-3">
-        <div class="checkout-pack-row checkout-pack mb-0">
-            <div class="checkout-pack-header">
-                <span>انتخاب نحوه ارسال</span>
+    <div class="co-ship">
+        <div class="co-ship-head">
+            <span class="simg"><svg class="ic ic20"><use href="#i-truck"/></svg></span>
+            <div class="grow">
+                <b>انتخاب نحوه ارسال</b>
+                <div class="smeta">یک شیوهٔ ارسال برای کل سفارش انتخاب کنید</div>
             </div>
-            <div class="checkout-time-table checkout-time-table-time">
+        </div>
+        <div class="co-ship-body">
+            <div class="co-pay-list">
                 @foreach ($carriers as $carrier)
                     @if ($cart->canUseCarrier($carrier->id, $city_id)['status'])
-                        <div class="col-12">
-                            <div class="radio-box custom-control custom-radio form-group mb-0 pl-0 pr-3">
-                                <input type="radio" class="custom-control-input form-control" name="carrier_id" id="carrier-{{ $carrier->id }}" value="{{ $carrier->id}}" {{ $cart->carrier_id == $carrier->id ? 'checked' : '' }}>
-                                <label for="carrier-{{ $carrier->id }}" class="custom-control-label">
-                                    @if ($carrier->image)
-                                        <img src="{{ asset($carrier->image) }}" class="checkout-additional-options-checkbox-image" loading="lazy" decoding="async" />
-                                    @endif
-
-                                    <div class="content-box">
-                                        <div class="checkout-time-table-title-bar checkout-time-table-title-bar-city">{{ $carrier->title }}</div>
-                                        <ul class="checkout-time-table-subtitle-bar">
-                                            <li>{{ $carrier->description }}</li>
-                                        </ul>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-
+                        <label class="co-paym {{ $cart->carrier_id == $carrier->id ? 'on' : '' }}" for="carrier-{{ $carrier->id }}">
+                            <span class="co-radio"></span>
+                            <input type="radio" hidden class="carrier-select-btn" name="carrier_id"
+                                id="carrier-{{ $carrier->id }}" value="{{ $carrier->id }}"
+                                {{ $cart->carrier_id == $carrier->id ? 'checked' : '' }}>
+                            <span class="pico soft-red">
+                                @if ($carrier->image)
+                                    <img src="{{ asset($carrier->image) }}" alt="" style="max-width:24px;max-height:24px;object-fit:contain" loading="lazy" decoding="async">
+                                @else
+                                    <svg class="ic ic20"><use href="#i-truck"/></svg>
+                                @endif
+                            </span>
+                            <span class="grow">
+                                <b>{{ $carrier->title }}</b>
+                                <span class="pdesc">{{ $carrier->description }}</span>
+                            </span>
+                        </label>
                         @php
                             $carrier_found = true;
                         @endphp
-
                     @endif
-
                 @endforeach
 
                 @if (!$carrier_found)
-                    <div class="col-12">
-                        <div class="alert alert-danger">
-                            روش ارسالی برای این آدرس و سفارش یافت نشد
-                        </div>
+                    <div class="pay-failbox" style="margin-top:0" role="alert">
+                        <svg class="ic ic16 shrink0"><use href="#i-info"/></svg>
+                        <span>روش ارسالی برای این آدرس و سفارش یافت نشد</span>
                     </div>
                 @endif
             </div>

@@ -1,86 +1,73 @@
 @extends('front::layouts.master')
 
-@push('styles')
-    {{-- فاز ۲۰۰ — استایل بازطراحی‌شدهٔ پنل مشتری (فقط صفحات پنل) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/user-panel.css') }}?v=202">
-@endpush
+{{-- ============================================================
+    VITRIN Theme — لایوت پنل مشتری (شل profile.html / profile-orders.html)
+    ------------------------------------------------------------
+    • فرزندان: @section('pf-mode','data-pf-hub') برای داشبورد + @section('pf-title', '…') برای اپ‌بار/بردکرامب + @section('panel') محتوا
+    • سازگاری: اگر ویویی هنوز @section('user-content') بدهد هم نمایش داده می‌شود
+    • موبایل: اپ‌بار با دکمهٔ بازگشت (hub فقط منو — مطابق قالب)
+    • header/fوتر سایت از front::layouts.master می‌آید
+============================================================= --}}
 
 @section('content')
 
-    {{-- پنل کاربر — بازطراحی کامل (فاز ۲۰۰) --}}
-    <div class="content">
-        <div class="container-fluid">
+    @php
+        /* عنوان صفحه (اپ‌بار موبایل + بردکرامب) — از بخش pf-title فرزند */
+        $vitPfTitle = trim($__env->yieldContent('pf-title'));
 
-            {{-- start side-menu in mobile --}}
-            <div class="custom-filter d-lg-none d-block">
-                <button class="btn btn-filter-float border-0 main-color-two-bg shadow-box px-4 rounded-3 position-fixed"
-                        style="z-index: 999;bottom:80px;" type="button" data-bs-toggle="offcanvas"
-                        data-bs-target="#offcanvasUserPanel" aria-controls="offcanvasUserPanel">
-                    <i class="bi bi-list font-20 fw-bold text-white"></i>
-                    <span class="d-block font-14 text-white">منو</span>
-                </button>
+        /* hub = فقط منو در موبایل؛ sub = فقط محتوا + اپ‌بار بازگشت */
+        $vitPfMode = trim($__env->yieldContent('pf-mode'));
+        $vitIsHub  = ($vitPfMode === 'data-pf-hub');
+    @endphp
 
-                <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasUserPanel"
-                     aria-labelledby="offcanvasUserPanelLabel">
-                    <div class="offcanvas-header">
-                        <h5 class="offcanvas-title" id="offcanvasUserPanelLabel">منو</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-                    </div>
-                    <div class="offcanvas-body">
-                        @include('front::user.partials.panel-sidebar')
-                    </div>
-                </div>
-            </div>
-
-            {{-- end side-menu in mobile --}}
-
-            <div class="dashboard-panel">
-                <div class="row gy-3">
-
-                    {{-- start sidebar --}}
-                    <div class="col-lg-3 d-lg-block d-none">
-                        @include('front::user.partials.panel-sidebar')
-                    </div>
-                    {{-- end sidebar --}}
-
-                    {{-- start main content --}}
-                    <div class="col-lg-9">
-                        @yield('user-content')
-                    </div>
-                    {{-- end main content --}}
-
-                </div>
-            </div>
+    @unless($vitIsHub)
+        {{-- اپ‌بار موبایل قالب (در دسکتاپ با CSS مخفی می‌شود) --}}
+        <div class="pf-appbar">
+            <a class="pf-back" href="{{ route('front.user.profile') }}" aria-label="بازگشت به منوی پروفایل"><svg class="ic ic16"><use href="#i-chevr"/></svg></a>
+            <b>{{ $vitPfTitle ?: 'پروفایل من' }}</b>
+            @yield('pf-appbar-extra')
         </div>
-    </div>
+    @endunless
 
-    @yield('user-content-bottom')
+    <main data-profile {{ $vitIsHub ? 'data-pf-hub' : 'data-pf-sub' }}>
+        <div class="wrap-w"><nav class="crumb" aria-label="مسیر صفحه"><a href="{{ route('front.index') }}">خانه</a><span class="sep">/</span><a href="{{ route('front.user.profile') }}">پروفایل من</a>@if($vitPfTitle !== '')<span class="sep">/</span><span class="here">{{ $vitPfTitle }}</span>@endif</nav></div>
 
-    @if($random_products->count())
-        <div class="content mt-4">
-            <div class="container-fluid">
-                <div class="content-box">
-                    <div class="container-fluid py-3">
-                        <div class="title title-panel d-flex align-items-baseline">
-                            <i class="bi bi-bag-heart font-25 main-color-one-color"></i>
-                            <h6 class="font-16 ms-2">محصولات پیشنهادی برای شما</h6>
+        <section class="sec">
+            <div class="wrap">
+                <div class="pf-layout">
+
+                    {{-- سایدبار پنل (در موبایلِ صفحات sub با CSS مخفی می‌شود) --}}
+                    <aside class="pf-side">
+                        @include('front::user.partials.panel-sidebar')
+                    </aside>
+
+                    {{-- محتوای پنل --}}
+                    <div class="pf-main">
+                        <div class="pf-panel on">
+                            @php $vitPanel = $__env->yieldContent('panel') ?: $__env->yieldContent('user-content'); @endphp
+                            {!! $vitPanel !!}
                         </div>
-                        <div class="product-carousel owl-carousel owl-theme owl-rtl owl-loaded owl-drag">
-                            <div class="owl-stage-outer">
-                                <div class="owl-stage"
-                                     style="transform: translate3d(0px, 0px, 0px); transition: all 0s ease 0s; width: 2234px;">
-                                    @php $i=1; @endphp
-                                    @foreach ($random_products as $product)
-                                        @include('front::partials.product-block', ['product' => $product])
-                                        @php $i++; @endphp
-                                    @endforeach
-                                </div>
+
+                        {{-- محصولات پیشنهادی — همان بلوک قدیمی master با مارک‌آپ گرید قالب --}}
+                        @if(isset($random_products) && $random_products->count())
+                            <div class="row between mb12 mt16">
+                                <b class="fs14 fw9">محصولات پیشنهادی برای شما</b>
+                                <a class="sec-more" href="{{ route('front.products.index') }}">مشاهده همه <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
                             </div>
-                        </div>
+                            <div class="grid gc5 pgrid">
+                                @foreach ($random_products as $vitRandomProduct)
+                                    @include('front::partials.product-card', ['product' => $vitRandomProduct])
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
+
                 </div>
             </div>
-        </div>
-    @endif
+        </section>
+
+        {{-- بلوک پایینی اختصاصی صفحه (پیشنهاد ویژه/بنرها) — همان user-content-bottom قدیمی --}}
+        @yield('panel-bottom')
+    </main>
 
 @endsection

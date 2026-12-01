@@ -1,108 +1,86 @@
 {{-- =====================================================================
-    بازطراحی پرسش و پاسخ محصول (فرم + فهرست)
-    فرم مدرن با سربرگ، جای‌نگهدار و دکمهٔ آیکون‌دار
-    کلاس‌های متصل به JS (comments.js) عیناً حفظ شده‌اند:
+    VITRIN Theme — بخش پرسش و پاسخ محصول (کامپوننت مشترک)
+    ------------------------------------------------------------
+    بازنویسی با مارک‌آپ قالب ویترین (sec-head + فرم cm-form + کارت‌های
+    cm شکل). کلاس‌های متصل به JS (comments.js) عیناً حفظ شده‌اند:
     #comments-form / .comment-replay-to / input[name=comment_id] /
     textarea[name=body] / .comment-submit-btn
+    روت و منطق قدیمی: action={{ $route_link }} + @csrf + حفاظت
+    ربات‌گیر + کپچای اختیاری + گارد عضویت برای ثبت پرسش.
+    در صفحهٔ محصول include می‌شود:
+    @include('front::components.comments', ['model' => $product,
+        'route_link' => route('front.product.comments', ...), 'message' => ...])
     ===================================================================== --}}
-<div class="qa-section-head">
-    <div class="qa-section-head-icon"><i class="bi bi-patch-question"></i></div>
-    <div>
-        <span class="qa-section-head-title">پرسش و پاسخ</span>
-        <span class="qa-section-head-sub">سوال خود را دربارهٔ «{{ $product->title }}» بپرسید</span>
+<div class="sec-head">
+    <div class="row g10">
+        <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-help"/></svg></span>
+        <div>
+            <h2 class="sec-title">پرسش و پاسخ</h2>
+            <div class="sec-sub">سوال خود را دربارهٔ «{{ $product->title }}» بپرسید</div>
+        </div>
     </div>
 </div>
 
 @auth
-
-<form id="comments-form" action="{{ $route_link }}" method="post" class="form-faq qa-form">
-    <div class="form-faq-row comment--form">
+    <form id="comments-form" class="cm-form" action="{{ $route_link }}" method="post">
+        @csrf
+        {{-- نوار «در حال پاسخ به» — توسط comments.js پر/نمایش می‌شود --}}
         <div class="comment-replay-to" style="display: none">
-            <div>
-                <span></span> <a href="javasript:void(0)"><i class="bi bi-x-lg"></i> لغو پاسخ</a>
+            <div class="row g8 fs12 fw7 mt12">
+                <span>در حال پاسخ به: <b class="reply-user-name"></b></span>
+                <a href="javasript:void(0)" class="red row g4"><svg class="ic ic12"><use href="#i-x"/></svg> لغو پاسخ</a>
             </div>
-
         </div>
         <input type="hidden" name="comment_id">
-        {{-- حفاظت ربات‌گیر (تلهٔ زمان/هانی‌پات) + کپچای اختیاری --}}
+        {{-- حفاظت ربات‌گیر (تلهٔ زمان/هانی‌پات) + کپچای اختیاری — منطق قدیمی --}}
         {!! \App\Services\CommentProtection::hiddenFields() !!}
         @if(\App\Services\SecuritySettings::captchaEnabled('comments'))
-            <div class="row pr-4">
+            <div class="mt12">
                 <x-captcha point="comments" />
             </div>
-            @endif
-        <div class="form-faq-col">
-            <div class="qa-form-avatar"><i class="bi bi-chat-square-dots"></i></div>
-            <div class="ui-textarea">
-                                                  <textarea name="body" title="متن سوال"
-                                                            placeholder="پرسش خود را به‌صورت واضح و کامل بنویسید…"
-                                                            class="ui-textarea-field" required></textarea>
-            </div>
+        @endif
+        <div class="field mt12">
+            <label>متن پرسش <span class="red">*</span></label>
+            <textarea name="body" title="متن سوال"
+                      placeholder="پرسش خود را به‌صورت واضح و کامل بنویسید…"
+                      class="inp" required></textarea>
         </div>
-    </div>
-    <div class="form-faq-row">
-        <div class="form-faq-col form-faq-col-submit">
-            <button  type="submit" class="btn-tertiary comment-submit-btn"><i class="bi bi-send"></i> ثبت پرسش</button>
+        <div class="row between g8 wrap-f mt12">
+            <span class="fs11 sub">پس از تایید مدیر، پرسش و پاسخ‌هایش در همین بخش نمایش داده می‌شود.</span>
+            <button type="submit" class="btn btn-red comment-submit-btn"><svg class="ic ic16"><use href="#i-send"/></svg> ثبت پرسش</button>
         </div>
-        <div class="account-agree">
-            <label class="checkbox-primary">
-                <span class="checkbox-check checkbox-custom-pic"></span>
-                <input type="checkbox" id="accountAutoLogin" class="remember-checkbox">
-            </label>
-            <label for="accountAutoLogin" class="remember-me">
-            </label>
-
-        </div>
-
-    </div>
-</form>
+    </form>
 @else
-    <a href="{{ route('login') }}" class="qa-login-hint">
-        <i class="bi bi-info-circle"></i>
+    <a href="{{ route('login') }}" class="btn btn-ghost btn-block mt12">
+        <svg class="ic ic16"><use href="#i-info"/></svg>
         برای ثبت پرسش و پاسخ، باید وارد حساب کاربری شوید
-        <i class="bi bi-arrow-left"></i>
     </a>
-
 @endauth
-@if(count($questions))
-<div class="comments-summary">
-    <div class="col-lg-12 col-md-12 col-xs-12 pull-left">
-        <div class="comments-filter qa-filter">
-            <div class="filter-item-main">
-                <ul class="filter-items nav nav-tabs" id="myTab" role="tablist">
-                    <li>
-                                                        <span class="sort-row-text"><i class="bi bi-funnel"></i>
-                                                            مرتب‌سازی
-                                                            پرسش ها بر اساس:</span>
-                    </li>
-                    <li class="nav-item" data-id="new">
-                        <a class="nav-link active " id="Newscomments-tab" data-toggle="tab"
-                           role="tab" aria-controls="Newscomments"
-                           aria-selected="true">جدیدترین پرسش ها</a>
-                    </li>
-                    <li class="nav-item" data-id="moreLike">
-                        <a class="nav-link" id="Usefulcomments-tab" data-toggle="tab"
-                            role="tab"
-                           aria-controls="Usefulcomments" aria-selected="true">مفیدترین
-                             پرسش ها</a>
-                    </li>
 
-                </ul>
-            </div>
+@if(count($questions))
+    <div class="mt20">
+        {{-- مرتب‌سازی پرسش‌ها — قرارداد JS قدیمی (li[data-id] + a.nav-link) --}}
+        <div class="sortbar">
+            <span class="sl">مرتب‌سازی پرسش‌ها بر اساس:</span>
+            <ul class="row g8" id="myTab" role="tablist" style="list-style:none;padding:0;margin:0">
+                <li class="nav-item" data-id="new">
+                    <a class="nav-link chip chip-sm on active" id="Newscomments-tab" data-toggle="tab"
+                       role="tab" aria-controls="Newscomments" aria-selected="true">جدیدترین پرسش‌ها</a>
+                </li>
+                <li class="nav-item" data-id="moreLike">
+                    <a class="nav-link chip chip-sm" id="Usefulcomments-tab" data-toggle="tab"
+                       role="tab" aria-controls="Usefulcomments" aria-selected="false">مفیدترین پرسش‌ها</a>
+                </li>
+            </ul>
         </div>
+
         <div id="product-comment-list">
-            <div class="tab-content" id="myTabContent">
-                <div class="tab-pane fade show active" id="question-answer"
-                     role="tabpanel" aria-labelledby="Buyerscomments-tab">
-                  @include('front::components.question-answer-data')
-                </div>
-            </div>
+            @include('front::components.question-answer-data')
         </div>
     </div>
-</div>
 @else
-    <div class="qa-empty">
-        <i class="bi bi-inbox"></i>
-        <span>{{ $message ?? 'هنوز پرسشی برای این محصول ثبت نشده است. اولین نفر باشید!' }}</span>
+    <div class="card p24 tc mt20">
+        <svg class="ic ic28 sub"><use href="#i-help"/></svg>
+        <div class="fs13 fw8 mt8">{{ $message ?? 'هنوز پرسشی برای این محصول ثبت نشده است. اولین نفر باشید!' }}</div>
     </div>
 @endif

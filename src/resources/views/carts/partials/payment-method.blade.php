@@ -1,177 +1,161 @@
-<div class="content-box rounded-3">
-    <div class="container-fluid p-3 p-lg-4">
-        {{-- عنوان «انتخاب شیوه پرداخت» همیشه بالای کارت‌ها باشد --}}
-        <div class="checkout-form-title d-flex align-items-center mb-3">
-            <i class="bi bi-credit-card-2-front-fill me-2 main-color-one-color font-20"></i>
-            <h5 class="mb-0">انتخاب شیوه پرداخت</h5>
+{{-- ============================================================
+     انتخاب شیوهٔ پرداخت — مارک‌آپ قالب ویترین (کارت‌های .co-paym)
+     • درگاه‌های واقعی (Gateway::active) با رادیو name="gateway"
+     • کیف پول واقعی (موجودی کاربر) — کلاس/شناسه‌های قدیمی wallet-select و
+       wallet-balance و has-balance / increase-balance حفظ شده‌اند
+     • هوک‌های پکیج‌های CreditPay و DigiPay (شرط‌های قدیمی) حفظ شده‌اند
+     • کد تخفیف واقعی (POST front.discount.store / DELETE front.discount.destroy)
+       با همان شناسه‌های قدیمی discount-inline-*
+============================================================ --}}
+<div class="card r20">
+    <div class="row g10 p16" style="border-bottom:1px solid var(--line)">
+        <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-card"/></svg></span>
+        <div class="grow">
+            <div class="fs14 fw9">روش پرداخت</div>
+            <div class="fs11 sub mt4">انتخاب شده: <b class="ink" data-co-pay-label>{{ $gateways->first()->name ?? 'پرداخت اینترنتی' }}</b></div>
         </div>
+        <span class="badge b-soft-green"><svg class="ic ic12"><use href="#i-shield"/></svg> پرداخت امن</span>
+    </div>
+
+    <div class="p16 co-pay-list">
 
         {{-- پرداخت اقساطی/اعتباری (پکیج CreditPay): طبق درخواست صریح کاربر
              حتماً باید در «بالای» انتخاب شیوه پرداخت باشد؛ درست زیر تیتر اصلی و
              پیش از درگاه‌های آنلاین و کیف پول رندر می‌شود. --}}
         @if(module_is_ready('CreditPay', ['installment_excluded_products'])
             || module_is_ready('CreditPay', ['credit_product_markups']))
-            <div class="snr-credit-pay-area snr-credit-pay-area--top">
-                <div class="snr-credit-pay-head">
-                    <h6 class="mb-0 font-14 fw-bold">
-                        <i class="bi bi-calendar2-week main-color-one-color me-1"></i>
-                        پرداخت اقساطی و اعتباری
-                    </h6>
-                    <span class="font-12 text-muted">خرید در قالب اقساط یا طرح‌های اعتباری</span>
-                </div>
+            <div class="col g10 mb10">
+                <div class="row g8 fs13 fw9"><svg class="ic ic16"><use href="#i-calendar"/></svg> پرداخت اقساطی و اعتباری</div>
+                <div class="fs11 sub">خرید در قالب اقساط یا طرح‌های اعتباری</div>
 
                 @if(module_is_ready('CreditPay', ['installment_excluded_products']))
-                    <div class="snr-credit-pay-module">
+                    <div>
                         @include('credit-pay::front.installment_checkout_hook', ['cart' => $cart])
                     </div>
                 @endif
 
                 @if(module_is_ready('CreditPay', ['credit_product_markups']))
-                    <div class="snr-credit-pay-module">
+                    <div>
                         @include('credit-pay::front.checkout_hook', ['cart' => $cart])
                     </div>
                 @endif
             </div>
         @endif
 
-        {{-- درگاه‌های پرداخت آنلاین به‌صورت کارت‌های تصویری کنار هم
+        {{-- درگاه‌های پرداخت آنلاین به‌صورت کارت‌های رادیویی
              (با تصویر درگاه اگر موجود بود، در غیر این صورت آیکون پیش‌فرض) --}}
-        <div class="snr-gateways-head d-flex align-items-center justify-content-between flex-wrap gap-1">
-            <h6 class="mb-0 font-14 fw-bold">پرداخت اینترنتی</h6>
-            <span class="font-12 text-muted">آنلاین با کلیه کارت‌های عضو شتاب</span>
-        </div>
+        <div class="row g8 fs13 fw9 mb8"><svg class="ic ic16"><use href="#i-card"/></svg> پرداخت اینترنتی</div>
+        <div class="fs11 sub mb10">آنلاین با کلیه کارت‌های عضو شتاب</div>
 
-        <div class="row g-2 g-md-3 snr-gateway-grid">
-            @foreach ($gateways as $gateway)
-                @php
-                    /* تصویر درگاه: اگر مدل Gateway ستون تصویر داشت و فایل
-                       واقعاً روی دیسک (یا لینک کامل) بود نمایش داده می‌شود؛ وگرنه
-                       آیکون پیش‌فرض کارت بانکی. بدون خطای SQL حتی اگر ستون نبود. */
-                    $gwImage = trim((string) ($gateway->image ?? $gateway->logo ?? ''));
-                    $gwUrl = '';
-                    if ($gwImage !== '') {
-                        if (\Illuminate\Support\Str::startsWith($gwImage, ['http://', 'https://'])) {
-                            $gwUrl = $gwImage;
-                        } else {
-                            $gwAbs = public_path('uploads/' . ltrim($gwImage, '/'));
-                            if (is_file($gwAbs)) {
-                                $gwUrl = asset('uploads/' . ltrim($gwImage, '/'));
-                            }
+        @foreach ($gateways as $gateway)
+            @php
+                /* تصویر درگاه: اگر مدل Gateway ستون تصویر داشت و فایل
+                   واقعاً روی دیسک (یا لینک کامل) بود نمایش داده می‌شود؛ وگرنه
+                   آیکون پیش‌فرض کارت بانکی. بدون خطای SQL حتی اگر ستون نبود. */
+                $gwImage = trim((string) ($gateway->image ?? $gateway->logo ?? ''));
+                $gwUrl = '';
+                if ($gwImage !== '') {
+                    if (\Illuminate\Support\Str::startsWith($gwImage, ['http://', 'https://'])) {
+                        $gwUrl = $gwImage;
+                    } else {
+                        $gwAbs = public_path('uploads/' . ltrim($gwImage, '/'));
+                        if (is_file($gwAbs)) {
+                            $gwUrl = asset('uploads/' . ltrim($gwImage, '/'));
                         }
                     }
-                @endphp
-                <div class="col-6 col-md-4 gateway-slot">
-                    <input type="radio" class="btn-check" name="gateway" id="{{ $gateway->key }}"
-                        value="{{ $gateway->key }}" {{ $loop->first ? 'checked' : '' }} autocomplete="off">
-                    <label for="{{ $gateway->key }}" class="snr-gateway-card bank-item w-100 h-100 mb-0 cursor-pointer">
-                        <span class="snr-gateway-logo">
-                            @if($gwUrl)
-                                <img src="{{ $gwUrl }}" alt="{{ $gateway->name }}" loading="lazy">
-                            @else
-                                <i class="bi bi-credit-card-2-back" aria-hidden="true"></i>
-                            @endif
-                        </span>
-                        <span class="snr-gateway-name">{{ $gateway->name }}</span>
-                        <span class="snr-gateway-sub">درگاه پرداخت اینترنتی</span>
-                    </label>
-                </div>
-            @endforeach
+                }
+            @endphp
+            <label class="co-paym {{ $loop->first ? 'on' : '' }}" for="{{ $gateway->key }}">
+                <span class="co-radio"></span>
+                <input type="radio" hidden name="gateway" id="{{ $gateway->key }}"
+                    value="{{ $gateway->key }}" {{ $loop->first ? 'checked' : '' }} autocomplete="off">
+                <span class="pico soft-red">
+                    @if($gwUrl)
+                        <img src="{{ $gwUrl }}" alt="{{ $gateway->name }}" style="max-width:26px;max-height:26px;object-fit:contain" loading="lazy">
+                    @else
+                        <svg class="ic ic20"><use href="#i-card"/></svg>
+                    @endif
+                </span>
+                <span class="grow">
+                    <b>{{ $gateway->name }}</b>
+                    <span class="pdesc">درگاه پرداخت اینترنتی</span>
+                </span>
+                @if($loop->first)
+                    <span class="ptag badge b-red">پیشنهاد فروشگاه</span>
+                @endif
+            </label>
+        @endforeach
 
-            @if(function_exists('module_is_active') && module_is_active('DigiPay'))
-                <div class="col-12">
-                    @include('digipay::front.checkout_hook', ['cart' => $cart])
-                </div>
-            @endif
-        </div>
-
-        {{-- کیف پول: از بخش اقساطی/اعتباری جدا شد و کارت مدرن اختصاصی دارد.
-             نکتهٔ JS: کلاس wallet-select و شناسهٔ wallet-balance و کلاس‌های
-             has-balance / increase-balance توسط js/pages/checkout.js استفاده می‌شوند. --}}
-        @if ($wallet->balance)
-            <div class="snr-wallet-section">
-                <div class="snr-section-head d-flex align-items-center justify-content-between flex-wrap gap-1">
-                    <h6 class="mb-0 font-14 fw-bold">
-                        <i class="bi bi-wallet2 main-color-one-color me-1"></i>
-                        کیف پول
-                    </h6>
-                    <a href="{{ route('front.wallet.index') }}" class="font-12 text-muted text-decoration-none">
-                        مدیریت و افزایش موجودی
-                    </a>
-                </div>
-
-                <div class="wallet-select">
-                    <input type="radio" class="btn-check" name="gateway" id="wallet" value="wallet" autocomplete="off">
-                    <label for="wallet" class="snr-wallet-card bank-item w-100 mb-0 cursor-pointer">
-                        <span class="snr-wallet-icon" aria-hidden="true">
-                            <i class="bi bi-wallet2"></i>
-                        </span>
-                        <span class="snr-wallet-info">
-                            <span class="snr-wallet-title">پرداخت با کیف پول</span>
-                            <span class="snr-wallet-balance">
-                                موجودی:
-                                <strong id="wallet-balance" data-value="{{ $wallet->balance }}">
-                                    {{ number_format($wallet->balance) }}
-                                </strong>
-                                تومان
-                            </span>
-                        </span>
-                        <span class="snr-wallet-state">
-                            <span class="has-balance">موجودی کافی است</span>
-                            <a href="{{ route('front.wallet.index') }}" class="increase-balance">
-                                موجودی کافی نیست؛ افزایش موجودی
-                            </a>
-                        </span>
-                    </label>
-                </div>
+        @if(function_exists('module_is_active') && module_is_active('DigiPay'))
+            <div>
+                @include('digipay::front.checkout_hook', ['cart' => $cart])
             </div>
         @endif
 
-        {{-- کد تخفیف: زیر شیوه‌های پرداخت و جدا با hr (نمونهٔ تصویر سوم کاربر)
+        {{-- کیف پول: کارت رادیویی واقعی با موجودی کاربر.
+             نکتهٔ JS: کلاس wallet-select و شناسهٔ wallet-balance و کلاس‌های
+             has-balance / increase-balance توسط اسکریپت داخلی چک‌اوت استفاده می‌شوند. --}}
+        @if ($wallet->balance)
+            <div class="row g8 fs13 fw9 mt14 mb8"><svg class="ic ic16 green"><use href="#i-wallet"/></svg> کیف پول</div>
+            <div class="wallet-select">
+                <label class="co-paym" for="wallet">
+                    <span class="co-radio"></span>
+                    <input type="radio" hidden name="gateway" id="wallet" value="wallet" autocomplete="off">
+                    <span class="pico soft-green"><svg class="ic ic20"><use href="#i-wallet"/></svg></span>
+                    <span class="grow">
+                        <b>پرداخت با کیف پول</b>
+                        <span class="pdesc">
+                            موجودی:
+                            <strong id="wallet-balance" data-value="{{ $wallet->balance }}">{{ vitrin_fa_num(number_format($wallet->balance)) }}</strong>
+                            تومان
+                        </span>
+                    </span>
+                    <span class="ptag col g4" style="text-align:end">
+                        <span class="has-balance badge b-soft-green">موجودی کافی است</span>
+                        <a href="{{ route('front.wallet.index') }}" class="increase-balance fs10 fw8 red">موجودی کافی نیست؛ افزایش موجودی</a>
+                    </span>
+                </label>
+            </div>
+        @endif
+
+        {{-- کد تخفیف: زیر شیوه‌های پرداخت و جدا با hr
              نکته: داخل فرم چک‌اوت هستیم؛ فرم تو در تو مجاز نیست، پس ثبت/حذف کد
-             با ایجکسی و از طریق دکمه انجام می‌شود (js/pages/checkout.js) --}}
-        <hr class="snr-discount-divider my-4">
+             با ایجکسی و از طریق دکمه انجام می‌شود (اسکریپت داخلی چک‌اوت) --}}
+        <hr class="divider mt14 mb14">
 
         <div id="discount-inline-box"
             data-store-url="{{ route('front.discount.store') }}"
             @if($cart->discount) data-remove-url="{{ route('front.discount.destroy') }}" @endif>
 
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-ticket-perforated main-color-one-color font-18" aria-hidden="true"></i>
-                    <span class="fw-bold font-14">کد تخفیف</span>
-                </div>
-                @if(!$cart->discount)
-                    <label class="snr-switch mb-0" for="discount-toggle">
-                        <input type="checkbox" id="discount-toggle"
-                            data-bs-toggle="collapse" data-bs-target="#discount-inline-body"
-                            aria-expanded="false" aria-controls="discount-inline-body">
-                        <span class="snr-switch-slider" aria-hidden="true"></span>
-                    </label>
-                @endif
-            </div>
-
-            <div id="discount-inline-body" class="collapse @if($cart->discount) show @endif">
-                @if($cart->discount)
-                    <div class="snr-discount-applied d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-patch-check-fill main-color-one-color me-1 font-18"></i>
-                            <span class="font-14">کد تخفیف ثبت شده:</span>
-                            <strong class="ms-1 font-14">{{ $cart->discount->code }}</strong>
-                        </div>
-                        <button type="button" id="discount-inline-remove" class="btn btn-sm btn-danger rounded-3">
-                            حذف کد تخفیف
+            <div class="card r20 ov-h">
+                <div class="co-disc">
+                    <span class="dico"><svg class="ic ic20"><use href="#i-percent"/></svg></span>
+                    <div class="grow">
+                        <b>کد تخفیف یا گیفت‌کارت</b>
+                        <p>اگر کد تخفیف دارید، برای اعمال تخفیف وارد کنید</p>
+                    </div>
+                    @if($cart->discount)
+                        <button type="button" id="discount-inline-remove" class="btn btn-ghost btn-sm">
+                            <svg class="ic ic14"><use href="#i-trash"/></svg> حذف کد تخفیف
                         </button>
-                    </div>
-                @else
-                    {{-- دکمهٔ ثبت روبه‌روی اینپوت است و اینپوت کوچک‌تر شده
-                         (flex-wrap: nowrap در checkout.css) --}}
-                    <div class="d-flex align-items-center flex-wrap gap-2 mt-3 snr-discount-form-row">
-                        <input type="text" id="discount-inline-code" class="form-control rounded-3"
-                            placeholder="کد تخفیف جدید را وارد کنید" autocomplete="off">
-                        <button type="button" id="discount-inline-submit"
-                            class="btn main-color-one-bg border-0 rounded-3 px-4 flex-shrink-0">ثبت</button>
+                    @else
+                        <div class="co-disc-form">
+                            <input type="text" id="discount-inline-code" class="inp"
+                                placeholder="کد تخفیف جدید را وارد کنید" autocomplete="off">
+                            <button type="button" id="discount-inline-submit" class="btn btn-red btn-sm">ثبت</button>
+                        </div>
+                    @endif
+                </div>
+                @if($cart->discount)
+                    <div class="co-disc-msg" style="border-top:1px solid var(--line)">
+                        <svg class="ic ic16"><use href="#i-checkc"/></svg>
+                        <span>کد تخفیف ثبت‌شده: <b>{{ $cart->discount->code }}</b></span>
                     </div>
                 @endif
+                <div id="discount-inline-msg" class="co-disc-msg" hidden>
+                    <svg class="ic ic16"><use href="#i-info"/></svg>
+                    <span></span>
+                </div>
             </div>
         </div>
 

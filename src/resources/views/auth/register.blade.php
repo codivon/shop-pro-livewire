@@ -1,74 +1,71 @@
 @extends('front::auth.layouts.master', ['title' => 'ثبت نام در سایت'])
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-lg-4">
+    {{-- ============================================================
+         ثبت‌نام در سایت — مارک‌آپ auth.html قالب ویترین
+         فرم واقعی قدیمی (route('register')) با همهٔ فیلدها + کپچا حفظ شده
+    ============================================================ --}}
 
-            {{-- کارت ثبت‌نام — ساختار register.html قالب سانیار --}}
-            <div class="auth-form shadow-xl rounded-3 mt-5 bg-white">
-                <div class="auth-form-title d-flex align-items-center justify-content-between title-panel mb-4 slider-title-desc-center">
-                    <h2 class="text-center h4 text-muted title-font">ثبت نام در سایت</h2>
-                    <a href="{{ route('front.index') }}">
-                        @include('front::partials.site-logo', ['width' => 120])
-                    </a>
-                </div>
-
-                <form id="register-form" action="{{ route('register') }}" method="POST">
-                    @csrf
-
-                    <div class="comment-item mb-3">
-                        <input type="text" name="first_name" class="form-control" placeholder=" ">
-                        <label class="form-label label-float">نام خود را وارد نمایید</label>
-                    </div>
-
-                    <div class="comment-item mb-3">
-                        <input type="text" name="last_name" class="form-control" placeholder=" ">
-                        <label class="form-label label-float">نام خانوادگی خود را وارد نمایید</label>
-                    </div>
-
-                    <div class="comment-item mb-3">
-                        <input type="text" name="username" class="form-control" placeholder=" ">
-                        <label class="form-label label-float">شماره موبایل خود را وارد نمایید</label>
-                    </div>
-
-                    <div class="comment-item mb-3">
-                        <input id="password" type="password" name="password" class="form-control" placeholder=" ">
-                        <label class="form-label label-float">رمز عبور خود را وارد نمایید</label>
-                    </div>
-
-                    <div class="comment-item mb-3">
-                        <input type="password" name="password_confirmation" class="form-control" placeholder=" ">
-                        <label class="form-label label-float">تکرار رمز عبور خود را وارد نمایید</label>
-                    </div>
-
-                    {{-- کپچاهای چندگانه — درایور نقطهٔ register از تب امنیت (تصویری/ریاضی/ابری) --}}
-                    @if(\App\Services\SecuritySettings::captchaEnabled('register'))
-                        <div class="row mb-3">
-                            <x-captcha point="register" />
-                        </div>
-                    @endif
-
-                    <div class="form-group">
-                        <button type="submit" class="main-color-one-bg py-3 btn w-100 rounded-3 border-0">
-                            <i class="bi bi-person-plus me-1 text-white"></i>
-                            ثبت نام در سایت
-                        </button>
-                    </div>
-                    <div class="form-footer text-center mt-3">
-                        <span class="d-block fw-bold font-14">قبلا ثبت نام کرده اید؟</span>
-                        <a href="{{ route('login') }}" class="d-inline-block mt-2 main-color-one-color">وارد شوید</a>
-                    </div>
-                </form>
-
-            </div>
-
-            <p class="loginTermsDesc mt-3">با ورود و یا ثبت نام در {{ option('info_site_title', 'او پی شاپ') }} شما <a class="underlined main-color-one-color fw-bold" href="/rules/">شرایط و
-                قوانین</a> استفاده از سرویس‌های سایت و <a class="underlined main-color-one-color fw-bold" href="/privacy-polices/">قوانین حریم
-                خصوصی</a> آن را می‌پذیرید.</p>
-
-        </div>
+    {{-- تب‌های ورود / ثبت‌نام (مطابق minitabs قالب) --}}
+    <div class="minitabs underline mb20" style="justify-content:center">
+        <button type="button" onclick="location.href='{{ route('login') }}'">ورود</button>
+        <button type="button" class="on" onclick="location.href='{{ route('register') }}'">ثبت‌نام</button>
     </div>
 
+    <form id="register-form" action="{{ route('register') }}" method="POST">
+        @csrf
+
+        <div class="field">
+            <label for="first-name">نام</label>
+            <input class="inp" type="text" id="first-name" name="first_name" value="{{ old('first_name') }}" placeholder="مثلاً: سارا">
+        </div>
+        @error('first_name')
+            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
+
+        <div class="field mt12">
+            <label for="last-name">نام خانوادگی</label>
+            <input class="inp" type="text" id="last-name" name="last_name" value="{{ old('last_name') }}" placeholder="مثلاً: محمدی">
+        </div>
+        @error('last_name')
+            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
+
+        <div class="field mt12">
+            <label for="reg-username">شماره موبایل</label>
+            <input class="inp" type="text" id="reg-username" name="username" value="{{ old('username') }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
+        </div>
+        @error('username')
+            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
+
+        <div class="field mt12">
+            <label for="reg-password">رمز عبور</label>
+            <input class="inp" type="password" id="reg-password" name="password" placeholder="••••••••">
+        </div>
+        @error('password')
+            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
+
+        <div class="field mt12">
+            <label for="reg-password-confirmation">تکرار رمز عبور</label>
+            <input class="inp" type="password" id="reg-password-confirmation" name="password_confirmation" placeholder="••••••••">
+        </div>
+        @error('password_confirmation')
+            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
+
+        {{-- کپچاهای چندگانه — درایور نقطهٔ register از تب امنیت (تصویری/ریاضی/ابری) --}}
+        @if(\App\Services\SecuritySettings::captchaEnabled('register'))
+            <div class="mt16">
+                <x-captcha point="register" />
+            </div>
+        @endif
+
+        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-userplus"/></svg> ثبت نام در سایت</button>
+
+        <div class="fs11 sub tc mt16">قبلا ثبت نام کرده اید؟ <a href="{{ route('login') }}" class="red fw8">وارد شوید</a></div>
+    </form>
 @endsection
 
 @push('scripts')

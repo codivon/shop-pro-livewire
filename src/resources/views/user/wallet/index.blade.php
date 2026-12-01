@@ -1,270 +1,221 @@
 @extends('front::user.layouts.master')
 
-@section('user-content')
+@section('pf-title', 'پرداخت‌ها و کیف پول')
 
-    {{-- کیف پول — بازطراحی کامل فاز ۲۰۰ --}}
-    <div class="usp-scope">
+@section('panel')
 
-        @if(session('message') == 'ok')
-            <div class="alert alert-success mb-3" role="alert">
-                <strong>افزایش موجودی با موفقیت انجام شد</strong>.
-            </div>
-        @elseif(session('transaction-error'))
-            <div class="alert alert-danger mb-3" role="alert">
-                <strong>{{ session('transaction-error') }}</strong>.
-            </div>
-        @endif
-
-        {{-- سربرگ صفحه --}}
-        <div class="usp-page-head">
-            <div class="usp-page-head-title">
-                <span class="usp-page-head-icon is-green" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
-                <div>
-                    <h2>کیف پول</h2>
-                    <p>مدیریت موجودی و تراکنش‌های شما</p>
-                </div>
-            </div>
+    {{-- کیف پول — مارک‌آپ profile-wallet.html قالب ویترین + فرم‌های واقعی شارژ/برداشت --}}
+    <div class="pf-head">
+        <span class="tico"><svg class="ic ic20"><use href="#i-wallet"/></svg></span>
+        <div>
+            <h2>پرداخت‌ها و کیف پول</h2>
+            <p>اعتبار، شارژ، برداشت و تاریخچه کامل تراکنش‌های شما</p>
         </div>
+    </div>
 
-        {{-- کارت موجودی --}}
-        <div class="usp-card">
-            <div class="usp-card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
-                <div class="d-flex align-items-center">
-                    <span class="usp-stat-icon is-green ms-3" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
-                    <div>
-                        <span class="font-14 text-muted d-block">موجودی کیف پول شما</span>
-                        <div class="d-flex align-items-baseline mt-1">
-                            <span class="font-30 fw-bold me-1">{{ number_format($user->getWallet()->balance()) }}</span>
-                            <span class="font-14 text-muted">تومان</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="d-flex align-items-center flex-wrap gap-2">
-                    <span class="btn border-0 main-color-one-bg waves-effect waves-light js-trigger-wallet-modal cursor-pointer"
-                          data-bs-toggle="modal" data-bs-target="#new-wallet-show-modal">افزایش اعتبار کیف پول
-                        <i class="bi bi-plus-lg text-white"></i>
-                    </span>
-                    <span class="btn btn-outline-secondary js-trigger-wallet-modal cursor-pointer {{number_format($user->getWallet()->balance())>0 ? '' : 'disabled'}}"
-                          data-bs-toggle="modal" data-bs-target="#wallet-show-modal">
-                        برداشت از کیف پول
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </span>
-                </div>
-            </div>
+    @if(session('message') == 'ok')
+        <div class="qa-box a mb12"><svg class="ic"><use href="#i-checkc"/></svg><span><b>افزایش موجودی با موفقیت انجام شد.</b></span></div>
+    @elseif(session('transaction-error'))
+        <div class="qa-box mb12" style="background:var(--red-soft);color:var(--red)"><svg class="ic"><use href="#i-x"/></svg><span><b>{{ session('transaction-error') }}</b></span></div>
+    @endif
+
+    <div class="pf-balance">
+        <div class="bk">اعتبار فعلی کیف پول</div>
+        <div class="bv">{{ vitrin_fa_num(number_format($user->getWallet()->balance())) }} <small>تومان</small></div>
+        <div class="bbtns">
+            <button type="button" class="btn" data-open-wl="wl-charge"><svg class="ic ic16"><use href="#i-plus"/></svg> شارژ کیف پول</button>
+            <button type="button" class="btn {{ $user->getWallet()->balance() > 0 ? '' : 'disabled' }}" data-open-wl="wl-withdraw"><svg class="ic ic16"><use href="#i-banknote"/></svg> برداشت به حساب</button>
         </div>
+    </div>
 
-        {{-- تاریخچه تراکنش‌ها --}}
-        <div class="usp-card">
-            <div class="usp-card-head">
-                <h4>تاریخچه کیف پول</h4>
-                <span class="btn btn-sm btn-light cursor-pointer" data-bs-toggle="modal" data-bs-target="#new-wallet-show-modal">افزایش موجودی کیف پول</span>
-            </div>
-            <div class="usp-card-body p-0">
-                @if($histories->count())
-                    <div class="responsive-table p-0">
-                        <table class="table main-table">
-                            <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>مبلغ (تومان)</th>
-                                <th>نوع تراکنش</th>
-                                <th>تاریخ</th>
-                                <th class="text-center">وضعیت</th>
-                                <th>جزییات</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach ($histories as $history)
-                                @php
-                                    $is_deposit = $history->type == 'deposit';
-                                @endphp
-                                <tr>
-                                    <td class="font-14">{{ $loop->iteration }}</td>
-                                    <td class="font-14 {{ $is_deposit ? 'text-success' : 'text-danger' }}">{{ number_format($history->amount) }}</td>
-                                    <td class="font-14">
-                                        @if($history->withdraw)
-                                            برداشت وجه
-                                            <span class="usp-badge is-danger ms-1"><i class="bi bi-arrow-left"></i></span>
-                                        @else
-                                            @if ($is_deposit)
-                                                افزایش اعتبار
-                                                <span class="usp-badge is-success ms-1"><i class="bi bi-arrow-up"></i></span>
-                                            @else
-                                                کاهش اعتبار
-                                                <span class="usp-badge is-danger ms-1"><i class="bi bi-arrow-down"></i></span>
-                                            @endif
-                                        @endif
-                                    </td>
-                                    <td class="font-14 ltr">{{ jdate($history->created_at) }}</td>
-
-                                    <td class="font-14">
-                                        @if($history->status == 'success')
-                                            <span class="usp-badge is-success">موفق</span>
-                                            @if($history->withdraw)
-                                                @if($history->status_pay=="waiting")
-                                                    <span class="usp-badge is-warning">در انتظار پرداخت</span>
-                                                @elseif($history->status_pay=="pay")
-                                                    <span class="usp-badge is-success">پرداخت شده</span>
-                                                @elseif($history->status_pay=="unpay")
-                                                    <span class="usp-badge is-danger">پرداخت نشده</span>
-                                                @endif
-
-                                            @endif
-                                        @else
-                                            <span class="usp-badge is-danger">ناموفق</span>
-                                        @endif
-
-                                    </td>
-
-                                    <td class="font-14">
-                                        <a class="show-history cursor-pointer" data-action="{{ route('front.wallet.show', ['wallet' => $history]) }}" onclick="return false;">
-                                            <i class="bi bi-chevron-left main-color-one-color"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="usp-empty">
-                        <span class="usp-empty-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
-                        <h6>هنوز تراکنشی ثبت نشده است</h6>
-                        <p>شما تا به حال تراکنشی در کیف پول خود نداشته‌اید.</p>
-                    </div>
-                @endif
+    <div class="card r18 p16 mt16">
+        <div class="row between mb12 wrap-f">
+            <div class="fs13 fw9">تاریخچه تراکنش‌ها</div>
+            {{-- فیلتر تراکنش‌ها — data-txf قالب (رفتار در profile.js) --}}
+            <div class="tx-filters">
+                <button type="button" class="tx-chip on" data-txf="all">همه</button>
+                <button type="button" class="tx-chip" data-txf="deposit">واریز</button>
+                <button type="button" class="tx-chip" data-txf="withdraw">برداشت</button>
+                <button type="button" class="tx-chip" data-txf="minus">کاهش اعتبار</button>
             </div>
         </div>
 
         @if($histories->count())
-            <div class="my-paginate mt-4 pb-3">
-                <nav aria-label="Page navigation">
-                    {{$histories->links("pagination::bootstrap-4")}}
-                </nav>
+            @foreach ($histories as $history)
+                @php
+                    $is_deposit = $history->type == 'deposit';
+                    $vitKind = $history->withdraw ? 'withdraw' : ($is_deposit ? 'deposit' : 'minus');
+                @endphp
+                <div class="pf-tx" data-kind="{{ $vitKind }}">
+                    @if($history->withdraw)
+                        <span class="tico soft-violet"><svg class="ic ic18"><use href="#i-banknote"/></svg></span>
+                    @elseif ($is_deposit)
+                        <span class="tico soft-green"><svg class="ic ic18"><use href="#i-plus"/></svg></span>
+                    @else
+                        <span class="tico soft-red"><svg class="ic ic18"><use href="#i-cart"/></svg></span>
+                    @endif
+                    <div>
+                        <b>
+                            @if($history->withdraw)
+                                برداشت وجه
+                            @elseif ($is_deposit)
+                                افزایش اعتبار
+                            @else
+                                کاهش اعتبار
+                            @endif
+                        </b>
+                        <div class="tdate">{{ vitrin_fa_num(jdate($history->created_at)) }}</div>
+                    </div>
+                    <span class="tval {{ $is_deposit ? 'plus' : 'minus' }}">
+                        {{ $is_deposit ? '+' : '−' }}{{ vitrin_fa_num(number_format($history->amount)) }} تومان
+                    </span>
+                    <a class="btn btn-ghost btn-sm" href="#" data-wallet-detail="{{ route('front.wallet.show', ['wallet' => $history]) }}" onclick="return false;">جزئیات</a>
+                </div>
+            @endforeach
+
+            @include('front::partials.vitrin-pagination', ['paginator' => $histories])
+        @else
+            <div class="ot-empty">
+                <svg class="ic"><use href="#i-wallet"/></svg>
+                <h6 class="fs13 fw9" style="margin-top:10px">هنوز تراکنشی ثبت نشده است</h6>
+                <p class="fs11 fw7" style="margin-top:6px">شما تا به حال تراکنشی در کیف پول خود نداشته‌اید.</p>
             </div>
         @endif
-
     </div>
 
 @endsection
 
+@push('styles')
+    {{-- استایل تکمیلی فرم‌ها با مارک‌آپ مودال قالب --}}
+    <style>
+        .rv-ov .inp { height: 46px; border-radius: 13px; }
+        .rv-ov .aw-form textarea.inp { height: auto; }
+    </style>
+@endpush
+
 @push('scripts')
-    <div class="usp-scope">
-        {{-- show Modal --}}
-        <div class="modal fade" id="new-wallet-show-modal" tabindex="-1" role="dialog" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title" id="myModalLabel21">افزایش موجودی کیف پول</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body middle-container">
-                        <form id="wallet-create-form" action="{{ route('front.wallet.store') }}" class="setting_form" method="POST">
-                            @csrf
-                            <div class="row">
-                                <div class="col-md-6 col-12 form-group">
-                                    <label for="amount">مبلغ (تومان) <span class="text-danger">*</span></label>
-                                    <input type="number" id="amount" name="amount" class="form-control amount-input" placeholder="مثال : 10,000" required>
-                                </div>
-                                <div class="col-md-6 col-12">
-                                    <div class="form-group">
-                                        <label for="gateway">انتخاب درگاه پرداخت
-                                            <span class="text-danger">*</span></label>
-                                        <select class="form-select" name="gateway" id="gateway" required>
-                                            <option value="">درگاه مورد نظر خود را انتخاب کنید</option>
-                                            @foreach ($gateways as $gateway)
-                                                <option value="{{ $gateway->key }}">{{ $gateway->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                            <hr>
-                            <div class="row justify-content-center">
-                                <div class="col-md-5">
-                                    <div class="d-grid">
-                                        <button id="submit-btn" class="btn border-0 main-color-one-bg waves-effect waves-light">
-                                            افزایش موجودی
-                                            <i class="bi bi-check-lg text-white"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                        </form>
-
-
-                    </div>
-                </div>
+    {{-- ═══ مودال شارژ کیف پول (rv-ov قالب) با فرم واقعی route('front.wallet.store') ═══ --}}
+    <div class="rv-ov" id="wl-charge" style="display:none" role="dialog" aria-modal="true" aria-label="شارژ کیف پول">
+        <div class="rv-modal" style="width:min(520px,94vw)">
+            <div class="rv-head">
+                <span class="wl-ico soft-green"><svg class="ic ic20"><use href="#i-wallet"/></svg></span>
+                <div class="rv-title">شارژ کیف پول</div>
+                <div class="rv-step">اعتبار فعلی: <b class="green">{{ vitrin_fa_num(number_format($user->getWallet()->balance())) }} تومان</b></div>
+                <button type="button" class="rv-x" data-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
             </div>
-        </div>
-
-        <div class="modal fade" id="wallet-show-modal" tabindex="-1" role="dialog" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title" id="myModalLabel21">برداشت از کیف پول</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            {{-- فرم دورِ body و foot (display:contents) تا سابمیت روی همان کلون مودال انجام شود --}}
+            <form class="js-wallet-charge" action="{{ route('front.wallet.store') }}" method="POST" style="display:contents">
+                @csrf
+                <div class="rv-body">
+                    <div class="rv-label">مبلغ شارژ<span class="req">*</span></div>
+                    <div class="wl-amts">
+                        <button type="button" class="wl-amt" data-v="100000">۱۰۰٬۰۰۰</button>
+                        <button type="button" class="wl-amt" data-v="250000">۲۵۰٬۰۰۰</button>
+                        <button type="button" class="wl-amt" data-v="500000">۵۰۰٬۰۰۰</button>
+                        <button type="button" class="wl-amt" data-v="1000000">۱٬۰۰۰٬۰۰۰</button>
+                        <button type="button" class="wl-amt" data-v="2000000">۲٬۰۰۰٬۰۰۰</button>
+                        <button type="button" class="wl-amt" data-v="5000000">۵٬۰۰۰٬۰۰۰</button>
                     </div>
-                    <div class="modal-body middle-container">
-                        <form id="wallet-withdraw-form" action="{{ route('front.wallet.withdraw') }}" class="setting_form" data-amount="{{ $user->getWallet()->balance() }}" method="POST">
-                            @csrf
-                            <div class="row">
-                                <div class="col-md-6 col-12 form-group">
-                                    <label for="amount">مبلغ (تومان) <span class="text-danger">*</span></label>
-                                    <input type="number" id="amount" name="amount" class="form-control amount-input" placeholder="مثال : 10,000" required>
-                                </div>
-                                <div class="col-md-6 col-12">
-                                    <div class="font-14 text-muted">موجودی کیف پول:
-                                        {{ number_format($user->getWallet()->balance()) }}
-                                        تومان
-                                    </div>
-                                </div>
-                            </div>
-
-
-                            <hr>
-                            <div class="row justify-content-center">
-                                <div class="col-md-5">
-                                    <div class="d-grid">
-                                        <button id="submit-btn" class="btn border-0 main-color-one-bg waves-effect waves-light">
-                                            درخواست برداشت
-                                            <i class="bi bi-check-lg text-white"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                        </form>
-
-
+                    <div class="wl-inputwrap">
+                        <input class="inp wfull" type="number" inputmode="numeric" name="amount" min="1000" max="500000000" placeholder="مبلغ دلخواه" required>
+                        <span class="suffix">تومان</span>
                     </div>
+                    <div class="rv-label mt10">انتخاب درگاه پرداخت<span class="req">*</span></div>
+                    <select class="inp wfull" name="gateway" required>
+                        <option value="">درگاه مورد نظر خود را انتخاب کنید</option>
+                        @foreach ($gateways as $gateway)
+                            <option value="{{ $gateway->key }}">{{ $gateway->name }}</option>
+                        @endforeach
+                    </select>
+                    <div class="wl-summary mt10">
+                        <div class="od-sumrow"><span>اعتبار فعلی</span><b>{{ vitrin_fa_num(number_format($user->getWallet()->balance())) }} تومان</b></div>
+                        <div class="od-sumrow"><span>اعتبار پس از شارژ</span><b class="green">{{ vitrin_fa_num(number_format($user->getWallet()->balance())) }} تومان + مبلغ شارژ</b></div>
+                    </div>
+                    <p class="rv-note">پرداخت امن توسط درگاه‌های معتبر شتاب؛ اعتبار بلافاصله پس از تأیید تراکنش به کیف پول اضافه می‌شود.</p>
                 </div>
-            </div>
-        </div>
-        {{-- show Modal --}}
-        <div class="modal fade" id="history-show-modal" tabindex="-1" role="dialog" aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h4 class="modal-title" id="myModalLabel21">جزئیات تراکنش</h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div id="history-detail" class="modal-body">
-
-
-                    </div>
+                <div class="rv-foot">
+                    <button type="button" class="btn btn-ghost" data-close>انصراف</button>
+                    <button type="submit" class="btn btn-red" style="flex:1.7">پرداخت و شارژ کیف پول</button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 
-    <script src="{{ theme_asset('js/pages/user/jquery-bs5-modal-compat.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/localization/messages_fa.min.js') }}?v=2"></script>
-    <script src="{{ theme_asset('js/pages/wallet/index.js') }}"></script>
+    {{-- ═══ مودال برداشت از کیف پول (rv-ov قالب) با فرم واقعی route('front.wallet.withdraw') ═══ --}}
+    <div class="rv-ov" id="wl-withdraw" style="display:none" role="dialog" aria-modal="true" aria-label="برداشت از کیف پول">
+        <div class="rv-modal" style="width:min(520px,94vw)">
+            <div class="rv-head">
+                <span class="wl-ico soft-violet"><svg class="ic ic20"><use href="#i-banknote"/></svg></span>
+                <div class="rv-title">برداشت از کیف پول</div>
+                <div class="rv-step">اعتبار: <b class="green">{{ vitrin_fa_num(number_format($user->getWallet()->balance())) }} تومان</b></div>
+                <button type="button" class="rv-x" data-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
+            </div>
+            <form class="js-wallet-withdraw" action="{{ route('front.wallet.withdraw') }}" method="POST" style="display:contents" data-amount="{{ $user->getWallet()->balance() }}">
+                @csrf
+                <div class="rv-body">
+                    <div class="wl-note"><svg class="ic ic16"><use href="#i-info"/></svg> حداقل مبلغ برداشت <b>۱۰٬۰۰۰ تومان</b> است؛ وجه حداکثر تا ۲۴ ساعت کاری به حساب شما واریز می‌شود.</div>
+                    <div class="rv-label mt10">مبلغ برداشت<span class="req">*</span></div>
+                    <div class="wl-inputwrap">
+                        <button type="button" class="wl-max" data-fill-max="{{ $user->getWallet()->balance() }}">برداشت کل</button>
+                        <input class="inp wfull" type="number" inputmode="numeric" name="amount" min="10000" max="50000000" placeholder="۰" required>
+                        <span class="suffix">تومان</span>
+                    </div>
+                    <div class="wl-summary mt10">
+                        <div class="od-sumrow"><span>موجودی کیف پول</span><b>{{ vitrin_fa_num(number_format($user->getWallet()->balance())) }} تومان</b></div>
+                        <div class="od-sumrow"><span>کارمزد انتقال</span><b class="green">رایگان</b></div>
+                    </div>
+                </div>
+                <div class="rv-foot">
+                    <button type="button" class="btn btn-ghost" data-close>انصراف</button>
+                    <button type="submit" class="btn btn-red" style="flex:1.7">ثبت درخواست برداشت</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* چیپ‌های مبلغ شارژ — اسکوپ روی همان مودالِ باز (کلون قالب) */
+            document.addEventListener('click', function (e) {
+                var chip = e.target.closest('.wl-amt');
+                if (!chip) return;
+                var scope = chip.closest('.rv-ov') || document;
+                var inp = scope.querySelector('input[name="amount"]');
+                if (inp) { inp.value = chip.getAttribute('data-v'); }
+            });
+
+            /* دکمهٔ «برداشت کل» — همان مقدار data-amount فرم قدیمی */
+            document.addEventListener('click', function (e) {
+                var maxBtn = e.target.closest('[data-fill-max]');
+                if (!maxBtn) return;
+                var scope = maxBtn.closest('.rv-ov') || document;
+                var inp = scope.querySelector('input[name="amount"]');
+                if (inp) { inp.value = maxBtn.getAttribute('data-fill-max'); }
+            });
+
+            /* جزئیات تراکنش — همان endpoint قدیمی route('front.wallet.show') که HTML برمی‌گرداند */
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-wallet-detail]');
+                if (!btn) return;
+                e.preventDefault();
+                fetch(btn.getAttribute('data-wallet-detail'), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        var ov = document.createElement('div');
+                        ov.className = 'rv-ov on';
+                        ov.innerHTML = '<div class="rv-modal" style="width:min(560px,94vw)">' +
+                            '<div class="rv-head"><b class="rv-title">جزئیات تراکنش</b>' +
+                            '<button type="button" class="rv-x" data-x aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button></div>' +
+                            '<div class="rv-body">' + html + '</div></div>';
+                        document.body.appendChild(ov);
+                        document.documentElement.style.overflow = 'hidden';
+                        function close() { ov.remove(); document.documentElement.style.overflow = ''; }
+                        ov.addEventListener('click', function (ev) { if (ev.target === ov) close(); });
+                        ov.querySelector('[data-x]').addEventListener('click', close);
+                    });
+            });
+        })();
+    </script>
 @endpush

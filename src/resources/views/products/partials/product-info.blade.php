@@ -314,10 +314,10 @@
 
     {{-- جزیرهٔ دادهٔ تنوع‌ها برای به‌روزرسانی لحظه‌ای قیمت سمت کلاینت (theme-product.js).
          چون همین پارشال پس از هر تغییر تنوع جایگزین می‌شود، جزیرهٔ داده هم همیشه تازه است. --}}
-    {{-- ساخت جزیره با saniar_variants_payload (کوئری خام مقاوم):
+    {{-- ساخت جزیره با vitrin_variants_payload (کوئری خام مقاوم):
          ساخت قبلی با روابط مدل روی سایت واقعی استثنا می‌داد و جزیره همیشه []
          می‌شد؛ نتیجه: خرید سریع با تغییر تنوع به‌روز نمی‌شد. --}}
-    <script type="application/json" id="js-product-variants-data" aria-hidden="true">{!! json_encode(saniar_variants_payload($product), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+    <script type="application/json" id="js-product-variants-data" aria-hidden="true">{!! json_encode(vitrin_variants_payload($product), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 
     {{-- رندر سرورِ کارت خرید سریع هنگام AJAX تعویض تنوع (فقط از
          مسیر ProductController@prices با include_quick_buy=true)؛ show.js این

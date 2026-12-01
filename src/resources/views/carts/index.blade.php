@@ -1,71 +1,284 @@
 @extends('front::layouts.master')
 
 @section('content')
-    <!-- Start main-content -->
-    <main class="main-content">
+    {{-- ============================================================
+         سبد خرید — مارک‌آپ قالب ویترین (cart.html)
+         ساختار: crumb → .steps → .cart-layout (کارت مرسوله‌ها + summary-box)
+         منطق قدیمی حفظ شده: فرم PUT سبد (product-{pivotId})، حذف DELETE،
+         کد تخفیف POST/DELETE و رندر مجدد AJAX ناحیهٔ سبد + سایدبار.
+    ============================================================ --}}
+    <main class="main-content" data-nomnav>
+        {{-- data-nomnav: صفحهٔ سبد مطابق cart.html قالب، ناوبری موبایل را نمی‌گیرد (نوار چسبان سبد جای آن را می‌گیرد) --}}
 
-        <!-- start breadcroumb -->
-        <div class="bread-crumb pt-3">
-            <div class="container-fluid">
-                <div class="content-box">
-                    <div class="container-fluid">
-                        <nav aria-label="breadcrumb" class="my-lg-0 my-2">
-                            <ol class="breadcrumb mb-0">
-                                <li class="breadcrumb-item"><a href="{{ route('front.index') }}"
-                                        class="font-14 text-muted">خانه</a></li>
-                                <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">
-                                    سبد خرید</li>
-                            </ol>
-                        </nav>
-                    </div>
+        <div class="wrap-w">
+            <nav class="crumb" aria-label="مسیر صفحه">
+                <a href="{{ route('front.index') }}">خانه</a><span class="sep">/</span>
+                <span class="here">سبد خرید</span>
+            </nav>
+        </div>
+
+        {{-- مراحل خرید --}}
+        <section class="sec">
+            <div class="wrap">
+                <div class="steps">
+                    <div class="stp cur"><span class="dot">۱</span><span class="sl">سبد خرید</span></div>
+                    <span class="bar"></span>
+                    <div class="stp"><span class="dot">۲</span><span class="sl">اطلاعات ارسال</span></div>
+                    <span class="bar"></span>
+                    <div class="stp"><span class="dot">۳</span><span class="sl">پرداخت</span></div>
                 </div>
             </div>
-        </div>
-        <!-- end breadcroumb -->
+        </section>
 
-        <!-- start content -->
-        <div class="content">
-            {{-- نوار مراحل (سبد خرید / جزئیات پرداخت / تکمیل سفارش) به نیاز محصول حذف شد --}}
-            @if($cart && $cart->products()->count())
-                @include('front::carts.partials.cart-page-area', ['cart' => $cart])
-            @else
-                {{-- سبد خرید خالی — مطابق empty-cart.html قالب سانیار --}}
-                @include('front::carts.partials.cart-empty-area')
-            @endif
-
-        </div>
-        <!-- end content -->
+        {{-- ناحیهٔ اصلی سبد — یا آیتم‌ها یا حالت خالی (برای رندر مجدد AJAX) --}}
+        <section class="sec">
+            <div class="wrap">
+                @if($cart && $cart->products()->count())
+                    @include('front::carts.partials.cart-page-area', ['cart' => $cart])
+                @else
+                    @include('front::carts.partials.cart-empty-area')
+                @endif
+            </div>
+        </section>
     </main>
-    <!-- End main-content -->
 
-    <!-- Start delete modal -->
-    <div class="modal fade" id="delete-modal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-md modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h6 class="modal-title">
-                        <i class="bi bi-trash3 main-color-one-color me-1"></i>
-                        حذف محصول
-                    </h6>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p>آیا تمایل به حذف این محصول از سبدخرید دارید؟</p>
-                    <form id="delete-form" action="#" method="POST"
-                        class="d-flex align-items-center justify-content-center gap-2 mb-0">
-                        @csrf
-                        @method('delete')
-                        <button type="submit" class="btn btn-danger rounded-3">بله حذف شود</button>
-                        <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">لغو</button>
-                    </form>
-                </div>
+    {{-- نوار خرید موبایل (sticky cart bar) — فقط وقتی سبد کالا دارد --}}
+    @if($cart && $cart->products()->count())
+        <div class="m-cartbar">
+            <div class="mc">
+                <div class="k">مبلغ قابل پرداخت</div>
+                <div class="v">{{ vitrin_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="fs10 fw7 sub">تومان</small></div>
+            </div>
+            <a href="{{ route('front.checkout') }}" class="btn btn-red"><svg class="ic ic16"><use href="#i-check"/></svg> ادامه فرایند خرید</a>
+        </div>
+    @endif
+
+    {{-- مودال تأیید حذف محصول از سبد — پوستهٔ مودال قالب (.rv-ov / .rv-modal) --}}
+    <div class="rv-ov" id="delete-modal" hidden>
+        <div class="rv-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+            <div class="rv-head">
+                <b class="rv-title" id="delete-modal-title"><svg class="ic ic16 red"><use href="#i-trash"/></svg> حذف محصول</b>
+                <button type="button" class="rv-x" data-cart-modal-close aria-label="بستن"><svg class="ic ic14"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="rv-body">
+                <p class="fs12 sub" style="line-height:2.1">آیا تمایل به حذف این محصول از سبدخرید دارید؟</p>
+                <form id="delete-form" action="#" method="POST" class="row g8" data-cart-delete-form>
+                    @csrf
+                    @method('delete')
+                    <button type="submit" class="btn btn-red grow">بله حذف شود</button>
+                    <button type="button" class="btn btn-ghost grow" data-cart-modal-close>لغو</button>
+                </form>
             </div>
         </div>
     </div>
-    <!-- End delete modal -->
 @endsection
 
 @push('scripts')
-    <script src="{{ theme_asset('js/pages/carts/cart.js') }}?v=162"></script>
-    <script src="{{ theme_asset('js/pages/cart.js') }}?v=11"></script>
+    {{-- اسکریپت‌های صفحات قدیمی (pages/carts/cart.js و pages/cart.js) حذف شده‌اند؛
+         همین منطق (PUT سبد / DELETE آیتم / رندر مجدد AJAX) اینجا با اسکریپت داخلی ادامه می‌یابد --}}
+    <script>
+/* VITRIN — منطق سبد خرید (جایگزین js/pages/carts/cart.js + js/pages/cart.js حذف‌شده)
+   قراردادهای قدیمی حفظ شده:
+   • PUT  {{ route('front.cart') }}  با فیلدهای product-{pivotId}
+   • DELETE  route('front.cart.destroy', id)
+   • پاسخ ای‌جکسی: {status, cart_count, area, sidebar, cart} — ناحیهٔ سبد + سایدبار رندر مجدد می‌شوند */
+(function () {
+    'use strict';
+
+    var CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+
+    function toast(msg) {
+        if (window.vitrinToast) window.vitrinToast(msg);
+    }
+
+    function fa(n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; }); }
+
+    /* ---- به‌روزرسانی شمارندهٔ سبد در هدر / ناوبری موبایل ---- */
+    function syncCounters(count) {
+        document.querySelectorAll('.hcart .cnt').forEach(function (el) {
+            el.textContent = fa(count);
+            el.style.display = count > 0 ? '' : 'none';
+        });
+        document.querySelectorAll('.m-nav .m-fablink .cnt').forEach(function (el) {
+            el.textContent = fa(count);
+        });
+        document.querySelectorAll('[data-cart-count]').forEach(function (el) {
+            el.setAttribute('data-cart-count', count);
+        });
+    }
+
+    /* ---- اعمال پاسخ مشترک ای‌جکسی سبد (area / sidebar / cart_count) ---- */
+    function applyPayload(payload) {
+        if (typeof payload.cart_count !== 'undefined') syncCounters(parseInt(payload.cart_count, 10) || 0);
+        if (payload.area) {
+            var area = document.getElementById('cart-main-area');
+            if (area) { area.outerHTML = payload.area; bindSteppers(); }
+        }
+        if (payload.sidebar) {
+            var sb = document.getElementById('checkout-sidebar');
+            if (sb) sb.outerHTML = payload.sidebar;
+        }
+        /* نوار موبایل: بعد از خالی شدن سبد حذف شود */
+        var bar = document.querySelector('.m-cartbar');
+        if (bar && (!payload.cart_count || parseInt(payload.cart_count, 10) === 0)) bar.remove();
+    }
+
+    function request(method, url, body, onDone) {
+        fetch(url, {
+            method: method,
+            headers: {
+                'X-CSRF-TOKEN': CSRF,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: body ? JSON.stringify(body) : undefined
+        }).then(function (r) {
+            return r.json().catch(function () { return { status: 'error' }; }).then(function (j) { return { ok: r.ok, data: j }; });
+        }).then(function (res) {
+            if (!res.ok) {
+                var errs = (res.data && (res.data.errors || (res.data.errors && res.data.errors.length) ? res.data.errors : null)) || (res.data && res.data.message) || 'خطایی رخ داد؛ دوباره تلاش کنید.';
+                toast(Array.isArray(errs) ? errs.join(' ') : String(errs));
+                if (res.data) applyPayload(res.data);
+                return;
+            }
+            if (res.data) applyPayload(res.data);
+            if (onDone) onDone(res.data);
+        }).catch(function () {
+            toast('ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی کنید.');
+        });
+    }
+
+    /* ---- رندر مجدد کامل سبد (PUT) با فیلدهای واقعی product-{pivotId} ---- */
+    function updateCart(extraQty) {
+        var form = document.getElementById('cart-update-form');
+        if (!form) return;
+        var fd = new FormData(form);
+        var body = {};
+        fd.forEach(function (v, k) { body[k] = v; });
+        if (extraQty) Object.assign(body, extraQty);
+        request('PUT', form.getAttribute('action') || '{{ route('front.cart') }}', body);
+    }
+
+    /* ---- استپر واقعی تعداد: مین/ماکس واقعی قیمت + PUT خودکار با تاخیر ---- */
+    var qtyTimer = null;
+    function bindSteppers() {
+        document.querySelectorAll('.cartline[data-pivot-id] .qty').forEach(function (q) {
+            var line = q.closest('.cartline');
+            var input = line.querySelector('input[name^="product-"]');
+            if (!input) return;
+            var min = parseInt(input.getAttribute('min') || '1', 10) || 1;
+            var max = parseInt(input.getAttribute('max') || '99', 10) || 99;
+            var v = q.querySelector('.qv');
+
+            function render() {
+                if (v) v.textContent = fa(parseInt(input.value, 10) || min);
+            }
+
+            q.querySelectorAll('[data-d]').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    /* اجرای واقعی بعد از هندلر نمایشی theme.js (setTimeout آخر اجرا می‌شود) */
+                    setTimeout(function () {
+                        var cur = parseInt(input.value, 10) || min;
+                        var next = Math.min(max, Math.max(min, cur + (parseInt(btn.getAttribute('data-d'), 10) || 0)));
+                        if (next === cur) return;
+                        input.value = next;
+                        render();
+                        clearTimeout(qtyTimer);
+                        qtyTimer = setTimeout(function () { updateCart(); }, 650);
+                    }, 0);
+                });
+            });
+            render();
+        });
+    }
+
+    /* ---- مودال حذف + DELETE واقعی آیتم (route قدیمی front.cart.destroy) ---- */
+    var deleteModal = document.getElementById('delete-modal');
+    var deleteForm = document.getElementById('delete-form');
+
+    function openDelete(actionUrl) {
+        if (!deleteModal || !deleteForm) return;
+        deleteForm.setAttribute('action', actionUrl);
+        deleteModal.hidden = false;
+        document.body.style.overflow = 'hidden';
+    }
+    function closeDelete() {
+        if (!deleteModal) return;
+        deleteModal.hidden = true;
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('click', function (e) {
+        var rm = e.target.closest('.remove-card');
+        if (rm) { e.preventDefault(); openDelete(rm.getAttribute('data-action')); return; }
+        if (e.target.closest('[data-cart-modal-close]')) { e.preventDefault(); closeDelete(); return; }
+        if (deleteModal && e.target === deleteModal) { closeDelete(); }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeDelete();
+    });
+
+    if (deleteForm) {
+        deleteForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var action = deleteForm.getAttribute('action');
+            closeDelete();
+            /* DELETE با هدر CSRF — پاسخ همان payload مشترک سبد است */
+            fetch(action, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': CSRF,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                applyPayload(data);
+                toast('محصول از سبد خرید حذف شد.');
+            }).catch(function () {
+                window.location.href = '{{ route('front.cart') }}';
+            });
+        });
+    }
+
+    /* ---- دکمهٔ «بروزرسانی سبد خرید» (رفتار قدیمی #update-cart) — delegation تا بعد از رندر مجدد هم زنده بماند ---- */
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('#update-cart')) {
+            e.preventDefault();
+            updateCart();
+        }
+    });
+
+    /* ---- کد تخفیف سبد: ای‌جکسی (کنترلر پاسخ متنی می‌دهد؛ رفرش بعد از موفقیت) ---- */
+    document.addEventListener('submit', function (e) {
+        var df = e.target.closest('#cart-discount-form');
+        if (!df) return;
+        e.preventDefault();
+        var msg = document.getElementById('cart-discount-msg');
+        fetch(df.getAttribute('action'), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': CSRF, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new FormData(df)
+        }).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, data: j }; });
+        }).then(function (res) {
+            if (res.ok) { window.location.reload(); return; }
+            var text = (res.data && res.data.errors && res.data.errors.code) ? res.data.errors.code[0] : 'کد تخفیف معتبر نیست.';
+            if (msg) {
+                msg.hidden = false;
+                msg.classList.add('err');
+                var sp = msg.querySelector('span');
+                if (sp) sp.textContent = text;
+            } else {
+                toast(text);
+            }
+        }).catch(function () {
+            toast('ارتباط با سرور برقرار نشد.');
+        });
+    });
+
+    bindSteppers();
+})();
+    </script>
 @endpush

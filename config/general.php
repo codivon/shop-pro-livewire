@@ -1,13 +1,13 @@
 <?php
-$default_images_path = 'themes/SaniarTheme/src/resources/assets/img/default/';
+$default_images_path = 'themes/vitrinTheme/src/resources/assets/img/default/';
 return [
-    'theme_name' => 'SaniarTheme',
+    'theme_name' => 'vitrinTheme',
 
     /* فاز ۲۱۴ اصلاحیه ۲ — نسخهٔ تم: با هر انتشار جدید باید افزایش یابد.
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '2.17.0',
+    'version' => '1.0.0',
 
     'sliderGroups' => [
         'home' => [
@@ -358,12 +358,12 @@ return [
         // این آرایه در هیچ‌جای کد مصرف نمی‌شود، پس مسیر POST از اینجا مستثنی نمی‌شد (419 می‌گرفت)
     ],
 
-    'asset_path' => 'themes/SaniarTheme/',
-    'mainfest_path' => 'themes/SaniarTheme',
+    'asset_path' => 'themes/vitrinTheme/',
+    'mainfest_path' => 'themes/vitrinTheme',
     'demo' => [
-        'image' => 'demo/saniar-demo.png',
-        'name' => 'سانیار',
-        'description' => 'قالب فروشگاهی سانیار'
+        'image' => 'img/logo.png',
+        'name' => 'ویترین',
+        'description' => 'قالب فروشگاهی و مجله‌ای ویترین (VITRIN)'
     ],
 
     'socials' => [
@@ -390,14 +390,14 @@ return [
                input-type=custom ⇒ در پنل بدون قاب عمومی و با سربرگ و طراحی
                خودش رندر می‌شود (پشتیبانی generic در ویو settings پنل اضافه شد)
                و ذخیره هم مستقل داخل کامپوننت خودش انجام می‌شود
-               (option «saniar_appearance» — مستقل از زبان). */
+               (option «saniar_appearance» — کلید در هستهٔ پلتفرم ثبت شده و مستقل از زبان است). */
             [
                 'input-type' => 'linebreak',
                 'title'      => 'ظاهر و رنگ‌بندی',
             ],
             [
                 'title'      => 'ظاهر و رنگ‌بندی',
-                'key'        => 'saniar_appearance_ui',
+                'key'        => 'vitrin_appearance_ui',
                 'input-type' => 'custom',
                 'view'       => 'front::admin.appearance',
             ],
@@ -635,7 +635,7 @@ return [
     ],
 
     'links' => [
-        public_path('themes/SaniarTheme') => base_path('themes/SaniarTheme/src/resources/assets'),
+        public_path('themes/vitrinTheme') => base_path('themes/vitrinTheme/src/resources/assets'),
     ],
 
     'home-widgets' => require __DIR__ . '/../config/HomeWidgets.php',

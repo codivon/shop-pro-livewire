@@ -1,0 +1,308 @@
+/* =====================================================================
+   VITRIN v1.4 — mobile.css
+   Native-app experience on phones (≤ 820px) + overflow guards.
+   Loaded LAST so it wins specificity ties against base / shop / blog.
+   ===================================================================== */
+
+/* ---------------- Overflow guards (kills stray white gaps) ---------------- */
+html, body { overflow-x: hidden; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; }
+img, svg, video, canvas, iframe { max-width: 100%; }
+
+/* =====================================================
+   APP HEADER — mark + search pill, sticky like an app bar
+   ===================================================== */
+@media (max-width: 820px) {
+  .hmain { position: sticky; top: 0; z-index: 80; }
+  .hmain .wrap-w { height: 58px; gap: 10px; }
+  .brandlogo { gap: 0; }
+  .brandlogo .mark { width: 40px; height: 40px; border-radius: 32%; }
+  .brandlogo .t1, .brandlogo .t2 { display: none; } /* mark-only logo, like the app */
+  /* search pill lives inside the header row (moved in by theme.js) */
+  .hmain .m-search { display: block; flex: 1; min-width: 0; background: none; border: 0; padding: 0; }
+  .hmain .m-search .box { height: 44px; border-radius: 14px; gap: 8px; }
+  body > .m-search { display: none; } /* fallback twin never shown */
+  .hacts { gap: 6px; }
+  .hacts .hbell, .hacts .hlogin, .hacts .hcart { display: none; } /* cart lives on the FAB */
+  .crumb { display: none; } /* apps don't show breadcrumbs */
+}
+
+/* =====================================================
+   BOTTOM NAV — app tab bar with elevated cart FAB
+   ===================================================== */
+@media (max-width: 820px) {
+  .m-nav { padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .m-nav a span { font-size: 9.5px; letter-spacing: -0.2px; }
+  .m-nav a.on::after {
+    content: ""; position: absolute; top: -7px; inset-inline: 0; margin-inline: auto;
+    width: 34px; height: 3px; border-radius: 99px; background: var(--red);
+  }
+  body:has(.m-nav) { padding-bottom: 72px; }
+}
+
+/* =====================================================
+   CATEGORY PAGE — shop app (mockup-2)
+   ===================================================== */
+@media (max-width: 820px) {
+  /* two-column desktop layouts collapse to a single track with min 0 —
+     otherwise a nested rail's min-content blows the page wide */
+  .cat-layout, .prod-layout, .prod-layout.two, .cart-layout, .article-layout, .blog-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .amazing { overflow-x: clip; }
+  .cat-layout { gap: 0; }
+  /* desktop filters are hidden → rebuilt inside the bottom sheet */
+  .cat-layout .filters { display: none; }
+
+  /* sticky sort chips bar under the app header */
+  .sortbar {
+    position: sticky; top: 58px; z-index: 45;
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    border-radius: 16px; padding: 8px 10px; gap: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sortbar::-webkit-scrollbar { display: none; }
+  .sortbar .sl, .sortbar .viewtoggle { display: none; }
+  .sortbar .sopt { flex-shrink: 0; background: var(--soft); color: var(--sub); font-weight: 800; padding: 7px 14px; }
+  .sortbar .sopt.on { background: var(--red-soft); color: var(--red); }
+  .sortbar .mfilter-btn {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding-inline: 14px; border-radius: 999px;
+    background: var(--red); color: #fff; font-size: 12px; font-weight: 900;
+    box-shadow: 0 8px 16px -6px rgba(230, 46, 77, 0.6);
+  }
+  .subcat-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 2px; -webkit-overflow-scrolling: touch; }
+  .subcat-chips::-webkit-scrollbar { display: none; }
+  .subcat-chips .chip { flex-shrink: 0; }
+}
+
+/* ---------------- floating category dock (right-edge rail) ---------------- */
+.m-dock {
+  display: none; position: fixed; z-index: 70;
+  inset-inline-start: 0; top: 106px; bottom: 84px; width: 54px;
+  flex-direction: column; gap: 4px; padding: 6px 4px; overflow-y: auto;
+  scrollbar-width: none;
+}
+.m-dock::-webkit-scrollbar { display: none; }
+.m-dock a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; }
+.m-dock a .dt {
+  width: 34px; height: 34px; border-radius: 11px; background: var(--card);
+  border: 1px solid var(--line); display: grid; place-items: center; color: var(--sub);
+  box-shadow: 0 4px 10px -4px rgba(23, 20, 28, 0.16); transition: all 0.15s;
+}
+.m-dock a .dt .ic { width: 16px; height: 16px; }
+.m-dock a span:last-child { font-size: 8px; font-weight: 800; color: var(--sub); }
+.m-dock a.on .dt, .m-dock a:hover .dt { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+.m-dock a.on span:last-child, .m-dock a:hover span:last-child { color: var(--red); }
+@media (max-width: 820px) {
+  .m-dock { display: flex; }
+  body.has-m-dock main .wrap { padding-inline-start: 62px; }
+}
+
+/* =====================================================
+   FILTER BOTTOM SHEET
+   ===================================================== */
+.fsheet-ov {
+  position: fixed; inset: 0; z-index: 130; background: rgba(10, 8, 14, 0.5);
+  backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+.fsheet-ov.on { opacity: 1; pointer-events: auto; }
+.fsheet {
+  position: fixed; z-index: 131; inset-inline: 0; bottom: 0;
+  background: var(--card); border-radius: 24px 24px 0 0; max-height: 84vh;
+  display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(105%); transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+  box-shadow: 0 -30px 60px rgba(0, 0, 0, 0.28);
+}
+.fsheet.on { transform: none; }
+.fsheet .fsh-head {
+  display: flex; align-items: center; gap: 10px; padding: 18px 18px 12px;
+  border-bottom: 1px solid var(--line); flex-shrink: 0; position: relative;
+}
+.fsheet .fsh-head::before {
+  content: ""; position: absolute; top: 7px; inset-inline: 0; margin-inline: auto;
+  width: 44px; height: 4px; border-radius: 99px; background: var(--line);
+}
+.fsheet .fsh-head b { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; }
+.fsheet .fsh-head b .ic { color: var(--red); }
+.fsheet .fsh-x {
+  margin-inline-start: auto; width: 34px; height: 34px; border-radius: 10px;
+  background: var(--soft); display: grid; place-items: center; color: var(--sub); cursor: pointer;
+}
+.fsheet .fsh-x:hover { background: var(--red-soft); color: var(--red); }
+.fsheet .fsh-body { overflow-y: auto; flex: 1; min-height: 0; }
+/* neutralise the desktop sidebar chrome on the cloned filters */
+.fsheet .fsh-body .filters {
+  position: static; max-height: none; overflow: visible;
+  border: 0; background: none; border-radius: 0; padding: 6px 18px 18px;
+}
+.fsheet .fsh-body .filters > .ftitle { display: none; } /* sheet header already says it */
+.fsheet .fsh-foot {
+  display: flex; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line);
+  flex-shrink: 0; background: var(--card);
+}
+.fsheet .fsh-foot .btn { flex: 1; }
+@media (min-width: 821px) { .fsheet-ov, .fsheet { display: none; } }
+
+/* =====================================================
+   TOAST — add-to-cart confirmation above the tab bar
+   ===================================================== */
+.vtoast {
+  position: fixed; z-index: 140; inset-inline: 12px;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px;
+  background: #17141c; color: #fff; border-radius: 16px;
+  padding: 13px 16px; font-size: 12px; font-weight: 800;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.5);
+  transform: translateY(150%); transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+  pointer-events: none;
+}
+.vtoast.on { transform: none; pointer-events: auto; }
+.vtoast .vt-ic { flex-shrink: 0; color: #35d49e; }
+.vtoast span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vtoast .vt-act {
+  margin-inline-start: auto; color: #ff8ba0; font-weight: 900; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+}
+@media (min-width: 821px) {
+  .vtoast {
+    inset-inline: auto; inset-inline-start: 50%; bottom: 28px; min-width: 360px;
+    transform: translate(50%, 150%);
+  }
+  .vtoast.on { transform: translate(50%, 0); }
+}
+html[data-theme="dark"] .vtoast { background: #241e30; border: 1px solid rgba(255, 190, 122, 0.22); }
+
+/* =====================================================
+   PRODUCT CARDS — compact app cards
+   ===================================================== */
+.colorrow.mini, .pstock { display: none; } /* desktop keeps the classic card */
+@media (max-width: 820px) {
+  .grid { gap: 10px; }
+  .sec { margin-top: 10px; }
+  .sec-pad { padding-block: 20px; }
+  .pcard { padding: 10px; border-radius: 16px; }
+  .pcard .pimg { height: 150px; border-radius: 12px; }
+  .pcard .pimg.tall { height: 150px; }
+  .pcard .pname { font-size: 11.5px; height: 42px; margin-top: 8px; }
+  .pcard .prate { margin-top: 3px; }
+  .pcard .pprice .new { font-size: 13px; }
+  .pcard .padd { width: 38px; height: 38px; }
+  .pfoot { margin-top: 8px; }
+  .colorrow.mini { display: flex; gap: 5px; margin-top: 6px; align-items: center; }
+  .colorrow.mini .c {
+    width: 11px; height: 11px; border-radius: 50%;
+    border: 1.5px solid var(--card); box-shadow: 0 0 0 1px var(--line);
+  }
+  .pstock {
+    display: inline-flex; align-items: center; gap: 4px; width: fit-content;
+    background: var(--green-soft); color: var(--green);
+    border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 900; margin-top: 6px;
+  }
+}
+
+/* =====================================================
+   HERO — compact app banner
+   ===================================================== */
+@media (max-width: 820px) {
+  .hero { border-radius: 18px; }
+  .hero-slide { min-height: 216px; padding: 18px 20px; }
+  .hero-slide .htxt { max-width: 100%; }
+  .hero-slide .htag { padding: 4px 10px; font-size: 10px; }
+  .hero-slide .htitle { font-size: 17px; line-height: 1.7; margin-top: 8px; }
+  .hero-slide .hdesc { display: none; }
+  .hero-slide .himg { display: block; width: 148px; height: 148px; inset-inline-end: 2%; opacity: 0.92; }
+  .hero-arrow { display: none; }
+  .hero-dots { inset-inline-start: 20px; bottom: 12px; }
+}
+
+/* =====================================================
+   MISC APP POLISH — rails, banners, footer, spacing
+   ===================================================== */
+@media (max-width: 820px) {
+  /* grid/flex widgets: let cards shrink instead of pushing the page wide */
+  .grid > *, .row.wrap-f > *, .b2grid > *, .b3grid > *, .b4grid > * { min-width: 0; max-width: 100%; }
+  .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .coupon, .iconline { flex-wrap: wrap; }
+  .coupon .ccode { font-size: 12px; padding: 5px 10px; }
+  /* app style: no desktop arrows on widget rails — users swipe */
+  .sec-head { flex-wrap: wrap; }
+  .rail-btn { display: none; }
+  /* product dark head: meta row wraps, phone image scales down */
+  .pmeta-row { flex-wrap: wrap; }
+  .grad-dark .wrap-w.row { flex-wrap: wrap; }
+  .pos-rel.shrink0 > img.floaty { max-width: 170px; height: auto !important; margin-inline: auto; }
+  /* auth: straight to the form on phones (app-style) */
+  .auth-layout { grid-template-columns: minmax(0, 1fr); }
+  .minitabs { flex-wrap: wrap; }
+  .otp-row input { min-width: 0; }
+  .auth-art { display: none; }
+  .auth-panel { padding: 24px 16px; min-height: 100dvh; align-items: flex-start; padding-top: 8vh; }
+  .rev-photos { flex-wrap: wrap; }
+  /* rows inside cards may wrap rather than overflow the page */
+  .card .row { flex-wrap: wrap; }
+  .pcard .pfoot, .amz-item .afoot { flex-wrap: nowrap; }
+  .pos-rel.shrink0 { flex-shrink: 1; min-width: 0; }
+  .pos-rel.shrink0 > img.floaty { max-width: 150px; height: auto !important; }
+  .pw-3 { --pw: 260px; } .pw-4 { --pw: 224px; } .pw-5 { --pw: 184px; } .pw-6 { --pw: 152px; }
+  .catcircle .cimg { width: 64px; height: 64px; }
+  .bbox { border-radius: 18px; min-height: 112px; padding: 16px; }
+  .bbox .btitle { font-size: 15px; }
+  .bbox .bimg { height: 74%; opacity: 0.85; }
+  .timer .cd { min-width: 26px; font-size: 12.5px; padding: 2px 6px; }
+  .footer-main { margin-top: 24px; }
+  .footer-grid { gap: 20px; padding-block: 24px; }
+  .trust-strip .wrap-w { padding-block: 14px; gap: 10px; }
+  .trust .ico { width: 38px; height: 38px; }
+  .trust .t1 { font-size: 11.5px; } .trust .t2 { font-size: 9.5px; }
+  .to-top { display: none; }
+  .btn-lg { height: 48px; }
+  .sec-title { font-size: 15px; }
+  .sec-ico { width: 30px; height: 30px; }
+  .hnav, .hstrip { display: none !important; }
+  .newsletter { border-radius: 18px; }
+}
+
+/* sections never stay invisible on phones — fast momentum scrolling
+   can skip IntersectionObserver triggers, leaving blank gaps */
+@media (max-width: 820px) {
+  .reveal { opacity: 1 !important; animation: none !important; }
+}
+
+/* dark-theme touches for the new app surfaces */
+html[data-theme="dark"] .m-dock a .dt { box-shadow: none; }
+html[data-theme="dark"] .m-dock a.on .dt { background: rgba(230, 46, 77, 0.2); }
+
+/* =====================================================
+   V1.6 — PHONE: ALL MODALS OPEN FROM THE BOTTOM
+   full-screen search sheet + bottom-sheet modal motion
+   ===================================================== */
+@media (max-width: 640px) {
+  .rv-ov { padding: 0; align-items: end; }
+  .rv-modal {
+    width: 100vw; max-height: 94dvh; border-radius: 22px 22px 0 0;
+    animation: vitSheetUp 0.34s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  @keyframes vitSheetUp { from { transform: translateY(100%); } to { transform: none; } }
+
+  /* search overlay — full-screen app page sliding up from the bottom */
+  .srch-ov { align-items: stretch; }
+  .srch-panel {
+    width: 100vw; max-height: none; height: 100dvh; border-radius: 0;
+    transform: translateY(100%);
+    transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .srch-ov.on .srch-panel { transform: none; }
+  .srch-head { padding: 12px 14px; gap: 9px; }
+  .srch-back {
+    display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 12px; border: 0; background: var(--soft); color: var(--ink); cursor: pointer;
+  }
+  .srch-inp { font-size: 13.5px; }
+  .srch-x { display: none; }
+  .srch-body { padding: 14px 14px calc(20px + env(safe-area-inset-bottom)); gap: 18px; }
+  .srch-cols { grid-template-columns: 1fr; }
+  .sbn { padding: 16px 16px; gap: 12px; }
+  .sbn img { width: 78px; height: 78px; }
+  .sbn b { font-size: 13.5px; }
+}

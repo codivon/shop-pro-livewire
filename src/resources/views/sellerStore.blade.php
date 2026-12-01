@@ -9,184 +9,408 @@
 @endpush
 
 @section('content')
-    {{-- فروشگاه فروشنده — سانیار bread-crumb + سایدبار + گرید product-box --}}
-    <div class="bread-crumb pt-3">
-        <div class="container-fluid">
-            <div class="content-box">
-                <div class="container-fluid">
-                    <nav aria-label="breadcrumb" class="my-lg-0 my-2">
-                        <ol class="breadcrumb mb-0">
-                            <li class="breadcrumb-item">
-                                <a href="{{ route('front.index') }}" class="font-14 text-muted">خانه</a>
-                            </li>
-                            <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">فروشگاه {{ $seller_info->business_name }}</li>
-                        </ol>
-                    </nav>
-                </div>
-            </div>
-        </div>
-    </div>
+    @php
+        /* VITRIN — فروشگاه فروشنده:
+           هدر فروشنده (لوگو/نام/عملکرد واقعی) + .cat-layout با سایدبار .filters
+           (فرم GET واقعی قدیمی: جستجو + فیلترهای فروشنده + بازهٔ قیمت) +
+           نوار مرتب‌سازی واقعی + گرید کارت محصول + صفحه‌بندی.
+           theme.js شیت فیلتر موبایل را از همین .cat-layout .filters کلون می‌کند. */
+        $vitCrumbs = [
+            ['t' => 'فروشگاه ' . ($seller_info->business_name ?: $seller_info->fullname), 'u' => null],
+        ];
 
-    <div class="content">
-        <div class="container-fluid py-3">
-            <div class="row gy-4">
+        /* فیلتر قیمت استاتیک در فیلترهای فروشنده هست یا نه —
+           اگر نباشد، نوار بازهٔ قیمت مثل صفحهٔ قدیمی همیشه نمایش داده می‌شود */
+        $vitHasPriceFilter = false;
+        if ($has_filter) {
+            foreach ($filterable as $vitF) {
+                if ($vitF->filterable_type === 'App\Models\StaticFilter' && optional($vitF->filterable)->type === 'price') {
+                    $vitHasPriceFilter = true;
+                    break;
+                }
+            }
+        }
+    @endphp
+    @include('front::partials.vitrin-breadcrumbs')
 
-                {{-- سایدبار فروشنده --}}
-                <div class="col-lg-3 col-md-12 col-sm-12">
-                    <div class="position-sticky top-0">
+    <section class="sec reveal">
+        <div class="wrap">
 
-                        <div class="content-box mb-3">
-                            <div class="container-fluid text-center">
-                                <div class="seller-avatar d-flex align-items-center justify-content-center rounded-3 shadow-box mx-auto my-3">
-                                    @if($seller->seller_info->logo)
-                                        <img class="rounded-3" src="{{ asset($seller->seller_info->logo) }}" alt="avatar" width="80" height="80">
-                                    @else
-                                        <span class="main-color-one-color font-30 fw-bold p-4"><?= mb_substr($seller->seller_info->business_name, 0, 1, 'UTF-8') ?></span>
-                                    @endif
-                                </div>
-                                <h5 class="font-16 mt-3 mb-1">
-                                    {{ $seller->business_name }}
-                                    <i class="bi bi-patch-check-fill main-color-one-color"></i>
-                                </h5>
-                                <p class="text-muted font-12 mb-2">{{ $seller->created_at ? $seller->created_at->diffForHumans() : 'چند لحظه پیش' }}</p>
-                                <p class="font-14 mb-1">آمار رضایت محصولات</p>
-                                <p class="font-14 mb-3">
-                                    <span class="text-muted">عملکرد: </span>
-                                    <span class="fw-bold main-color-one-color">عالی</span>
-                                </p>
-                                <div class="row g-2 text-center pb-3">
-                                    <div class="col-6">
-                                        <div class="bg-body-tertiary rounded-3 p-2">
-                                            <div class="fw-bold">% 100</div>
-                                            <div class="font-12 text-muted">تعهد ارسال</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="bg-body-tertiary rounded-3 p-2">
-                                            <div class="fw-bold">% 100</div>
-                                            <div class="font-12 text-muted">بدون مرجوعی</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                @if($seller->seller_info and $seller->seller_info->bio)
-                                    <div class="text-start border-top pt-3 pb-3">
-                                        <p class="font-12 text-muted mb-0 lh-base text-justify">
-                                            <span class="fw-bold text-dark">بیوگرافی: </span>{{ $seller->seller_info->bio }}
-                                        </p>
-                                    </div>
-                                @endif
-                            </div>
+            {{-- ============ هدر فروشنده — دیتای واقعی $seller ============ --}}
+            <div class="card r20 p16 mb16">
+                <div class="row g14 wrap-f">
+                    @if($seller->seller_info->logo)
+                        <span class="avatar av-64" style="background:var(--soft)">
+                            <img src="{{ asset($seller->seller_info->logo) }}" alt="{{ $seller->business_name }}"
+                                 loading="eager" decoding="async"
+                                 style="width:100%;height:100%;object-fit:contain">
+                        </span>
+                    @else
+                        <span class="avatar av-64" style="background:var(--grad-red)">{{ mb_substr($seller->seller_info->business_name, 0, 1, 'UTF-8') }}</span>
+                    @endif
+
+                    <div>
+                        <div class="row g8 wrap-f">
+                            <h1 class="fs20 fw9">{{ $seller->business_name }}</h1>
+                            <svg class="ic ic18" style="color:var(--red)"><use href="#i-checkc"/></svg>
                         </div>
-
-                        @if ($has_filter)
-                            @include('front::products.partials.seller-filters', ['seller' => $seller, 'filterable' => $filterable, 'products_id' => $products_id, 'categorise' => $categorise])
-                        @endif
-
-                        {{-- نوار بازه قیمت — سانیار js-price-slider --}}
-                        <div class="content-box mb-3">
-                            <div class="container-fluid">
-                                <div class="filter-item py-3">
-                                    <h5 class="filter-item-title">قیمت</h5>
-                                    <div class="filter-item-content">
-                                        <div class="filter-price js-price-slider"
-                                             data-min-selected="{{ request('min_price') ?: $min_price }}"
-                                             data-max-selected="{{ request('max_price') ?: $max_price }}"
-                                             data-min="{{ $min_price }}"
-                                             data-max="{{ $max_price }}">
-                                            <div class="filter-slider">
-                                                <div class="price-slider"></div>
-                                            </div>
-                                            <ul class="filter-range mb-4">
-                                                <li>
-                                                    <input type="text" class="js-slider-range-from min-price-filter" disabled>
-                                                    <span>تومان</span>
-                                                </li>
-                                                <li class="label fw-bold">تا</li>
-                                                <li>
-                                                    <input type="text" class="js-slider-range-to max-price-filter" disabled>
-                                                    <span>تومان</span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="fs12 sub fw7 mt4">
+                            {{ $seller->created_at ? $seller->created_at->diffForHumans() : 'چند لحظه پیش' }}
+                            · فروشنده در {{ option('info_site_title', 'اوپاشاپ') }}
                         </div>
-
+                        <div class="row g8 wrap-f mt8">
+                            <span class="badge b-soft-green"><svg class="ic ic12"><use href="#i-check"/></svg> عملکرد: عالی</span>
+                            <span class="badge b-soft-ink">تعهد ارسال ٪۱۰۰</span>
+                            <span class="badge b-soft-ink">بدون مرجوعی ٪۱۰۰</span>
+                        </div>
                     </div>
                 </div>
 
-                {{-- لیست محصولات --}}
-                <div id="category-products-div" data-action="{{ route('front.showSellerStore', ['seller' => $seller]) }}" class="col-lg-9 col-md-12 col-sm-12">
+                @if($seller->seller_info and $seller->seller_info->bio)
+                    <p class="fs12 sub mt12" style="line-height:2.2">
+                        <span class="fw8 ink">بیوگرافی: </span>{{ $seller->seller_info->bio }}
+                    </p>
+                @endif
+            </div>
 
-                    {{-- مرتب‌سازی — سانیار category-sort --}}
-                    <div class="category-sort mb-3">
-                        <div class="content-box">
-                            <div class="container-fluid">
-                                <div class="d-flex align-items-center flex-wrap">
-                                    <div>
-                                        <h5 class="font-18 mb-0">مرتب سازی</h5>
-                                        <p class="mb-0 text-muted font-14">براساس</p>
-                                    </div>
-                                    <div class="form-checks ms-md-5 ms-0 mt-md-0 mt-3">
-                                        <div class="form-check form-check-inline {{ request('sort_type') == 'latest' || !request('sort_type') ? 'active' : '' }}">
-                                            <input class="form-check-input" type="radio" name="sort_type" id="sortLatest" value="latest" {{ request('sort_type') == 'latest' || !request('sort_type') ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="sortLatest">جدید ترین</label>
-                                        </div>
-                                        <div class="form-check form-check-inline {{ request('sort_type') == 'view' ? 'active' : '' }}">
-                                            <input class="form-check-input" type="radio" name="sort_type" id="sortView" value="view" {{ request('sort_type') == 'view' ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="sortView">پربازدید ترین</label>
-                                        </div>
-                                        <div class="form-check form-check-inline {{ request('sort_type') == 'sale' ? 'active' : '' }}">
-                                            <input class="form-check-input" type="radio" name="sort_type" id="sortSale" value="sale" {{ request('sort_type') == 'sale' ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="sortSale">پرفروش ترین</label>
-                                        </div>
-                                        <div class="form-check form-check-inline {{ request('sort_type') == 'cheapest' ? 'active' : '' }}">
-                                            <input class="form-check-input" type="radio" name="sort_type" id="sortCheapest" value="cheapest" {{ request('sort_type') == 'cheapest' ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="sortCheapest">ارزان ترین</label>
-                                        </div>
-                                        <div class="form-check form-check-inline {{ request('sort_type') == 'expensivest' ? 'active' : '' }}">
-                                            <input class="form-check-input" type="radio" name="sort_type" id="sortExpensive" value="expensivest" {{ request('sort_type') == 'expensivest' ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="sortExpensive">گران ترین</label>
-                                        </div>
-                                    </div>
+            <div class="cat-layout">
+
+                {{-- ============ سایدبار فیلترهای فروشنده (فرم GET واقعی قدیمی) ============ --}}
+                <aside class="filters">
+                    <div class="ftitle">
+                        <span class="row g8"><svg class="ic ic16 red"><use href="#i-sliders"/></svg> فیلترها</span>
+                        <button type="button" class="btn btn-ghost btn-sm" data-filter-reset>حذف فیلترها</button>
+                    </div>
+
+                    <form class="products-filter-form" id="products-filter-form"
+                          method="get"
+                          action="{{ route('front.showSellerStore', ['seller' => $seller]) }}">
+
+                        {{-- جستجو در کالاهای فروشنده — پارامتر s واقعی --}}
+                        <div class="fgroup">
+                            <div class="ftitle">جستجو در این فروشگاه</div>
+                            <input type="text" class="inp" name="s" value="{{ request('s') }}"
+                                   placeholder="نام محصول مورد نظر را بنویسید...">
+                        </div>
+
+                        {{-- حلقهٔ فیلترهای واقعی فروشنده — همان منطق seller-filters قدیمی --}}
+                        @if ($has_filter)
+                            @foreach ($filterable as $filter)
+
+                                @switch($filter->filterable_type)
+
+                                    @case('App\Models\Specification')
+                                        @php
+                                            $vitSpecValues = \DB::table('product_specification')->whereIn('product_id', $products_id)->where('specification_id', $filter->filterable_id)->get()->unique('value')->pluck('value')->toArray();
+                                            $vitSpecValues = get_separated_values($vitSpecValues, $filter->separator);
+                                        @endphp
+
+                                        @if (count($vitSpecValues))
+                                            <div class="fgroup">
+                                                <div class="ftitle">{{ $filter->filterable->name }}</div>
+                                                @foreach ($vitSpecValues as $vitSpecVal)
+                                                    <label class="fitem">
+                                                        <span class="checkbox">
+                                                            <input type="checkbox"
+                                                                   name="filters[{{ $filter->id }}][{{ $vitSpecVal }}]"
+                                                                   {{ request('filters.' . $filter->id . '.' . $vitSpecVal) ? 'checked' : '' }}>
+                                                            <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
+                                                        </span>
+                                                        <span>{{ $vitSpecVal }}</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    @break
+
+                                    @case('App\Models\AttributeGroup')
+                                        @php
+                                            $vitPrices = \DB::table('prices')->whereIn('product_id', $products_id)->pluck('id');
+                                            $vitAttributes = \DB::table('attribute_price')->whereIn('price_id', $vitPrices)->pluck('attribute_id');
+                                            $vitGroupValues = \App\Models\Attribute::where('attribute_group_id', $filter->filterable_id)->whereIn('id', $vitAttributes)->get();
+                                        @endphp
+
+                                        @if ($vitGroupValues->count())
+                                            <div class="fgroup">
+                                                <div class="ftitle">{{ $filter->filterable->name }}</div>
+                                                @foreach ($vitGroupValues as $vitGroupVal)
+                                                    <label class="fitem">
+                                                        <span class="checkbox">
+                                                            <input class="attribute_group_input" type="checkbox"
+                                                                   name="filters[{{ $filter->id }}][{{ $vitGroupVal->id }}]"
+                                                                   {{ request('filters.' . $filter->id . '.' . $vitGroupVal->id) ? 'checked' : '' }}>
+                                                            <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
+                                                        </span>
+                                                        <span>{{ $vitGroupVal->name }}</span>
+                                                        @if ($vitGroupVal->group->type == "color")
+                                                            <span class="c" style="background:{{ $vitGroupVal->value }};box-shadow:0 0 0 1.5px var(--line)" title="{{ $vitGroupVal->name }}"></span>
+                                                        @endif
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    @break
+
+                                    @case('App\Models\StaticFilter')
+                                        {{-- معادل static-seller-filters قدیمی با نام‌های واقعی فیلد --}}
+                                        @switch($filter->filterable->type)
+
+                                            @case('stock')
+                                                <div class="fgroup">
+                                                    <div class="ftitle">وضعیت کالا</div>
+                                                    <label class="fitem">
+                                                        <span class="checkbox">
+                                                            <input class="in_stock" type="checkbox" name="in_stock" {{ request('in_stock') ? 'checked' : '' }}>
+                                                            <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
+                                                        </span>
+                                                        <span>فقط کالاهای موجود</span>
+                                                    </label>
+                                                </div>
+                                            @break
+
+                                            @case('brand')
+                                                @php
+                                                    $vitBrands = \App\Models\Brand::whereHas('products', function($vitQ) use ($products_id) {
+                                                        $vitQ->whereIn('id', $products_id);
+                                                    })->get();
+                                                @endphp
+
+                                                @if ($vitBrands->count())
+                                                    <div class="fgroup">
+                                                        <div class="ftitle">برند</div>
+                                                        @foreach ($vitBrands as $vitBrand)
+                                                            <label class="fitem">
+                                                                <span class="checkbox">
+                                                                    <input type="checkbox"
+                                                                           name="filters[brands][{{ $vitBrand->id }}]"
+                                                                           {{ request('filters.brands.' . $vitBrand->id) ? 'checked' : '' }}>
+                                                                    <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
+                                                                </span>
+                                                                <span>{{ $vitBrand->name }}</span>
+                                                            </label>
+                                                        @endforeach
+                                                    </div>
+                                                @endif
+                                            @break
+
+                                            @case('child_category')
+                                                @if (count($categorise))
+                                                    <div class="fgroup">
+                                                        <div class="ftitle">دسته‌بندی</div>
+                                                        @foreach ($categorise as $vitChildCategory)
+                                                            <label class="fitem">
+                                                                <span class="checkbox">
+                                                                    <input type="checkbox"
+                                                                           name="filters[categories][{{ $vitChildCategory->id }}]"
+                                                                           {{ request('filters.categories.' . $vitChildCategory->id) ? 'checked' : '' }}>
+                                                                    <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
+                                                                </span>
+                                                                <span>{{ $vitChildCategory->title }}</span>
+                                                            </label>
+                                                        @endforeach
+                                                    </div>
+                                                @endif
+                                            @break
+
+                                            @case('price')
+                                                <div class="fgroup">
+                                                    <div class="ftitle">محدوده قیمت</div>
+                                                    <label class="fitem">
+                                                        <span class="checkbox">
+                                                            <input class="price_filter" type="checkbox" name="price_filter" {{ request('price_filter') ? 'checked' : '' }}>
+                                                            <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
+                                                        </span>
+                                                        <span>فیلتر بر اساس قیمت</span>
+                                                    </label>
+                                                    <div class="price-range" aria-hidden="true">
+                                                        <span class="sel"></span>
+                                                        <span class="knob" style="inset-inline-start:12%"></span>
+                                                        <span class="knob k2" style="inset-inline-end:30%"></span>
+                                                    </div>
+                                                    <div class="row g8 mt8">
+                                                        <input type="text" class="inp js-price-input" name="min_price"
+                                                               value="{{ request('min_price') ?: $min_price }}"
+                                                               placeholder="{{ vitrin_fa_num(number_format((int) $min_price)) }}"
+                                                               inputmode="numeric" style="text-align:center" aria-label="از قیمت">
+                                                        <span class="fs11 sub fw7">تا</span>
+                                                        <input type="text" class="inp js-price-input" name="max_price"
+                                                               value="{{ request('max_price') ?: $max_price }}"
+                                                               placeholder="{{ vitrin_fa_num(number_format((int) $max_price)) }}"
+                                                               inputmode="numeric" style="text-align:center" aria-label="تا قیمت">
+                                                    </div>
+                                                </div>
+                                            @break
+
+                                        @endswitch
+                                    @break
+
+                                @endswitch
+                            @endforeach
+                        @endif
+
+                        {{-- نوار بازهٔ قیمت فروشنده — همیشه مثل صفحهٔ قدیمی (min/max واقعی کنترلر)؛
+                             اگر فیلتر قیمت استاتیک در حلقهٔ بالا بود، تکرار نمی‌شود --}}
+                        @if(!$vitHasPriceFilter)
+                            <div class="fgroup">
+                                <div class="ftitle">محدوده قیمت</div>
+                                <label class="fitem">
+                                    <span class="checkbox">
+                                        <input class="price_filter" type="checkbox" name="price_filter" {{ request('price_filter') ? 'checked' : '' }}>
+                                        <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
+                                    </span>
+                                    <span>فیلتر بر اساس قیمت</span>
+                                </label>
+                                <div class="price-range" aria-hidden="true">
+                                    <span class="sel"></span>
+                                    <span class="knob" style="inset-inline-start:12%"></span>
+                                    <span class="knob k2" style="inset-inline-end:30%"></span>
+                                </div>
+                                <div class="row g8 mt8">
+                                    <input type="text" class="inp js-price-input" name="min_price"
+                                           value="{{ request('min_price') ?: $min_price }}"
+                                           placeholder="{{ vitrin_fa_num(number_format((int) $min_price)) }}"
+                                           inputmode="numeric" style="text-align:center" aria-label="از قیمت">
+                                    <span class="fs11 sub fw7">تا</span>
+                                    <input type="text" class="inp js-price-input" name="max_price"
+                                           value="{{ request('max_price') ?: $max_price }}"
+                                           placeholder="{{ vitrin_fa_num(number_format((int) $max_price)) }}"
+                                           inputmode="numeric" style="text-align:center" aria-label="تا قیمت">
                                 </div>
                             </div>
+                        @endif
+
+                        <div class="mt12">
+                            <button type="submit" class="btn btn-red btn-sm btn-block">اعمال فیلتر</button>
+                        </div>
+                    </form>
+                </aside>
+
+                {{-- ============ لیست محصولات فروشنده ============ --}}
+                <div id="category-products-div" data-action="{{ route('front.showSellerStore', ['seller' => $seller]) }}">
+
+                    {{-- نوار مرتب‌سازی واقعی (sort_type قدیمی) --}}
+                    <div class="row between wrap-f g16 mb16">
+                        <div class="row g12 wrap-f">
+                            <h2 class="fs22">محصولات فروشگاه</h2>
+                            <span class="fs13 sub fw7">{{ vitrin_fa_num($products->total()) }} کالا</span>
+                        </div>
+                        <div class="sortbar">
+                            <span class="sl">مرتب‌سازی:</span>
+                            <button type="button" class="sopt {{ request('sort_type') == 'latest' || !request('sort_type') ? 'on' : '' }}" data-sort="latest">جدیدترین</button>
+                            <button type="button" class="sopt {{ request('sort_type') == 'view' ? 'on' : '' }}" data-sort="view">پربازدیدترین</button>
+                            <button type="button" class="sopt {{ request('sort_type') == 'sale' ? 'on' : '' }}" data-sort="sale">پرفروش‌ترین</button>
+                            <button type="button" class="sopt {{ request('sort_type') == 'cheapest' ? 'on' : '' }}" data-sort="cheapest">ارزان‌ترین</button>
+                            <button type="button" class="sopt {{ request('sort_type') == 'expensivest' ? 'on' : '' }}" data-sort="expensivest">گران‌ترین</button>
                         </div>
                     </div>
 
                     @if($products->count())
-                        <div class="category-items">
-                            <div class="row gy-3">
-                                @foreach($products as $product)
-                                    <div class="col-lg-3 col-md-4 col-sm-6 col-12 category-product-div">
-                                        @include('front::partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
-                                    </div>
-                                @endforeach
-                            </div>
+                        <div class="grid gc4 pgrid">
+                            @foreach($products as $product)
+                                @include('front::partials.product-card', ['product' => $product, 'withTimer' => false])
+                            @endforeach
                         </div>
 
-                        <div class="my-paginate my-4">
-                            {{ $products->appends(request()->all())->links('front::components.paginate') }}
-                        </div>
+                        @include('front::partials.vitrin-pagination', ['paginator' => $products->appends(request()->all())])
                     @else
-                        <div class="content-box">
-                            <div class="container-fluid">
-                                <div class="text-center py-5">
-                                    <i class="bi bi-basket2 font-30 main-color-one-color"></i>
-                                    <p class="mt-3 mb-0">چیزی برای نمایش وجود ندارد</p>
-                                </div>
-                            </div>
+                        <div class="empty-state" style="padding:40px 20px">
+                            <div class="eico"><svg class="ic ic32"><use href="#i-store"/></svg></div>
+                            <div class="fs14 fw8">چیزی برای نمایش وجود ندارد</div>
+                            <p class="fs12 sub mt8">این فروشگاه هنوز کالایی با این فیلترها ندارد.</p>
                         </div>
                     @endif
-
                 </div>
+
             </div>
+
         </div>
-    </div>
+    </section>
 @endsection
 
 @push('scripts')
-    <script src="{{ theme_asset('js/vendor/nouislider.min.js') }}" data-navigate-once></script>
-    <script src="{{ theme_asset('js/pages/products/category.js') }}?v=6"></script>
+    {{-- مکانیزم واقعی قدیمی (category.js سانیار) با جاوااسکریپت خالص:
+         ارسال خودکار فرم فیلتر، تیک موجودی با فیلتر ویژگی، تیک فیلتر قیمت با تایپ بازه،
+         واکشی ایجکس #category-products-div + pushState + اسکرول نرم، صفحه‌بندی ایجکس --}}
+    <script>
+    (function () {
+        'use strict';
+        var box = document.getElementById('category-products-div');
+        if (!box) return;
+        var action = box.getAttribute('data-action');
+        var currentSort = @js(request('sort_type', 'latest'));
+
+        function buildUrl(srcForm) {
+            var f = srcForm || document.getElementById('products-filter-form');
+            var params = new URLSearchParams();
+            if (f) new FormData(f).forEach(function (v, k) {
+                if (v !== '' && v !== null) params.append(k, v);
+            });
+            params.set('sort_type', currentSort);
+            params.delete('page'); /* با تغییر فیلتر به صفحهٔ اول برمی‌گردیم */
+            return action + '?' + params.toString();
+        }
+
+        function reloadProductsList(url) {
+            if (!window.fetch) { window.location.href = url; return; }
+            box.style.opacity = '0.45';
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+                .then(function (r) { return r.text(); })
+                .then(function (html) {
+                    var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('category-products-div');
+                    if (fresh) box.innerHTML = fresh.innerHTML;
+                    window.history.pushState({}, '', url);
+                    var top = box.getBoundingClientRect().top + window.pageYOffset - 20;
+                    window.scrollTo({ top: top, behavior: 'smooth' });
+                })
+                .catch(function () { window.location.href = url; })
+                .finally(function () { box.style.opacity = ''; });
+        }
+
+        document.addEventListener('submit', function (e) {
+            var f = e.target.closest && e.target.closest('.products-filter-form');
+            if (!f) return;
+            e.preventDefault();
+            reloadProductsList(buildUrl(f));
+        });
+
+        document.addEventListener('change', function (e) {
+            var t = e.target;
+            var f = t.closest && t.closest('.products-filter-form');
+            if (!f) return;
+            if (t.classList.contains('attribute_group_input') && t.checked) {
+                f.querySelectorAll('.in_stock').forEach(function (c) { c.checked = true; });
+            }
+            if (t.classList.contains('js-price-input') && t.value !== '') {
+                f.querySelectorAll('.price_filter').forEach(function (c) { c.checked = true; });
+            }
+            reloadProductsList(buildUrl(f));
+        });
+
+        document.addEventListener('click', function (e) {
+            var sopt = e.target.closest && e.target.closest('.sortbar .sopt[data-sort]');
+            if (sopt) {
+                currentSort = sopt.getAttribute('data-sort');
+                document.querySelectorAll('.sortbar .sopt[data-sort]').forEach(function (b) {
+                    b.classList.toggle('on', b === sopt);
+                });
+                reloadProductsList(buildUrl());
+                return;
+            }
+            var pag = e.target.closest && e.target.closest('#category-products-div .pagination a');
+            if (pag) {
+                e.preventDefault();
+                reloadProductsList(pag.getAttribute('href'));
+            }
+        });
+
+        var reset = document.querySelector('[data-filter-reset]');
+        if (reset) {
+            reset.addEventListener('click', function () {
+                window.location.href = action + (currentSort && currentSort !== 'latest' ? '?sort_type=' + encodeURIComponent(currentSort) : '');
+            });
+        }
+
+        window.addEventListener('popstate', function () { location.reload(); });
+    })();
+    </script>
 @endpush

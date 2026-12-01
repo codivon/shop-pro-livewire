@@ -1,315 +1,626 @@
-{{-- چک‌اوت روی لایهٔ ساده (هدر دیجی‌کالایی، بدون هدر/فوتر اصلی سایت) --}}
-@extends('front::layouts.checkout')
-
-@push('styles')
-    <link rel="stylesheet" href="{{ theme_asset('css/vendor/nice-select.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/mapir/css/mapp.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/mapir/css/fa/style.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/map-selected-styles.css') }}" />
-    <link rel="stylesheet" href="{{ theme_asset('css/checkout.css') }}?v=175" />
-@endpush
+{{-- چک‌اوت روی لایهٔ مستقل قالب ویترین (carts/layout — بدون هدر/فوتر سایت) --}}
+@extends('front::carts.layout')
 
 @section('content')
-    <!-- Start main-content -->
-    <main class="main-content">
+    <main data-checkout>
 
-        <!-- start breadcroumb -->
-        <div class="bread-crumb pt-3">
-            <div class="container-fluid">
-                <div class="content-box">
-                    <div class="container-fluid">
-                        <nav aria-label="breadcrumb" class="my-lg-0 my-2">
-                            <ol class="breadcrumb mb-0">
-                                <li class="breadcrumb-item"><a href="{{ route('front.index') }}"
-                                        class="font-14 text-muted">خانه</a></li>
-                                <li class="breadcrumb-item"><a href="{{ route('front.cart') }}"
-                                        class="font-14 text-muted">سبد خرید</a></li>
-                                <li class="breadcrumb-item active main-color-one-color font-14" aria-current="page">
-                                    جزییات پرداخت</li>
-                            </ol>
-                        </nav>
+        <div class="wrap">
+            <div class="co-hero">
+                <a class="co-back" href="{{ route('front.cart') }}"><svg class="ic ic14"><use href="#i-chevr"/></svg> بازگشت به سبد خرید</a>
+                <div class="co-hero-t">
+                    <span class="tico"><svg class="ic ic20"><use href="#i-truck"/></svg></span>
+                    <div>
+                        <h1>آدرس و زمان ارسال</h1>
+                        <p>سفارش خود را در ۳ گام ساده تکمیل کنید؛ انتخاب آدرس، روش ارسال و پرداخت</p>
                     </div>
                 </div>
             </div>
         </div>
-        <!-- end breadcroumb -->
 
-        <!-- start content -->
-        <div class="content">
-            {{-- نوار مراحل (سبد خرید / جزئیات پرداخت / تکمیل سفارش) حذف شد
-                 و بخش کد تخفیف به زیر درگاه‌های پرداخت منتقل شد --}}
-            <div class="container-fluid">
-                <div class="check-out-form">
+        <section class="sec">
+            <div class="wrap">
+                <div class="co-layout">
 
-                    <div class="row gy-3">
-                        {{-- سایدبار «سفارش شما» کوچک‌تر شد (col-lg-3) تا محصولات مرسوله کنار هم ۲تایی جا شوند --}}
-                        <div class="col-lg-9 block-div">
-                            <form id="checkout-form" data-price-action="{{ route('front.checkout.prices') }}"
-                                action="{{ route('front.orders.store') }}" class="setting_form" method="POST">
-                                @csrf
+                    {{-- ======================= ستون اصلی ======================= --}}
+                    <div class="co-main">
 
-                                @php
-                                    /* ضد پیغام تکراری: وقتی کنترلر هم session('error')
-                                       را ست می‌کند و هم $errors را برمی‌گرداند، همان پیغام دو
-                                       کادر پشت سر هم رندر می‌شد (مشکل گزارش‌شده). حالا اگر متن
-                                       session('error') از قبل بین خطاهای $errors باشد، فقط
-                                       کادر $errors نمایش داده می‌شود. */
-                                    $sessionError = session('error');
-                                    $sessionErrorDuplicated = $sessionError && $errors->any()
-                                        && in_array($sessionError, $errors->all());
-                                @endphp
+                        <form id="checkout-form" data-price-action="{{ route('front.checkout.prices') }}"
+                            action="{{ route('front.orders.store') }}" method="POST">
+                            @csrf
 
-                                @if($sessionError && !$sessionErrorDuplicated)
-                                    <div class="alert alert-danger">
-                                        <p class="mb-0">{{ $sessionError }}</p>
-                                    </div>
-                                @endif
+                            @php
+                                /* ضد پیغام تکراری: وقتی کنترلر هم session('error')
+                                   را ست می‌کند و هم $errors را برمی‌گرداند، همان پیغام دو
+                                   کادر پشت سر هم رندر می‌شد (مشکل گزارش‌شده). حالا اگر متن
+                                   session('error') از قبل بین خطاهای $errors باشد، فقط
+                                   کادر $errors نمایش داده می‌شود. */
+                                $sessionError = session('error');
+                                $sessionErrorDuplicated = $sessionError && $errors->any()
+                                    && in_array($sessionError, $errors->all());
+                            @endphp
 
-                                @if ($errors->any())
-                                    <div class="alert alert-danger">
+                            @if($sessionError && !$sessionErrorDuplicated)
+                                <div class="pay-failbox mb16" role="alert">
+                                    <svg class="ic ic16 shrink0"><use href="#i-info"/></svg>
+                                    <span>{{ $sessionError }}</span>
+                                </div>
+                            @endif
+
+                            @if ($errors->any())
+                                <div class="pay-failbox mb16" role="alert">
+                                    <svg class="ic ic16 shrink0"><use href="#i-info"/></svg>
+                                    <span class="col g4">
                                         @foreach ($errors->all() as $error)
-                                            <p class="mb-1">{{ $error }}</p>
+                                            <span>{{ $error }}</span>
                                         @endforeach
-                                    </div>
-                                @endif
+                                    </span>
+                                </div>
+                            @endif
 
-                                @if(!$discount_status['status'])
-                                    <div class="alert alert-danger" role="alert">
-                                        <p class="mb-0">کد تخفیف وارد شده معتبر نیست. {{ $discount_status['message'] }}</p>
-                                    </div>
-                                @endif
+                            @if(!$discount_status['status'])
+                                <div class="pay-failbox mb16" role="alert">
+                                    <svg class="ic ic16 shrink0"><use href="#i-percent"/></svg>
+                                    <span>کد تخفیف وارد شده معتبر نیست. {{ $discount_status['message'] }}</span>
+                                </div>
+                            @endif
 
-                                <div class="content-box rounded-3 mb-4">
-                                    <div class="container-fluid p-3 p-lg-4">
+                            @php
+                                $hasPhysical = isset($sellerGroups) && count($sellerGroups) > 0;
 
-                                        <div class="checkout-form-title d-flex align-items-center mb-3">
-                                            <i class="bi bi-geo-alt-fill me-2 main-color-one-color font-20"></i>
-                                            <h5 class="mb-0">اطلاعات ارسال</h5>
+                                /* آدرس فعال برای نوار «ارسال به آدرس انتخاب‌شده» */
+                                $vitDefaultAddress = $addresses->firstWhere('active', 1);
+
+                                /* ---- نقشهٔ استان → شهرهای واقعی برای مودال آدرس ----
+                                   (روابط cities مدل Province — دیتای واقعی، بدون endpoint جدید) */
+                                try {
+                                    $provinces->load('cities');
+                                } catch (\Throwable $vitCitiesError) { /* در دسترس نبود رابطه */ }
+                                $vitCityMap = [];
+                                foreach ($provinces as $vitProvince) {
+                                    $vitCityMap[$vitProvince->id] = $vitProvince->cities
+                                        ->map(fn ($vitCity) => ['id' => $vitCity->id, 'name' => $vitCity->name])
+                                        ->values()->all();
+                                }
+                            @endphp
+
+                            @if($hasPhysical)
+                                {{-- آدرس انتخابی --}}
+                                <div class="co-addrbar mb16">
+                                    <span class="atico"><svg class="ic ic22" style="width:22px;height:22px"><use href="#i-pin"/></svg></span>
+                                    <div class="grow">
+                                        <div class="alabel"><svg class="ic ic12"><use href="#i-checkc"/></svg> ارسال به آدرس انتخاب‌شده</div>
+                                        <div class="atext" data-co-addr-text>
+                                            @if($vitDefaultAddress)
+                                                {{ $vitDefaultAddress->province_name }}، {{ $vitDefaultAddress->city_name }}، {{ $vitDefaultAddress->address }}
+                                            @else
+                                                برای ادامه، آدرس تحویل سفارش را انتخاب نمایید
+                                            @endif
                                         </div>
-
-                                        @php
-                                            $hasPhysical = isset($sellerGroups) && count($sellerGroups) > 0;
-                                        @endphp
-
-                                        @if($hasPhysical)
-                                            @include('front::carts.partials.address-list', ['addresses' => $addresses])
-                                        @else
-                                            {{-- پیام برای محصولات دانلودی --}}
-                                            <div class="alert alert-info">
-                                                <i class="bi bi-info-circle me-1"></i>
-                                                محصولات شما دانلودی هستند و نیازی به ثبت آدرس ندارید.
-                                            </div>
-                                        @endif
-
-                                        {{-- نکته: id="checkout-carrier-container" روی ریشه‌ی خود پارشال است؛
-                                             چون js/pages/checkout.js بعد از هر AJAX کل آن را replaceWith می‌کند و
-                                             برای اینکه id بعد از جایگزینی هم باقی بماند باید داخل HTML پاسخ باشد. --}}
-                                        @include('front::carts.partials.carriers-container', ['cart' => $cart, 'sellerGroups' => $sellerGroups])
-
                                     </div>
+                                    <button type="button" class="btn btn-ghost btn-sm co-changer" data-co-addr-toggle><svg class="ic ic14"><use href="#i-pin"/></svg> تغییر آدرس</button>
                                 </div>
 
-                                @include('front::carts.partials.payment-method', ['cart' => $cart])
-                            </form>
+                                {{-- کارت‌های آدرس (دیتای واقعی) --}}
+                                <div class="co-addr-picker mb16" data-co-addr-picker hidden>
+                                    @include('front::carts.partials.address-list', ['addresses' => $addresses])
+                                </div>
+                            @else
+                                {{-- پیام برای محصولات دانلودی --}}
+                                <div class="co-notice mb16">
+                                    <span class="nico"><svg class="ic ic20"><use href="#i-download"/></svg></span>
+                                    <div class="grow">
+                                        <b>محصولات شما دانلودی هستند</b>
+                                        <p>نیازی به ثبت آدرس و انتخاب شیوهٔ ارسال ندارید؛ پس از پرداخت، لینک دانلود در اختیار شما قرار می‌گیرد.</p>
+                                    </div>
+                                </div>
+                            @endif
 
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-4">
-                                <a href="{{ route('front.cart') }}" class="btn btn-light rounded-3 font-14">
-                                    <i class="bi bi-arrow-right me-1"></i>
-                                    بازگشت به سبد خرید
-                                </a>
-                                {{-- عنوان دکمهٔ نهایی به «ثبت سفارش» تغییر کرد --}}
-                                <button id="checkout-link"
-                                    class="save-shipping-data checkout_link selenium-next-step-shipping cursor-pointer btn main-color-one-bg border-0 rounded-3"
-                                    data-action="{{ route('front.cart') }}" data-redirect="{{ route('front.checkout') }}">
-                                    ثبت سفارش
-                                    <i class="bi bi-arrow-left ms-1"></i>
-                                </button>
+                            {{-- نکته: id="checkout-carrier-container" روی ریشه‌ی خود پارشال است؛
+                                 چون بعد از هر AJAX کل آن replaceWith می‌شود و
+                                 برای اینکه id بعد از جایگزینی هم باقی بماند باید داخل HTML پاسخ باشد. --}}
+                            @include('front::carts.partials.carriers-container', ['cart' => $cart, 'sellerGroups' => $sellerGroups])
+
+                            <div class="mt16">
+                                @include('front::carts.partials.payment-method', ['cart' => $cart])
                             </div>
-                        </div>
-                        <div class="col-lg-3">
-                            <div class="checkout-side position-sticky top-0">
-                                @include('front::carts.partials.checkout-sidebar')
-                            </div>
-                        </div>
+                        </form>
+
                     </div>
+
+                    {{-- ======================= سایدبار ======================= --}}
+                    <div>
+                        @include('front::carts.partials.checkout-sidebar')
+                    </div>
+
                 </div>
             </div>
+        </section>
 
+        {{-- نوار ثبت سفارش موبایل --}}
+        <div class="co-mbar">
+            <div class="mcol2">
+                <div class="mtotal">مبلغ قابل پرداخت</div>
+                <div class="mval">{{ vitrin_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="fs10 fw7 sub">تومان</small></div>
+            </div>
+            <button type="submit" form="checkout-form" class="btn co-submit">
+                <span class="when-state">انتخاب روش ارسال</span>
+                <span class="ready-state"><svg class="ic ic16"><use href="#i-check"/></svg> ثبت سفارش</span>
+            </button>
         </div>
-        <!-- end content -->
-    </main>
-    <!-- End main-content -->
 
-    {{-- مودال ثبت / ویرایش آدرس + نقشه --}}
-    {{-- data-store-url: مسیر ذخیرهٔ آدرس برای بازنشانی اکشن فرم
-         هنگام بستن مودال (رفع خطای ۴۰۵ پس از خالی‌شدن اکشن) --}}
-    <div class="modal fade" id="add-edit-address-modal" tabindex="-1" aria-hidden="true"
-        data-store-url="{{ route('front.addresses.store') }}">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div id="showMap" class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        آدرس جدید
-                        <div class="font-12 text-muted mt-1">موقعیت مکانی آدرس را مشخص کنید.</div>
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12">
-                            @include('front::carts.partials.map')
-                        </div>
+        {{-- ============================================================
+             مودال ثبت / ویرایش آدرس + نقشه — پوستهٔ مودال قالب (.rv-ov / .rv-modal)
+             data-store-url: مسیر ذخیرهٔ آدرس برای بازنشانی اکشن فرم
+             هنگام بستن مودال (رفع خطای ۴۰۵ پس از خالی‌شدن اکشن)
+        ============================================================ --}}
+        <div class="rv-ov" id="add-edit-address-modal" hidden
+            data-store-url="{{ route('front.addresses.store') }}">
+            <div class="rv-modal" style="width:min(640px,94vw)" role="dialog" aria-modal="true" aria-labelledby="address-modal-title">
+
+                {{-- مرحلهٔ ۱: نقشه --}}
+                <div id="showMap" class="col">
+                    <div class="rv-head">
+                        <b class="rv-title" id="address-modal-title">آدرس جدید</b>
+                        <span class="fs11 sub">موقعیت مکانی آدرس را مشخص کنید.</span>
+                        <button type="button" class="rv-x" data-addr-modal-close aria-label="بستن"><svg class="ic ic14"><use href="#i-x"/></svg></button>
                     </div>
-                </div>
-                <div class="modal-footer d-flex justify-content-sm-between position-relative">
-                    <p class="pt-4 mb-0 font-12">مرسوله‌های شما به این موقعیت ارسال خواهد شد.</p>
-                    <div>
-                        <button id="next-add-address-btn" class="btn main-color-one-bg border-0 rounded-3 disabled"
-                            disabled>
-                            <i class="bi bi-check2 me-1"></i>
-                            تایید و ادامه
+                    <div class="rv-body">
+                        @include('front::carts.partials.map')
+                    </div>
+                    <div class="rv-foot">
+                        <span class="fs10 sub">مرسوله‌های شما به این موقعیت ارسال خواهد شد.</span>
+                        <button type="button" id="next-add-address-btn" class="btn btn-red btn-sm">
+                            <svg class="ic ic14"><use href="#i-check"/></svg> تایید و ادامه
                         </button>
                     </div>
                 </div>
-            </div>
-            <div id="more-information" class="modal-content d-none">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <a id="back-to-map" class="cursor-pointer font-14 text-muted">
-                            <i class="bi bi-arrow-right me-1"></i>بازگشت
-                        </a>
-                        <span class="mx-2">|</span>
-                        جزییات آدرس
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12">
-                            <form id="add-update-address-form" action="{{ route('front.addresses.store') }}"
-                                class="setting_form" method="POST">
-                                @csrf
 
-                                <div class="more-information">
+                {{-- مرحلهٔ ۲: فرم واقعی آدرس --}}
+                <div id="more-information" class="col" hidden>
+                    <div class="rv-head">
+                        <button type="button" id="back-to-map" class="btn btn-ghost btn-sm">
+                            <svg class="ic ic14"><use href="#i-chevr"/></svg> بازگشت
+                        </button>
+                        <b class="rv-title" id="address-modal-title-edit">جزییات آدرس</b>
+                        <button type="button" class="rv-x" data-addr-modal-close aria-label="بستن"><svg class="ic ic14"><use href="#i-x"/></svg></button>
+                    </div>
+                    <div class="rv-body">
+                        <form id="add-update-address-form" action="{{ route('front.addresses.store') }}"
+                            method="POST" class="aw-form">
+                            @csrf
 
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <label for="address" class="form-label">نشانی پستی
-                                                <span class="text-danger">*</span></label>
-                                            <textarea id="address" name="address" class="form-control rounded-3 mb-2"
-                                                placeholder="آدرس خود را وارد نمایید" style="height:80px;"></textarea>
-                                            <input type="hidden" id="lat" name="lat">
-                                            <input type="hidden" id="lng" name="lng">
-                                            <p class="font-12 text-muted">آدرس بالا بر اساس موقعیت انتخابی شما وارد شده
-                                                است.</p>
-                                        </div>
-                                    </div>
-                                    <hr>
-                                    @php
-                                        $cities = [];
-                                        $city_id = null;
-                                    @endphp
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <label for="province" class="form-label">استان
-                                                <span class="text-danger">*</span></label>
-                                            <select class="form-select rounded-3" name="province_id" id="province">
-                                                <option value="" selected="selected">شهر مورد نظر خود را انتخاب کنید
-                                                </option>
-                                                @foreach($provinces as $item)
-                                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
+                            <div class="fcell wide">
+                                <label class="flabel" for="address">نشانی پستی <span class="req">*</span></label>
+                                <textarea id="address" name="address" class="inp"
+                                    placeholder="آدرس خود را وارد نمایید"></textarea>
+                                <input type="hidden" id="lat" name="lat">
+                                <input type="hidden" id="lng" name="lng">
+                                <p class="fs10 sub mt4">آدرس بالا بر اساس موقعیت انتخابی شما وارد شده است.</p>
+                            </div>
 
-                                        <div class="col-md-6">
-                                            <label for="city" class="form-label">شهر
-                                                <span class="text-danger">*</span></label>
-                                            <select class="form-select rounded-3" name="city_id" id="city">
-                                                <option value="" selected="selected">شهر مورد نظر خود را انتخاب کنید
-                                                </option>
-                                                @foreach($cities as $item)
-                                                    <option value="{{ $item->id }}">{{ $item->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
+                            <div class="fcell">
+                                <label class="flabel" for="province">استان <span class="req">*</span></label>
+                                <select class="inp" name="province_id" id="province">
+                                    <option value="" selected="selected">استان مورد نظر خود را انتخاب کنید</option>
+                                    @foreach($provinces as $item)
+                                        <option value="{{ $item->id }}">{{ $item->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                                    <div class="row mt-3">
-                                        <div class="col-md-6">
-                                            <div class="row">
-                                                <div class="col-6">
-                                                    <label for="buildingNumber" class="form-label">پلاک<span
-                                                            class="text-danger">*</span></label>
-                                                    <input type="number" name="buildingNumber" id="buildingNumber"
-                                                        class="form-control rounded-3" placeholder="پلاک">
-                                                </div>
-                                                <div class="col-6">
-                                                    <label for="unit" class="form-label">واحد</label>
-                                                    <input type="text" name="unit" id="unit"
-                                                        class="form-control rounded-3" placeholder="واحد">
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label for="postalCode" class="form-label">کد پستی<span
-                                                    class="text-danger">*</span></label>
-                                            <input type="text" name="postal_code" id="postalCode"
-                                                class="form-control rounded-3"
-                                                placeholder="کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد.">
-                                        </div>
-                                    </div>
+                            <div class="fcell">
+                                <label class="flabel" for="city">شهر <span class="req">*</span></label>
+                                <select class="inp" name="city_id" id="city">
+                                    <option value="" selected="selected">شهر مورد نظر خود را انتخاب کنید</option>
+                                    {{-- شهرها بر اساس استان انتخابی با JS از دیتای واقعی پر می‌شوند --}}
+                                </select>
+                            </div>
 
-                                    <hr>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <label for="name" class="form-label">نام و نام خانوادگی تحویل گیرنده <span
-                                                    class="text-danger">*</span></label>
-                                            <input type="text" id="name" name="fullname"
-                                                class="form-control rounded-3" placeholder="نام تحویل گیرنده را وارد نمایید">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label for="phone-number" class="form-label">شماره موبایل <span
-                                                    class="text-danger">*</span></label>
-                                            <input type="text" id="phone-number" name="mobile"
-                                                class="form-control rounded-3" placeholder="09xxxxxxxxx"
-                                                style="text-align:left;direction: ltr">
-                                        </div>
-                                    </div>
+                            <div class="fcell">
+                                <label class="flabel" for="buildingNumber">پلاک <span class="req">*</span></label>
+                                <input type="number" name="buildingNumber" id="buildingNumber"
+                                    class="inp" placeholder="پلاک">
+                            </div>
 
-                                    <div class="d-flex align-items-center gap-3 mt-4 mb-2">
-                                        <button type="submit" class="btn main-color-one-bg border-0 rounded-3">
-                                            ثبت آدرس
-                                            <i class="bi bi-check2 me-1"></i>
-                                        </button>
-                                        <a class="cancel-edit-address cursor-pointer font-14 text-muted"
-                                            data-bs-dismiss="modal">انصراف و بازگشت</a>
-                                    </div>
-                                </div>
+                            <div class="fcell">
+                                <label class="flabel" for="unit">واحد</label>
+                                <input type="text" name="unit" id="unit" class="inp" placeholder="واحد">
+                            </div>
 
-                            </form>
-                        </div>
+                            <div class="fcell wide">
+                                <label class="flabel" for="postalCode">کد پستی <span class="req">*</span></label>
+                                <input type="text" name="postal_code" id="postalCode" class="inp"
+                                    placeholder="کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد.">
+                            </div>
+
+                            <div class="fcell">
+                                <label class="flabel" for="name">نام و نام خانوادگی تحویل گیرنده <span class="req">*</span></label>
+                                <input type="text" id="name" name="fullname" class="inp"
+                                    placeholder="نام تحویل گیرنده را وارد نمایید">
+                            </div>
+
+                            <div class="fcell">
+                                <label class="flabel" for="phone-number">شماره موبایل <span class="req">*</span></label>
+                                <input type="text" id="phone-number" name="mobile" class="inp ltr"
+                                    placeholder="09xxxxxxxxx">
+                            </div>
+
+                            <div class="fcell wide row g8 mt8">
+                                <button type="submit" class="btn btn-red grow">
+                                    <svg class="ic ic14"><use href="#i-check"/></svg> ثبت آدرس
+                                </button>
+                                <button type="button" class="btn btn-ghost cancel-edit-address" data-addr-modal-close>انصراف و بازگشت</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
+
             </div>
         </div>
-    </div>
 
-    <input name="map_api" type="hidden" value="{{ option('map_api') }}">
+        <input name="map_api" type="hidden" value="{{ option('map_api') }}">
+
+    </main>
+
+    {{-- نقشهٔ استان → شهرها برای مودال آدرس (دیتای واقعی) --}}
+    <script>window.VITRIN_CITIES = @js($vitCityMap);</script>
+
+    {{-- ============================================================
+         منطق چک‌اوت — جایگزین اسکریپت‌های حذف‌شدهٔ قدیمی
+         (js/pages/carts/checkout.js + js/pages/checkout.js + js/pages/addresses/*)
+         قراردادهای قدیمی حفظ شده:
+         • GET  {{ route('front.checkout.prices') }} با carriers[carrier_id_{group}]=id
+           و idGroupSelect و city_id → پاسخ: {checkout_sidebar, carriers_container, deliveryDateForOne}
+         • GET  {{ route('front.addresses.active', ':id') }} برای فعال‌سازی آدرس
+         • POST {{ route('front.discount.store') }} / DELETE front.discount.destroy
+         • GET  front.addresses.show → {address} برای ویرایش / POST-PUT store/update
+         • فرم ثبت سفارش: POST {{ route('front.orders.store') }} (address + gateway +
+           carrier_id_{group} + carrier_date_{group} + @csrf)
+    ============================================================ --}}
+    @push('scripts')
+        <script>
+(function () {
+    'use strict';
+
+    var CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+    var root = document.querySelector('[data-checkout]');
+    if (!root) return;
+    var form = document.getElementById('checkout-form');
+    var priceAction = form ? form.getAttribute('data-price-action') : null;
+
+    function toast(msg) {
+        if (window.vitrinToast) window.vitrinToast(msg);
+    }
+
+    /* ---------- بارگزاری اولیه: روش‌های ارسال انتخاب‌شده (اولین گزینهٔ هر گروه) ---------- */
+    (function initDefaultCarriers() {
+        document.querySelectorAll('[data-carrier-group]').forEach(function (g) {
+            if (!g.querySelector('.carrier-select-btn:checked')) {
+                var first = g.querySelector('.carrier-select-btn');
+                if (first) first.checked = true;
+            }
+            g.querySelectorAll('.carrier-select-btn').forEach(function (r) {
+                r.closest('label').classList.toggle('on', r.checked);
+            });
+        });
+        document.querySelectorAll('input[name="gateway"]').forEach(function (r) {
+            r.closest('label').classList.toggle('on', r.checked);
+        });
+        syncReady();
+    })();
+
+    /* ---------- وضعیت دکمهٔ ثبت (co-ready) + برچسب زمان ارسال ---------- */
+    function syncReady() {
+        var ok = true;
+        document.querySelectorAll('[data-carrier-group]').forEach(function (g) {
+            if (!g.querySelector('.carrier-select-btn:checked')) ok = false;
+        });
+        var addrRadios = document.querySelectorAll('input[name="address"]');
+        if (addrRadios.length && !document.querySelector('input[name="address"]:checked')) ok = false;
+        root.classList.toggle('co-ready', ok);
+        syncWhen();
+    }
+
+    function syncWhen() {
+        var labels = [];
+        document.querySelectorAll('[data-carrier-group]').forEach(function (g) {
+            var sel = g.querySelector('.delivery-Date:checked');
+            if (sel) { labels.push(sel.getAttribute('data-jalali') || sel.getAttribute('data-date')); return; }
+            var info = g.querySelector('[data-delivery-info]');
+            if (info && info.textContent.trim()) labels.push(info.textContent.trim());
+        });
+        var txt = labels.filter(Boolean).join(' • ');
+        document.querySelectorAll('[data-co-when-label]').forEach(function (el) {
+            el.textContent = txt || 'انتخاب نشده';
+        });
+    }
+
+    /* ---------- AJAX prices (endpoint قدیمی front.checkout.prices) ---------- */
+    function refreshPrices(idGroup, cityId) {
+        if (!priceAction) return;
+        var params = new URLSearchParams();
+        document.querySelectorAll('.carrier-select-btn:checked').forEach(function (r) {
+            params.append('carriers[' + r.name + ']', r.value);
+        });
+        if (cityId) params.append('city_id', cityId);
+        if (idGroup) params.append('idGroupSelect', idGroup);
+
+        fetch(priceAction + '?' + params.toString(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF }
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            if (d.checkout_sidebar) {
+                var sb = document.getElementById('checkout-sidebar');
+                if (sb) sb.outerHTML = d.checkout_sidebar;
+                var fp = document.getElementById('final-price');
+                var mv = document.querySelector('.co-mbar .mval');
+                if (fp && mv) mv.innerHTML = fp.innerHTML;
+            }
+            if (d.carriers_container) {
+                var cc = document.getElementById('checkout-carrier-container');
+                if (cc) cc.outerHTML = d.carriers_container;
+            }
+            if (d.deliveryDateForOne) {
+                /* deliveryDateForOne فقط مرسولهٔ تغییر‌یافته را برمی‌گرداند */
+                var groupId = idGroup;
+                if (groupId) {
+                    var holder = document.getElementById('send-period-container-' + groupId);
+                    if (holder) holder.outerHTML = d.deliveryDateForOne;
+                }
+            }
+            syncReady();
+        }).catch(function () {
+            toast('بروزرسانی قیمت‌ها ناموفق بود؛ دوباره تلاش کنید.');
+        });
+    }
+
+    /* ---------- تغییر آدرس: فعال‌سازی واقعی + بروزرسانی قیمت ارسال ---------- */
+    function onAddressChange(radio) {
+        var card = radio.closest('[data-address-id]');
+        var cityId = card ? card.getAttribute('data-city') : null;
+        /* متن نوار آدرس انتخابی هم به‌روز شود (مطابق رفتار theme.js روی کارت) */
+        var bar = root.querySelector('[data-co-addr-text]');
+        if (bar && card) {
+            var t = card.getAttribute('data-co-addr');
+            if (t) bar.textContent = t;
+        }
+        if (card && card.getAttribute('data-active-url')) {
+            /* فعال‌سازی واقعی آدرس (GET front.addresses.active) سپس بروزرسانی قیمت ارسال */
+            fetch(card.getAttribute('data-active-url'), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF }
+            }).then(function (r) { return r.json(); }).then(function () {
+                refreshPrices(null, cityId);
+            }).catch(function () {
+                refreshPrices(null, cityId);
+            });
+        } else {
+            refreshPrices(null, cityId);
+        }
+    }
+
+    /* ---------- رویدادهای تغییر رادیوها (delegation — بعد از replaceWith هم زنده است) ---------- */
+    document.addEventListener('change', function (e) {
+        var r = e.target;
+        if (!r || r.type !== 'radio') return;
+
+        if (r.classList.contains('carrier-select-btn')) {
+            document.querySelectorAll('input[name="' + r.name + '"]').forEach(function (x) {
+                var lb = x.closest('label');
+                if (lb) lb.classList.toggle('on', x.checked);
+            });
+            /* حذف بازهٔ قبلی مرسوله تا پاسخ جدید جایگزین شود */
+            var g = r.getAttribute('data-group-id');
+            var old = document.getElementById('send-period-container-' + g);
+            if (old) old.remove();
+            refreshPrices(g, null);
+            return;
+        }
+
+        if (r.classList.contains('delivery-Date')) {
+            document.querySelectorAll('input[name="' + r.name + '"]').forEach(function (x) {
+                var lb = x.closest('label');
+                if (lb) lb.classList.toggle('on', x.checked);
+            });
+            syncWhen();
+            return;
+        }
+
+        if (r.name === 'address') {
+            onAddressChange(r);
+            return;
+        }
+
+        if (r.name === 'gateway') {
+            document.querySelectorAll('input[name="gateway"]').forEach(function (x) {
+                var lb = x.closest('label');
+                if (lb) lb.classList.toggle('on', x.checked);
+            });
+            var lbl = root.querySelector('[data-co-pay-label]');
+            var name = (r.id === 'wallet') ? 'کیف پول' : (r.closest('label') ? (r.closest('label').querySelector('b') || {}).textContent : '');
+            if (lbl && name) lbl.textContent = name.trim();
+        }
+    });
+
+    /* ---------- fallback تصویر فروشنده (رفتار قدیمی data-snr-fallback) ---------- */
+    document.addEventListener('error', function (e) {
+        var img = e.target;
+        if (img && img.tagName === 'IMG' && img.hasAttribute('data-snr-fallback')) {
+            img.src = img.getAttribute('data-snr-fallback');
+            img.removeAttribute('data-snr-fallback');
+        }
+    }, true);
+
+    /* ---------- کد تخفیف (POST/DELETE واقعی front.discount) ---------- */
+    var dBox = document.getElementById('discount-inline-box');
+    if (dBox) {
+        var dInput = document.getElementById('discount-inline-code');
+        var dMsg = document.getElementById('discount-inline-msg');
+
+        function showMsg(text, isErr) {
+            if (!dMsg) return;
+            dMsg.hidden = false;
+            dMsg.classList.toggle('err', !!isErr);
+            var sp = dMsg.querySelector('span');
+            if (sp) sp.textContent = text;
+        }
+
+        var dSubmit = document.getElementById('discount-inline-submit');
+        if (dSubmit) {
+            dSubmit.addEventListener('click', function () {
+                var code = dInput ? dInput.value.trim() : '';
+                if (!code) { showMsg('کد تخفیف را وارد کنید.', true); return; }
+                dSubmit.disabled = true;
+                fetch(dBox.getAttribute('data-store-url'), {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': CSRF, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code })
+                }).then(function (r) {
+                    return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, data: j }; });
+                }).then(function (res) {
+                    if (res.ok) {
+                        window.location.reload();
+                        return;
+                    }
+                    var msg = (res.data && res.data.errors && res.data.errors.code) ? res.data.errors.code[0] : 'کد تخفیف معتبر نیست.';
+                    showMsg(msg, true);
+                    dSubmit.disabled = false;
+                }).catch(function () {
+                    showMsg('ارتباط با سرور برقرار نشد.', true);
+                    dSubmit.disabled = false;
+                });
+            });
+            if (dInput) dInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); dSubmit.click(); }
+            });
+        }
+
+        var dRemove = document.getElementById('discount-inline-remove');
+        if (dRemove) {
+            dRemove.addEventListener('click', function () {
+                var url = dBox.getAttribute('data-remove-url');
+                if (!url) return;
+                dRemove.disabled = true;
+                fetch(url, {
+                    method: 'DELETE',
+                    headers: { 'X-CSRF-TOKEN': CSRF, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                }).then(function () {
+                    window.location.reload();
+                }).catch(function () {
+                    window.location.reload();
+                });
+            });
+        }
+    }
+
+    /* ---------- مودال ثبت / ویرایش آدرس ---------- */
+    var addrModal = document.getElementById('add-edit-address-modal');
+    if (addrModal) {
+        var paneMap = document.getElementById('showMap');
+        var paneForm = document.getElementById('more-information');
+        var addrForm = document.getElementById('add-update-address-form');
+        var storeUrl = addrModal.getAttribute('data-store-url');
+
+        function openAddrModal() {
+            addrModal.hidden = false;
+            document.body.style.overflow = 'hidden';
+        }
+        function closeAddrModal() {
+            addrModal.hidden = true;
+            document.body.style.overflow = '';
+            /* بازنشانی اکشن فرم به store (رفع خطای ۴۰۵ — رفتار قدیمی data-store-url) */
+            if (addrForm) addrForm.setAttribute('action', storeUrl);
+        }
+        function showPane(map) {
+            if (paneMap) paneMap.hidden = !map;
+            if (paneForm) paneForm.hidden = map;
+        }
+
+        function fillCities(provinceId, selectedId) {
+            var citySel = document.getElementById('city');
+            if (!citySel) return;
+            citySel.innerHTML = '<option value="" selected="selected">شهر مورد نظر خود را انتخاب کنید</option>';
+            var list = (window.VITRIN_CITIES || {})[provinceId] || [];
+            list.forEach(function (c) {
+                var opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = c.name;
+                if (selectedId && String(c.id) === String(selectedId)) opt.selected = true;
+                citySel.appendChild(opt);
+            });
+        }
+
+        var provinceSel = document.getElementById('province');
+        if (provinceSel) {
+            provinceSel.addEventListener('change', function () { fillCities(provinceSel.value, null); });
+        }
+
+        /* باز کردن مودال: آدرس جدید */
+        document.addEventListener('click', function (e) {
+            var newBtn = e.target.closest('[data-address-new]');
+            if (newBtn) {
+                if (addrForm) addrForm.reset();
+                if (provinceSel) { provinceSel.value = ''; fillCities('', null); }
+                showPane(true);
+                openAddrModal();
+                return;
+            }
+            /* ویرایش آدرس — واکشی واقعی از front.addresses.show */
+            var editBtn = e.target.closest('.edit-address-link');
+            if (editBtn) {
+                var url = editBtn.getAttribute('data-url');
+                if (!url) return;
+                fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF }
+                }).then(function (r) { return r.json(); }).then(function (d) {
+                    var a = d.address || {};
+                    var set = function (id, val) { var el = document.getElementById(id); if (el) el.value = val == null ? '' : val; };
+                    set('address', a.address); set('lat', a.lat); set('lng', a.lng);
+                    set('buildingNumber', a.buildingNumber); set('unit', a.unit);
+                    set('postalCode', a.postal_code); set('name', a.fullname); set('phone-number', a.mobile);
+                    if (provinceSel) { provinceSel.value = a.province_id || ''; fillCities(a.province_id, a.city_id); }
+                    if (addrForm && editBtn.getAttribute('data-UpdateUrl')) addrForm.setAttribute('action', editBtn.getAttribute('data-UpdateUrl'));
+                    showPane(false);
+                    openAddrModal();
+                }).catch(function () {
+                    toast('دریافت اطلاعات آدرس ناموفق بود.');
+                });
+                return;
+            }
+            /* رفت‌وبرگشت مراحل مودال */
+            if (e.target.closest('#next-add-address-btn')) { showPane(false); return; }
+            if (e.target.closest('#back-to-map')) { showPane(true); return; }
+            if (e.target.closest('[data-addr-modal-close]')) { closeAddrModal(); return; }
+            if (e.target === addrModal) closeAddrModal();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !addrModal.hidden) closeAddrModal();
+        });
+
+        /* ثبت آدرس (store/update واقعی) — پاسخ {action:'store'|'update'} */
+        if (addrForm) {
+            addrForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var fd = new FormData(addrForm);
+                fetch(addrForm.getAttribute('action'), {
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': CSRF, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    body: fd
+                }).then(function (r) {
+                    return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, data: j }; });
+                }).then(function (res) {
+                    if (res.ok) {
+                        toast('آدرس با موفقیت ثبت شد.');
+                        window.location.reload();
+                        return;
+                    }
+                    var msg = (res.data && res.data.errors) ? Object.values(res.data.errors)[0][0] : 'ثبت آدرس ناموفق بود؛ فیلدهای ستاره‌دار را کامل کنید.';
+                    toast(msg);
+                }).catch(function () {
+                    toast('ارتباط با سرور برقرار نشد.');
+                });
+            });
+        }
+    }
+})();
+        </script>
+    @endpush
 @endsection
-
-@push('scripts-top-js')
-    <script src="{{ theme_asset('js/plugins/map.ir/mapp.env.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/map.ir/mapp.min.js') }}?v=2"></script>
-@endpush
-
-@push('scripts')
-    <script src="{{ theme_asset('js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/localization/messages_fa.min.js') }}?v=2"></script>
-    <script src="{{ theme_asset('js/jquery.nice-select.min.js') }}"></script>
-    <script src="{{ theme_asset('js/pages/addresses/map-select-scripts.js') }}?v=161"></script>
-    <script src="{{ theme_asset('js/pages/carts/checkout.js') }}?v=174"></script>
-    <script src="{{ theme_asset('js/pages/checkout.js') }}?v=177"></script>
-    <script src="{{ theme_asset('js/pages/addresses/index.js') }}?v=162"></script>
-    <script src="{{ theme_asset('js/pages/addresses/add-edit-address.js?v=2') }}"></script>
-@endpush

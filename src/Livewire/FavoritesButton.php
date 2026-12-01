@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\SaniarTheme\src\Livewire;
+namespace Themes\vitrinTheme\src\Livewire;
 
 use App\Models\Favorite;
 use App\Models\Product;
@@ -10,7 +10,7 @@ use Livewire\Component;
  * SaniarTheme — دکمهٔ «علاقه‌مندی» صفحهٔ تک‌محصول (لایووایر ۴)
  * ---------------------------------------------------------------------------
  * فاز ۱۸۵ — هر چیزی که لازم دارد داخل خودِ تم است:
- *   • کلاس: Themes\SaniarTheme\src\Livewire\FavoritesButton
+ *   • کلاس: Themes\vitrinTheme\src\Livewire\FavoritesButton
  *   • ویو:  front::livewire.favorites-button
  *   • ثبت با نام «saniar-favorites-button» در ThemeServiceProvider
  *
@@ -28,9 +28,19 @@ class FavoritesButton extends Component
     /** وضعیت فعلی علاقه‌مندی */
     public bool $isFavorite = false;
 
-    public function mount($product)
+    /**
+     * ظاهر دکمه: card (روی کارت محصول — دایرهٔ قلب) | page (دکمهٔ متن‌دار صفحات)
+     */
+    public string $variant = 'card';
+
+    public function mount($product, ?string $variant = null)
     {
         $this->productId = $product instanceof Product ? $product->getKey() : (int) $product;
+
+        if (in_array($variant, ['card', 'page'], true)) {
+            $this->variant = $variant;
+        }
+
         $this->refreshState();
     }
 

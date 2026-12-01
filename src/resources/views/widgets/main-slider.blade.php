@@ -1,87 +1,70 @@
-{{-- اسلایدر اصلی سانیار: اسلایدر بزرگ + ستون کناری --}}
-{{-- چیدمان از تنظیمات «همین نمونه» ابزارک خوانده می‌شود تا چند ابزارک
-     main-slider بتوانند ظاهرهای متفاوت داشته باشند:
-       show_moment  → ستون محصولات شگفت‌انگیز با تایمر (پیش‌فرض بله)
-       show_banners → دو بنر کناری زیر هم (پیش‌فرض خیر)
-       banner_position → جایگاه ستون کناری: راست/چپ --}}
+{{-- ویجت اسلایدر اصلی (W-01 hero قالب ویترین) — اسلایدر + ستون کناری اختیاری --}}
 @php
     $variables = get_widget($widget);
     $main_sliders    = $variables['main_sliders'];
-    $mobile_sliders  = $variables['mobile_sliders'];
-
-    /* ستون کناری: محصولات شگفت‌انگیز با تایمر (معادل suggetMoment تمپلیت)
-       یا در حالت انتخاب بنر، دو بنر گروه index_slider_banners */
     $side_products = $variables['moment_products'] ?? collect();
     $side_banners  = $variables['index_slider_banners'] ?? collect();
     $has_side      = count($side_products) || count($side_banners);
-
-    // جایگاه ستون کناری — پیش‌فرض راست (مطابق ترتیب تمپلیت سانیار)
-    $side_position = $widget->option('banner_position', 'right') === 'left' ? 'left' : 'right';
-    $side_order    = $side_position === 'left' ? 'order-lg-2' : 'order-lg-1';
-    $slider_order  = $side_position === 'left' ? 'order-lg-1' : 'order-lg-2';
+    $blobColors = ['#ff7a1a', '#0e9f6e', '#8b5cf6', '#e62e4d', '#f2b420'];
 @endphp
-
-@if(count($main_sliders) || $has_side)
-    <div class="main-slider pb-20">
-        <div class="container-fluid">
-            <div class="row gy-3">
-                {{-- ستون کناری (شگفت‌انگیز یا بنرها) --}}
-                @if($has_side)
-                    <div class="col-lg-3 {{ $side_order }} order-2">
-                        @if(count($side_products))
-                            <div class="swiper js-moment-slider" id="suggetMoment{{ $widget->id }}">
-                                <div class="swiper-wrapper position-relative">
-                                    @foreach($side_products as $product)
-                                        <div class="swiper-slide">
-                                            @include('front::partials.product-card', ['product' => $product, 'withTimer' => true])
-                                        </div>
-                                    @endforeach
-                                </div>
-                                <div class="swiper-progress-bar">
-                                    <span class="slide_progress-bar"></span>
-                                </div>
-                            </div>
-                        @else
-                            <div class="saniar-side-banners">
-                                @foreach($side_banners as $banner)
-                                    <a href="{{ $banner->link ?: '#' }}"
-                                       aria-label="{{ $banner->title ?: 'بنر تبلیغاتی' }}">
-                                        <img src="{{ asset($banner->image) }}"
-                                             loading="lazy" decoding="async"
-                                             alt="{{ $banner->title ?: 'بنر تبلیغاتی' }}">
-                                    </a>
-                                @endforeach
-                            </div>
-                        @endif
-                    </div>
+@if(count($main_sliders))
+    <section class="sec reveal">
+      <div class="wrap">
+        <div class="hero grad-deep" data-hero>
+          @foreach($main_sliders as $slider)
+            <div class="hero-slide{{ $loop->first ? ' on' : '' }}">
+              <span class="hero-blob" style="background:{{ $blobColors[$loop->index % count($blobColors)] }};top:-70px;inset-inline-start:{{ 12 + ($loop->index * 16) }}%"></span>
+              <div class="htxt">
+                @if($slider->title)
+                  <span class="htag"><svg class="ic ic14 gold"><use href="#i-sparkles"/></svg> {{ \Illuminate\Support\Str::limit($slider->title, 40, '') }}</span>
                 @endif
-
-                {{-- اسلایدر اصلی --}}
-                @if(count($main_sliders))
-                    <div class="col-lg-{{ $has_side ? '9' : '12' }} {{ $slider_order }} order-1">
-                        <div class="slider shadow-box">
-                            <div class="swiper js-home-slider" id="homeSlider{{ $widget->id }}">
-                                <div class="swiper-wrapper">
-                                    @foreach($main_sliders as $slider)
-                                        <div class="swiper-slide">
-                                            <a href="{{ $slider->link ?: '#' }}">
-                                                {{-- اسلاید اول eager (LCP)، بقیه lazy --}}
-                                                <img src="{{ asset($slider->image) }}"
-                                                     @if(!$loop->first) loading="lazy" decoding="async" @endif
-                                                     class="img-fluid"
-                                                     alt="{{ $slider->title ?: 'اسلایدر' }}">
-                                            </a>
-                                        </div>
-                                    @endforeach
-                                </div>
-                                <div class="swiper-button-next d-lg-flex d-none"></div>
-                                <div class="swiper-button-prev d-lg-flex d-none"></div>
-                                <div class="swiper-pagination"></div>
-                            </div>
-                        </div>
-                    </div>
+                <h2 class="htitle">{{ $slider->title ?: 'پیشنهاد ویژه' }}</h2>
+                @if($slider->description)
+                  <p class="hdesc">{{ \Illuminate\Support\Str::limit($slider->description, 160) }}</p>
                 @endif
+                <a class="btn btn-white mt16" href="{{ $slider->link ?: '#' }}">مشاهده کنید</a>
+              </div>
+              <img class="himg" src="{{ asset($slider->image) }}" alt="{{ $slider->title ?: 'اسلایدر' }}">
             </div>
+          @endforeach
+          <div class="hero-dots"></div>
+          <button class="hero-arrow a-next" aria-label="اسلاید بعدی"><svg class="ic ic20"><use href="#i-chevl"/></svg></button>
+          <button class="hero-arrow a-prev" aria-label="اسلاید قبلی"><svg class="ic ic20"><use href="#i-chevr"/></svg></button>
         </div>
-    </div>
+        @if($has_side)
+          <div class="row g14" style="margin-top:14px">
+            @if(count($side_products))
+              <div class="col-12">
+                <div class="rail pw-6" data-rail data-rail-scope>
+                  <div class="sec-head" data-rail-scope>
+                    <div class="row g10">
+                      <span class="sec-ico soft-orange"><svg class="ic ic18"><use href="#i-zap"/></svg></span>
+                      <div><h2 class="sec-title">پیشنهادهای شگفت‌انگیز</h2></div>
+                      <div class="row g8 ms-auto">
+                        <div class="dots" data-dots></div>
+                        <button class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
+                        <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="rail-track">
+                    @foreach($side_products as $product)
+                      @include('front::partials.product-card', ['product' => $product, 'withTimer' => true])
+                    @endforeach
+                  </div>
+                </div>
+              </div>
+            @elseif(count($side_banners))
+              <div class="b2grid">
+                @foreach($side_banners as $banner)
+                  <a class="bbox" href="{{ $banner->link ?: '#' }}" aria-label="{{ $banner->title ?: 'بنر' }}">
+                    <img src="{{ asset($banner->image) }}" alt="{{ $banner->title ?: 'بنر' }}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
+                  </a>
+                @endforeach
+              </div>
+            @endif
+          </div>
+        @endif
+      </div>
+    </section>
 @endif

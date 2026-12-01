@@ -1,85 +1,67 @@
-<div id="checkout-sidebar" class="position-sticky top-0" style="{{ @$mt }}">
-    <div class="cart-canvases">
-        <div class="item">
-            <div class="factor checkout-summary page-aside">
-                <div class="title">
-                    <div class="d-flex align-items-center">
-                        <img src="{{ theme_asset('images/shopping-bag.png') }}" class="img-fluid" alt="" loading="lazy" decoding="async">
-                        <h6 class="font-16">سفارش شما</h6>
-                    </div>
-                </div>
-                <div class="d-flex mb-3 align-items-center justify-content-between">
-                    <p class="fw-bold mb-0">محصول</p>
-                    <p class="fw-bold mb-0">قیمت کل</p>
-                </div>
+{{-- ============================================================
+     سایدبار «سفارش شما» — مارک‌آپ قالب ویترین (.summary-box / .srow)
+     • منطق قدیمی کامل حفظ شده: subtotal/totalDiscount/هزینه ارسال تفکیکی/
+       جمع نهایی و هوک‌های پکیج CreditPay
+     • ریشهٔ #checkout-sidebar برای رندر مجدد AJAX (PUT سبد و checkout-prices)
+     • دکمهٔ پایانی: در صفحهٔ سبد لینک به چک‌اوت؛ در صفحهٔ چک‌اوت submit واقعی
+       فرم #checkout-form (اکتشن قدیمی POST front.orders.store با @csrf)
+============================================================ --}}
+<div id="checkout-sidebar">
+    <div class="summary-box">
+        <div class="fs13 fw9 mb10 row g8"><span class="sec-ico soft-red" style="width:34px;height:34px"><svg class="ic ic16"><use href="#i-basket"/></svg></span> سفارش شما</div>
 
-                <div class="factor-item p-2 rounded-3 shadow-sm bg-light d-flex align-items-center justify-content-between">
-                    <p class="mb-0">مبلغ کل ({{ $cart->quantity }} کالا)</p>
-                    <p class="mb-0">{{ number_format($subtotal ?? $cart->priceWithoutDiscount()) }} تومان</p>
-                </div>
+        <div class="srow"><span class="k">مبلغ کل ({{ vitrin_fa_num($cart->quantity) }} کالا)</span><span class="v">{{ vitrin_fa_num(number_format($subtotal ?? $cart->priceWithoutDiscount())) }} <small class="fs10 sub fw7">تومان</small></span></div>
 
-                @if(($discount ?? $cart->totalDiscount()) > 0)
-                    <div class="factor-item p-2 rounded-3 shadow-sm bg-light d-flex align-items-center justify-content-between">
-                        <p class="mb-0 fw-bold">تخفیف:</p>
-                        <p class="mb-0 text-danger">{{ number_format($discount ?? $cart->totalDiscount()) }} تومان</p>
-                    </div>
+        @if(($discount ?? $cart->totalDiscount()) > 0)
+            <div class="srow"><span class="k">تخفیف:</span><span class="v green">{{ vitrin_fa_num(number_format($discount ?? $cart->totalDiscount())) }} تومان</span></div>
+        @endif
+
+        {{-- هزینه ارسال تفکیک شده --}}
+        @if(isset($sellerShippingCosts) && count($sellerShippingCosts) > 0)
+            @foreach($sellerShippingCosts as $sellerName => $cost)
+                @if($cost > 0)
+                    <div class="srow"><span class="k fs11">هزینه ارسال {{ $sellerName }}</span><span class="v fs11">{{ vitrin_fa_num(number_format($cost)) }} تومان</span></div>
                 @endif
+            @endforeach
+            <div class="srow"><span class="k">جمع هزینه ارسال</span><span class="v">{{ vitrin_fa_num(number_format($totalShippingCost ?? 0)) }} تومان</span></div>
+        @elseif(isset($totalShippingCost) && $totalShippingCost > 0)
+            <div class="srow"><span class="k">هزینه ارسال</span><span class="v">{{ vitrin_fa_num(number_format($totalShippingCost)) }} تومان</span></div>
+        @endif
 
-                {{-- هزینه ارسال تفکیک شده --}}
-                @if(isset($sellerShippingCosts) && count($sellerShippingCosts) > 0)
-                    @foreach($sellerShippingCosts as $sellerName => $cost)
-                        @if($cost > 0)
-                            <div class="factor-item p-2 rounded-3 shadow-sm bg-light d-flex align-items-center justify-content-between">
-                                <p class="mb-0 font-12">هزینه ارسال {{ $sellerName }}</p>
-                                <p class="mb-0 font-12">{{ number_format($cost) }} تومان</p>
-                            </div>
-                        @endif
-                    @endforeach
-                    <div class="factor-item p-2 rounded-3 shadow-sm bg-light d-flex align-items-center justify-content-between">
-                        <p class="mb-0 fw-bold">جمع هزینه ارسال</p>
-                        <p class="mb-0 fw-bold">{{ number_format($totalShippingCost ?? 0) }} تومان</p>
-                    </div>
-                @elseif(isset($totalShippingCost) && $totalShippingCost > 0)
-                    <div class="factor-item p-2 rounded-3 shadow-sm bg-light d-flex align-items-center justify-content-between">
-                        <p class="mb-0">هزینه ارسال</p>
-                        <p class="mb-0">{{ number_format($totalShippingCost) }} تومان</p>
-                    </div>
-                @endif
+        {{-- Hook برای نمایش اطلاعات اقساط در sidebar : پکیج ادغامی CreditPay جایگزین پکیج قدیمی اقساطی شد --}}
+        @if(function_exists('module_is_active') && module_is_active('CreditPay'))
+            @include('credit-pay::front.installment_sidebar_hook')
+        @endif
 
-                {{-- Hook برای نمایش اطلاعات اقساط در sidebar : پکیج ادغامی CreditPay جایگزین پکیج قدیمی اقساطی شد --}}
-                @if(function_exists('module_is_active') && module_is_active('CreditPay'))
-                    @include('credit-pay::front.installment_sidebar_hook')
-                @endif
+        @if(function_exists('module_is_active') && module_is_active('CreditPay'))
+            @include('credit-pay::front.sidebar_hook')
+        @endif
 
-                @if(function_exists('module_is_active') && module_is_active('CreditPay'))
-                    @include('credit-pay::front.sidebar_hook')
-                @endif
+        <div class="srow total"><span class="k">مبلغ قابل پرداخت</span><span class="v" id="final-price" data-value="{{ $finalPrice ?? $cart->finalPrice() }}">{{ vitrin_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="fs10 fw7">تومان</small></span></div>
 
-                <div class="factor-item p-2 rounded-3 shadow-sm bg-light d-flex align-items-center justify-content-between last-price-tag">
-                    <p class="mb-0 fw-bold">مبلغ قابل پرداخت</p>
-                    <p class="mb-0 fw-bold" id="final-price"
-                        data-value="{{ $finalPrice ?? $cart->finalPrice() }}">
-                        {{ number_format($finalPrice ?? $cart->finalPrice()) }} تومان
-                    </p>
-                </div>
+        <div class="fs10 sub mt4 tc">قابلیت پرداخت اقساطی برای این سفارش فعال است</div>
 
-                <div class="action mt-3 d-flex align-items-center justify-content-center">
-                    {{-- عنوان دکمه: در صفحهٔ سبد «ادامه فرایند خرید» و
-                         در صفحهٔ پرداخت (چون همین سایدبار مشترک است) «ثبت سفارش» --}}
-                    <a href="javascript:void(0)" id="checkout-link"
-                        class="btn border-0 main-color-one-bg rounded-3 d-block w-100 checkout_link selenium-next-step-shipping"
-                        data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
-                        title="کالاهای موجود در سبد شما ثبت و رزرو نشده‌اند، برای ثبت سفارش مراحل بعدی را تکمیل کنید."
-                        data-action="{{ route('front.cart') }}" data-redirect="{{ route('front.checkout') }}">
-                        {{ request()->routeIs('front.checkout') ? 'ثبت سفارش' : 'ادامه فرایند خرید' }}
-                    </a>
-                </div>
-            </div>
+        @if(request()->routeIs('front.checkout'))
+            {{-- صفحهٔ چک‌اوت: submit واقعی فرم سفارش (فرم بیرون از این پارشیال است؛ اتصال با اتریبیوت form) --}}
+            <button type="submit" form="checkout-form" id="checkout-link"
+                class="btn co-submit btn-block btn-lg mt16">
+                <span class="when-state"><svg class="ic ic16"><use href="#i-clock"/></svg> انتخاب روش ارسال</span>
+                <span class="ready-state"><svg class="ic ic18"><use href="#i-check"/></svg> ثبت سفارش</span>
+            </button>
+        @else
+            {{-- صفحهٔ سبد: ادامهٔ فرایند خرید به چک‌اوت --}}
+            <a href="{{ route('front.checkout') }}" id="checkout-link" class="btn btn-red btn-block btn-lg mt16">
+                <svg class="ic ic18"><use href="#i-check"/></svg> تأیید و تکمیل سفارش
+            </a>
+        @endif
+
+        <div class="fs10 sub mt10 tc row g6" style="justify-content:center"><svg class="ic ic12 green"><use href="#i-shield"/></svg> پرداخت شما در درگاه امن انجام می‌شود</div>
+
+        <hr class="divider mt14 mb14">
+
+        <div class="checkout-summary-content row g8 fs11 sub" style="align-items:flex-start">
+            <svg class="ic ic14 shrink0 orange"><use href="#i-info"/></svg>
+            <span>کالاهای موجود در سبد شما ثبت و رزرو نشده‌اند، برای ثبت سفارش مراحل بعدی را تکمیل کنید.</span>
         </div>
-    </div>
-    <div class="checkout-summary-content mt-3">
-        <p class="font-12 text-muted mb-0">
-            کالاهای موجود در سبد شما ثبت و رزرو نشده‌اند، برای ثبت سفارش مراحل بعدی را تکمیل کنید.
-        </p>
     </div>
 </div>

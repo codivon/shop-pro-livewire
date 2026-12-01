@@ -14,7 +14,7 @@ use App\Services\WidgetRegistry;
 use App\Models\Tag;
 
 /*
- * گارد یکتایی لود helpers قالب تم سانیار
+ * گارد یکتایی لود helpers قالب تم ویترین (VITRIN)
  * اگر این فایل به هر دلیل دوباره include شود (مثلاً از مسیر دیگر یا
  * provider تکراری)، توابع دوباره تعریف نمی‌شوند و از «Cannot redeclare
  * function» جلوگیری می‌شود.
@@ -1628,8 +1628,8 @@ function Get_All_Tags($tag_name)
    (بدون اکسسور/رویداد مدل) کاملاً مقاوم است و گردکردن قیمت را
    مطابق Price::toRoundPrice هسته بازتولید می‌کند.
    ============================================================ */
-if (!function_exists('saniar_variants_payload')) {
-function saniar_variants_payload($product): array
+if (!function_exists('vitrin_variants_payload')) {
+function vitrin_variants_payload($product): array
 {
     try {
         $priceRows = \Illuminate\Support\Facades\DB::table('prices')
@@ -1959,5 +1959,82 @@ if (!function_exists('snr_mdi_subset_style')) {
         $css .= implode('', $rules);
 
         return '<style data-snr-mdi-subset>' . $css . '</style>';
+    }
+}
+
+/* ============================================================
+   VITRIN Theme — هلپرهای اختصاصی تم ویترین
+   ============================================================ */
+
+if (!function_exists('vitrin_cat_icon')) {
+    /**
+     * نگاشت آیکون دسته (mdi از پنل ادمین) به کلید آیکون اسپرایت قالب ویترین.
+     * قالب ویترین آیکون‌های SVG خودش را دارد (use href="#i-NAME")؛
+     * نام mdi دسته‌های منو را به نزدیک‌ترین کلید قالب تبدیل می‌کنیم.
+     */
+    function vitrin_cat_icon(?string $mdiIcon): string
+    {
+        static $map = [
+            'cellphone|mobile|phone|smartphone|sim' => 'smartphone',
+            'laptop|computer|monitor|desktop|keyboard|mouse' => 'laptop',
+            'shirt|hanger|tshirt' => 'shirt',
+            'home|sofa|lamp|couch|bed|homecircle|homeoutline' => 'home',
+            'basket|cart|shopping|grocery' => 'basket',
+            'flower|sparkles|beauty|lipstick|spa|pill|medical|health' => 'sparkles',
+            'dumbbell|run|bike|sport|football|fitness' => 'dumbbell',
+            'book|bookshelf|library|notebook' => 'book',
+            'baby|carriage|toy|kite|cube-outline|puzzle' => 'package',
+            'car|carrot|truck-outline' => 'car',
+            'gamepad|controller|console' => 'gamepad',
+            'watch|clock-outline' => 'clock',
+            'camera|image' => 'image',
+            'headphones|headset' => 'headphones',
+            'food|silverware|pot|coffee|tea|kitchen' => 'home',
+            'tag-outline|label|sell|price' => 'tag',
+            'diamond|gem' => 'gem',
+            'gift|present' => 'gift',
+            'store|shop|market' => 'store',
+            'pet|paw|dog' => 'heart',
+            'tools|wrench|screwdriver|hammer' => 'wrench',
+            'battery|charger|flash' => 'zap',
+            'music' => 'headphones',
+            'guitar|piano' => 'headphones',
+            'globe|earth|language' => 'globe',
+            'leaf|nature|tree' => 'leaf',
+            'wallet|cash|finance' => 'wallet',
+            'star-outline|star' => 'star',
+            'fire|flame' => 'flame',
+            'lightbulb|bulb' => 'bulb',
+            'tools|tool' => 'wrench',
+        ];
+
+        $icon = mb_strtolower(trim((string) $mdiIcon));
+        if ($icon === '') {
+            return 'grid';
+        }
+
+        foreach ($map as $pattern => $vitIcon) {
+            foreach (explode('|', $pattern) as $needle) {
+                if ($needle !== '' && str_contains($icon, $needle)) {
+                    return $vitIcon;
+                }
+            }
+        }
+
+        return 'grid';
+    }
+}
+
+if (!function_exists('vitrin_fa_num')) {
+    /**
+     * تبدیل ارقام لاتین به فارسی — قالب ویترین همه‌جا ارقام فارسی دارد.
+     */
+    function vitrin_fa_num($value): string
+    {
+        return str_replace(
+            ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ','],
+            ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹', '٬'],
+            (string) $value
+        );
     }
 }

@@ -1,110 +1,106 @@
 @extends('front::user.layouts.master')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ theme_asset('css/pages/user/user-messages.css') }}">
-@endpush
+@section('pf-title', 'پیام‌ها و اطلاعیه‌ها')
 
-@section('user-content')
+@section('panel')
 
-    {{-- پیام ها و اطلاعیه ها — ریسکین‌شده با کامپوننت اطلاعیه قالب سانیار (notification.html) --}}
-    <div class="user-msg-page">
-
-        {{-- سربرگ صفحه (فاز ۲۰۰) --}}
-        <div class="usp-page-head">
-            <div class="usp-page-head-title">
-                <span class="usp-page-head-icon" aria-hidden="true"><i class="bi bi-bell"></i></span>
-                <div>
-                    <h2>{{ trans('front::messages.profile.all-message') }}</h2>
-                    <p>مشاهده و مدیریت پیام‌های دریافتی شما</p>
-                </div>
-            </div>
+    {{-- پیام‌ها و اطلاعیه‌ها — مارک‌آپ pf-ticket/pf-notif قالب ویترین + دیتای واقعی + مودال جزئیات آجاکسی --}}
+    <div class="pf-head">
+        <span class="tico"><svg class="ic ic20"><use href="#i-bell"/></svg></span>
+        <div>
+            <h2>{{ trans('front::messages.profile.all-message') }}</h2>
+            <p>مشاهده و مدیریت پیام‌های دریافتی شما</p>
         </div>
-
-        @if($messages->count())
-            @php
-                // Pre-compute statuses in one pass (avoids double queries between summary & list)
-                $statuses = [];
-                $unreadOnPage = 0;
-                foreach ($messages as $m) {
-                    $it = $m->items()->first();
-                    $st = $it ? $it->status : 'unseen';
-                    $statuses[$m->id] = $st;
-                    if ($st !== 'seen') { $unreadOnPage++; }
-                }
-            @endphp
-
-            {{-- Summary chips --}}
-            <div class="ump-summary">
-                <span class="ump-chip"><i class="bi bi-envelope"></i> <strong>{{ $messages->total() }}</strong> پیام</span>
-                @if($unreadOnPage > 0)
-                    <span class="ump-chip unread"><i class="bi bi-envelope-exclamation"></i> <strong>{{ $unreadOnPage }}</strong> خوانده‌نشده</span>
-                @else
-                    <span class="ump-chip"><i class="bi bi-check2-all"></i> همه خوانده‌شده</span>
-                @endif
-            </div>
-
-            {{-- Messages list --}}
-            <div class="ump-list">
-                @foreach ($messages as $message)
-                    @php
-                        $status = $statuses[$message->id] ?? 'unseen';
-                        $isUnread = $status !== 'seen';
-                    @endphp
-                    <div class="ump-card @if($isUnread) is-unread @endif">
-                        <div class="ump-card-status">
-                            <i class="bi @if($isUnread) bi-envelope-fill @else bi-envelope-open @endif"></i>
-                        </div>
-                        <div class="ump-card-body">
-                            <div class="ump-card-title">{{ $message->title }}</div>
-                            <div class="ump-card-date ltr">{{ jdate($message->created_at) }}</div>
-                        </div>
-                        <div class="ump-card-badge">
-                            @if($isUnread)
-                                <span class="ump-badge unseen"><span class="dot"></span> دیده‌نشده</span>
-                            @else
-                                <span class="ump-badge seen"><span class="dot"></span> دیده‌شده</span>
-                            @endif
-                        </div>
-                        <a class="ump-card-link show-history" data-action="{{ route('front.messages.show', ['message' => $message]) }}" data-target="#history-show-modal" onclick="return false;">
-                            {{ trans('front::messages.profile.show') }}
-                            <i class="bi bi-chevron-left"></i>
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-        @else
-            <div class="ump-empty">
-                <div class="ump-empty-icon"><i class="bi bi-inbox"></i></div>
-                <h5>{{ trans('front::messages.wallet.there-is-nothing-to-show') }}</h5>
-                <p>پیام جدیدی برای شما ثبت نشده است.</p>
-            </div>
-        @endif
-
-        <div class="my-paginate mt-4">
-            <nav aria-label="Page navigation">
-                {{ $messages->links('front::components.paginate') }}
-            </nav>
-        </div>
-
     </div>
+
+    @php
+        // Pre-compute statuses in one pass — همان منطق قدیمی
+        $statuses = [];
+        $unreadOnPage = 0;
+        foreach ($messages as $m) {
+            $it = $m->items()->first();
+            $st = $it ? $it->status : 'unseen';
+            $statuses[$m->id] = $st;
+            if ($st !== 'seen') { $unreadOnPage++; }
+        }
+    @endphp
+
+    <div class="row g10 mb12 wrap-f">
+        <span class="chip"><b>{{ vitrin_fa_num($messages->total()) }}</b> پیام</span>
+        @if($unreadOnPage > 0)
+            <span class="chip" style="background:var(--red-soft);color:var(--red)"><b>{{ vitrin_fa_num($unreadOnPage) }}</b> خوانده‌نشده</span>
+        @else
+            <span class="chip" style="background:var(--green-soft);color:var(--green)">همه خوانده‌شده</span>
+        @endif
+    </div>
+
+    @if($messages->count())
+        @foreach ($messages as $message)
+            @php
+                $status = $statuses[$message->id] ?? 'unseen';
+                $isUnread = $status !== 'seen';
+            @endphp
+            <a class="pf-ticket" href="#" data-message-detail="{{ route('front.messages.show', ['message' => $message]) }}" onclick="return false;">
+                <span class="tico @if($isUnread) soft-red @else soft-green @endif">
+                    <svg class="ic ic20"><use href="#i-{{ $isUnread ? 'mail' : 'checkc' }}"/></svg>
+                </span>
+                <div class="grow">
+                    <b>{{ $message->title }}</b>
+                    <div class="tmeta ltr">{{ vitrin_fa_num(jdate($message->created_at)) }}</div>
+                </div>
+                <span class="badge @if($isUnread) b-soft-red @else b-soft-green @endif">
+                    <span class="dot" style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span>
+                    @if($isUnread) دیده‌نشده @else دیده‌شده @endif
+                </span>
+                <span class="fs11 fw8 sub row g4">{{ trans('front::messages.profile.show') }} <svg class="ic ic14"><use href="#i-chevl"/></svg></span>
+            </a>
+        @endforeach
+
+        @include('front::partials.vitrin-pagination', ['paginator' => $messages])
+    @else
+        <div class="ot-empty card r18">
+            <svg class="ic"><use href="#i-mail"/></svg>
+            <h6 class="fs13 fw9" style="margin-top:10px">{{ trans('front::messages.wallet.there-is-nothing-to-show') }}</h6>
+            <p class="fs11 fw7" style="margin-top:6px">پیام جدیدی برای شما ثبت نشده است.</p>
+        </div>
+    @endif
+
 @endsection
 
-@include('back.partials.plugins', ['plugins' => ['persian-datepicker','jquery.validate']])
-
 @push('scripts')
-    {{-- Show Modal --}}
-    <div class="modal fade" id="history-show-modal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title" id="myModalLabel21"><i class="bi bi-envelope"></i> {{ trans('front::messages.profile.message-details') }}</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div id="history-detail" class="modal-body"></div>
-            </div>
-        </div>
-    </div>
+    <script>
+        (function () {
+            'use strict';
 
-    <script src="{{ theme_asset('js/pages/user/jquery-bs5-modal-compat.js') }}"></script>
-    <script src="{{ theme_asset('js/pages/profile/message.js') }}"></script>
+            /* جزئیات پیام — همان endpoint قدیمی route('front.messages.show') که پارشال HTML برمی‌گرداند
+               و آیتم را «دیده‌شده» می‌کند */
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-message-detail]');
+                if (!btn) return;
+                e.preventDefault();
+                fetch(btn.getAttribute('data-message-detail'), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) { return r.text(); })
+                    .then(function (html) {
+                        var ov = document.createElement('div');
+                        ov.className = 'rv-ov on';
+                        ov.innerHTML = '<div class="rv-modal" style="width:min(560px,94vw)">' +
+                            '<div class="rv-head"><b class="rv-title">{{ trans('front::messages.profile.message-details') }}</b>' +
+                            '<button type="button" class="rv-x" data-x aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button></div>' +
+                            '<div class="rv-body">' + html + '</div></div>';
+                        document.body.appendChild(ov);
+                        document.documentElement.style.overflow = 'hidden';
+                        function close() { ov.remove(); document.documentElement.style.overflow = ''; }
+                        ov.addEventListener('click', function (ev) { if (ev.target === ov) close(); });
+                        ov.querySelector('[data-x]').addEventListener('click', close);
+                        /* آیتم حالا دیده‌شده است — بج کارت را به‌روز کن */
+                        var badge = btn.querySelector('.badge');
+                        if (badge) {
+                            badge.classList.remove('b-soft-red');
+                            badge.classList.add('b-soft-green');
+                            badge.innerHTML = '<span class="dot" style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span> دیده‌شده';
+                        }
+                    });
+            });
+        })();
+    </script>
 @endpush

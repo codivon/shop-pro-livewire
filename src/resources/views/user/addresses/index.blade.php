@@ -1,346 +1,302 @@
 @extends('front::user.layouts.master')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('vendor/mapir/css/mapp.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/mapir/css/fa/style.css') }}">
-    <link rel="stylesheet" href="{{theme_asset('css/map-selected-styles.css')}}" />
-@endpush
+@section('pf-title', 'آدرس‌های من')
 
-@section('user-content')
+@section('panel')
 
-    {{-- آدرس های من — بازطراحی کامل فاز ۲۰۰ --}}
-    <div class="usp-scope">
-
-        {{-- سربرگ صفحه --}}
-        <div class="usp-page-head">
-            <div class="usp-page-head-title">
-                <span class="usp-page-head-icon" aria-hidden="true"><i class="bi bi-pin-map"></i></span>
-                <div>
-                    <h2>آدرس های من</h2>
-                    <p>آدرس‌های ثبت‌شده برای ارسال مرسوله‌های شما</p>
-                </div>
-            </div>
-            <span id="add-address-modal"
-                  class="btn main-color-one-bg btn-sm waves-effect waves-light openMap cursor-pointer"
-                  data-UpdateUrl="{{route('front.addresses.store')}}"
-                  data-bs-toggle="modal" data-bs-target="#add-edit-address-modal">ثبت آدرس جدید <i class="bi bi-plus-circle text-white"></i></span>
+    {{-- آدرس‌های من — مارک‌آپ profile-addresses.html قالب ویترین
+         + مودال دو مرحله‌ای نقشه/فرم (aw-* قالب؛ باز/بستن و نقشه با profile.js)
+         همهٔ فیلدهای قدیمی حفظ شده: fullname/mobile/province_id/city_id/address/postal_code/buildingNumber/unit/lat/lng --}}
+    <div class="pf-head">
+        <span class="tico"><svg class="ic ic20"><use href="#i-pin"/></svg></span>
+        <div>
+            <h2>آدرس‌های من</h2>
+            <p>آدرس‌های ثبت‌شده برای ارسال مرسوله‌های شما</p>
         </div>
-
-        {{-- لیست آدرس ها --}}
-        @if($addresses->count())
-            <div class="row">
-                @foreach($addresses as $address)
-                    <div class="col-md-6 col-12">
-                        <div class="bg-white card addresses-item mb-4 shadow-sm @if($address->active) profile-stats active border-2 @else profile-stats @endif">
-                            <div class="p-4">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                                        <h6 class="mb-0">{{@$address->fullname}}</h6>
-                                        @if($address->active)
-                                            <span class="usp-badge is-info"><i class="bi bi-check-circle"></i> آدرس پیش‌فرض</span>
-                                        @endif
-                                    </div>
-                                    <button class="btn btn-danger btn-sm btn-remove-address favorite-remove-btn"
-                                            data-action="{{ route('front.addresses.destroy', ['address' => $address]) }}"
-                                            data-bs-toggle="modal" data-bs-target="#addresses-delete-modal">حذف</button>
-                                </div>
-
-                                <div class="profile-address-content">
-                                    <ul class="profile-address-info list-unstyled m-0" data-action="{{route('front.addresses.active',$address)}}">
-                                        <li>
-                                            <div class="profile-address-info-item location d-flex align-items-start py-2">
-                                                <i class="bi bi-geo-alt main-color-one-color me-2"></i>
-                                                <span>{{$address->address}}</span>
-                                            </div>
-                                        </li>
-                                        <li>
-                                            <div class="profile-address-info-item location d-flex align-items-center py-2">
-                                                <i class="bi bi-envelope main-color-one-color me-2"></i>
-                                                <span>{{$address->postal_code}}</span>
-                                            </div>
-                                        </li>
-                                        <li>
-                                            <div class="profile-address-info-item location d-flex align-items-center py-2">
-                                                <i class="bi bi-telephone main-color-one-color me-2"></i>
-                                                <span>{{$address->mobile}}</span>
-                                            </div>
-                                        </li>
-                                        <li class="d-flex">
-                                            <div class="profile-address-info-item location py-2">
-                                                استان:
-                                                {{$address->province_name}}
-                                            </div>
-                                            <div class="profile-address-info-item location py-2 ms-4">
-                                                شهر:
-                                                {{$address->city_name}}
-                                            </div>
-                                        </li>
-
-                                    </ul>
-                                    <ul class="list-unstyled mb-0 mt-2">
-                                        <li class="location-link">
-                                            <span class="edit-address-link cursor-pointer openMap btn btn-sm btn-outline-secondary"
-                                                  data-UpdateUrl="{{route('front.addresses.update',$address->id)}}"
-                                                  data-url="{{route('front.addresses.show',$address->id)}}"
-                                                  data-bs-toggle="modal" data-bs-target="#add-edit-address-modal">ویرایش
-                                                نشانی</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                @endforeach
-            </div>
-
-            <div class="my-paginate mt-2 pb-2">
-                <nav aria-label="Page navigation">
-                    {{$addresses->links("pagination::bootstrap-4")}}
-                </nav>
-            </div>
-        @else
-            <div class="usp-card">
-                <div class="usp-card-body">
-                    <div class="usp-empty">
-                        <span class="usp-empty-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
-                        <h6>هنوز آدرسی ثبت نکرده‌اید</h6>
-                        <p>برای خرید و ارسال مرسوله‌ها، با دکمهٔ «ثبت آدرس جدید» نخستین آدرس خود را اضافه کنید.</p>
-                    </div>
-                </div>
-            </div>
-        @endif
-
+        <button type="button" class="btn btn-red btn-sm ms-auto" data-open-aw="aw-modal"><svg class="ic ic14"><use href="#i-plus"/></svg> ثبت آدرس جدید</button>
     </div>
 
     <input name="map_api" type="hidden" value="{{ option('map_api') }}">
 
+    @if($addresses->count())
+        <div class="pf-addr-grid">
+            @foreach($addresses as $address)
+                <div class="pf-addr @if($address->active) on @endif">
+                    <span class="ah"><svg class="ic ic16"><use href="#i-home"/></svg> {{ @$address->fullname ?: 'آدرس من' }} @if($address->active)<span class="badge b-red">پیش‌فرض</span>@endif</span>
+                    <span class="ab">
+                        {{ $address->address }} • پلاک {{ vitrin_fa_num(@$address->buildingNumber) }}@if(@$address->unit)، واحد {{ vitrin_fa_num($address->unit) }}@endif
+                        • کد پستی: {{ vitrin_fa_num($address->postal_code) }}
+                        • استان: {{ $address->province_name }} — شهر: {{ $address->city_name }}
+                        • گیرنده: {{ @$address->fullname }} — {{ vitrin_fa_num($address->mobile) }}
+                    </span>
+                    <div class="abtns">
+                        @if(!$address->active)
+                            <button type="button" class="btn btn-ghost btn-sm" data-addr-active="{{ route('front.addresses.active', $address) }}"><svg class="ic ic14"><use href="#i-check"/></svg> فعال‌سازی</button>
+                        @endif
+                        <button type="button" class="btn btn-ghost btn-sm" data-addr-edit
+                                data-url="{{ route('front.addresses.show', $address->id) }}"
+                                data-update="{{ route('front.addresses.update', $address->id) }}"><svg class="ic ic14"><use href="#i-user"/></svg> ویرایش نشانی</button>
+                        <form action="{{ route('front.addresses.destroy', ['address' => $address]) }}" method="POST" onsubmit="return confirm('آیا تمایل به حذف این آدرس از لیست آدرس‌ها دارید؟')">
+                            @csrf
+                            @method('delete')
+                            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red)"><svg class="ic ic14"><use href="#i-trash"/></svg> حذف</button>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
+            <button type="button" class="co-addr-new" data-open-aw="aw-modal">
+                <svg class="ic ic16"><use href="#i-pin"/></svg> افزودن آدرس جدید
+            </button>
+        </div>
+
+        @include('front::partials.vitrin-pagination', ['paginator' => $addresses])
+    @else
+        <div class="ot-empty card r18">
+            <svg class="ic"><use href="#i-pin"/></svg>
+            <h6 class="fs13 fw9" style="margin-top:10px">هنوز آدرسی ثبت نکرده‌اید</h6>
+            <p class="fs11 fw7" style="margin-top:6px">برای خرید و ارسال مرسوله‌ها، با دکمهٔ «ثبت آدرس جدید» نخستین آدرس خود را اضافه کنید.</p>
+        </div>
+    @endif
+
 @endsection
 
+@push('styles')
+    {{-- نقشهٔ دو مرحله‌ای قالب — ارتفاع مناسب مودال --}}
+    <style>
+        .rv-ov .aw-map { height: 250px; }
+        .rv-ov .aw-form textarea.inp { height: auto; min-height: 76px; }
+    </style>
+@endpush
+
 @push('scripts')
+    @php
+        /* استان‌ها و شهرها — همان الگوی checkout.blade.php (روابط مدل Province، بدون endpoint جدید) */
+        $vitCityMap = [];
+        try {
+            $provinces->load('cities');
+            foreach ($provinces as $vitProvince) {
+                $vitCityMap[$vitProvince->id] = $vitProvince->cities
+                    ->map(fn ($vitCity) => ['id' => $vitCity->id, 'name' => $vitCity->name])
+                    ->values()
+                    ->toArray();
+            }
+        } catch (\Throwable $vitCityError) { /* در دسترس نبود رابطهٔ cities */ }
+    @endphp
+    <script>window.VITRIN_CITIES = @js($vitCityMap);</script>
+    <script>window.VITRIN_ADDR_STORE_URL = @js(route('front.addresses.store'));</script>
 
-    {{-- مودال ثبت / ویرایش آدرس (نقشه + اطلاعات) — شناسه‌ها و نام فیلدها دست‌نخورده --}}
-    {{-- data-store-url: مسیر ذخیرهٔ آدرس برای بازنشانی اکشن فرم
-         هنگام بستن مودال (رفع خطای ۴۰۵ پس از خالی‌شدن اکشن) --}}
-    <div class="modal fade" id="add-edit-address-modal" role="dialog" aria-hidden="true"
-        data-store-url="{{ route('front.addresses.store') }}">
-        <div class="modal-dialog modal-lg" role="document">
-            <div id="showMap" class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title">
-                        آدرس جدید
-                        <div class="div-bottom-modal-title">موقعیت مکانی آدرس را مشخص کنید.</div>
-                    </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12">
-
-                            <form action="#" class="form-checkout">
-                                <div class="form-checkout-row ">
-                                    @include('front::user.partials.map')
-                                </div>
-                            </form>
-                        </div>
-
-                    </div>
-                </div>
-                <div class="modal-footer d-flex justify-content-sm-between position-relative">
-                    <p class="pt-4">مرسوله‌های شما به این موقعیت ارسال خواهد شد.</p>
-                    <div class="form-checkout-valid-row">
-                        <div class="parent-btn">
-                            <button id="next-add-address-btn" class="btn border-0 main-color-one-bg disabled" disabled>
-                                <i class="bi bi-check-lg text-white"></i>
-                                تایید و ادامه
-
-                            </button>
-                        </div>
-                    </div>
-                </div>
+    {{-- ═══ مودال دو مرحله‌ای آدرس (نقشهٔ نشان → فرم) با فرم واقعی store/update ═══
+        فرم با کلاس js-addr-form؛ بازکردن مودال و ویزارد نقشه با data-open-aw قالب (profile.js) --}}
+    <div class="rv-ov" id="aw-modal" style="display:none" role="dialog" aria-modal="true" aria-label="افزودن آدرس جدید">
+        <div class="rv-modal" style="width:min(560px,94vw)">
+            <div class="rv-head">
+                <span class="wl-ico soft-red"><svg class="ic ic20"><use href="#i-pin"/></svg></span>
+                <div class="rv-title">آدرس جدید</div>
+                <div class="rv-step">دو مرحله: نقشه و اطلاعات — مرسوله‌های شما به این موقعیت ارسال خواهد شد</div>
+                <button type="button" class="rv-x" data-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
             </div>
-            <div id="more-information" class="modal-content d-none">
-                <div class="modal-header">
-                    <h4 class="modal-title">
-                        <a id="back-to-map" class="profile-navbar-btn-back cursor-pointer">بازگشت</a>
-                        <p> جزییات آدرس</p>
-                    </h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <form class="rv-modal-body js-addr-form" action="{{ route('front.addresses.store') }}" method="POST" style="display:contents">
+                @csrf
+                <div class="rv-body">
+                    <input type="hidden" name="lat" class="js-lat" value="">
+                    <input type="hidden" name="lng" class="js-lng" value="">
 
-                </div>
-                <div class="modal-body ">
-                    <div class="row">
-                        <div class="col-12 ">
+                    <div class="aw-steps">
+                        <div class="aw-step on" data-aw-ind="1"><span class="n">۱</span> انتخاب موقعیت از روی نقشه</div>
+                        <div class="aw-step" data-aw-ind="2"><span class="n">۲</span> اطلاعات آدرس</div>
+                    </div>
 
-                            <div class="form-ui middle-container">
-                                <form id="add-update-address-form" action="{{ route('front.addresses.store') }}" class="form-checkout setting_form" method="POST">
-                                    @csrf
+                    <div class="aw-pane on" data-aw-pane="1">
+                        <div class="aw-map" data-aw-map>
+                            <div class="nmap-demo"></div>
+                            <div class="aw-pin"><span class="mark"><svg class="ic"><use href="#i-pin"/></svg></span><span class="pulse"></span></div>
+                            <div class="nmap-hint"><svg class="ic ic16"><use href="#i-info"/></svg> برای انتخاب محل دقیق، روی نقشه بزنید یا نشان را جابه‌جا کنید</div>
+                            <div class="nmap-brand"><i></i> نقشه نشان — Neshan</div>
+                            <div data-map-canvas></div>
+                        </div>
+                        <div class="aw-coords">
+                            <svg class="ic ic16"><use href="#i-pin"/></svg> مختصات انتخابی — عرض جغرافیایی: <b data-lat>۳۵٫۶۹۹۷۴</b> • طول جغرافیایی: <b data-lng>۵۱٫۳۳۸۰۹</b>
+                        </div>
+                    </div>
 
-                                    <div class="more-information">
-
-                                        <div class="form-checkout-row ">
-                                            <div class="row">
-                                                <div class="col-12">
-                                                    <div class="form-floating mb-3">
-                                                        <textarea type="text" id="address" name="address" class="form-control float-input"
-                                                                  placeholder="آدرس خود را وارد نمایید" style="height:80px;"></textarea>
-                                                        <label for="address">نشانی پستی <span class="text-danger">*</span></label>
-                                                    </div>
-                                                    <input type="hidden" id="lat" name="lat">
-                                                    <input type="hidden" id="lng" name="lng">
-                                                    <p class="add-address-bottom-text">آدرس بالا بر اساس موقعیت انتخابی شما وارد شده است.</p>
-                                                </div>
-                                            </div>
-                                            <hr>
-                                            @php
-                                                $cities = [];
-                                                $city_id = null;
-                                            @endphp
-                                            <div class="row">
-                                                <div class="col-md-6 col-12">
-                                                    <div class="comment-item mb-3">
-                                                        <label class="form-label label-float fw-bold" for="province">استان <span class="text-danger">*</span></label>
-                                                        <select class="form-select" name="province_id" id="province">
-                                                            <option value="date-desc" selected="selected">شهر مورد نظر خود را انتخاب کنید
-                                                            </option>
-                                                            @foreach($provinces as $item)
-                                                                <option value="{{ $item->id }}" >{{ $item->name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-md-6 col-12">
-                                                    <div class="comment-item mb-3">
-                                                        <label class="form-label label-float fw-bold" for="city">شهر
-                                                            <span class="text-danger">*</span></label>
-                                                        <select class="form-select" name="city_id" id="city">
-                                                            <option value="date-desc" selected="selected">شهر مورد نظر خود را انتخاب کنید
-                                                            </option>
-                                                            @foreach($cities as $item)
-                                                                <option value="{{ $item->id }}" >{{ $item->name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="row">
-                                                <div class="col-md-6 col-12">
-                                                    <div class="row">
-                                                        <div class="col-6">
-                                                            <div class="form-floating mb-3">
-                                                                <input type="number" name="buildingNumber" id="buildingNumber" class="form-control float-input"
-                                                                       placeholder="پلاک">
-                                                                <label for="buildingNumber">پلاک<span class="text-danger">*</span></label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-6">
-                                                            <div class="form-floating mb-3">
-                                                                <input type="text" name="unit" id="unit" class="form-control float-input"
-                                                                       placeholder="واحد">
-                                                                <label for="unit">واحد</label>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6 col-12">
-                                                    <div class="form-floating mb-3">
-                                                        <input type="text" name="postal_code" id="postalCode" class="form-control float-input"
-                                                               placeholder="کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد.">
-                                                        <label for="postalCode">کد پستی<span class="text-danger">*</span></label>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <hr>
-                                            <div class="row">
-                                                <div class="col-md-6 col-12">
-                                                    <div class="form-floating mb-3">
-                                                        <input type="text" id="name" name="fullname" class="form-control float-input"
-                                                               placeholder="نام تحویل گیرنده را وارد نمایید">
-                                                        <label for="name">نام و نام خانوادگی تحویل گیرنده <span class="text-danger">*</span></label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6 col-12">
-                                                    <div class="form-floating mb-3">
-                                                        <input type="text" id="phone-number" name="mobile" class="form-control float-input" placeholder="09xxxxxxxxx"
-                                                               style="text-align:left;direction: ltr">
-                                                        <label for="phone-number">شماره موبایل <span class="text-danger">*</span></label>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-
-
-                                            {{-- نوار اکشن: انصراف سمت راست، «ثبت آدرس» سمت چپ (flex space-between — استایل در style.css فاز ۲۰۱) --}}
-                                            <div class="address-form-actions">
-                                                <a class="cancel-edit-address cursor-pointer" data-bs-dismiss="modal">
-                                                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                                                    انصراف و بازگشت
-                                                </a>
-                                                <div class="form-checkout-valid-row">
-                                                    <div class="parent-btn">
-                                                        <button class="btn border-0 main-color-one-bg waves-effect waves-light">
-                                                            ثبت آدرس
-                                                            <i class="bi bi-check-lg text-white"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </form>
+                    <div class="aw-pane" data-aw-pane="2">
+                        <span class="aw-locpill"><svg class="ic ic16"><use href="#i-pin"/></svg> موقعیت روی نقشه ثبت شد — با «مرحله قبل» قابل ویرایش است</span>
+                        <div class="aw-form">
+                            <div class="fcell wide">
+                                <div class="flabel">نشانی پستی<span class="req">*</span></div>
+                                <textarea class="inp js-address" rows="2" name="address" required placeholder="آدرس خود را وارد نمایید"></textarea>
+                            </div>
+                            <div class="fcell">
+                                <div class="flabel">استان<span class="req">*</span></div>
+                                <select class="inp js-province" name="province_id" required>
+                                    <option value="">استان مورد نظر خود را انتخاب کنید</option>
+                                    @foreach($provinces as $vitProvince)
+                                        <option value="{{ $vitProvince->id }}">{{ $vitProvince->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="fcell">
+                                <div class="flabel">شهر<span class="req">*</span></div>
+                                <select class="inp js-city" name="city_id" required>
+                                    <option value="">شهر مورد نظر خود را انتخاب کنید</option>
+                                </select>
+                            </div>
+                            <div class="fcell">
+                                <div class="flabel">پلاک<span class="req">*</span></div>
+                                <input class="inp" type="number" name="buildingNumber" placeholder="پلاک" required>
+                            </div>
+                            <div class="fcell">
+                                <div class="flabel">واحد</div>
+                                <input class="inp" type="text" name="unit" placeholder="واحد">
+                            </div>
+                            <div class="fcell">
+                                <div class="flabel">کد پستی<span class="req">*</span></div>
+                                <input class="inp" type="text" name="postal_code" inputmode="numeric" placeholder="کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد." required>
+                            </div>
+                            <div class="fcell">
+                                <div class="flabel">نام و نام خانوادگی تحویل‌گیرنده<span class="req">*</span></div>
+                                <input class="inp" type="text" name="fullname" placeholder="نام تحویل گیرنده را وارد نمایید" required>
+                            </div>
+                            <div class="fcell wide">
+                                <div class="flabel">شماره موبایل تحویل‌گیرنده<span class="req">*</span></div>
+                                <input class="inp" type="text" name="mobile" inputmode="tel" dir="ltr" style="text-align:center" placeholder="09xxxxxxxxx" required>
                             </div>
                         </div>
-
+                        <p class="fs10 fw7 sub mt8">آدرس بالا بر اساس موقعیت انتخابی شما وارد شده است؛ پس از تغییر مختصات، نشانی را به‌روز کنید.</p>
                     </div>
                 </div>
-            </div>
+                <div class="rv-foot">
+                    <button type="button" class="btn btn-ghost" data-close>انصراف</button>
+                    <button type="button" class="btn btn-ghost" data-aw-back1 style="flex:1;display:none">مرحله قبل (نقشه)</button>
+                    <button type="button" class="btn btn-red" data-aw-to2>تأیید موقعیت و ادامه</button>
+                    <button type="submit" class="btn btn-red js-addr-save" style="flex:1.4;display:none"><svg class="ic ic16"><use href="#i-check"/></svg> ثبت آدرس</button>
+                </div>
+            </form>
         </div>
     </div>
 
+    <script>
+        (function () {
+            'use strict';
 
-    {{-- مودال حذف آدرس --}}
-    <div class="modal fade" id="addresses-delete-modal" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-sm" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="bi bi-geo-alt"></i>
-                        حذف از لیست آدرس ها
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12">
-                            <p>آیا تمایل به حذف این آدرس از لیست  آدرس ها دارید؟</p>
+            function toEnDigits(s) {
+                return String(s || '').replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[٬,]/g, '');
+            }
 
-                            <form id="favorite-remove-form" action="#" method="POST">
-                                <div class="text-center">
-                                    @csrf
-                                    @method('delete')
-                                    <button type="submit" class="btn btn-danger btn-md">بله حذف شود</button>
-                                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">لغو</button>
-                                </div>
-                            </form>
-                        </div>
+            /* ---------- پرکردن شهرها بر اساس استان (همان الگوی checkout) — با delegation تا روی کلون هم کار کند ---------- */
+            document.addEventListener('change', function (e) {
+                var prov = e.target.closest('.js-province');
+                if (!prov) return;
+                var scope = prov.closest('.js-addr-form') || document;
+                var citySel = scope.querySelector('.js-city');
+                if (!citySel) return;
+                citySel.innerHTML = '<option value="">شهر مورد نظر خود را انتخاب کنید</option>';
+                (window.VITRIN_CITIES && window.VITRIN_CITIES[prov.value] || []).forEach(function (c) {
+                    var opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = c.name;
+                    citySel.appendChild(opt);
+                });
+            });
 
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+            /* ---------- بازنشانی فرم کلون به حالت «ثبت» هنگام افزودن آدرس جدید (بعد از کلون profile.js) ---------- */
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('[data-open-aw="aw-modal"]')) return;
+                var ov = document.querySelector('.rv-ov[data-cloned]');
+                if (!ov) return;
+                var form = ov.querySelector('.js-addr-form');
+                form.setAttribute('action', window.VITRIN_ADDR_STORE_URL);
+                form.dataset.mode = 'store';
+                form.querySelectorAll('input:not([type=hidden]), textarea, select').forEach(function (f) { f.value = ''; });
+                form.querySelector('.js-lat').value = '';
+                form.querySelector('.js-lng').value = '';
+            }, true); /* capture تا پیش از رفتار پیش‌فرض قالب اجرا شود */
 
-    <script src="{{ theme_asset('js/pages/user/jquery-bs5-modal-compat.js') }}"></script>
-    <script src="{{ theme_asset('js/vendor/jquery.nice-select.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
+            /* ---------- ویرایش آدرس: JSON از route('front.addresses.show') → پرکردن کلون + پرش به گام ۲ ---------- */
+            document.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-addr-edit]');
+                if (!b) return;
+                e.preventDefault();
+                /* باز کردن همان مودال قالب، سپس پرکردن فیلدهای کلون */
+                var opener = document.querySelector('[data-open-aw="aw-modal"]');
+                if (!opener) return;
+                opener.click();
+                fetch(b.getAttribute('data-url'), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        var a = data.address || data;
+                        var ov = document.querySelector('.rv-ov[data-cloned]');
+                        if (!ov) return;
+                        var form = ov.querySelector('.js-addr-form');
+                        form.setAttribute('action', b.getAttribute('data-update'));
+                        form.dataset.mode = 'update';
+                        var set = function (sel, val) { var el = ov.querySelector(sel); if (el) el.value = val == null ? '' : val; };
+                        set('.js-address', a.address);
+                        set('.js-province', a.province_id);
+                        set('.js-city', a.city_id);
+                        set('[name="buildingNumber"]', a.buildingNumber);
+                        set('[name="unit"]', a.unit);
+                        set('[name="postal_code"]', a.postal_code);
+                        set('[name="fullname"]', a.fullname);
+                        set('[name="mobile"]', a.mobile);
+                        form.querySelector('.js-lat').value = a.lat || '';
+                        form.querySelector('.js-lng').value = a.lng || '';
+                        ov.querySelectorAll('[data-lat]').forEach(function (el) { el.textContent = a.lat || '۳۵٫۶۹۹۷۴'; });
+                        ov.querySelectorAll('[data-lng]').forEach(function (el) { el.textContent = a.lng || '۵۱٫۳۳۸۰۹'; });
+                        /* پرش به گام ۲ با همان دکمهٔ قالب */
+                        var to2 = ov.querySelector('[data-aw-to2]');
+                        if (to2) to2.click();
+                    });
+            });
 
-    <script src="{{ theme_asset('js/plugins/jquery-validation/localization/messages_fa.min.js') }}?v=2"></script>
-    <script src="{{ theme_asset('js/pages/addresses/index.js') }}?v=162"></script>
-    <script src="{{ theme_asset('js/pages/addresses/add-edit-address.js?v=2') }}"></script>
+            /* ---------- ذخیرهٔ آجاکسی فرم آدرس (store/update هر دو JSON برمی‌گردانند — مثل منطق قدیمی) ---------- */
+            document.addEventListener('submit', function (e) {
+                var form = e.target.closest('.js-addr-form');
+                if (!form) return;
+                e.preventDefault();
+                e.stopPropagation();
 
+                /* همگام‌سازی مختصات نقشه با فیلدهای پنهان */
+                var scope = form.closest('.rv-ov') || document;
+                var latEl = scope.querySelector('[data-lat]');
+                var lngEl = scope.querySelector('[data-lng]');
+                if (latEl) form.querySelector('.js-lat').value = toEnDigits(latEl.textContent);
+                if (lngEl) form.querySelector('.js-lng').value = toEnDigits(lngEl.textContent);
+
+                var fd = new FormData(form);
+                if (form.dataset.mode === 'update') { fd.append('_method', 'PUT'); }
+
+                var btn = form.querySelector('.js-addr-save');
+                if (btn) { btn.disabled = true; }
+                fetch(form.getAttribute('action'), {
+                    method: 'POST',
+                    body: fd,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                }).then(function (r) {
+                    if (r.ok) { window.location.reload(); return null; }
+                    return r.json().catch(function () { return null; }).then(function (d) {
+                        var msg = (d && d.message) ? d.message : 'ثبت آدرس ناموفق بود؛ فیلدهای ستاره‌دار را کامل کنید.';
+                        if (d && d.errors) {
+                            var first = Object.values(d.errors)[0];
+                            if (first && first[0]) msg = first[0];
+                        }
+                        if (window.vitrinToast) { window.vitrinToast(msg); } else { alert(msg); }
+                        if (btn) { btn.disabled = false; }
+                    });
+                }).catch(function () {
+                    if (btn) { btn.disabled = false; }
+                    if (window.vitrinToast) { window.vitrinToast('خطا در ارتباط با سرور'); }
+                });
+            }, true); /* capture — قبل از submit عادی */
+
+            /* ---------- فعال‌سازی آدرس (endpoint JSON قدیمی) ---------- */
+            document.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-addr-active]');
+                if (!b) return;
+                e.preventDefault();
+                fetch(b.getAttribute('data-addr-active'), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function () { window.location.reload(); });
+            });
+        })();
+    </script>
 @endpush

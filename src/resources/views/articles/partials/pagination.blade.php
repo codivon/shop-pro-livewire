@@ -1,5 +1,8 @@
+{{-- ============================================================
+    VITRIN Theme — صفحه‌بندی آرشیو مقالات
+    (پوستهٔ قالب ویترین؛ پارشیال آمادهٔ front::partials.vitrin-pagination)
+    ============================================================ --}}
 @if($posts->hasPages())
-    <div class="pagination-wrapper d-flex justify-content-center mt-4">
-        {{ $posts->appends(request()->query())->links('front::components.paginate') }}
-    </div>
+    @php $vitPagePosts = $posts->appends(request()->query()); @endphp
+    @include('front::partials.vitrin-pagination', ['paginator' => $vitPagePosts])
 @endif

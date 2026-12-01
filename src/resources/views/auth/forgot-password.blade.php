@@ -1,46 +1,35 @@
 @extends('front::auth.layouts.master', ['title' => 'فراموشی رمز عبور'])
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-lg-4">
+    {{-- ============================================================
+         یادآوری کلمه عبور — مارک‌آپ auth.html قالب ویترین
+         فرم واقعی قدیمی حفظ شده: route('password.send') + data-redirect
+         برای js/pages/forgot-password.js + کپچا
+    ============================================================ --}}
 
-            {{-- کارت فراموشی رمز — ساختار register.html قالب سانیار --}}
-            <div class="auth-form shadow-xl rounded-3 mt-5 bg-white">
-                <div class="auth-form-title d-flex align-items-center justify-content-between title-panel mb-4 slider-title-desc-center">
-                    <h2 class="text-center h4 text-muted title-font">یاد آوری کلمه عبور</h2>
-                    <a href="{{ route('front.index') }}">
-                        @include('front::partials.site-logo', ['width' => 120])
-                    </a>
-                </div>
+    <h2 class="fs18 mb16" style="text-align:center">یاد آوری کلمه عبور</h2>
 
-                <form id="forgot-password-form" data-redirect="{{ route('one-time-login') }}" action="{{ route('password.send') }}" method="POST">
-                    @csrf
-                    <div class="comment-item mb-3">
-                        <input type="text" name="mobile" id="mobile" class="form-control" placeholder=" ">
-                        <label for="mobile" class="form-label label-float">شماره موبایل خود را وارد کنید</label>
-                    </div>
-                    <div class="row mb-3">
-                        <x-captcha />
-                    </div>
+    <p class="fs12 sub tc mb16" style="line-height:2">شماره موبایلی که با آن ثبت‌نام کرده‌اید را وارد کنید؛ کد تایید برای بازیابی رمز پیامک می‌شود.</p>
 
+    <form id="forgot-password-form" data-redirect="{{ route('one-time-login') }}" action="{{ route('password.send') }}" method="POST">
+        @csrf
 
-                    <div class="form-group">
-                        <button type="submit" class="main-color-one-bg py-3 btn w-100 rounded-3 border-0">
-                            درخواست کد تایید
-                            <i class="bi bi-shield-lock text-white"></i>
-                        </button>
-                    </div>
-                </form>
-
-            </div>
-
-            <p class="loginTermsDesc mt-3">با ورود و یا ثبت نام در {{ option('info_site_title', 'او پی شاپ') }} شما <a class="underlined main-color-one-color fw-bold" href="/rules/">شرایط و
-                قوانین</a> استفاده از سرویس‌های سایت و <a class="underlined main-color-one-color fw-bold" href="/privacy-polices/">قوانین حریم
-                خصوصی</a> آن را می‌پذیرید.</p>
-
+        <div class="field">
+            <label for="mobile">شماره موبایل</label>
+            <input class="inp" type="text" name="mobile" id="mobile" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
         </div>
-    </div>
+        @error('mobile')
+            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
 
+        <div class="mt16">
+            <x-captcha />
+        </div>
+
+        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-shield"/></svg> درخواست کد تایید</button>
+    </form>
+
+    <div class="fs11 sub tc mt16">رمز خود را به یاد دارید؟ <a href="{{ route('login') }}" class="red fw8">وارد شوید</a></div>
 @endsection
 
 @push('scripts')

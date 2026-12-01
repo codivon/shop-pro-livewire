@@ -1,54 +1,49 @@
 @extends('front::auth.layouts.master', ['title' => 'تغییر رمز عبور'])
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-lg-4">
+    {{-- ============================================================
+         تغییر اجباری رمز عبور — مارک‌آپ auth.html قالب ویترین
+         فرم واقعی قدیمی حفظ شده: route('front.user.force-update-password')
+    ============================================================ --}}
 
-            {{-- کارت تغییر اجباری رمز عبور — ساختار register.html قالب سانیار --}}
-            <div class="auth-form shadow-xl rounded-3 mt-5 bg-white">
-                <div class="auth-form-title d-flex align-items-center justify-content-between title-panel mb-4 slider-title-desc-center">
-                    <h2 class="text-center h4 text-muted title-font">تغییر رمز عبور</h2>
-                    <a href="{{ route('front.index') }}">
-                        @include('front::partials.site-logo', ['width' => 120])
-                    </a>
-                </div>
+    <h2 class="fs18 mb16" style="text-align:center">تغییر رمز عبور</h2>
 
-                <div class="alert text-center alert-warning font-13">
-                    شما باید رمز عبور خود را تغییر دهید!
-                </div>
-
-                <form id="force-password-change-form" action="{{ route('front.user.force-update-password') }}" method="POST">
-                    @csrf
-                    <div class="comment-item mb-3">
-                        <input type="password" name="password" id="password" class="form-control" placeholder=" ">
-                        <label for="password" class="form-label label-float">رمز عبور جدید</label>
-                    </div>
-
-                    <div class="comment-item mb-3">
-                        <input type="password" name="password_confirmation" id="password-new-again" class="form-control" placeholder=" ">
-                        <label for="password-new-again" class="form-label label-float">تکرار رمز عبور جدید</label>
-                    </div>
-
-                    <div class="form-group">
-                        <button type="submit" class="main-color-one-bg py-3 btn w-100 rounded-3 border-0">
-                            تغییر رمز عبور
-                            <i class="bi bi-arrow-repeat text-white"></i>
-                        </button>
-                    </div>
-                </form>
-
-            </div>
-
-            <p class="loginTermsDesc mt-3">با ورود و یا ثبت نام در {{ option('info_site_title', 'او پی شاپ') }} شما <a class="underlined main-color-one-color fw-bold" href="/rules/">شرایط و
-                قوانین</a> استفاده از سرویس‌های سایت و <a class="underlined main-color-one-color fw-bold" href="/privacy-polices/">قوانین حریم
-                خصوصی</a> آن را می‌پذیرید.</p>
-
-        </div>
+    {{-- اعلان الزام تغییر رمز --}}
+    <div class="iconline mb16" style="background:var(--gold-soft);border-color:rgba(255,180,60,.35)">
+        <span class="ico soft-gold"><svg class="ic ic18"><use href="#i-info"/></svg></span>
+        <div class="t1" style="font-size:12.5px">شما باید رمز عبور خود را تغییر دهید!</div>
     </div>
 
+    {{-- نمایش خطاهای اعتبارسنجی --}}
+    @if ($errors->any())
+        <div class="mb16" style="background:var(--red-soft);border:1.5px solid rgba(230,46,77,.25);border-radius:14px;padding:12px 16px">
+            <div class="col g4">
+                @foreach ($errors->all() as $error)
+                    <span class="fs11 red" role="alert"><svg class="ic ic12" style="vertical-align:-2px"><use href="#i-info"/></svg> {{ $error }}</span>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    <form id="force-password-change-form" action="{{ route('front.user.force-update-password') }}" method="POST">
+        @csrf
+
+        <div class="field">
+            <label for="password">رمز عبور جدید</label>
+            <input class="inp" type="password" name="password" id="password" placeholder="••••••••">
+        </div>
+
+        <div class="field mt12">
+            <label for="password-new-again">تکرار رمز عبور جدید</label>
+            <input class="inp" type="password" name="password_confirmation" id="password-new-again" placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-refresh"/></svg> تغییر رمز عبور</button>
+    </form>
 @endsection
 
 @php
+    /* ---- منطق قدیمی: URL بازگشت ---- */
     $redirect_url = Redirect::intended()->getTargetUrl();
 @endphp
 

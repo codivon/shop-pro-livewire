@@ -1,43 +1,29 @@
 @extends('front::auth.layouts.master', ['title' => 'تغییر شماره همراه'])
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-lg-4">
+    {{-- ============================================================
+         تغییر شماره همراه — مارک‌آپ auth.html قالب ویترین
+         فرم واقعی قدیمی حفظ شده: route('front.verify.changeUsername')
+         + data-redirect به route('front.verify.showVerify')
+    ============================================================ --}}
 
-            {{-- کارت تغییر شماره همراه — ساختار register.html قالب سانیار --}}
-            <div class="auth-form shadow-xl rounded-3 mt-5 bg-white">
-                <div class="auth-form-title d-flex align-items-center justify-content-between title-panel mb-4 slider-title-desc-center">
-                    <h2 class="text-center h4 text-muted title-font">تغییر شماره همراه</h2>
-                    <a href="{{ route('front.index') }}">
-                        @include('front::partials.site-logo', ['width' => 120])
-                    </a>
-                </div>
+    <h2 class="fs18 mb16" style="text-align:center">تغییر شماره همراه</h2>
 
-                <form id="change-username-form" data-redirect="{{ route('front.verify.showVerify') }}" action="{{ route('front.verify.changeUsername') }}" method="POST">
-                    @csrf
-                    <div class="comment-item mb-3">
-                        <input type="text" id="email-phone" name="mobile" class="form-control" value="{{ auth('web')->user()->username }}" placeholder=" ">
-                        <label for="email-phone" class="form-label label-float">شماره موبایل خود را وارد نمایید</label>
-                    </div>
+    <p class="fs12 sub tc mb16" style="line-height:2">شماره موبایل جدید خود را وارد کنید تا کد تایید به آن پیامک شود.</p>
 
-                    <div class="form-group">
-                        <button type="submit" class="main-color-one-bg py-3 btn w-100 rounded-3 border-0">
-                            ادامه
-                            <i class="bi bi-box-arrow-in-left text-white"></i>
-                        </button>
-                    </div>
+    <form id="change-username-form" data-redirect="{{ route('front.verify.showVerify') }}" action="{{ route('front.verify.changeUsername') }}" method="POST">
+        @csrf
 
-                </form>
-
-            </div>
-
-            <p class="loginTermsDesc mt-3">با ورود و یا ثبت نام در {{ option('info_site_title', 'او پی شاپ') }} شما <a class="underlined main-color-one-color fw-bold" href="/rules/">شرایط و
-                قوانین</a> استفاده از سرویس‌های سایت و <a class="underlined main-color-one-color fw-bold" href="/privacy-polices/">قوانین حریم
-                خصوصی</a> آن را می‌پذیرید.</p>
-
+        <div class="field">
+            <label for="email-phone">شماره موبایل</label>
+            <input class="inp" type="text" id="email-phone" name="mobile" value="{{ auth('web')->user()->username }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
         </div>
-    </div>
+        @error('mobile')
+            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
 
+        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-smartphone"/></svg> ادامه</button>
+    </form>
 @endsection
 
 @push('scripts')

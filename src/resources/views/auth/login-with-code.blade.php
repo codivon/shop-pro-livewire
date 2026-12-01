@@ -1,48 +1,37 @@
 @extends('front::auth.layouts.master', ['title' => 'ورود با رمز یکبار مصرف'])
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-lg-4">
+    {{-- ============================================================
+         ورود با رمز یکبار مصرف — مارک‌آپ auth.html قالب ویترین
+         فرم واقعی قدیمی حفظ شده: route('login-with-code.send')
+         + data-redirect برای js/pages/login-with-code.js + کپچا
+    ============================================================ --}}
 
-            {{-- کارت ورود با رمز یکبار مصرف — ساختار register.html قالب سانیار --}}
-            <div class="auth-form shadow-xl rounded-3 mt-5 bg-white">
-                <div class="auth-form-title d-flex align-items-center justify-content-between title-panel mb-4 slider-title-desc-center">
-                    <h2 class="text-center h4 text-muted title-font">ورود با رمز یکبار مصرف</h2>
-                    <a href="{{ route('front.index') }}">
-                        @include('front::partials.site-logo', ['width' => 120])
-                    </a>
-                </div>
+    <h2 class="fs18 mb16" style="text-align:center">ورود با رمز یکبار مصرف</h2>
 
-                <form id="login-with-code-form" data-redirect="{{ route('one-time-login', ['type' => 'login']) }}" action="{{ route('login-with-code.send') }}" method="POST">
-                    @csrf
-                    <div class="comment-item mb-3">
-                        <input type="text" name="mobile" id="mobile" class="form-control" placeholder=" ">
-                        <label for="mobile" class="form-label label-float">شماره موبایل خود را وارد کنید</label>
-                    </div>
-                    <div class="row mb-3">
-                        <x-captcha />
-                    </div>
+    <p class="fs12 sub tc mb16" style="line-height:2">شماره موبایل خود را وارد کنید تا یک کد تایید یکبارمصرف برایتان پیامک شود.</p>
 
-                    <div class="form-group">
-                        <button type="submit" class="main-color-one-bg py-3 btn w-100 rounded-3 border-0">
-                            درخواست کد تایید
-                            <i class="bi bi-shield-lock text-white"></i>
-                        </button>
-                    </div>
-                </form>
+    <form id="login-with-code-form" data-redirect="{{ route('one-time-login', ['type' => 'login']) }}" action="{{ route('login-with-code.send') }}" method="POST">
+        @csrf
 
-                <div class="text-center mt-3">
-                    <a href="{{ route('login') }}" class="main-color-one-color fw-bold font-14">ورود با رمز عبور</a>
-                </div>
-            </div>
-
-            <p class="loginTermsDesc mt-3">با ورود و یا ثبت نام در {{ option('info_site_title', 'او پی شاپ') }} شما <a class="underlined main-color-one-color fw-bold" href="/rules/">شرایط و
-                قوانین</a> استفاده از سرویس‌های سایت و <a class="underlined main-color-one-color fw-bold" href="/privacy-polices/">قوانین حریم
-                خصوصی</a> آن را می‌پذیرید.</p>
-
+        <div class="field">
+            <label for="mobile">شماره موبایل</label>
+            <input class="inp" type="text" name="mobile" id="mobile" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
         </div>
-    </div>
+        @error('mobile')
+            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
 
+        <div class="mt16">
+            <x-captcha />
+        </div>
+
+        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-shield"/></svg> درخواست کد تایید</button>
+    </form>
+
+    <div class="fs11 sub tc mt16">
+        <a href="{{ route('login') }}" class="red fw8">ورود با رمز عبور</a>
+    </div>
 @endsection
 
 @push('scripts')

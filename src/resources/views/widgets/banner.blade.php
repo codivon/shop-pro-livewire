@@ -1,21 +1,20 @@
-{{-- بنر تک‌عرضی سانیار --}}
+{{-- ویجت بنر تکی (W-09 بنر عریض قالب ویترین) --}}
 @php
     $variables = get_widget($widget);
-    $banners = $variables['banner'];
+    $banner = $variables['banner'];
 @endphp
-
-@if (count($banners))
-    <div class="banner py-20">
-        <div class="container-fluid">
-            <div class="row g-3">
-                @foreach($banners as $banner)
-                    <div class="col-12">
-                        <a href="{{ $widget->option('link', '#') }}" title="{{ $banner->title }}">
-                            <img loading="lazy" decoding="async" src="{{ asset($widget->option('image')) }}" class="img-fluid rounded-3 shadow-box w-100" alt="{{ $banner->title ?: 'بنر' }}">
-                        </a>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
+@if($banner || $widget->option('image'))
+    <section class="sec reveal">
+      <div class="wrap">
+        <a class="bbox grad-deep" href="{{ $widget->option('link', '#') }}" style="min-height:190px" title="{{ $banner->title ?? '' }}">
+          <div>
+            <div class="btitle">{{ $banner->title ?? $widget->option('title', 'پیشنهاد ویژه') }}</div>
+            <span class="btn btn-white btn-sm mt12">مشاهده کنید</span>
+          </div>
+          @if($widget->option('image'))
+            <img class="bimg" src="{{ asset($widget->option('image')) }}" alt="{{ $banner->title ?? 'بنر' }}">
+          @endif
+        </a>
+      </div>
+    </section>
 @endif

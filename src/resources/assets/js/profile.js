@@ -1,0 +1,654 @@
+/* =====================================================================
+   VITRIN v1.5 — profile.js
+   Customer panel interactions:
+   - order history status tabs + live search
+   - wallet charge / withdraw modals (amount chips, gateways, banks)
+   - 2-step "add address" wizard — step 1: Neshan map (SDK w/ graceful
+     offline fallback demo map), step 2: address form + live address card
+   - transaction filters, tracking-code copy, address delete
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  /* ---------------- tiny helpers ---------------- */
+  function ico(name, cls) {
+    return '<svg class="ic ' + (cls || "") + '"><use href="#i-' + name + '"/></svg>';
+  }
+  var FA = "۰۱۲۳۴۵۶۷۸۹";
+  function fa(n) { return String(n).replace(/\d/g, function (d) { return FA[+d]; }); }
+  function en(s) { return String(s).replace(/[۰-۹]/g, function (c) { return FA.indexOf(c); }).replace(/[٬,]/g, ""); }
+  function money(n) { return fa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "٬")); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var host = document.querySelector(".vtoast");
+    if (!host) {
+      host = document.createElement("div");
+      host.className = "vtoast";
+      host.setAttribute("role", "status");
+      document.body.appendChild(host);
+    }
+    host.innerHTML = '<span class="vt-ic">' + ico("checkc", "ic18") + "</span><span>" + msg + "</span>";
+    requestAnimationFrame(function () { host.classList.add("on"); });
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { host.classList.remove("on"); }, 3200);
+  }
+
+  /* =====================================================================
+     1) ORDER HISTORY — status tabs
+     ===================================================================== */
+  var tabsWrap = document.querySelector(".pf-tabs");
+  if (tabsWrap) {
+    var panes = document.querySelectorAll(".ot-pane");
+    tabsWrap.querySelectorAll("[data-otab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        tabsWrap.querySelectorAll("[data-otab]").forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        var id = b.getAttribute("data-otab");
+        panes.forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-opane") === id); });
+      });
+    });
+  }
+
+  /* ---------------- live search (app bar) ---------------- */
+  var searchToggle = document.querySelector("[data-appbar-search]");
+  var searchRow = document.querySelector(".pf-searchrow");
+  if (searchToggle && searchRow) {
+    searchToggle.addEventListener("click", function () {
+      searchRow.classList.toggle("on");
+      if (searchRow.classList.contains("on")) {
+        var inp = searchRow.querySelector("input");
+        if (inp) inp.focus();
+      }
+    });
+    var sInput = searchRow.querySelector("input");
+    if (sInput) {
+      sInput.addEventListener("input", function () {
+        var q = en(sInput.value).trim().toLowerCase();
+        document.querySelectorAll(".ord-card").forEach(function (card) {
+          var txt = (card.textContent || "").toLowerCase();
+          card.style.display = (!q || txt.indexOf(q) > -1) ? "" : "none";
+        });
+      });
+    }
+  }
+
+  /* =====================================================================
+     2) WALLET MODALS — charge & withdraw
+     ===================================================================== */
+  function closeOverlays() {
+    document.removeEventListener("keydown", escClose);
+    /* only cloned overlays are removed — the display:none templates must stay */
+    document.querySelectorAll(".rv-ov[data-cloned]").forEach(function (o) { o.remove(); });
+    document.documentElement.style.removeProperty("overflow");
+  }
+  function openModal(id) {
+    closeOverlays();
+    var src = document.getElementById(id);
+    if (!src) return;
+    var ov = src.cloneNode(true);
+    ov.removeAttribute("id");
+    ov.removeAttribute("style");
+    ov.setAttribute("data-cloned", "true");
+    ov.classList.add("on");
+    document.body.appendChild(ov);
+    document.documentElement.style.overflow = "hidden";
+    bindWallet(ov);
+    bindWizard(ov);
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov) closeOverlays();
+    });
+    ov.querySelectorAll("[data-close]").forEach(function (b) {
+      b.addEventListener("click", closeOverlays);
+    });
+    document.addEventListener("keydown", escClose);
+  }
+  function escClose(e) { if (e.key === "Escape") { closeOverlays(); document.removeEventListener("keydown", escClose); } }
+  document.querySelectorAll("[data-open-wl], [data-open-aw]").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      e.preventDefault();
+      openModal(b.getAttribute("data-open-wl") || b.getAttribute("data-open-aw"));
+    });
+  });
+
+  function submitState(btn, ready, label) {
+    if (!btn) return;
+    btn.classList.toggle("ready", !!ready);
+    if (label) btn.textContent = label;
+  }
+
+  /* charge modal wiring */
+  function bindWallet(scope) {
+    var fmt = function (raw) { return money(String(Math.max(0, parseInt(en(raw) || "0", 10)))) };
+
+    /* --- charge --- */
+    var cAmt = scope.querySelector("[data-wl-amt]");
+    var chips = scope.querySelectorAll(".wl-amt");
+    var cBtn = scope.querySelector("[data-wl-charge]");
+    var cGate = null;
+    var cVal = 0;
+
+    function syncCharge() {
+      submitState(cBtn, cVal > 0 && cGate, "پرداخت و شارژ کیف پول");
+      var after = scope.querySelector("[data-wl-after]");
+      if (after) after.textContent = money(String(1400000 + cVal)) + " تومان";
+      var ca = scope.querySelector("[data-wl-charge-amt]");
+      if (ca) ca.textContent = money(String(cVal)) + " تومان";
+    }
+    chips.forEach(function (ch) {
+      ch.addEventListener("click", function () {
+        scope.querySelectorAll(".wl-amt").forEach(function (x) { x.classList.remove("on"); });
+        ch.classList.add("on");
+        cVal = parseInt(en(ch.getAttribute("data-v")) || "0", 10);
+        if (cAmt) cAmt.value = fmt(ch.getAttribute("data-v"));
+        syncCharge();
+      });
+    });
+    if (cAmt) {
+      cAmt.addEventListener("input", function () {
+        cAmt.value = fmt(cAmt.value);
+        cVal = parseInt(en(cAmt.value) || "0", 10);
+        scope.querySelectorAll(".wl-amt").forEach(function (x) {
+          x.classList.toggle("on", parseInt(en(x.getAttribute("data-v")) || "0", 10) === cVal && cVal > 0);
+        });
+        syncCharge();
+      });
+    }
+    scope.querySelectorAll("[data-gw]").forEach(function (g) {
+      g.addEventListener("click", function () {
+        scope.querySelectorAll("[data-gw]").forEach(function (x) { x.classList.remove("on"); });
+        g.classList.add("on");
+        cGate = true;
+        syncCharge();
+      });
+    });
+    if (cBtn) {
+      cBtn.addEventListener("click", function () {
+        if (!(cVal > 0) || !cGate) return;
+        cBtn.disabled = true;
+        setTimeout(function () {
+          var body = scope.querySelector("[data-wl-charge-body]");
+          var done = scope.querySelector("[data-wl-charge-done]");
+          var sum = scope.querySelector("[data-wl-charge-sum]");
+          var foot = scope.querySelector(".rv-foot");
+          if (sum) sum.textContent = money(String(cVal)) + " تومان";
+          if (body) body.style.display = "none";
+          if (done) done.style.display = "flex";
+          if (foot) foot.style.display = "none";
+          cBtn.disabled = false;
+        }, 700);
+      });
+    }
+    var cAgain = scope.querySelector("[data-wl-charge-again]");
+    if (cAgain) cAgain.addEventListener("click", function () {
+      var body = scope.querySelector("[data-wl-charge-body]");
+      var done = scope.querySelector("[data-wl-charge-done]");
+      var foot = scope.querySelector(".rv-foot");
+      if (done) done.style.display = "none";
+      if (body) body.style.display = "block";
+      if (foot) foot.style.display = "flex";
+      cVal = 0; cGate = null;
+      scope.querySelectorAll(".wl-amt, [data-gw]").forEach(function (x) { x.classList.remove("on"); });
+      if (cAmt) cAmt.value = "";
+      syncCharge();
+    });
+
+    /* --- withdraw --- */
+    var wAmt = scope.querySelector("[data-wl-wamt]");
+    var wBank = !!scope.querySelector("[data-bank].on");
+    var wBtn = scope.querySelector("[data-wl-withdraw]");
+    var MIN = 100000, BAL = 1400000;
+    function syncW() {
+      submitState(wBtn, (parseInt(en(wAmt ? wAmt.value : "0") || "0", 10) >= MIN) && !!wBank, "ثبت درخواست برداشت");
+    }
+    var maxBtn = scope.querySelector("[data-wl-max]");
+    if (maxBtn && wAmt) maxBtn.addEventListener("click", function () {
+      wAmt.value = fmt(String(BAL));
+      wAmt.dispatchEvent(new Event("input"));
+    });
+    if (wAmt) {
+      wAmt.addEventListener("input", function () {
+        wAmt.value = fmt(wAmt.value);
+        var v = parseInt(en(wAmt.value) || "0", 10);
+        var err = scope.querySelector("[data-wl-werr]");
+        if (err) err.style.display = (v > 0 && v < MIN) ? "flex" : "none";
+        var dst = scope.querySelector("[data-wl-wdest]");
+        if (dst) dst.textContent = money(String(v)) + " تومان";
+        syncW();
+      });
+    }
+    scope.querySelectorAll("[data-bank]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        scope.querySelectorAll("[data-bank]").forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        wBank = true;
+        syncW();
+      });
+    });
+    if (wBtn) {
+      wBtn.addEventListener("click", function () {
+        var v = parseInt(en(wAmt ? wAmt.value : "0") || "0", 10);
+        if (v < MIN || !wBank) return;
+        wBtn.disabled = true;
+        setTimeout(function () {
+          var body = scope.querySelector("[data-wl-w-body]");
+          var done = scope.querySelector("[data-wl-w-done]");
+          var sum = scope.querySelector("[data-wl-w-sum]");
+          var foot = scope.querySelector(".rv-foot");
+          if (sum) sum.textContent = money(String(v)) + " تومان";
+          if (body) body.style.display = "none";
+          if (done) done.style.display = "flex";
+          if (foot) foot.style.display = "none";
+          wBtn.disabled = false;
+        }, 700);
+      });
+    }
+    var wAgain = scope.querySelector("[data-wl-w-again]");
+    if (wAgain) wAgain.addEventListener("click", function () {
+      var body = scope.querySelector("[data-wl-w-body]");
+      var done = scope.querySelector("[data-wl-w-done]");
+      var foot = scope.querySelector(".rv-foot");
+      if (done) done.style.display = "none";
+      if (body) body.style.display = "block";
+      if (foot) foot.style.display = "flex";
+      wBank = null;
+      scope.querySelectorAll("[data-bank]").forEach(function (x) { x.classList.remove("on"); });
+      if (wAmt) wAmt.value = "";
+      var err = scope.querySelector("[data-wl-werr]");
+      if (err) err.style.display = "none";
+      syncW();
+    });
+    syncCharge();
+    syncW();
+  }
+
+  /* =====================================================================
+     3) ADDRESS WIZARD — 2 steps (map → form)
+     ===================================================================== */
+  var CITIES = {
+    "تهران": ["تهران", "اسلامشهر", "ری", "قدس", "شهریار", "پاکدشت"],
+    "البرز": ["کرج", "مهرشهر", "فردیس", "نظرآباد", "هشتگرد"],
+    "اصفهان": ["اصفهان", "کاشان", "خمینی‌شهر", "نجف‌آباد", "فولادشهر"],
+    "فارس": ["شیراز", "مرودشت", "جهرم", "فسا", "کازرون"],
+    "خراسان رضوی": ["مشهد", "نیشابور", "سبزوار", "تربت حیدریه", "قوچان"],
+    "آذربایجان شرقی": ["تبریز", "مراغه", "مرند", "اهر", "بناب"],
+    "گیلان": ["رشت", "انزلی", "لاهیجان", "لنگرود", "فومن"],
+    "هرمزگان": ["بندرعباس", "میناب", "قشم", "کیش", "بندر لنگه"]
+  };
+
+  function fillProvinces(sel, citySel) {
+    if (!sel) return;
+    sel.innerHTML = '<option value="">انتخاب استان</option>' +
+      Object.keys(CITIES).map(function (p) { return '<option value="' + p + '">' + p + "</option>"; }).join("");
+    sel.addEventListener("change", function () {
+      var list = CITIES[sel.value] || [];
+      if (citySel) {
+        citySel.innerHTML = '<option value="">انتخاب شهر</option>' +
+          list.map(function (c) { return '<option>' + c + "</option>"; }).join("");
+      }
+    });
+  }
+
+  /* --- fallback demo map (styled like a map, fully draggable) --- */
+  function initDemoMap(host, onMove) {
+    var wrap = host.querySelector(".nmap-demo");
+    if (!wrap) return;
+    var svg = '<svg viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true">' +
+      '<rect width="400" height="260" fill="#e9ecdf"/>' +
+      '<rect x="18" y="14" width="92" height="74" rx="10" fill="#cfe3b4"/>' +
+      '<rect x="292" y="30" width="86" height="66" rx="10" fill="#cfe3b4"/>' +
+      '<rect x="40" y="180" width="100" height="60" rx="10" fill="#d5e6bc"/>' +
+      '<path d="M-10 190 C 90 170, 150 230, 260 205 S 380 235, 420 215" stroke="#a9d3e6" stroke-width="17" fill="none"/>' +
+      '<path d="M-10 190 C 90 170, 150 230, 260 205 S 380 235, 420 215" stroke="#bcdcee" stroke-width="12" fill="none"/>' +
+      '<path d="M-10 96 L 410 84" stroke="#ffffff" stroke-width="13"/>' +
+      '<path d="M-10 96 L 410 84" stroke="#f6d98a" stroke-width="9"/>' +
+      '<path d="M64 -10 L 78 270" stroke="#ffffff" stroke-width="10"/>' +
+      '<path d="M210 -10 L 196 270" stroke="#ffffff" stroke-width="12"/>' +
+      '<path d="M320 -10 L 338 270" stroke="#ffffff" stroke-width="8"/>' +
+      '<path d="M-10 40 L 410 30" stroke="#ffffff" stroke-width="7"/>' +
+      '<path d="M-10 148 L 410 136" stroke="#ffffff" stroke-width="8"/>' +
+      '<path d="M-10 232 L 410 246" stroke="#ffffff" stroke-width="7"/>' +
+      '<rect x="120" y="52" width="46" height="30" rx="6" fill="#dcd7cb"/>' +
+      '<rect x="238" y="150" width="52" height="34" rx="6" fill="#dcd7cb"/>' +
+      '<rect x="150" y="196" width="40" height="26" rx="6" fill="#dcd7cb"/>' +
+      '<rect x="86" y="112" width="36" height="24" rx="6" fill="#dcd7cb"/>' +
+      "</svg>";
+    var pin = host.querySelector(".aw-pin");
+    wrap.insertAdjacentHTML("afterbegin", svg);
+    var latEl = host.parentElement.querySelector("[data-lat]");
+    var lngEl = host.parentElement.querySelector("[data-lng]");
+    var LAT0 = 35.782, LAT1 = 35.652, LNG0 = 51.24, LNG1 = 51.44;
+    function report(x, y) {
+      var r = wrap.getBoundingClientRect();
+      var nx = Math.min(Math.max(x, 0), r.width), ny = Math.min(Math.max(y, 0), r.height);
+      if (pin) { pin.style.left = nx + "px"; pin.style.top = ny + "px"; pin.style.transform = "translate(-50%,-100%)"; }
+      var lat = LAT0 - (ny / r.height) * (LAT0 - LAT1);
+      var lng = LNG0 + (nx / r.width) * (LNG1 - LNG0);
+      if (latEl) latEl.textContent = lat.toFixed(5);
+      if (lngEl) lngEl.textContent = lng.toFixed(5);
+      if (onMove) onMove(lat, lng);
+    }
+    function centerReport() {
+      var r = wrap.getBoundingClientRect();
+      report(r.width / 2, r.height / 2);
+    }
+    var dragging = false;
+    wrap.addEventListener("pointerdown", function (e) { dragging = true; var r = wrap.getBoundingClientRect(); report(e.clientX - r.left, e.clientY - r.top); });
+    window.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var r = wrap.getBoundingClientRect();
+      report(e.clientX - r.left, e.clientY - r.top);
+    });
+    window.addEventListener("pointerup", function () { dragging = false; });
+    requestAnimationFrame(centerReport);
+    window.addEventListener("resize", function () { if (!dragging) centerReport(); });
+  }
+
+  /* --- try Neshan SDK first, fall back to demo map --- */
+  var NESHAN_KEY = "web.YOUR_API_KEY"; /* ← کلید وب‌سرویس نشان را اینجا قرار دهید (console.neshan.org) */
+  function tryNeshan(cb) {
+    if (!NESHAN_KEY || NESHAN_KEY.indexOf("YOUR_API") > -1) return cb(false);
+    if (!document.getElementById("neshan-leaflet-css")) {
+      var css = document.createElement("link");
+      css.id = "neshan-leaflet-css"; css.rel = "stylesheet";
+      css.href = "https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.css";
+      document.head.appendChild(css);
+    }
+    var s = document.createElement("script");
+    s.src = "https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.neshan.js";
+    var done = false;
+    var to = setTimeout(function () { if (!done) { done = true; cb(false); } }, 3500);
+    s.onload = function () { if (!done) { done = true; clearTimeout(to); cb(true); } };
+    s.onerror = function () { if (!done) { done = true; clearTimeout(to); cb(false); } };
+    document.head.appendChild(s);
+  }
+
+  function initNeshanReal(host, onMove) {
+    var el = host.querySelector(".aw-map");
+    var canvas = el.querySelector("[data-map-canvas]");
+    if (!canvas) return;
+    try {
+      var map = new L.Neshan.Map({
+        elem: canvas,
+        key: NESHAN_KEY,
+        center: [35.6997, 51.338],
+        zoom: 15
+      });
+      el.classList.add("sdk-on");
+      setTimeout(function () {
+        try {
+          var marker = L.marker([35.6997, 51.338], { draggable: true }).addTo(map);
+          function push(lat, lng) {
+            host.parentElement.querySelector("[data-lat]").textContent = lat.toFixed(5);
+            host.parentElement.querySelector("[data-lng]").textContent = lng.toFixed(5);
+            if (onMove) onMove(lat, lng);
+          }
+          push(35.6997, 51.338);
+          marker.on("dragend", function () { var p = marker.getLatLng(); push(p.lat, p.lng); });
+          map.on("click", function (e) { marker.setLatLng(e.latlng); push(e.latlng.lat, e.latlng.lng); });
+        } catch (e) { /* marker optional */ }
+      }, 350);
+    } catch (e) {
+      initDemoMap(host, onMove);
+    }
+  }
+
+  function setupWizardMap(scope) {
+    var host = scope.querySelector("[data-aw-map]");
+    if (!host || host.__vit) return;
+    host.__vit = true;
+    fillProvinces(scope.querySelector("[data-aw-prov]"), scope.querySelector("[data-aw-city]"));
+    tryNeshan(function (ok) {
+      if (ok) initNeshanReal(host, null);
+      else initDemoMap(host, null);
+    });
+  }
+
+  function bindWizard(scope) {
+    var host = scope.querySelector("[data-aw-map]");
+    if (!host) return;
+    setupWizardMap(scope);
+
+    var step1 = scope.querySelector("[data-aw-pane='1']");
+    var step2 = scope.querySelector("[data-aw-pane='2']");
+    var stp1 = scope.querySelector("[data-aw-ind='1']");
+    var stp2 = scope.querySelector("[data-aw-ind='2']");
+    var to2 = scope.querySelector("[data-aw-to2]");
+    var back1 = scope.querySelector("[data-aw-back1]");
+    var save = scope.querySelector("[data-aw-save]");
+
+    function setStep(n) {
+      if (step1) step1.classList.toggle("on", n === 1);
+      if (step2) step2.classList.toggle("on", n === 2);
+      if (stp1) { stp1.classList.toggle("on", n === 1); stp1.classList.toggle("done", n === 2); }
+      if (stp2) stp2.classList.toggle("on", n === 2);
+      if (to2) to2.style.display = n === 1 ? "" : "none";
+      if (back1) back1.style.display = n === 2 ? "" : "none";
+      if (save) save.style.display = n === 2 ? "" : "none";
+      if (n === 1) setupWizardMap(scope);
+    }
+    setStep(1);
+
+    if (to2) to2.addEventListener("click", function () { setStep(2); });
+    if (back1) back1.addEventListener("click", function () { setStep(1); });
+
+    /* save → prepend a live address card */
+    if (save) save.addEventListener("click", function () {
+      var req = ["[data-aw-text]", "[data-aw-prov]", "[data-aw-city]", "[data-aw-plate]", "[data-aw-unit]", "[data-aw-zip]", "[data-aw-name]", "[data-aw-phone]"];
+      var ok = true;
+      req.forEach(function (s) {
+        var f = scope.querySelector(s);
+        if (!f) return;
+        var bad = !String(f.value || "").trim();
+        f.style.borderColor = bad ? "var(--red)" : "";
+        if (bad) ok = false;
+      });
+      if (!ok) { toast("لطفاً همه فیلدهای ستاره‌دار را کامل کنید"); return; }
+      var g = function (s) { var f = scope.querySelector(s); return f ? f.value.trim() : ""; };
+      var grid = document.querySelector(".pf-addr-grid");
+      if (grid) {
+        var card = document.createElement("div");
+        card.className = "pf-addr";
+        card.innerHTML =
+          '<span class="ah">' + ico("home", "ic16") + " " + (g("[data-aw-name]") || "آدرس جدید") + '</span>' +
+          '<span class="ab">' + g("[data-aw-prov]") + "، " + g("[data-aw-city]") + "، " + g("[data-aw-text]") +
+          " • پلاک " + g("[data-aw-plate]") + "، واحد " + g("[data-aw-unit]") +
+          " • کد پستی: " + g("[data-aw-zip]") + " • گیرنده: " + g("[data-aw-name]") + " — " + g("[data-aw-phone]") + "</span>" +
+          '<div class="abtns"><button class="btn btn-ghost btn-sm">ویرایش</button><button class="btn btn-ghost btn-sm" data-addr-del>' + ico("trash", "ic14") + " حذف</button></div>";
+        var addBtn = grid.querySelector(".co-addr-new");
+        if (addBtn) grid.insertBefore(card, addBtn); else grid.appendChild(card);
+        bindAddrDelete(card);
+      }
+      closeOverlays();
+      toast("آدرس جدید با موفقیت ثبت شد");
+    });
+
+    scope.querySelectorAll(".aw-form [data-req]").forEach(function (f) {
+      f.addEventListener("input", function () { f.style.borderColor = ""; });
+    });
+  }
+
+  /* =====================================================================
+     4) ADDRESS DELETE + TRACKING COPY + TX FILTERS + TICKETS
+     ===================================================================== */
+  function bindAddrDelete(root) {
+    (root || document).querySelectorAll("[data-addr-del]").forEach(function (b) {
+      if (b.__vit) return;
+      b.__vit = true;
+      b.addEventListener("click", function () {
+        var card = b.closest(".pf-addr");
+        if (!card) return;
+        card.style.transition = "opacity .25s, transform .25s";
+        card.style.opacity = "0";
+        card.style.transform = "scale(.96)";
+        setTimeout(function () { card.remove(); }, 240);
+        toast("آدرس حذف شد");
+      });
+    });
+  }
+  bindAddrDelete(document);
+
+  document.querySelectorAll("[data-copy-code]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var txt = b.getAttribute("data-copy-code") || "";
+      try { navigator.clipboard && navigator.clipboard.writeText(en(txt)); } catch (e) { /* noop */ }
+      toast("کد رهگیری کپی شد");
+    });
+  });
+
+  var txChips = document.querySelectorAll(".tx-chip");
+  txChips.forEach(function (ch) {
+    ch.addEventListener("click", function () {
+      txChips.forEach(function (x) { x.classList.remove("on"); });
+      ch.classList.add("on");
+      var f = ch.getAttribute("data-txf");
+      document.querySelectorAll(".pf-tx").forEach(function (row) {
+        row.classList.toggle("hidden", !(f === "all" || row.getAttribute("data-kind") === f));
+      });
+    });
+  });
+
+  /* =====================================================================
+     5) TICKET CHAT — send bubble + demo reply, attach, satisfaction vote
+     ===================================================================== */
+  var msgsBox = document.querySelector("[data-tk-msgs]");
+  if (msgsBox) {
+    function tkScroll() { msgsBox.scrollTop = msgsBox.scrollHeight; }
+    tkScroll();
+
+    var REPLIES = [
+      "پیام شما ثبت شد ✅ همکاران ما موضوع را بررسی می‌کنند و به‌زودی در همین گفت‌وگو پاسخ می‌دهند.",
+      "ممنون از توضیحاتتان 🙏 برای پیگیری دقیق‌تر، کد سفارش را نیز ارسال بفرمایید.",
+      "چک می‌کنم و حداکثر تا ۲ ساعت آینده نتیجه را همین‌جا اعلام می‌کنم. 🌹"
+    ];
+    var ri = 0;
+    function faTime() {
+      var d = new Date();
+      var h = fa(String(d.getHours()).padStart(2, "0"));
+      var m = fa(String(d.getMinutes()).padStart(2, "0"));
+      return h + ":" + m;
+    }
+    function tkSend() {
+      var ta = document.querySelector("[data-tk-input]");
+      if (!ta) return;
+      var txt = ta.value.trim();
+      if (!txt) return;
+      var wrap = document.createElement("div");
+      wrap.className = "tk-msg me";
+      wrap.innerHTML = '<div class="tk-bubble"></div><time>' + faTime() + ' <svg class="ic"><use href="#i-checkc"/></svg></time>';
+      wrap.querySelector(".tk-bubble").textContent = txt;
+      msgsBox.appendChild(wrap);
+      ta.value = "";
+      ta.style.height = "44px";
+      tkScroll();
+
+      var typing = document.createElement("div");
+      typing.className = "tk-typing";
+      typing.innerHTML = "<i></i><i></i><i></i>";
+      msgsBox.appendChild(typing);
+      tkScroll();
+      setTimeout(function () {
+        typing.remove();
+        var rep = document.createElement("div");
+        rep.className = "tk-msg them";
+        rep.innerHTML = '<span class="who"><svg class="ic"><use href="#i-headset"/></svg> سارا محمدی — پشتیبانی اوپا</span>' +
+          '<div class="tk-bubble"></div><time>' + faTime() + "</time>";
+        rep.querySelector(".tk-bubble").textContent = REPLIES[ri++ % REPLIES.length];
+        msgsBox.appendChild(rep);
+        tkScroll();
+      }, 1500);
+    }
+    var sendBtn = document.querySelector("[data-tk-send]");
+    var sendInp = document.querySelector("[data-tk-input]");
+    if (sendBtn) sendBtn.addEventListener("click", tkSend);
+    if (sendInp) {
+      sendInp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); tkSend(); }
+      });
+      sendInp.addEventListener("input", function () {
+        sendInp.style.height = "44px";
+        sendInp.style.height = Math.min(120, sendInp.scrollHeight) + "px";
+      });
+    }
+    var atBtn = document.querySelector("[data-tk-attach]");
+    if (atBtn) atBtn.addEventListener("click", function () { toast("در نسخه واقعی، فایل تا ۵ مگابایت پیوست می‌شود"); });
+    document.querySelectorAll("[data-tk-scroll]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var chat = document.querySelector(".tk-chat");
+        if (chat) chat.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
+  /* satisfaction vote */
+  document.querySelectorAll("[data-tk-vote]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var good = !b.classList.contains("bad");
+      b.disabled = true;
+      b.parentElement.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+      b.innerHTML = b.classList.contains("bad")
+        ? ico("clock", "ic14") + " پیگیری ادامه دارد"
+        : ico("checkc", "ic14") + " ممنون از رأی شما";
+      toast(good ? "از بازخورد شما سپاسگزاریم 🌹" : "کارشناس ما به‌زودی دوباره پیگیری می‌کند");
+    });
+  });
+
+  /* =====================================================================
+     6) NEW TICKET FORM — priority chips, char counter, fake submit
+     ===================================================================== */
+  var ntForm = document.querySelector("[data-nt-form]");
+  if (ntForm) {
+    var prios = ntForm.querySelectorAll(".nt-prio");
+    prios.forEach(function (p) {
+      p.addEventListener("click", function () {
+        prios.forEach(function (x) { x.classList.remove("on"); });
+        p.classList.add("on");
+      });
+    });
+    var area = ntForm.querySelector("[data-nt-area]");
+    var chars = ntForm.querySelector("[data-nt-chars]");
+    if (area && chars) chars.textContent = fa(String(area.value.length));
+    if (area) area.addEventListener("input", function () {
+      if (chars) chars.textContent = fa(String(area.value.length));
+    });
+    var upBtn = ntForm.querySelector("[data-nt-upload]");
+    if (upBtn) upBtn.addEventListener("click", function () { toast("در نسخه واقعی، انتخاب فایل باز می‌شود"); });
+
+    var submit = document.createElement("button");
+    submit.type = "button";
+    submit.className = "btn btn-red";
+    submit.style.cssText = "height:48px;display:flex;align-items:center;justify-content:center;gap:8px";
+    submit.innerHTML = ico("send", "ic16") + " ثبت تیکت و شروع گفت‌وگو";
+    ntForm.appendChild(submit);
+
+    submit.addEventListener("click", function () {
+      var ok = true;
+      ntForm.querySelectorAll("[data-nt-req]").forEach(function (f) {
+        var bad = !String(f.value || "").trim();
+        f.style.borderColor = bad ? "var(--red)" : "";
+        if (bad) ok = false;
+      });
+      if (!ok) { toast("لطفاً فیلدهای ستاره‌دار را کامل کنید"); return; }
+      submit.disabled = true;
+      setTimeout(function () {
+        submit.disabled = false;
+        ntForm.style.display = "none";
+        var done = document.querySelector("[data-nt-done]");
+        if (done) done.classList.add("on");
+        toast("تیکت جدید با کد #TK-۹۳۴۹ ثبت شد");
+      }, 700);
+    });
+    var again = document.querySelector("[data-nt-again]");
+    if (again) again.addEventListener("click", function () {
+      var done = document.querySelector("[data-nt-done]");
+      if (done) done.classList.remove("on");
+      ntForm.style.display = "";
+      ntForm.querySelectorAll("[data-nt-req]").forEach(function (f) { f.value = ""; f.style.borderColor = ""; });
+      if (chars) chars.textContent = fa("0");
+      ntForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    ntForm.addEventListener("input", function (e) {
+      if (e.target.matches("[data-nt-req]")) e.target.style.borderColor = "";
+    });
+  }
+})();

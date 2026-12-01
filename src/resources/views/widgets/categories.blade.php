@@ -1,51 +1,38 @@
-{{-- گرید دسته‌بندی محصولات سانیار --}}
-{{-- عنوان/لینک از تنظیمات خود ابزارک --}}
+{{-- ویجت نوار دسته‌بندی دایره‌ای (W-02 قالب ویترین) --}}
 @php
     $variables = get_widget($widget);
     $categories = $variables['categories'];
     $widget_link = $widget->option('link') ?: route('front.products.index');
+    $softs = ['soft-red', 'soft-violet', 'soft-green', 'soft-orange', 'soft-pink', 'soft-teal', 'soft-gold', 'soft-ink'];
 @endphp
-
 @if(count($categories))
-    <div class="category pb-20">
-        <div class="container-fluid">
-            @if($widget->option('title'))
-                <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                    <div class="title d-flex align-items-center">
-                        <img loading="lazy" decoding="async" src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
-                        <h5 class="font-16 ms-3">{{$widget->option('title')}}</h5>
-                    </div>
-                    <div class="link">
-                        <a href="{{ $widget_link }}" class="border-animate fromCenter pb-1 fw-bold">
-                            مشاهده همه
-                            <i class="bi bi-chevron-double-left main-color-one-color"></i>
-                        </a>
-                    </div>
-                </div>
-            @endif
-
-            <div class="category-items">
-                <div class="row gy-3 justify-content-center">
-                    @foreach($categories as $category)
-                        <div class="col-lg-3 col-sm-6 col-12">
-                            <div class="category-item p-3 rounded-3 bg-white shadow-box">
-                                <a href="{{ $category->link }}">
-                                    <div class="d-flex align-items-center justify-content-md-flex-start justify-content-between">
-                                        <div class="image">
-                                            <img loading="lazy" decoding="async" src="{{ $category->image ? asset($category->image) : asset('/no-image-product.svg') }}" alt="{{ $category->title }}" class="img-fluid">
-                                        </div>
-                                        <div class="text ms-3">
-                                            <p class="text-center font-14 text-overflow-1">{{ $category->title }}</p>
-                                            <span class="btn text-muted-two btn-sm font-14 px-3 light-btn shadow-sm"><span>مشاهده</span>
-                                                <i class="bi bi-chevron-double-left font-16 main-color-one-color ms-2"></i></span>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+    <section class="sec reveal">
+      <div class="wrap">
+        @if($widget->option('title'))
+          <div class="sec-head">
+            <div class="row g10">
+              <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-grid"/></svg></span>
+              <div><h2 class="sec-title">{{ $widget->option('title') }}</h2></div>
             </div>
+            <a class="sec-more" href="{{ $widget_link }}">همه دسته‌ها <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+          </div>
+        @endif
+        <div class="rail pw-6" data-rail data-rail-scope>
+          <div class="rail-track">
+            @foreach($categories as $category)
+              <a class="catcircle" href="{{ $category->link }}">
+                <span class="cimg {{ $softs[$loop->index % count($softs)] }}">
+                  @if($category->image)
+                    <img src="{{ asset($category->image) }}" alt="{{ $category->title }}" loading="lazy" style="width:100%;height:100%;object-fit:contain">
+                  @else
+                    <svg class="ic ic20"><use href="#i-{{ vitrin_cat_icon($category->icon ?? '') }}"/></svg>
+                  @endif
+                </span>
+                <span class="clabel">{{ $category->title }}</span>
+              </a>
+            @endforeach
+          </div>
         </div>
-    </div>
+      </div>
+    </section>
 @endif

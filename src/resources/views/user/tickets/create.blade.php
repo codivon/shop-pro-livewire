@@ -1,87 +1,121 @@
 @extends('front::user.layouts.master')
 
-@section('user-content')
+@section('pf-title', 'ثبت تیکت جدید')
 
-    {{-- ثبت تیکت جدید — بازطراحی کامل فاز ۲۰۰ --}}
-    <div class="usp-scope">
+@section('panel')
 
-        {{-- سربرگ صفحه --}}
-        <div class="usp-page-head">
-            <div class="usp-page-head-title">
-                <span class="usp-page-head-icon" aria-hidden="true"><i class="bi bi-plus-circle"></i></span>
-                <div>
-                    <h2>ثبت تیکت جدید</h2>
-                    <p>پرسش یا مشکل خود را برای تیم پشتیبانی ارسال کنید.</p>
+    {{-- ثبت تیکت جدید — مارک‌آپ profile-ticket-new.html قالب ویترین + فرم واقعی route('front.tickets.store')
+         فیلدهای واقعی قدیمی: subject / priority (low|medium|hight) / message / upload_files[] --}}
+    <div class="pf-head">
+        <span class="tico"><svg class="ic ic20"><use href="#i-headset"/></svg></span>
+        <div>
+            <h2>ثبت تیکت جدید</h2>
+            <p>پرسش یا مشکل خود را برای تیم پشتیبانی ارسال کنید</p>
+        </div>
+        <a href="{{ route('front.tickets.index') }}" class="btn btn-ghost btn-sm ms-auto"><svg class="ic ic14"><use href="#i-arrowr"/></svg> بازگشت به لیست</a>
+    </div>
+
+    <div class="nt-grid">
+        <div class="nt-card">
+            <form class="nt-form" id="ticket-create-form" data-redirect="{{ route('front.tickets.index') }}"
+                  action="{{ route('front.tickets.store') }}" method="post" enctype="multipart/form-data">
+                @csrf
+                <div class="fcell wide">
+                    <label class="flabel" for="nt-subject">موضوع تیکت<span class="req">*</span></label>
+                    <input class="inp" id="nt-subject" type="text" name="subject" placeholder="مثلاً: پیگیری مرسوله سفارش">
+                </div>
+                <div class="fcell wide">
+                    <label class="flabel">اولویت رسیدگی</label>
+                    <div class="nt-prios" role="radiogroup" aria-label="اولویت">
+                        <label class="nt-prio on" data-p="low"><input class="js-prio-input" type="radio" name="priority" value="low" checked style="position:absolute;opacity:0;pointer-events:none"><span class="pd"></span> کم</label>
+                        <label class="nt-prio" data-p="mid"><input class="js-prio-input" type="radio" name="priority" value="medium" style="position:absolute;opacity:0;pointer-events:none"><span class="pd"></span> متوسط</label>
+                        <label class="nt-prio" data-p="high"><input class="js-prio-input" type="radio" name="priority" value="hight" style="position:absolute;opacity:0;pointer-events:none"><span class="pd"></span> زیاد</label>
+                    </div>
+                </div>
+                <div class="fcell wide">
+                    <label class="flabel" for="nt-msg">پیام<span class="req">*</span></label>
+                    <textarea class="inp" id="nt-msg" name="message" placeholder="مشکل یا درخواست خود را کامل توضیح دهید؛ ذکر کد سفارش و جزئیات، سرعت پاسخ‌گویی را بالا می‌برد." data-nt-area></textarea>
+                    <span class="nt-count"><b data-nt-chars>۰</b> کاراکتر نوشته‌اید</span>
+                </div>
+                <div class="fcell wide">
+                    <label class="flabel">فایل‌های پیوست (اختیاری)</label>
+                    <label class="nt-up" for="nt-files"><svg class="ic"><use href="#i-download"/></svg> افزودن فایل یا تصویر — حداکثر ۵ مگابایت</label>
+                    <input type="file" id="nt-files" name="upload_files[]" multiple accept="image/png,image/jpeg,.zip" style="display:none">
+                </div>
+                <div class="fcell wide">
+                    <div class="nt-note"><svg class="ic"><use href="#i-info"/></svg> تیکت‌های «زیاد» در اولویت پاسخ‌گویی قرار می‌گیرند. از ثبت تیکت تکراری برای یک موضوع خودداری کنید.</div>
+                </div>
+                <div class="fcell wide">
+                    <button id="submit-btn" type="submit" class="btn btn-red" style="height:48px;display:flex;align-items:center;justify-content:center;gap:8px">
+                        <svg class="ic ic16"><use href="#i-send"/></svg> ایجاد تیکت
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="tk-aside">
+            <div class="tk-acard">
+                <h3><svg class="ic"><use href="#i-zap"/></svg> پاسخ سریع‌تر بخواهید؟</h3>
+                <div class="tk-rows">
+                    <div class="tk-row"><span>موضوع را دقیق بنویسید</span><svg class="ic ic16 green"><use href="#i-checkc"/></svg></div>
+                    <div class="tk-row"><span>کد سفارش را ذکر کنید</span><svg class="ic ic16 green"><use href="#i-checkc"/></svg></div>
+                    <div class="tk-row"><span>تصویر مشکل را پیوست کنید</span><svg class="ic ic16 green"><use href="#i-checkc"/></svg></div>
                 </div>
             </div>
-            <a href="{{ route('front.tickets.index') }}" class="btn btn-sm btn-light">
-                <i class="bi bi-arrow-right"></i> بازگشت به لیست
-            </a>
-        </div>
-
-        {{-- کارت فرم ثبت تیکت --}}
-        <div class="usp-card">
-            <div class="usp-card-head">
-                <h4>مشخصات تیکت</h4>
+            <div class="tk-acard">
+                <h3><svg class="ic"><use href="#i-clock"/></svg> میانگین زمان پاسخ</h3>
+                <div class="tk-rows">
+                    <div class="tk-row"><span>اولویت زیاد</span><b class="green">کمتر از ۲۴ ساعت</b></div>
+                    <div class="tk-row"><span>اولویت متوسط</span><b>کمتر از ۲۴ ساعت</b></div>
+                    <div class="tk-row"><span>اولویت کم</span><b>در نوبت بررسی</b></div>
+                </div>
             </div>
-            <div class="usp-card-body">
-                <form class="form" id="ticket-create-form" data-redirect="{{ route('front.tickets.index') }}" action="{{ route('front.tickets.store') }}" method="post" enctype="multipart/form-data">
-                    @csrf
-                    <div class="form-body">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>موضوع</label>
-                                    <input type="text" class="form-control" name="subject">
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label>اولویت</label>
-                                    <select name="priority" class="form-select">
-                                        <option value="low">کم</option>
-                                        <option value="medium">متوسط</option>
-                                        <option value="hight">زیاد</option>
-                                    </select>
-                                </div>
-                            </div>
-
-
-                            <div class="col-12">
-                                <div class="form-group">
-                                    <label for="message">پیام</label>
-                                    <textarea id="message" class="form-control" rows="4" name="message"></textarea>
-                                </div>
-                            </div>
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label>فایل های پیوست</label>
-                                    <input type="file" class="form-control" name="upload_files[]"  multiple>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="parent-btn">
-                                    <button id="submit-btn" class="btn border-0 main-color-one-bg waves-effect waves-light py-2 px-5 w-100 w-md-auto">
-                                        ایجاد تیکت
-                                        <i class="bi bi-check-lg text-white"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-
-                    </div>
-                </form>
-            </div>
-        </div>
-
+        </aside>
     </div>
+
 @endsection
 
 @push('scripts')
-    <script src="{{ theme_asset('js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/localization/messages_fa.min.js') }}?v=2"></script>
+    <script>
+        (function () {
+            'use strict';
 
-    <script src="{{ theme_asset('js/pages/tickets/create.js') }}"></script>
+            /* اولویت — چرخهٔ کلاس .on روی چیپ‌های قالب (مقدار واقعی در radio) */
+            document.querySelectorAll('.js-prio-input').forEach(function (inp) {
+                inp.addEventListener('change', function () {
+                    document.querySelectorAll('.nt-prio').forEach(function (x) { x.classList.remove('on'); });
+                    inp.closest('.nt-prio').classList.add('on');
+                });
+            });
+
+            /* شمارندهٔ کاراکتر — همان رفتار data-nt-chars قالب */
+            var area = document.querySelector('[data-nt-area]');
+            var chars = document.querySelector('[data-nt-chars]');
+            var FA = '۰۱۲۳۴۵۶۷۸۹';
+            function fa(n) { return String(n).replace(/\d/g, function (d) { return FA[+d]; }); }
+            if (area && chars) {
+                chars.textContent = fa(area.value.length);
+                area.addEventListener('input', function () { chars.textContent = fa(area.value.length); });
+            }
+
+            /* ارسال آجاکسی تیکت — همان رفتار قدیمی (پاسخ success سپس ریدایرکت data-redirect) */
+            var form = document.getElementById('ticket-create-form');
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var btn = document.getElementById('submit-btn');
+                if (btn) btn.disabled = true;
+                fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function (r) {
+                        if (r.ok) { window.location.href = form.getAttribute('data-redirect'); return null; }
+                        return r.json().catch(function () { return null; }).then(function (d) {
+                            var msg = (d && d.message) ? d.message : 'ثبت تیکت ناموفق بود؛ فیلدهای ستاره‌دار را کامل کنید.';
+                            if (d && d.errors) { var first = Object.values(d.errors)[0]; if (first && first[0]) msg = first[0]; }
+                            if (window.vitrinToast) { window.vitrinToast(msg); } else { alert(msg); }
+                            if (btn) btn.disabled = false;
+                        });
+                    })
+                    .catch(function () { if (btn) btn.disabled = false; });
+            });
+        })();
+    </script>
 @endpush

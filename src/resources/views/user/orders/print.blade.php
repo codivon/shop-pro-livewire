@@ -1,64 +1,38 @@
 @extends('back.layouts.printable')
 
+@section('title', 'فاکتور سفارش ' . $order->id)
+
 @push('styles')
+    {{-- استایل فاکتور قالب ویترین (invoice.html: inv-sheet) — نسخهٔ چاپی بدون هدر سایت --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/pages.css') }}">
     <style>
+        body { background: #fff; }
+        .inv-wrap { max-width: 960px; margin-inline: auto; padding: 18px 12px 40px; }
         @media print {
-            @page {
-                size: landscape
-            }
-
-            .table .print-factor td,
-            .table .print-factor th {
-                background-color: #dde2e1 !important;
-            }
+            .no-print { display: none !important; }
+            @page { size: A4; margin: 12mm; }
+            .inv-sheet { box-shadow: none !important; }
         }
-
-        .table tr td,
-        .table tr th {
-            padding: .2rem;
-            padding-right: .6rem;
-            font-size: 14px
-        }
-
-        .table td.Space,
-        .table th.Space {
-            padding-bottom: 1rem;
-        }
-
-        ul.list-unstyled {
-            margin-bottom: 8px
-        }
-
-        strong.title {
-            margin-bottom: 5px;
-            display: block;
-            font-size: 14px;
-        }
-
-        .factor-header-info {
-            white-space: nowrap;
-        }
-        .factor-header-info b {
-            font-size: 12px;
-        }
-        img {
-            max-width: 100%;
-        }
-
     </style>
 @endpush
 
 @section('content')
-    <div class="container mt-1 p-0 print-border">
-        @include('front::user.orders.partials.print')
-    </div>
+    <div class="inv-wrap" dir="rtl">
 
-    <div class="container p-0 mt-1 d-print-none">
-        <div class="row">
-            <div class="col-12 text-right">
-                <button onclick="window.print();" class="btn btn-light">چاپ</button>
+        {{-- نوار ابزار فاکتور (در چاپ دیده نمی‌شود) — دکمه چاپ همان window.print() قدیمی --}}
+        <div class="no-print row between wrap-f" style="margin:6px 0 14px; gap:12px">
+            <div>
+                <h2 style="font-size:20px; font-weight:900">فاکتور سفارش</h2>
+                <div class="fs12 sub" style="margin-top:4px">سفارش {{ vitrin_fa_num($order->id) }} — {{ vitrin_fa_num(jdate($order->created_at)->format('%d %B %Y')) }}</div>
+            </div>
+            <div class="row g8 wrap-f">
+                <button type="button" class="btn btn-red" onclick="window.print()"><svg class="ic ic16"><use href="#i-printer"/></svg> چاپ فاکتور</button>
+                <a class="btn btn-ghost" href="{{ route('front.orders.show', ['order' => $order]) }}"><svg class="ic ic16"><use href="#i-arrowr"/></svg> بازگشت به جزئیات سفارش</a>
             </div>
         </div>
+
+        @include('front::user.orders.partials.print')
     </div>
 @endsection
 

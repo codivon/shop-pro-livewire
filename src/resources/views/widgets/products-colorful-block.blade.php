@@ -1,44 +1,32 @@
-{{-- اسلایدر محصولات سانیار (product-slider) --}}
+{{-- ویجت ریل محصولات رنگی (قالب ویترین) --}}
 @php
     $variables = get_widget($widget);
     $products = $variables['products'];
 @endphp
-
 @if(count($products))
-    <div class="product-slider product-slider-colorful site-slider pb-20">
-        @if($widget->option('title'))
-            <div class="container-fluid">
-                <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                    <div class="title d-flex align-items-center">
-                        <img loading="lazy" decoding="async" src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
-                        <h5 class="font-16 ms-3"><span class="main-color-one-color d-inline-block ms-1">{{ $widget->option('title') }}</span></h5>
-                    </div>
-                    <div class="link">
-                        <a href="{{ route('front.products.index') }}" class="border-animate fromCenter pb-1 fw-bold">
-                            مشاهده همه
-                            <i class="bi bi-chevron-double-left main-color-one-color"></i>
-                        </a>
-                    </div>
-                </div>
+    <section class="sec reveal">
+      <div class="wrap">
+        <div class="sec-head" data-rail-scope>
+          <div class="row g10">
+            <span class="sec-ico soft-orange"><svg class="ic ic18"><use href="#i-flame"/></svg></span>
+            <div><h2 class="sec-title">{{ $widget->option('title', 'پرفروش‌های امروز') }}</h2></div>
+            <div class="row g8 ms-auto">
+              <div class="dots" data-dots></div>
+              <button class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
+              <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
             </div>
-        @endif
-
-
-        <div class="parent" style="--before-background-colorful: {{ $widget->option('image') ? "url('" . asset($widget->option('image')) . "')" : $widget->option('block_color') }};">
-            <div class="container-fluid">
-                <div class="swiper product-slider-swiper">
-                    <div class="swiper-wrapper">
-                        @foreach($products as $product)
-                            <div class="swiper-slide">
-                                @include('front::partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="swiper-button-next d-lg-flex d-none"></div>
-                    <div class="swiper-button-prev d-lg-flex d-none"></div>
-                    <!-- <div class="swiper-pagination"></div> -->
-                </div>
-            </div>
+          </div>
+          @if($widget->option('link'))
+            <a class="sec-more" href="{{ $widget->option('link') }}">{{ $widget->option('link_title', 'مشاهده همه') }} <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+          @endif
         </div>
-    </div>
+        <div class="rail pw-6" data-rail>
+          <div class="rail-track">
+            @foreach($products as $product)
+              @include('front::partials.product-card', ['product' => $product])
+            @endforeach
+          </div>
+        </div>
+      </div>
+    </section>
 @endif

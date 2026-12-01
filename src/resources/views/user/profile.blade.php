@@ -1,249 +1,147 @@
 @extends('front::user.layouts.master')
 
-@section('user-content')
+@section('pf-mode', 'data-pf-hub')
 
-    {{-- پروفایل (داشبورد) — بازطراحی کامل فاز ۲۰۰ --}}
-    <div class="usp-scope">
+@section('panel')
 
-        {{-- سربرگ خوش‌آمد --}}
-        <div class="usp-page-head">
-            <div class="usp-page-head-title">
-                <span class="usp-page-head-icon" aria-hidden="true"><i class="bi bi-house-door"></i></span>
-                <div>
-                    <h2>{{ $user->fullname }} عزیز، خوش آمدید 👋</h2>
-                    <p>خلاصه‌ای از فعالیت حساب شما در این صفحه نمایش داده می‌شود.</p>
+    {{-- داشبورد پروفایل — مارک‌آپ profile.html قالب ویترین --}}
+    <div class="pf-stats">
+        <a href="{{ route('front.orders.index') }}" class="pf-stat" style="text-decoration:none;color:inherit">
+            <span class="ico soft-violet"><svg class="ic ic22"><use href="#i-package"/></svg></span>
+            <div><div class="v">{{ vitrin_fa_num($user->orders()->count()) }}</div><div class="k">سفارش ثبت‌شده</div></div>
+        </a>
+        <a href="{{ route('front.wallet.index') }}" class="pf-stat" style="text-decoration:none;color:inherit">
+            <span class="ico soft-green"><svg class="ic ic22"><use href="#i-wallet"/></svg></span>
+            <div><div class="v">{{ vitrin_fa_num(number_format($user->getWallet()->balance())) }}</div><div class="k">اعتبار کیف پول (تومان)</div></div>
+        </a>
+        <a href="{{ route('front.favorites.index') }}" class="pf-stat" style="text-decoration:none;color:inherit">
+            <span class="ico soft-red"><svg class="ic ic22"><use href="#i-heart"/></svg></span>
+            <div><div class="v">{{ vitrin_fa_num($user->favorites()->count()) }}</div><div class="k">علاقه‌مندی</div></div>
+        </a>
+        <a href="{{ route('front.comments.index') }}" class="pf-stat" style="text-decoration:none;color:inherit">
+            <span class="ico soft-gold"><svg class="ic ic22"><use href="#i-chat"/></svg></span>
+            <div><div class="v">{{ vitrin_fa_num($user->reviews()->count()) }}</div><div class="k">دیدگاه ثبت‌شده</div></div>
+        </a>
+    </div>
+
+    {{-- دسترسی سریع --}}
+    <b class="fs14 fw9 mb10" style="display:block">دسترسی سریع</b>
+    <div class="pf-shortcuts mb16">
+        <a href="{{ route('front.orders.index') }}"><span class="sic soft-red"><svg class="ic ic20"><use href="#i-package"/></svg></span> سفارش‌های من</a>
+        <a href="{{ route('front.wallet.index') }}"><span class="sic soft-green"><svg class="ic ic20"><use href="#i-wallet"/></svg></span> کیف پول</a>
+        <a href="{{ route('front.addresses.index') }}"><span class="sic soft-violet"><svg class="ic ic20"><use href="#i-pin"/></svg></span> آدرس‌های من</a>
+        <a href="{{ route('front.favorites.index') }}"><span class="sic soft-pink"><svg class="ic ic20"><use href="#i-heart"/></svg></span> علاقه‌مندی‌ها</a>
+        <a href="{{ route('front.comments.index') }}"><span class="sic soft-gold"><svg class="ic ic20"><use href="#i-chat"/></svg></span> دیدگاه‌ها و پرسش‌ها</a>
+        <a href="{{ route('front.tickets.index') }}"><span class="sic soft-teal"><svg class="ic ic20"><use href="#i-headset"/></svg></span> تیکت‌ها</a>
+        <a href="{{ route('front.user.profile.edit') }}"><span class="sic soft-ink"><svg class="ic ic20"><use href="#i-user"/></svg></span> اطلاعات حساب</a>
+        <a href="{{ route('front.messages.index') }}"><span class="sic soft-orange"><svg class="ic ic20"><use href="#i-bell"/></svg></span> پیام‌ها و اطلاعیه‌ها</a>
+    </div>
+
+    {{-- آخرین سفارش‌ها — همان دیتای قدیمی ($last_orders) --}}
+    <div class="row between mb12">
+        <b class="fs14 fw9">آخرین سفارش‌ها</b>
+        @if(count($last_orders))
+            <a class="btn btn-ghost btn-sm" href="{{ route('front.orders.index') }}">مشاهده همه <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+        @endif
+    </div>
+
+    @if(count($last_orders))
+        @foreach ($last_orders as $order)
+            @php
+                $vitLastHasReturn = false;
+                if (class_exists(\App\Models\ReturnRequest::class)) {
+                    $vitLastHasReturn = \App\Models\ReturnRequest::where('order_id', $order->id)
+                        ->whereNotIn('status', ['cancelled'])->exists();
+                }
+                $vitLastCount = $order->items->count();
+            @endphp
+            <div class="pf-order">
+                <div class="pf-order-head">
+                    <span class="oid">سفارش {{ vitrin_fa_num($order->id) }}</span>
+                    <span class="odate"><svg class="ic ic12"><use href="#i-calendar"/></svg> {{ vitrin_fa_num(jdate($order->created_at)->format('%d %B %Y')) }}</span>
+                    <span class="pf-ostatus @if($order->status == 'paid') ok @elseif($order->status == 'unpaid') transit @else proc @endif">
+                        @if($vitLastHasReturn)
+                            <svg class="ic ic12"><use href="#i-refresh"/></svg> مرجوعی
+                        @elseif($order->status == 'paid')
+                            <svg class="ic ic12"><use href="#i-checkc"/></svg> پرداخت شده
+                        @elseif($order->status == 'unpaid')
+                            <svg class="ic ic12"><use href="#i-clock"/></svg> پرداخت نشده
+                        @else
+                            <svg class="ic ic12"><use href="#i-x"/></svg> لغو شده
+                        @endif
+                    </span>
                 </div>
-            </div>
-            <a href="{{ route('front.user.profile.edit') }}" class="btn btn-sm main-color-one-bg waves-effect waves-light">
-                <i class="bi bi-pencil-square text-white"></i> ویرایش اطلاعات
-            </a>
-        </div>
-
-        {{-- کاشی‌های آمار --}}
-        <div class="usp-stat-grid">
-            <a href="{{ route('front.orders.index') }}" class="usp-stat">
-                <span class="usp-stat-icon is-blue" aria-hidden="true"><i class="bi bi-bag-check"></i></span>
-                <span class="usp-stat-body">
-                    <h6>سفارش‌ها</h6>
-                    <strong>{{ $user->orders()->count() }}</strong>
-                    <small>سفارش ثبت‌شده</small>
-                </span>
-            </a>
-            <a href="{{ route('front.wallet.index') }}" class="usp-stat">
-                <span class="usp-stat-icon is-green" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
-                <span class="usp-stat-body">
-                    <h6>کیف پول</h6>
-                    <strong>{{ number_format($user->getWallet()->balance()) }}</strong>
-                    <small>تومان موجودی</small>
-                </span>
-            </a>
-            <a href="{{ route('front.favorites.index') }}" class="usp-stat">
-                <span class="usp-stat-icon is-amber" aria-hidden="true"><i class="bi bi-heart"></i></span>
-                <span class="usp-stat-body">
-                    <h6>علاقه‌مندی‌ها</h6>
-                    <strong>{{ $user->favorites()->count() }}</strong>
-                    <small>محصول ذخیره‌شده</small>
-                </span>
-            </a>
-            <a href="{{ route('front.comments.index') }}" class="usp-stat">
-                <span class="usp-stat-icon is-red" aria-hidden="true"><i class="bi bi-chat-dots"></i></span>
-                <span class="usp-stat-body">
-                    <h6>دیدگاه‌ها</h6>
-                    <strong>{{ $user->reviews()->count() }}</strong>
-                    <small>نقد و نظر ثبت‌شده</small>
-                </span>
-            </a>
-        </div>
-
-        {{-- اطلاعات شخصی --}}
-        <div class="usp-card">
-            <div class="usp-card-head">
-                <h4>اطلاعات شخصی</h4>
-                <a href="{{ route('front.user.profile.edit') }}" class="btn btn-sm btn-light">ویرایش <i class="bi bi-pencil"></i></a>
-            </div>
-            <div class="usp-card-body p-2">
-                <div class="usp-info-grid">
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-person"></i> نام و نام خانوادگی</h6>
-                        <p>{{ $user->fullname }}</p>
-                    </div>
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-envelope"></i> پست الکترونیک</h6>
-                        <p>{{ $user->email ?: '-' }}</p>
-                    </div>
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-phone"></i> شماره تلفن همراه</h6>
-                        <p dir="ltr">{{ $user->mobile }}</p>
-                    </div>
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-credit-card-2-front"></i> کد ملی</h6>
-                        <p>{{ $user->national_code ?: '-' }}</p>
-                    </div>
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-newspaper"></i> دریافت خبرنامه</h6>
-                        <p>{{ $user->newsletter == 1 ? 'بله' : 'خیر' }}</p>
-                    </div>
-                    <div class="usp-info-item">
-                        <h6><i class="bi bi-bank"></i> شماره کارت</h6>
-                        <p>{{ $user->card_number ?: '-' }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- آخرین سفارش ها --}}
-        <div class="usp-card">
-            <div class="usp-card-head">
-                <h4>آخرین سفارش ها</h4>
-                @if(count($last_orders))
-                    <a href="{{ route('front.orders.index') }}" class="btn btn-sm btn-light">مشاهده لیست سفارش‌ها <i class="bi bi-chevron-left"></i></a>
-                @endif
-            </div>
-            <div class="usp-card-body p-0">
-                @if(count($last_orders))
-                    <div class="responsive-table p-0">
-                        <table class="table main-table">
-                            <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>شماره سفارش</th>
-                                <th>تاریخ ثبت</th>
-                                <th>تخفیف</th>
-                                <th>مبلغ کل</th>
-                                <th>وضعیت پرداخت</th>
-                                <th>جزئیات</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach ($last_orders as $order)
-                                <tr>
-                                    <td class="font-14">{{ $loop->iteration }}</td>
-                                    <td class="font-14 main-color-one-color">#{{ $order->id }}</td>
-                                    <td class="font-14">{{ jdate($order->created_at)->format('%d %B %Y') }}</td>
-                                    <td class="font-14">
-                                        @if($order->totalDiscount() != 0)
-                                            {{ number_format($order->totalDiscount()) }} تومان
-                                        @else
-                                            <span class="text-muted">بدون تخفیف</span>
-                                        @endif
-                                    </td>
-                                    <td class="font-14">{{ number_format($order->price) }} تومان</td>
-                                    <td>
-                                        @if($order->status == 'paid')
-                                            <span class="usp-badge is-success"><i class="bi bi-check-circle"></i> پرداخت شده</span>
-                                        @elseif($order->status == 'unpaid')
-                                            <span class="usp-badge is-danger"><i class="bi bi-clock"></i> پرداخت نشده</span>
-                                        @else
-                                            <span class="usp-badge is-muted"><i class="bi bi-x-circle"></i> لغو شده</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <a href="{{ route('front.orders.show', ['order' => $order]) }}"
-                                           class="btn btn-sm border-0 main-color-one-bg waves-effect waves-light">مشاهده <i class="bi bi-chevron-left text-white font-13"></i></a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="usp-empty">
-                        <span class="usp-empty-icon" aria-hidden="true"><i class="bi bi-bag"></i></span>
-                        <h6>هنوز سفارشی ثبت نکرده‌اید</h6>
-                        <p>با اولین خرید شما، سفارش‌هایتان اینجا نمایش داده می‌شوند.</p>
-                        <a href="{{ route('front.products.index') }}" class="btn border-0 main-color-one-bg waves-effect waves-light">
-                            <i class="bi bi-shop text-white"></i> شروع خرید
-                        </a>
-                    </div>
-                @endif
-            </div>
-        </div>
-
-        {{-- لیست علاقه مندی ها --}}
-        <div class="usp-card">
-            <div class="usp-card-head">
-                <h4>لیست علاقه مندی</h4>
-                @if ($user->favorites()->count())
-                    <a href="{{ route('front.favorites.index') }}" class="btn btn-sm btn-light">مشاهده و ویرایش لیست علاقه مندی <i class="bi bi-chevron-left"></i></a>
-                @endif
-            </div>
-            <div class="usp-card-body">
-                @if ($user->favorites()->count())
-                    <div class="product-list-row">
-                        @foreach ($user->favorites()->latest()->take(2)->get() as $favorite)
-                            <div class="product-row">
-                                <div class="product-row-desc">
-                                    <a href="{{ route('front.products.show', ['product' => $favorite->product]) }}">
-                                        <div class="product-row-desc-item">
-                                            <div class="product-row-img">
-                                                <img src="{{ $favorite->product->image ? asset($favorite->product->image) : asset('/no-image-product.svg') }}"
-                                                     alt="{{ $favorite->product->title }}" width="90" loading="lazy" decoding="async">
-                                            </div>
-                                            <div class="product-row-title">
-                                                <h6>{{ $favorite->product->title }}</h6>
-                                                <div class="product-price">
-                                                    <p>{{ $favorite->product->getLowestPrice() }}</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                            </div>
+                <div class="pf-order-body">
+                    <div class="pf-oimgs">
+                        @foreach($order->items->take(4) as $vitItem)
+                            @if($vitItem->product)
+                                <img src="{{ $vitItem->product->image ? asset($vitItem->product->image) : asset('/no-image-product.svg') }}" alt="{{ $vitItem->title }}" loading="lazy" decoding="async">
+                            @endif
                         @endforeach
                     </div>
-                @else
-                    <div class="usp-empty usp-empty-sm">
-                        <span class="usp-empty-icon" aria-hidden="true"><i class="bi bi-heart"></i></span>
-                        <h6>لیست علاقه‌مندی خالی است</h6>
-                        <p>با زدن آیکون قلب روی محصولات، آن‌ها را اینجا ذخیره کنید.</p>
+                    <div class="pf-oinfo">
+                        <b>{{ vitrin_fa_num($vitLastCount) }} کالا</b> • مبلغ: {{ vitrin_fa_num(number_format($order->price)) }} تومان
+                        @if($order->totalDiscount() != 0)
+                            <br>تخفیف: <b class="green">{{ vitrin_fa_num(number_format($order->totalDiscount())) }} تومان</b>
+                        @endif
                     </div>
-                @endif
-            </div>
-        </div>
-
-    </div>
-
-@endsection
-
-@section('user-content-bottom')
-    <div class="content mt-4">
-        <div class="container-fluid">
-            <div class="adplacement">
-                {{-- در نصب تازه ممکن است ویجت «بنر چهارتایی» هنوز ساخته/فعال نشده باشد؛
-                     پاس دادن null به پارشال ویجت باعث Fatal «Attempt to read property key on null» می‌شد. --}}
-                @if($widgets)
-                    @include('front::widgets.middle-banners-4',['widget'=>$widgets])
-                @endif
-            </div>
-
-            @if($special_products->count())
-                <div class="content-box mt-4">
-                    <div class="container-fluid py-3">
-                        <div class="title title-panel d-flex align-items-baseline">
-                            <i class="bi bi-stars font-25 main-color-one-color"></i>
-                            <h6 class="font-16 ms-2">محصولات ویژه</h6>
-                        </div>
-                        <div class="product-carousel owl-carousel owl-theme owl-rtl owl-loaded owl-drag">
-                            <div class="owl-stage-outer">
-                                <div class="owl-stage"
-                                     style="transform: translate3d(0px, 0px, 0px); transition: all 0s ease 0s; width: 2234px;">
-                                    @php $i=1; @endphp
-                                    @foreach ($special_products as $special_product)
-                                        @include('front::partials.product-block', ['product' => $special_product])
-                                        @php $i++; @endphp
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
+                    <div class="pf-oactions">
+                        @if($order->status == 'unpaid')
+                            <a class="btn btn-ghost btn-sm" href="{{ route('front.orders.pay', ['order' => $order]) }}"><svg class="ic ic14"><use href="#i-card"/></svg> پرداخت</a>
+                        @endif
+                        <a class="btn btn-red btn-sm" href="{{ route('front.orders.show', ['order' => $order]) }}"><svg class="ic ic14"><use href="#i-eye"/></svg> مشاهده سفارش</a>
                     </div>
                 </div>
-            @endif
+            </div>
+        @endforeach
+    @else
+        <div class="ot-empty card r18">
+            <svg class="ic"><use href="#i-package"/></svg>
+            <h6 class="fs13 fw9" style="margin-top:10px">هنوز سفارشی ثبت نکرده‌اید</h6>
+            <p class="fs11 fw7" style="margin-top:6px">با اولین خرید شما، سفارش‌هایتان اینجا نمایش داده می‌شوند.</p>
+            <a href="{{ route('front.products.index') }}" class="btn btn-red btn-sm mt10">شروع خرید</a>
         </div>
+    @endif
+
+    {{-- لیست علاقه‌مندی‌ها — همان دیتای قدیمی --}}
+    <div class="row between mb12 mt16">
+        <b class="fs14 fw9">لیست علاقه‌مندی‌ها</b>
+        @if ($user->favorites()->count())
+            <a class="btn btn-ghost btn-sm" href="{{ route('front.favorites.index') }}">مشاهده و ویرایش <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+        @endif
     </div>
+    @if ($user->favorites()->count())
+        <div class="pf-fav-grid">
+            @foreach ($user->favorites()->latest()->take(3)->get() as $vitFavorite)
+                @include('front::partials.product-card', ['product' => $vitFavorite->product])
+            @endforeach
+        </div>
+    @else
+        <div class="ot-empty card r18">
+            <svg class="ic"><use href="#i-heart"/></svg>
+            <h6 class="fs13 fw9" style="margin-top:10px">لیست علاقه‌مندی خالی است</h6>
+            <p class="fs11 fw7" style="margin-top:6px">با زدن آیکون قلب روی محصولات، آن‌ها را اینجا ذخیره کنید.</p>
+        </div>
+    @endif
+
 @endsection
 
-@push('scripts')
-    @include('front::user.partials.favorite-delete-modal')
-    <script src="{{ theme_asset('js/pages/user/jquery-bs5-modal-compat.js') }}"></script>
-    <script src="{{ theme_asset('js/pages/favorites/index.js') }}"></script>
-@endpush
+@section('panel-bottom')
+    {{-- بنرهای چهارتایی + محصولات ویژه — همان بخش پایینی قدیمی داشبورد --}}
+    <div class="wrap mt16">
+        @if($widgets)
+            @include('front::widgets.middle-banners-4',['widget'=>$widgets])
+        @endif
+
+        @if($special_products->count())
+            <div class="row between mb12 mt16">
+                <b class="fs14 fw9">محصولات ویژه</b>
+            </div>
+            <div class="grid gc5 pgrid">
+                @foreach ($special_products as $vitSpecialProduct)
+                    @include('front::partials.product-card', ['product' => $vitSpecialProduct])
+                @endforeach
+            </div>
+        @endif
+    </div>
+@endsection

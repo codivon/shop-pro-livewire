@@ -1,47 +1,32 @@
-{{-- اسلایدر محصولات سانیار (product-slider) --}}
-{{-- فاز ۲۱۹ — این بلوک در موبایل به‌صورت «لیست عمودی زیر هم» مثل نمونهٔ دیجی‌کالا
-     رندر می‌شود (کلاس snr-home-list + استایل‌های فاز ۲۱۹ در theme-header.css) --}}
+{{-- ویجت ریل محصولات (قالب ویترین — rail با PCARD) --}}
 @php
     $variables = get_widget($widget);
     $products = $variables['products'];
 @endphp
-
 @if(count($products))
-    <div class="product-slider site-slider-colorful-block site-slider snr-home-list pb-20">
-        @if($widget->option('title'))
-            <div class="container-fluid">
-                <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                    <div class="title d-flex align-items-center">
-                        <img loading="lazy" decoding="async" src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
-                        <h5 class="font-16 ms-3"><span class="main-color-one-color d-inline-block ms-1">{{ $widget->option('title') }}</span></h5>
-                    </div>
-                    <div class="link">
-                        {{-- فاز ۲۱۹ — دکمهٔ «بیشتر» مثل نمونهٔ موبایل --}}
-                        <a href="{{ route('front.products.index') }}" class="border-animate fromCenter pb-1 fw-bold">
-                            بیشتر
-                            <i class="bi bi-chevron-left main-color-one-color"></i>
-                        </a>
-                    </div>
-                </div>
+    <section class="sec reveal">
+      <div class="wrap">
+        <div class="sec-head" data-rail-scope>
+          <div class="row g10">
+            <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-target"/></svg></span>
+            <div><h2 class="sec-title">{{ $widget->option('title', 'پیشنهاد ویژه') }}</h2></div>
+            <div class="row g8 ms-auto">
+              <div class="dots" data-dots></div>
+              <button class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
+              <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
             </div>
-        @endif
-
-
-        <div class="parent">
-            <div class="container-fluid">
-                <div class="swiper product-slider-swiper">
-                    <div class="swiper-wrapper">
-                        @foreach($products as $product)
-                            <div class="swiper-slide">
-                                @include('front::partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="swiper-button-next d-lg-flex d-none"></div>
-                    <div class="swiper-button-prev d-lg-flex d-none"></div>
-                    <!-- <div class="swiper-pagination"></div> -->
-                </div>
-            </div>
+          </div>
+          @if($widget->option('link'))
+            <a class="sec-more" href="{{ $widget->option('link') }}">{{ $widget->option('link_title', 'مشاهده همه') }} <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+          @endif
         </div>
-    </div>
+        <div class="rail pw-5" data-rail>
+          <div class="rail-track">
+            @foreach($products as $product)
+              @include('front::partials.product-card', ['product' => $product])
+            @endforeach
+          </div>
+        </div>
+      </div>
+    </section>
 @endif

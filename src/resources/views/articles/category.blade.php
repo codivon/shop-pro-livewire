@@ -5,74 +5,69 @@
 @endpush
 
 @section('content')
-    <!-- Start main-content -->
-    <main class="main-content dt-sl mt-4 mb-3">
-        <div class="container main-container">
-            <div class="row">
-                <div class="col-12">
-                    <!-- Start Content -->
-                    <div class="title-breadcrumb-special dt-sl mb-3">
-                        <div class="breadcrumb dt-sl">
-                            <nav>
-                                <a href="/">خانه</a>
-                                <a href="{{ route('front.blog.index') }}">وبلاگ</a>
-                                <a href="#">{{ $category->title }}</a>
-                            </nav>
-                        </div>
-                    </div>
-                </div>
-            </div>
+@php
+    /* ============================================================
+       صفحهٔ دستهٔ مقالات — بازنویسی بر پایهٔ گرید قالب ویترین
+       منطق قدیمی حفظ شده: $category + $posts صفحه‌بندی‌شده از کنترلر
+       ============================================================ */
+    $vitCatTotal = method_exists($posts, 'total') ? $posts->total() : $posts->count();
+@endphp
 
-            <div class="row">
+<div class="wrap">
+    {{-- مسیر راهنما — همان مسیر قدیمی (خانه / وبلاگ / دسته) --}}
+    @php
+        $vitCrumbs = [
+            ['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => route('front.blog.index')],
+            ['t' => $category->title, 'u' => null],
+        ];
+    @endphp
+    @include('front::partials.vitrin-breadcrumbs')
+</div>
 
-                <div class="col-lg-9 col-md-8 col-sm-12 col-12 mb-3">
+{{-- cat-layout : سایدبار + ستون فهرست --}}
+<section class="sec reveal">
+    <div class="wrap">
+        <div class="cat-layout">
 
-                    @if($posts->count())
-                        <div class="row mt-5">
-                            @foreach ($posts as $post)
+            @include('front::articles.partials.sidebar')
 
-                                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12">
-                                    <div class="post-card">
-                                        <div class="post-thumbnail">
-                                            <a href="{{ route('front.articles.show', ['slug' => $post->slug]) }}">
-                                                <img
-                                                    data-src="{{ $post->image ? $post->image : asset('/no-image-product.svg') }}"
-                                                    alt="{{ $post->title }}">
-                                            </a>
-                                            {{-- فاز ۲۰۶ — نشان ویدیو (پلی) / پادکست (هدفون) --}}
-                                            @include('front::partials.post-type-badge', ['post' => $post])
-                                            <span
-                                                class="post-tag">{{ $post->category ? $post->category->title : 'دسته بندی نشده' }}</span>
+            <div class="col g16">
 
-                                        </div>
-                                        <div class="post-title">
-                                            <a href="{{ route('front.articles.show', ['slug' => $post->slug]) }}">{{ $post->title }}</a>
-                                            <span
-                                                class="post-date">{{ jdate($post->created_at)->format('%d %B %Y') }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="page dt-sl dt-sn pt-3">
-                                    <p>چیزی برای نمایش وجود ندارد</p>
-                                </div>
+                {{-- سربرگ دسته --}}
+                <div>
+                    <div class="sec-head">
+                        <div class="row g10">
+                            <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-book"/></svg></span>
+                            <div>
+                                <h2 class="sec-title">{{ $category->title }}</h2>
+                                <div class="sec-sub">{{ vitrin_fa_num($vitCatTotal) }} مقاله در این دسته</div>
                             </div>
                         </div>
-                    @endif
-
-
-                    {{ $posts->links('front::components.paginate') }}
-
+                        <a class="sec-more" href="{{ route('front.articles.index', ['cat' => $category->slug]) }}">آرشیو مقالات <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                    </div>
                 </div>
 
-                @include('front::articles.partials.sidebar')
+                {{-- گرید مقالات — کارت‌های POSTCARD قالب (فالبک «دسته بندی نشده» در کارت حفظ شده) --}}
+                @if($posts->count())
+                    <div class="grid gc3">
+                        @foreach ($posts as $post)
+                            @include('front::partials.blog-card', ['post' => $post])
+                        @endforeach
+                    </div>
+                @else
+                    <div class="card p24 tc">
+                        <svg class="ic ic28 sub"><use href="#i-news"/></svg>
+                        <div class="fs13 fw8 mt8">چیزی برای نمایش وجود ندارد</div>
+                        <div class="fs11 sub mt4">به‌زودی مقالات این دسته منتشر می‌شود.</div>
+                    </div>
+                @endif
+
+                {{-- صفحه‌بندی قالب ویترین --}}
+                @include('front::partials.vitrin-pagination', ['paginator' => $posts])
+
             </div>
 
         </div>
-    </main>
-    <!-- End main-content -->
+    </div>
+</section>
 @endsection

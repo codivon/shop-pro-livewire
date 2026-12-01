@@ -2,6 +2,7 @@
 
 namespace Themes\SaniarTheme\src\Livewire\Admin;
 
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Themes\SaniarTheme\src\Support\PaletteEngine;
 
@@ -18,6 +19,11 @@ use Themes\SaniarTheme\src\Support\PaletteEngine;
  *   • ذخیرهٔ پوسته در option «saniar_appearance» (مستقل از زبان) —
  *     فرانت همان لحظه با تزریق متغیرهای CSS در master.blade.php
  *     کل تم را با رنگ‌های جدید می‌بیند.
+ *   • فاز ۲۲۵ — دکمهٔ «ذخیره پوسته» حذف شد؛ ذخیره از دکمهٔ «ذخیره تغییرات»
+ *     فرم والد انجام می‌شود (submit والد در JS رهگیری می‌شود؛ saveSkin با
+ *     $quiet=true صدا زده می‌شود تا فقط یک toast دیده شود) و دکمهٔ
+ *     «بازگشت به پیش‌فرض» به نوار ذخیرهٔ پایین صفحهٔ والد منتقل شد
+ *     (رویداد theme-appearance-reset → resetSkin).
  *
  * پیش‌نمایش زنده کاملاً سمت مرورگر (JS داخل ویو) انجام می‌شود و
  * شبکه فقط هنگام ذخیره/بازگشت به پیش‌فرض درگیر است؛ منبع حقیقتِ
@@ -93,8 +99,13 @@ class AppearanceSettings extends Component
         }
     }
 
-    /** ذخیرهٔ پوسته — همان لحظه روی فرانت اعمال می‌شود */
-    public function saveSkin(): void
+    /**
+     * ذخیرهٔ پوسته — همان لحظه روی فرانت اعمال می‌شود.
+     * فاز ۲۲۵ — از دکمهٔ «ذخیره تغییرات» فرم والد هم صدا زده می‌شود:
+     * در آن حالت ($quiet = true) toast جداگانه نمی‌دهد تا فقط پیام ذخیرهٔ والد دیده شود؛
+     * نشان «ذخیره‌سازی» سربرگ کارت به‌روز می‌شود و لاگ اکتیویتی ثبت می‌ماند.
+     */
+    public function saveSkin(bool $quiet = false): void
     {
         auth('adminPanel')->user()?->can('themes.settings') ?: abort(403);
 
@@ -136,10 +147,18 @@ class AppearanceSettings extends Component
         $this->savedLabel = $payload['label'];
         $this->saved = true;
 
-        $this->dispatch('toast', message: 'پوستهٔ «'.$payload['label'].'» ذخیره شد و روی کل سایت اعمال گردید.', type: 'success');
+        // فاز ۲۲۵ — در ذخیرهٔ همراه با «ذخیره تغییرات» والد بی‌صدا (بدون toast)
+        if (! $quiet) {
+            $this->dispatch('toast', message: 'پوستهٔ «'.$payload['label'].'» ذخیره شد و روی کل سایت اعمال گردید.', type: 'success');
+        }
     }
 
-    /** بازگشت به پیش‌فرض (گرادیان اینستاگرامی، بدون گرمی، حالت روشن) */
+    /**
+     * بازگشت به پیش‌فرض (گرادیان اینستاگرامی، بدون گرمی، حالت روشن).
+     * فاز ۲۲۵ — دکمه‌اش از خود کارت به نوار ذخیرهٔ پایین صفحهٔ «تنظیمات قالب»
+     * منتقل شد؛ از آنجا با رویداد theme-appearance-reset به اینجا می‌رسد.
+     */
+    #[On('theme-appearance-reset')]
     public function resetSkin(): void
     {
         auth('adminPanel')->user()?->can('themes.settings') ?: abort(403);

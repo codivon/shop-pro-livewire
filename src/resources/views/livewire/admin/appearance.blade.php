@@ -1,5 +1,5 @@
 {{-- ============================================================
-     SaniarTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)
+     SaniarTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۵)
      کارت اختصاصی قالب در صفحهٔ «تنظیمات قالب» پنل مدیریت —
      دقیقاً مطابق نمونهٔ طراحی:
        • پالت‌های آماده (گرید ۴ ستونه) + شخصی‌سازی
@@ -8,7 +8,9 @@
        • پیش‌نمایش زنده (دکمهٔ اصلی/خطی، برچسب، سبد خرید)
        • فاز ۲۱۰ — رنگ فونت (متن) سایت — جدا برای روشن و تم شب
        • حالت پیش‌فرض سایت (روشن/تیره)
-       • بازگشت به پیش‌فرض + ذخیرهٔ پوسته (ذخیرهٔ مستقل از فرم والد)
+       • فاز ۲۲۵ — «ذخیره پوسته» حذف شد؛ ذخیره از دکمهٔ «ذخیره تغییرات»
+         فرم والد انجام می‌شود و «بازگشت به پیش‌فرض» به نوار ذخیرهٔ
+         پایین همان صفحه منتقل شد (رویداد theme-appearance-reset).
 
      رنگ‌های لهجه (border/سایه/دکمه‌ها) با style درون‌خطی از
      $preview (رندر سرور) می‌آیند و JS همان لحظه به‌روزرسانی‌شان
@@ -313,29 +315,17 @@
             </p>
         </div>
 
-        {{-- ===== پانویس: بازگشت به پیش‌فرض + ذخیره ===== --}}
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-dashed pt-4" style="border-color: {{ $base }}33;">
+        {{-- ===== پانویس — فاز ۲۲۵: دکمهٔ «ذخیره پوسته» حذف شد؛ ذخیرهٔ پوسته از دکمهٔ
+             «ذخیره تغییرات» فرم والد انجام می‌شود (submit والد در JS رهگیری و پس از
+             ذخیرهٔ پوسته، اکشن والد اجرا می‌شود). دکمهٔ «بازگشت به پیش‌فرض» هم به
+             نوار ذخیرهٔ چسبان پایین صفحه منتقل شد. ===== --}}
+        <div class="flex flex-wrap items-center gap-3 border-t border-dashed pt-4" style="border-color: {{ $base }}33;">
             <p class="flex items-center gap-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-3.5 shrink-0" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
                 </svg>
-                بلافاصله پس از ذخیره، همهٔ صفحات سایت رنگ‌های جدید را می‌گیرند.
+                با «ذخیره تغییرات» پایین صفحه، تنظیمات قالب و پوستهٔ رنگی با هم ذخیره می‌شوند؛ بلافاصله همهٔ صفحات سایت رنگ‌های جدید را می‌گیرند.
             </p>
-            <div class="flex items-center gap-2.5">
-                <button type="button" id="sa-reset"
-                        class="rounded-full border-2 bg-transparent px-4 py-2 text-[12px] font-bold transition-colors"
-                        style="border-color: {{ $base }}66; color: {{ $base }};">
-                    بازگشت به پیش‌فرض
-                </button>
-                <button type="button" id="sa-save"
-                        class="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[12px] font-bold text-white shadow-md transition-all"
-                        style="background: {{ $gradientCss }};">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
-                        <path d="M20 6 9 17l-5-5"/>
-                    </svg>
-                    ذخیره پوسته
-                </button>
-            </div>
         </div>
     </div>
 </div>
@@ -549,16 +539,11 @@
         if (badge) { badge.style.background = pv.scale[50]; badge.style.color = pv.scale[700]; }
         if (cart) { cart.style.background = base; cart.style.boxShadow = '0 4px 10px ' + base + '40'; }
 
-        // دکمهٔ ذخیره + آیکن سربرگ = گرادیان پالت
+        // فاز ۲۲۵ — آیکن سربرگ = گرادیان پالت (دکمهٔ «ذخیره پوسته» حذف شد؛
+        // ذخیره از دکمهٔ «ذخیره تغییرات» فرم والد انجام می‌شود)
         const gradientCss = 'linear-gradient(' + pv.angle + 'deg, ' + pv.stops.join(', ') + ')';
-        const saveBtn = document.getElementById('sa-save');
         const headIcon = document.getElementById('sa-head-icon');
-        if (saveBtn) saveBtn.style.background = gradientCss;
         if (headIcon) headIcon.style.background = gradientCss;
-
-        // دکمهٔ بازگشت به پیش‌فرض
-        const resetBtn = document.getElementById('sa-reset');
-        if (resetBtn) { resetBtn.style.borderColor = base + '66'; resetBtn.style.color = base; }
 
         saApplyModeUI(pv.base);
     }
@@ -698,33 +683,72 @@
         });
     });
 
-    // ذخیرهٔ پوسته — اول همگام‌سازی وضعیت، بعد فراخوانی اکشن
-    const saSaveBtn = document.getElementById('sa-save');
-    if (saSaveBtn) {
-        saSaveBtn.addEventListener('click', async () => {
-            saSaveBtn.disabled = true;
-            saSaveBtn.style.opacity = '0.7';
-            try {
-                await $wire.syncState(saState.palette, saState.warmth, saState.custom, saState.mode, saState.fontColor, saState.fontColorDark);
-                await $wire.call('saveSkin');
-            } finally {
-                saSaveBtn.disabled = false;
-                saSaveBtn.style.opacity = '1';
-            }
-        });
-    }
+    /* ============================================================
+       فاز ۲۲۵ — ذخیرهٔ پوسته از دکمهٔ «ذخیره تغییرات» فرم والد:
+       submit والد در فاز capture (روی document، قبل از لیسنر wire:submit والد)
+       رهگیری می‌شود؛ اول وضعیت پوسته همگام‌سازی و بی‌صدا ذخیره می‌شود و
+       بعد اکشن save والد اجرا می‌شود — یک کلیک = ذخیرهٔ هم‌زمان تنظیمات قالب + پوسته.
+       «بازگشت به پیش‌فرض» هم به نوار ذخیرهٔ والد منتقل شد و از آنجا با رویداد
+       theme-appearance-reset به resetSkin همین کامپوننت می‌رسد.
+       ============================================================ */
+    window.__saLiveState = saState; // اگر اسکریپت بعد از آپدیت‌های Livewire دوباره اجرا شود، آخرین وضعیت از اینجا خوانده می‌شود
 
-    // بازگشت به پیش‌فرض
-    const saResetBtn = document.getElementById('sa-reset');
-    if (saResetBtn) {
-        saResetBtn.addEventListener('click', async () => {
-            saResetBtn.disabled = true;
-            try {
-                await $wire.call('resetSkin');
-            } finally {
-                saResetBtn.disabled = false;
+    if (!window.__saSubmitBound) {
+        window.__saSubmitBound = true;
+
+        document.addEventListener('submit', (e) => {
+            const saForm = e.target;
+            if (!saForm || !saForm.querySelector || !saForm.querySelector('#saniar-appearance')) return;
+
+            // re-dispatch داخلی (فقط وقتی window.Livewire در دسترس نیست): بگذار مسیر عادی ادامه یابد
+            if (window.__saInternalSubmit === true) {
+                window.__saInternalSubmit = false;
+                return;
             }
-        });
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const saRun = async () => {
+                const saSubmitBtn = saForm.querySelector('button[type="submit"]');
+                const saCard = saForm.querySelector('#saniar-appearance');
+
+                // کامپوننت فرزند (پوسته) و والد (تنظیمات قالب) از روی wire:id
+                const saChildWireId = saCard ? saCard.getAttribute('wire:id') : null;
+                const saChildWire = (saChildWireId && window.Livewire) ? window.Livewire.find(saChildWireId) : null;
+                const saParentRoot = saForm.closest('[wire\\:id]');
+                const saParentWire = (saParentRoot && window.Livewire) ? window.Livewire.find(saParentRoot.getAttribute('wire:id')) : null;
+
+                const st = window.__saLiveState || {};
+
+                if (saSubmitBtn) { saSubmitBtn.disabled = true; saSubmitBtn.style.opacity = '0.7'; }
+
+                // ۱) ذخیرهٔ پوسته (بی‌صدا — toast جداگانه ندارد)
+                try {
+                    if (saChildWire) {
+                        await saChildWire.call('syncState', st.palette, st.warmth, st.custom, st.mode, st.fontColor, st.fontColorDark);
+                        await saChildWire.call('saveSkin', true);
+                    }
+                } catch (err) {
+                    console.error('saniar-appearance: sync/save failed', err);
+                }
+
+                // ۲) ذخیرهٔ تنظیمات قالب (اکشن والد — toast و لودینگِ خودش را دارد)
+                try {
+                    if (saParentWire) {
+                        await saParentWire.call('save');
+                    } else {
+                        window.__saInternalSubmit = true;
+                        saForm.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+                    }
+                } finally {
+                    window.__saInternalSubmit = false;
+                    if (saSubmitBtn) { saSubmitBtn.disabled = false; saSubmitBtn.style.opacity = '1'; }
+                }
+            };
+
+            saRun();
+        }, true);
     }
 
     // پس از بازگشت به پیش‌فرض، وضعیت JS با سرور همگام می‌شود

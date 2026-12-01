@@ -1,8 +1,18 @@
 {{-- ============================================================
-     کارت دیدگاه‌ها بازطراحی مدرن (هم‌خوان تم تاریک)
-     کلاس‌های متصل به JS عیناً حفظ شده‌اند:
-     .comments-list / .article / .comments-likes button.btn-like.likes-count /
-     .btn-like.dislikes-count (data-action, data-counter) / .paginationPager
+     فهرست دیدگاه‌ها — پاسخ AJAX مرتب‌سازی «front.products.getComments»
+     (getCommentsAjax: $reviews = paginator(20)، $Buyerscomments = 'yes'|null)
+     این ویو هم به‌عنوان پاسخ AJAX خوانده می‌شود (buildReviewCard در show.blade.php)
+     و هم به‌صورت مستقیم در صفحهٔ محصولِ دانلودی رندر می‌شود؛ مارک‌آپ بر پایهٔ
+     بخش «امتیاز و دیدگاه کاربران» در product-3.html قالب ویترین (.review-card).
+     ---------------------------------------------------------------------------
+     هوک‌های حیاتی JS صفحهٔ show — عیناً حفظ شده:
+       .article.review-article → هر کارت دیدگاه
+       .review-author (نام) / .review-meta (تاریخ) / .rating-badge (متن لاتین «N.0»
+         — buildReviewCard با parseFloat می‌خواند؛ فارسی‌سازی با JS انجام می‌شود)
+       .user-suggest + suggest-yes|suggest-neutral|suggest-no / .store-badge
+       .review-body / .review-point + point-positive|point-negative
+       .btn-like.likes-count / .btn-like.dislikes-count با data-action و data-counter
+       .buyer-badge / پوستهٔ صفحه‌بندی: .paginationPager
      ============================================================ --}}
 @php
     /* یکسان‌سازی دو شاخهٔ تکراری: حالت «نظر خریداران» فقط دیدگاه‌های
@@ -10,6 +20,9 @@
     $displayedReviews = $Buyerscomments == 'yes'
         ? $reviews->filter(fn ($review) => (bool) $review->suggest)
         : $reviews;
+
+    /* رنگ آواتار چرخشی — هم‌الگوی رندر استاتیک صفحهٔ show */
+    $vitAvatarColors = ['#e62e4d', '#0e9f6e', '#f2b420', '#8b5cf6', '#f97316'];
 @endphp
 
 <ul class="comments-list">
@@ -23,75 +36,70 @@
             @endphp
             <li>
                 <section>
-                    <div class="article review-article">
-                        <div class="header review-header">
-                            <div class="review-avatar">
-                                <i class="bi bi-person"></i>
-                            </div>
-                            <div class="review-header-main">
-                                <div class="review-header-line1">
-                                    <span class="review-author">{{ $fullname ?: 'کاربر مهمان' }}</span>
-                                    @if ($review->suggest)
-                                        <b class="badge buyer-badge"><i class="bi bi-patch-check-fill"></i> خریدار</b>
-                                    @endif
-                                    @if ($review->seller?->seller_info?->business_name)
-                                        <b class="badge store-badge">از فروشگاه {{ $review->seller->seller_info->business_name }}</b>
-                                    @endif
-                                </div>
-                                <div class="review-header-line2">
-                                    <span class="review-meta">
-                                        <i class="bi bi-calendar3"></i>
-                                        {{ jdate($review->created_at)->format('%d %B %Y') }}
-                                    </span>
+                    <div class="article review-card review-article">
+                        <div class="rhead review-header">
+                            <div class="ruser">
+                                <span class="avatar av-32" style="background:{{ $vitAvatarColors[$loop->index % 5] }}">{{ mb_substr(trim($fullname ?: 'کاربر مهمان'), 0, 1) }}</span>
+                                <div>
+                                    <div class="rname review-author">{{ $fullname ?: 'کاربر مهمان' }}</div>
+                                    <div class="rdate review-meta">{{ jdate($review->created_at)->format('%d %B %Y') }}</div>
                                 </div>
                             </div>
-                            <div class="review-rating-box">
-                                <span class="rating-badge rating-{{ $review->rating }}-0">{{ $review->rating }}.0</span>
-                                <span class="review-stars">
-                                    @for($i = 1; $i <= 5; $i++)
-                                        <i class="bi bi-star{{ $i <= $review->rating ? '-fill' : '' }}"></i>
-                                    @endfor
-                                </span>
+                            <div class="row g6">
+                                <svg class="ic ic14 gold" style="fill:var(--gold)"><use href="#i-star"/></svg>
+                                {{-- متن «N.0» با ارقام لاتین عمداً حفظ شده — parseFloat در buildReviewCard --}}
+                                <span class="fs12 fw8 rating-badge rating-{{ $review->rating }}-0">{{ $review->rating }}.0</span>
                             </div>
                         </div>
 
                         @if ($review->title)
-                            <span class="review-title">{{ $review->title }}</span>
+                            <div class="fs12 fw9 review-title">{{ $review->title }}</div>
                         @endif
 
-                        @switch($review->suggest)
-                            @case('yes')
-                                <div class="user-suggest suggest-yes"><i class="mdi mdi-thumb-up-outline"></i> خریدار این کالا را پیشنهاد می‌کند</div>
-                                @break
-                            @case('not_sure')
-                                <div class="user-suggest suggest-neutral"><i class="mdi mdi-help"></i> مطمئن نیستم</div>
-                                @break
-                            @case('no')
-                                <div class="user-suggest suggest-no"><i class="mdi mdi-thumb-down-outline"></i> خریدار این کالا را پیشنهاد نمی‌کند</div>
-                                @break
-                        @endswitch
+                        @if ($review->suggest || $review->seller?->seller_info?->business_name)
+                            <div class="rbuy">
+                                @switch($review->suggest)
+                                    @case('yes')
+                                        <span class="rb-chip user-suggest suggest-yes"><svg class="ic ic12 green"><use href="#i-thumbup"/></svg> خریدار این کالا را پیشنهاد می‌کند</span>
+                                        @break
+                                    @case('not_sure')
+                                        <span class="rb-chip user-suggest suggest-neutral"><svg class="ic ic12 gold"><use href="#i-help"/></svg> مطمئن نیستم</span>
+                                        @break
+                                    @case('no')
+                                        <span class="rb-chip user-suggest suggest-no"><svg class="ic ic12 red"><use href="#i-thumbdown"/></svg> خریدار این کالا را پیشنهاد نمی‌کند</span>
+                                        @break
+                                @endswitch
 
-                        <p class="review-body">{!! nl2br(htmlentities($review->body)) !!}</p>
+                                @if ($review->seller?->seller_info?->business_name)
+                                    <b class="badge b-soft-ink store-badge"><svg class="ic ic12"><use href="#i-store"/></svg> خرید از فروشگاه: {{ $review->seller->seller_info->business_name }}</b>
+                                @endif
+                            </div>
+                        @endif
 
                         @if ($review->points->count() && ($review->points->where('type', 'positive')->count() || $review->points->where('type', 'negative')->count()))
-                            <div class="review-points">
+                            <div class="rattribs review-points">
                                 @foreach ($review->points->where('type', 'positive') as $point)
-                                    <span class="review-point point-positive"><i class="bi bi-plus-lg"></i>{{ $point->text }}</span>
+                                    <span class="rattr pos review-point point-positive"><svg class="ic"><use href="#i-thumbup"/></svg> {{ $point->text }}</span>
                                 @endforeach
                                 @foreach ($review->points->where('type', 'negative') as $point)
-                                    <span class="review-point point-negative"><i class="bi bi-dash-lg"></i>{{ $point->text }}</span>
+                                    <span class="rattr neg review-point point-negative"><svg class="ic"><use href="#i-thumbdown"/></svg> {{ $point->text }}</span>
                                 @endforeach
                             </div>
                         @endif
 
-                        <div class="footer review-footer">
+                        <p class="rtext review-body">{!! nl2br(htmlentities($review->body)) !!}</p>
+
+                        <div class="rfoot review-footer">
                             <div class="comment-like-container comments-likes">
-                                <span class="like-question">آیا این دیدگاه مفید بود؟</span>
-                                <button class="btn-like likes-count" data-action="{{ route('front.reviews.like', ['review' => $review]) }}"
-                                        data-counter="{{ $review->likes_count }}"><i class="bi bi-hand-thumbs-up"></i> بله</button>
-                                <button class="btn-like dislikes-count" data-action="{{ route('front.reviews.dislike', ['review' => $review]) }}"
-                                        data-counter="{{ $review->dislikes_count }}"><i class="bi bi-hand-thumbs-down"></i> خیر</button>
+                                <span class="like-question fs11 sub">آیا این دیدگاه مفید بود؟</span>
+                                <button type="button" class="rhelp btn-like likes-count" data-action="{{ route('front.reviews.like', ['review' => $review]) }}"
+                                        data-counter="{{ $review->likes_count }}"><svg class="ic ic12"><use href="#i-thumbup"/></svg> مفید بود <span>{{ vitrin_fa_num($review->likes_count) }}</span></button>
+                                <button type="button" class="rhelp btn-like dislikes-count" data-action="{{ route('front.reviews.dislike', ['review' => $review]) }}"
+                                        data-counter="{{ $review->dislikes_count }}"><svg class="ic ic12"><use href="#i-thumbdown"/></svg> <span>{{ vitrin_fa_num($review->dislikes_count) }}</span></button>
                             </div>
+                            @if ($review->suggest)
+                                <b class="badge b-soft-green buyer-badge"><svg class="ic ic12"><use href="#i-checkc"/></svg> خریدار</b>
+                            @endif
                         </div>
                     </div>
                 </section>
@@ -100,13 +108,13 @@
     @else
         <li>
             <section>
-                <div class="article review-article">
-                    <p class="mb-0">هنوز هیچ یک از خریداران نظر خود را ارسال نکرده‌اند.</p>
+                <div class="qa-item">
+                    <div class="q"><svg class="ic ic16 red"><use href="#i-help"/></svg> هنوز هیچ یک از خریداران نظر خود را ارسال نکرده‌اند.</div>
                 </div>
             </section>
         </li>
     @endif
 </ul>
 <div class="paginationPager">
-    {{ $reviews->links() }}
+    @include('front::partials.vitrin-pagination', ['paginator' => $reviews])
 </div>

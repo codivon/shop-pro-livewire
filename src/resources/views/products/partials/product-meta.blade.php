@@ -1,3 +1,14 @@
+{{-- =====================================================================
+    VITRIN Theme — متاهای SEO تک‌محصول (products/show و download-product)
+    ------------------------------------------------------------
+    داخل @push('meta') include می‌شود؛ خروجی تگ‌های <head> است و
+    هیچ کلاس/مارک‌آپ بدنه‌ای لازم ندارد.
+    منطق قدیمی ۱۰۰٪ حفظ شده: Open Graph + Twitter Card + description /
+    keywords / product_id + canonical + تصاویر OG + موجودی و قیمت
+    (addableToCart / getLowestPrice) + JSON-LD اسکیمای Product.
+    تنها نکتهٔ تم: مسیر تصاویر با asset() کامل می‌شود (دلیل تفاوت با
+    theme_asset قدیمی — دارایی‌های آپلودی در public واقعی‌اند).
+    ===================================================================== --}}
 {{-- Open Graph --}}
 <meta property="og:title" content="{{ $product->meta_title ?: $product->title }}" />
 <meta property="og:type" content="product" />
@@ -18,7 +29,7 @@
 {{-- Canonical --}}
 <link rel="canonical" href="{{ route('front.products.show', ['product' => $product]) }}" />
 
-{{-- Open Graph Images --}}
+{{-- Open Graph Images — مسیر تصویر با asset() (منطق قدیمی تصویر اصلی محصول) --}}
 @if ($product->image)
     <meta property="og:image" content="{{ asset($product->image) }}">
     <meta property="og:image:width" content="600"/>

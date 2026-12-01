@@ -3,9 +3,25 @@
     $siteStoreCount = 0;
 @endphp
 
-{{-- جدول فروشندگان — مارکاپ سانیار multi-seller --}}
-<table class="table main-table rounded-0 mb-0 align-middle">
-    <tbody class="text-center">
+{{-- ============================================================
+     فروشندگان کالا — پاسخ AJAX «front.products.get_stores» (JSON: {html, has_stores})
+     ---------------------------------------------------------------------------
+     قرارداد حیاتی با JS صفحهٔ تک‌محصول (renderStoresHtml در show.blade.php):
+       • به‌ازای هر فروشنده یک <tr class="table-suppliers-row"> رندر می‌شود؛
+         پوستهٔ <table>/<tbody> الزامی است چون DOMParser تگ‌های tr/td بیرون از
+         جدول را حذف می‌کند و پاسخ AJAX هیچ‌وقت مستقیم نمایش داده نمی‌شود —
+         JS آن را می‌خواند و به کارت‌های .seller-row قالب ویترین بازسازی می‌کند.
+       • h6 > a → نام و لینک فروشنده (نبودِ href یعنی فروشندهٔ خودِ سایت)
+       • td سوم → گارانتی | td چهارم → قیمت (del = قیمت قبل از تخفیف، .fw-bold = قیمت فروش)
+       • .text-success → عدد رضایت (JS خودش «٪ رضایت» را می‌سازد)
+       • .add-to-cart با data-price_id / data-action / data-product → افزودن به سبد فروشنده‌محور
+       • input[name="count_stores"] → تعداد فروشندگان (بدون فروشندهٔ سایت)
+     متغیرهای ورودی از کنترلر (get_stores): $attribute_prices, $attribute_prices_site,
+     $products, $sellers, $prices, $attributes — عیناً حفظ شده.
+     مارک‌آپ بر پایهٔ بخش «فروشندگان این کالا» در product-3.html قالب ویترین.
+     ============================================================ --}}
+<table class="vit-stores-table">
+    <tbody>
 @foreach($attribute_prices as $attribute_price)
     @php
         $product = $products[$attribute_price->product_id] ?? null;

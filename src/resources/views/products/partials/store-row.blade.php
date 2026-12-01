@@ -10,67 +10,76 @@
     'isNewSeller' => false
 ])
 
-{{-- ردیف فروشنده — مارکاپ سانیار multi-seller (td های جدول) --}}
+{{-- ============================================================
+     ردیف فروشنده (۵ سلول td) — مارک‌آپ بر پایهٔ .seller-row قالب ویترین
+     ---------------------------------------------------------------------------
+     هوک‌های JS صفحهٔ تک‌محصول (renderStoresHtml در show.blade.php) عیناً حفظ شده:
+       • td[0] شامل h6 > a (نام و لینک فروشنده؛ نبودِ href = فروشندهٔ سایت)
+         و .text-success = فقط عدد رضایت (JS خودش «٪ رضایت» را اضافه می‌کند)
+       • td[1] آمادهٔ ارسال | td[2] گارانتی | td[3] قیمت
+         (del = فقط عددِ قیمت قبل از تخفیف، .fw-bold = فقط عددِ قیمت فروش —
+          «تومان» باید بیرون از این دو المان بماند)
+       • td[4] دکمهٔ .add-to-cart با data-price_id / data-action / data-product
+     ترتیب و تعداد td ها بخشی از قرارداد است (tds[2] و tds[3] با اندیس خوانده می‌شوند).
+     ============================================================ --}}
 
 <td>
-    <div class="d-flex align-items-start">
+    <div class="s-id">
+        <span class="avatar av-40">{{ mb_substr(trim($sellerName), 0, 1) }}</span>
         <div>
-            <i class="bi bi-shop"></i>
-        </div>
-        <div class="text-start ms-2">
-            <h6 class="text-muted-2 font-14">
+            <h6 class="s-name">
                 @if($sellerUrl)
-                    <a href="{{ $sellerUrl }}" class="text-decoration-none">{{ $sellerName }}</a>
+                    <a href="{{ $sellerUrl }}">{{ $sellerName }}</a>
                 @else
-                    <a class="text-decoration-none">{{ $sellerName }}</a>
-                @endif
-                @if($isSiteStore)
-                    <span class="success-label py-1 rounded-pill ms-1">منتخب</span>
-                @elseif($isNewSeller)
-                    <span class="danger-label py-1 rounded-pill ms-1">فروشنده جدید</span>
+                    <a>{{ $sellerName }}</a>
                 @endif
             </h6>
-            <div class="d-flex align-items-center mt-2">
-                <p class="font-12 mb-0">
-                    <span class="text-success ms-1">{{ $satisfaction }}٪</span>
-                    <span class="text-muted">رضایت از کالا</span>
-                </p>
-                <p class="ps-1 ms-1 border-start font-12 mb-0">
-                    <span class="text-muted">عملکرد</span>
-                    <span class="text-success">{{ $rating }}</span>
-                </p>
+            <div class="row g8 mt4">
+                @if($isSiteStore)
+                    <span class="badge b-soft-gold">فروشنده منتخب</span>
+                @elseif($isNewSeller)
+                    <span class="badge b-soft-orange">فروشنده جدید</span>
+                @endif
+                <span class="badge b-soft-green">کالای اصل</span>
+                @if(!is_null($rating))
+                    <span class="badge b-soft-green">عملکرد {{ vitrin_fa_num($rating) }}</span>
+                @endif
+                @if(!is_null($satisfaction))
+                    <span class="badge b-soft-teal"><span class="text-success">{{ $satisfaction }}</span>٪ رضایت</span>
+                @endif
             </div>
         </div>
     </div>
 </td>
 
 <td>
-    <i class="bi bi-box-seam me-1"></i>
-    <p class="d-inline mb-0 font-14">آماده ارسال</p>
+    <div class="s-info"><svg class="ic ic14 green"><use href="#i-checkc"/></svg> آماده ارسال</div>
 </td>
 
 <td>
     @if(count($guarantees))
-        <i class="bi bi-shield-check me-1"></i>
-        <p class="d-inline font-14 mb-0">{{ implode('، ', $guarantees) }}</p>
+        <div class="s-info"><svg class="ic ic14 green"><use href="#i-shield"/></svg> {{ implode('، ', $guarantees) }}</div>
     @else
-        <span class="text-muted font-14">-</span>
+        <span class="fs12 sub">—</span>
     @endif
 </td>
 
 <td>
-    @if($price->hasDiscount())
-        <del class="text-danger font-12 d-block">{{ number_format($price->regularPrice()) }}</del>
-    @endif
-    <p class="fw-bold text-muted-2 mb-0 d-inline font-16">{{ number_format($price->salePrice()) }}</p>
-    <span class="text-muted font-12">تومان</span>
+    <div class="s-price">
+        @if($price->hasDiscount())
+            <del>{{ vitrin_fa_num(number_format($price->regularPrice())) }}</del>
+        @endif
+        <b class="new fw-bold">{{ vitrin_fa_num(number_format($price->salePrice())) }}</b>
+        <small class="fs11 sub fw7">تومان</small>
+    </div>
 </td>
 
-<td class="font-14">
-    <a class="js-btn-add-to-cart add-to-cart btn py-2 border-0 main-color-one-bg waves-effect waves-light"
-       data-price_id="{{ $price->id }}"
-       data-action="{{ route('front.cart.store', ['product' => $product]) }}"
-       data-product="{{ $product->slug }}">
-        <i class="bi bi-basket text-white font-16 me-1"></i> افزودن به سبد خرید
-    </a>
+<td>
+    <button type="button"
+            class="btn btn-red btn-sm btn-add-to-cart js-btn-add-to-cart add-to-cart"
+            data-price_id="{{ $price->id }}"
+            data-action="{{ route('front.cart.store', ['product' => $product]) }}"
+            data-product="{{ $product->slug }}">
+        <svg class="ic ic16"><use href="#i-basket"/></svg> افزودن به سبد خرید
+    </button>
 </td>

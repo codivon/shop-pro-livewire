@@ -1,20 +1,35 @@
+{{-- VITRIN Theme — کارت محصول مشترک (کارت گرید category.html) + منطق قدیمی --}}
 {{-- ============================================================
-     VITRIN Theme — کارت محصول (PCARD قالب ویترین)
+     مارک‌آپ: عیناً از قالب VITRIN
+       • کارت گرید:  category.html → .pcard (pimg / poff / pfav / pname / prate / pfoot / pprice / padd)
+       • لینک تصویر: a.pimg-link داخل div.pimg — همان قراردادی که linkifyCards
+         در theme.js می‌سازد (اگر a.pimg-link از قبل باشد، JS دست نمی‌زند) و
+         هاور بزرگ‌نمایی base.css (.pcard:hover .pimg .pimg-link img) را روشن می‌کند.
+       • حالت شگفت‌انگیز: index.html (کارت اسلایدر پیشنهاد ساعتی) →
+         نشان .badge کف تصویر + تایمر .timer.light.mt8 در انتهای کارت.
      ------------------------------------------------------------
-     پارامترها:
-       $product    — مدل Product
-       $withTimer  — نمایش تایمر شگفت‌انگیز (اختیاری، پیش‌فرض false)
-       $extraBadge — متن نشان اضافه روی تصویر (اختیاری؛ مثل «پیشنهاد ساعتی»)
-       $badgeClass — کلاس رنگ نشان (اختیاری؛ پیش‌فرض b-orange)
-     ------------------------------------------------------------
-     عدد قیمت‌ها: getLowestPrice(true)/getLowestDiscount(true) عدد خام است؛
-     قالب ارقام فارسی با vitrin_fa_num(number_format(...)).
+     منطق قدیمی (عیناً حفظ شده):
+       پارامترها:
+         $product    — مدل Product
+         $withTimer  — تایمر شگفت‌انگیز (اختیاری، پیش‌فرض false)
+         $extraBadge — متن نشان اضافه روی تصویر (اختیاری؛ مثل «پیشنهاد ساعتی»)
+         $badgeClass — کلاس رنگ نشان (اختیاری؛ پیش‌فرض b-orange قالب)
+         $hoverBtns  — پارامتر قدیمی تم پیشین؛ در VITRIN دکمهٔ علاقه‌مندی همیشه
+                       روی کارت هست (طبق مارک‌آپ قالب) و این پارامتر دیگر اثر ندارد.
+       قیمت/تخفیف: getLowestPrice(true) و getLowestDiscount(true) عدد خام؛
+         فال‌بک getLowestPrice() (رشتهٔ فرمت‌شدهٔ خود مدل/«محصول دانلودی») حفظ شده.
+       علاقه‌مندی: کامپوننت لایووایر vitrin-favorites-button (خودش دکمهٔ .pfav قالب
+         را می‌سازد) + فال‌بک AJAX کلاسیک .pfav.js-card-favorites با همان
+         data-product / data-action=route('front.favorites.store').
+       تایمر: قرارداد theme.js (initCountdowns) — المنت [data-countdown] با
+         ثانیهٔ عددی و سه فرزند .cd-h/.cd-m/.cd-s؛ JS خودش ارقام را فارسی می‌کند.
      ============================================================ --}}
 
 @php
     $withTimer = $withTimer ?? false;
     $extraBadge = $extraBadge ?? null;
     $badgeClass = $badgeClass ?? 'b-orange';
+    $hoverBtns = $hoverBtns ?? false; /* سازگاری با فراخوان‌های قدیمی — در VITRIN بی‌اثر */
 
     $vitNewPrice = $product->getLowestPrice(true);
     $vitOldPrice = $product->getLowestDiscount(true);
@@ -28,7 +43,7 @@
 
 <div class="pcard">
     <div class="pimg">
-        <a href="{{ route('front.products.show', ['product' => $product]) }}" aria-label="{{ $product->title }}">
+        <a class="pimg-link" href="{{ route('front.products.show', ['product' => $product]) }}" aria-label="{{ $product->title }}">
             <img loading="lazy" decoding="async"
                  src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
                  alt="{{ $product->image_alt ?: $product->title }}">
@@ -45,7 +60,7 @@
                     aria-label="علاقه‌مندی"><svg class="ic ic16"><use href="#i-heart"/></svg></button>
         @endif
         @if($product->isPreOrder())
-            <span class="badge b-violet" style="position:absolute;bottom:8px;inset-inline-start:8px">{{ option('dt_pre_order_badge_text', 'پیش‌فروش') }}</span>
+            <span class="badge b-ink" style="position:absolute;bottom:8px;inset-inline-start:8px">{{ option('dt_pre_order_badge_text', 'پیش‌فروش') }}</span>
         @elseif($extraBadge)
             <span class="badge {{ $badgeClass }}" style="position:absolute;bottom:8px;inset-inline-start:8px">{{ $extraBadge }}</span>
         @endif
@@ -54,24 +69,26 @@
     @if($vitRating > 0)
         <div class="prate">
             <svg class="ic ic14 gold" style="fill:var(--gold)"><use href="#i-star"/></svg>
-            {{ vitrin_fa_num(number_format($vitRating, 1)) }}
+            {{ vitrin_fa_num(str_replace('.', '٫', number_format($vitRating, 1))) }}
         </div>
     @endif
     <div class="pfoot">
-        @if($vitNewPrice !== null)
-            <div class="pprice">
+        <div class="pprice">
+            @if($vitNewPrice !== null)
                 @if($vitOldPrice && $vitOldPrice > $vitNewPrice)
                     <span class="old">{{ vitrin_fa_num(number_format($vitOldPrice)) }}</span>
                 @endif
                 <span class="new">{{ vitrin_fa_num(number_format($vitNewPrice)) }} <small>تومان</small></span>
-            </div>
-        @else
-            <div class="pprice"><span class="new" style="font-size:13px">{{ $product->getLowestPrice() }}</span></div>
-        @endif
+            @else
+                {{-- فال‌بک منطق قدیمی: رشتهٔ فرمت‌شدهٔ خود مدل («…تومان» / «محصول دانلودی» / «ناموجود») --}}
+                <span class="new" style="font-size:13px">{{ vitrin_fa_num($product->getLowestPrice()) }}</span>
+            @endif
+        </div>
         <a class="padd" href="{{ route('front.products.show', ['product' => $product]) }}" aria-label="مشاهده و خرید"><svg class="ic ic18"><use href="#i-cart"/></svg></a>
     </div>
     @if($vitTimerLeft !== null && $vitTimerLeft > 0)
-        <div class="timer light mt8" data-countdown="{{ $vitTimerLeft }}" dir="ltr">
+        {{-- قرارداد theme.js: initCountdowns روی [data-countdown] با .cd-h/.cd-m/.cd-s --}}
+        <div class="timer light mt8" data-countdown="{{ (int) $vitTimerLeft }}" dir="ltr">
             <span class="cd cd-h">۰۰</span><i>:</i><span class="cd cd-m">۰۰</span><i>:</i><span class="cd cd-s">۰۰</span>
         </div>
     @endif

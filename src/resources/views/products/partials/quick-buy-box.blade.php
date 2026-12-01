@@ -1,8 +1,20 @@
 {{-- =====================================================================
-    کارت «خرید سریع» کنار تب‌های صفحهٔ تک‌محصول
-    (مطابق قالب مرجع سانیار — ستون چپ تب‌ها، چسبان هنگام اسکرول)
-    به‌روزرسانی لحظه‌ای قیمت/تنوع/موجودی: theme-product.js (js-mini-buy-box)
-    هوک‌های JS (show.js): .btn-add-to-cart.add-to-cart / #cart-quantity
+    کارت «خرید سریع» — بازنویسی با واژگان قالب ویترین (product-3.html)
+    ---------------------------------------------------------------------------
+    قالب VITRIN کارت اختصاصی «خرید سریع» ندارد؛ ساختار از همان واژگان
+    ستون خرید product-3.html ساخته شده است: buybox / brow+bl+bv /
+    price-now+lt+v / badge b-red / btn btn-red btn-block / آیکون‌های اسپرایت.
+    منطق قدیمی ۱۰۰٪ حفظ شده.
+    هوک‌های JS:
+      • show.blade.php (fetchPrices پس از AJAX تعویض تنوع):
+          doc.querySelector('.js-mini-buy-box .qbm-value') → نام فروشندهٔ
+          تنوع جدید (اولین .qbm-value در سند باید «فروشنده» باشد) و با
+          .js-vit-seller صفحه جایگزین می‌شود. ← حیاتی، نباید بشکند.
+      • هوک‌های قدیمی حفظ‌شده: js-mini-variant-label / js-mini-stock /
+        js-mini-old-price / js-mini-discount / js-mini-price /
+        .btn-add-to-cart.add-to-cart[data-price_id][data-action][data-product]
+    بوت‌استرپ قدیمی حذف شد: fw-bold→fw8 ، text-success→green ، text-danger→red ،
+    d-none→hidden.
     ===================================================================== --}}
 @if ($product->addableToCart() && $selected_price)
     @php
@@ -15,71 +27,75 @@
         }
     @endphp
 
-    <div class="js-mini-buy-box quick-buy-box">
-        <div class="quick-buy-head">
-            <i class="bi bi-lightning-charge-fill"></i>
-            <span>خرید سریع</span>
+    <div class="js-mini-buy-box quick-buy-box buybox">
+        {{-- سربرگ — آیکون برق قالب (sec-ico soft-red + i-zap) --}}
+        <div class="row g10 quick-buy-head">
+            <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-zap"/></svg></span>
+            <div class="grow">
+                <div class="fs14 fw9">خرید سریع</div>
+                <div class="fs11 sub">ثبت سفارش در چند ثانیه</div>
+            </div>
         </div>
 
-        <div class="quick-buy-product">
+        {{-- محصول انتخابی --}}
+        <div class="row g10 quick-buy-product">
             <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
-                 alt="{{ $product->title }}" loading="lazy" decoding="async">
-            <div class="quick-buy-product-info">
-                <a href="{{ route('front.products.show', ['product' => $product]) }}" class="quick-buy-title">
+                 alt="{{ $product->title }}" loading="lazy" decoding="async"
+                 style="width:56px;height:56px;border-radius:12px;object-fit:cover">
+            <div class="grow quick-buy-product-info">
+                <a href="{{ route('front.products.show', ['product' => $product]) }}" class="quick-buy-title fs12 fw8">
                     {{ $product->title }}
                 </a>
-                <span class="quick-buy-variant js-mini-variant-label" title="تنوع انتخاب‌شده">
+                <span class="quick-buy-variant js-mini-variant-label fs11 sub mt4" title="تنوع انتخاب‌شده">
                     {{ $quickBuyAttrs->implode(' ، ') ?: 'تنوع پیش‌فرض' }}
                 </span>
             </div>
         </div>
 
-        <ul class="quick-buy-meta">
-            <li>
-                <span class="qbm-label"><i class="bi bi-shop"></i> فروشنده:</span>
-                <span class="qbm-value fw-bold">
+        {{-- فروشنده / عملکرد / موجودی — ردیف‌های brow قالب؛
+             اولین .qbm-value باید «فروشنده» بماند (قرارداد show.blade.php) --}}
+        <div class="quick-buy-meta">
+            <div class="brow">
+                <span class="bl qbm-label"><svg class="ic ic14"><use href="#i-store"/></svg> فروشنده:</span>
+                <span class="bv qbm-value fw8">
                     {{ $quickBuySeller ?: option('info_site_title', 'او پی شاپ') }}
                 </span>
-            </li>
-            <li>
-                <span class="qbm-label"><i class="bi bi-graph-up-arrow"></i> عملکرد:</span>
-                <span class="qbm-value fw-bold text-success">عالی</span>
-            </li>
-            <li>
-                <span class="qbm-label"><i class="bi bi-box-seam"></i> موجودی:</span>
-                <span class="qbm-value js-mini-stock {{ $selected_price->stock > 0 ? 'text-success' : 'text-danger' }}">
+            </div>
+            <div class="brow">
+                <span class="bl qbm-label"><svg class="ic ic14 gold"><use href="#i-trend"/></svg> عملکرد:</span>
+                <span class="bv qbm-value green fw8">عالی</span>
+            </div>
+            <div class="brow">
+                <span class="bl qbm-label"><svg class="ic ic14"><use href="#i-package"/></svg> موجودی:</span>
+                <span class="bv qbm-value js-mini-stock {{ $selected_price->stock > 0 ? 'green' : 'red' }}">
                     {{ $selected_price->stock > 0 ? 'موجود در انبار' : 'ناموجود' }}
                 </span>
-            </li>
-        </ul>
-
-        <div class="quick-buy-price">
-            @if ($selected_price->hasDiscount())
-                <div class="quick-buy-old js-mini-old-price">
-                    <del>{{ number_format($selected_price->regularPrice()) }}</del>
-                    <span class="quick-buy-discount js-mini-discount">{{ $selected_price->discount() }}٪</span>
-                </div>
-            @else
-                <div class="quick-buy-old js-mini-old-price d-none">
-                    <del></del>
-                    <span class="quick-buy-discount js-mini-discount d-none"></span>
-                </div>
-            @endif
-            <div class="quick-buy-new">
-                <span class="js-mini-price">{{ number_format($selected_price->salePrice()) }}</span>
-                <small>تومان</small>
             </div>
+        </div>
+
+        {{-- قیمت — price-now قالب ویترین با تخفیف (lt + badge b-red)؛
+             هوک‌های قدیمی js-mini-old-price / js-mini-discount / js-mini-price حفظ شده --}}
+        <div class="price-now wrap-f quick-buy-price">
+            @if ($selected_price->hasDiscount())
+                <span class="lt fs12 sub js-mini-old-price quick-buy-old">{{ vitrin_fa_num(number_format($selected_price->regularPrice())) }}</span>
+                <span class="badge b-red js-mini-discount quick-buy-discount">٪{{ vitrin_fa_num($selected_price->discount()) }}</span>
+            @else
+                <span class="lt fs12 sub js-mini-old-price quick-buy-old" hidden></span>
+                <span class="badge b-red js-mini-discount quick-buy-discount" hidden></span>
+            @endif
+            <span class="v quick-buy-new"><span class="js-mini-price">{{ vitrin_fa_num(number_format($selected_price->salePrice())) }}</span></span>
+            <small>تومان</small>
         </div>
 
         <div class="quick-buy-action">
             {{-- کنترل تعداد از خرید سریع حذف شد (نیاز محصول)؛
-                 تعداد همیشه ۱ در نظر گرفته می‌شود (show.js) --}}
+                 تعداد همیشه ۱ در نظر گرفته می‌شود (show.blade.php) --}}
             <button type="button"
-                    class="btn-add-to-cart add-to-cart btn border-0 main-color-three-bg text-white"
+                    class="btn btn-red btn-block btn-add-to-cart add-to-cart"
                     data-price_id="{{ $selected_price->id }}"
                     data-action="{{ route('front.cart.store', ['product' => $product]) }}"
                     data-product="{{ $product->slug }}">
-                <i class="bi bi-basket"></i>
+                <svg class="ic ic16"><use href="#i-basket"/></svg>
                 افزودن به سبد
             </button>
         </div>

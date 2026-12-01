@@ -1,9 +1,16 @@
-{{-- باکس اقدام خرید — مارکاپ سانیار product-meta-action --}}
-{{-- ردیف فروشنده/عملکرد/شناسه به ستون چپ منتقل شد (پارشال product-seller-aside) --}}
-{{-- هوک‌های JS (show.js): .product-seller-info / .product-seller-row > button[data-price_id] / #price-real .product-seller-price-prev --}}
+{{-- =====================================================================
+    باکس اقدام خرید — ستون خرید (buybox) قالب ویترین، بر پایهٔ product-3.html
+    ---------------------------------------------------------------------------
+    هوک‌های JS قدیمی حفظ شده:
+      .product-seller-info / .js-seller-info-changable / .product-seller-row
+      button[data-price_id][data-action][data-product] / #price-real /
+      .product-seller-price-prev / #stock_notify_btn[data-user][data-product]
+      هشدار کاهش قیمت: #dt_price_alert_btn / #dt_pa_inject_config (عیناً قدیمی)
+    متغیرها از پاسخ AJAX prices: $product, $selected_price (+option()های تنظیمات)
+    ===================================================================== --}}
 @if ($product->addableToCart() && $selected_price)
 
-    <div class="product-seller-info mt-4">
+    <div class="product-seller-info buybox">
         <div class="js-seller-info-changable product-actions">
 
             @php
@@ -117,42 +124,62 @@
             @endif
 
             <div class="product-seller-row product-meta-action">
-                <div class="row align-items-center gy-3">
-                    <div class="col-lg-4 col-6 w-100-in-400">
-                        @if ($selected_price->hasDiscount())
-                            <div class="product-seller-price-real text-danger">
-                                <del class="product-seller-price-prev font-size-20">{{ number_format($selected_price->regularPrice()) }}</del>
-                                تومان
-                                <div class="discount show-discount">
-                                    <span>{{ $selected_price->discount() }}٪</span>
-                                </div>
-                            </div>
-                        @else
-                            <div class="product-seller-price-label text-muted font-13">
-                                @if($selected_price->seller)
-                                    قیمت فروشنده
-                                @else
-                                    قیمت
-                                @endif
-                            </div>
-                        @endif
+
+                @if ($selected_price->hasDiscount())
+                    {{-- قیمت با تخفیف — price-now قالب ویترین: v (قیمت فعلی) + lt
+                         (قیمت قبل) + badge b-red (درصد)؛ هوک‌های قدیمی
+                         product-seller-price-real / product-seller-price-prev /
+                         show-discount و id=price-real حفظ شده --}}
+                    <div class="price-now wrap-f product-seller-price-real">
+                        <span class="lt fs12 sub product-seller-price-prev">
+                            {{ vitrin_fa_num(number_format($selected_price->regularPrice())) }}
+                        </span>
+                        <span class="badge b-red show-discount">٪{{ vitrin_fa_num($selected_price->discount()) }}</span>
+                        <span class="v product-seller-price-real" id="price-real">
+                            <span class="product-seller-price-prev">{{ vitrin_fa_num(number_format($selected_price->salePrice())) }}</span>
+                        </span>
+                        <small>تومان</small>
                     </div>
-                    <div class="col-lg-4 col-6 w-100-in-400">
-                        <h6 class="font-16 new-price main-color-one-color mb-0 product-seller-price-real" id="price-real">
-                            <span class="product-seller-price-prev">{{ number_format($selected_price->salePrice()) }}</span>
-                            تومان
-                        </h6>
+                @else
+                    <div class="brow">
+                        <span class="bl product-seller-price-label">
+                            @if($selected_price->seller)
+                                قیمت فروشنده
+                            @else
+                                قیمت
+                            @endif
+                        </span>
                     </div>
-                    <div class="col-lg-4 col-12">
-                        <button data-price_id="{{ $selected_price->id }}"
-                                data-action="{{ route('front.cart.store', ['product' => $product]) }}"
-                                data-product="{{ $product->slug }}" type="button"
-                                class="btn-add-to-cart w-100 btn border-0 main-color-three-bg btn-show-product add-to-cart">
-                            <i class="bi bi-basket text-white font-20 me-1"></i>
-                            {{ $product->pre_order && option('dt_pre_order_status', '1') == '1' ? option('dt_pre_order_button_text', 'ثبت پیش‌فروش') : 'افزودن به سبد خرید' }}
-                        </button>
+                    <div class="price-now wrap-f">
+                        <span class="v product-seller-price-real" id="price-real">
+                            <span class="product-seller-price-prev">{{ vitrin_fa_num(number_format($selected_price->salePrice())) }}</span>
+                        </span>
+                        <small>تومان</small>
                     </div>
+                @endif
+
+                @php $vitSidebarStock = (int) $selected_price->stock; @endphp
+                <div>
+                    @if ($vitSidebarStock > 0 && $vitSidebarStock <= 5)
+                        {{-- نوار موجودی قالب ویترین (product-3.html) --}}
+                        <div class="stock light"><i style="width:{{ min(100, max(10, $vitSidebarStock * 20)) }}%"></i></div>
+                        <div class="fs11 sub mt6">فقط <b class="red">{{ vitrin_fa_num($vitSidebarStock) }} عدد</b> در انبار باقی مانده</div>
+                    @elseif ($vitSidebarStock > 0)
+                        <div class="fs11 mt6 green fw8"><svg class="ic ic14 green"><use href="#i-checkc"/></svg> موجود در انبار — آماده ارسال</div>
+                    @else
+                        <div class="fs11 mt6 red fw8">این تنوع در حال حاضر ناموجود است</div>
+                    @endif
                 </div>
+
+                {{-- افزودن به سبد — btn btn-red btn-block قالب ویترین؛
+                     data-price_id/data-action/data-product و متن پیش‌فروش عیناً قدیمی --}}
+                <button data-price_id="{{ $selected_price->id }}"
+                        data-action="{{ route('front.cart.store', ['product' => $product]) }}"
+                        data-product="{{ $product->slug }}" type="button"
+                        class="btn btn-red btn-block btn-lg btn-add-to-cart btn-show-product add-to-cart">
+                    <svg class="ic ic18"><use href="#i-cart"/></svg>
+                    {{ $product->pre_order && option('dt_pre_order_status', '1') == '1' ? option('dt_pre_order_button_text', 'ثبت پیش‌فروش') : 'افزودن به سبد خرید' }}
+                </button>
 
                 @if($paEnabled && $paPlacement !== 'above-cart')
                     @if($paPlacement === 'under-price')
@@ -166,7 +193,7 @@
                         {!! str_replace('<button type="button" id="dt_price_alert_btn"', '<button type="button" id="dt_price_alert_btn" hidden', $paBtnHtml) !!}
                     @else
                         {{-- ۱۸۴ — پوزیشن افقی (راست/وسط/چپ) داخل باکس فروش --}}
-                        <div class="mt-2 dt-pa-wrap dt-pa-wrap--{{ e($paAlign) }}">{!! $paBtnHtml !!}</div>
+                        <div class="mt12 dt-pa-wrap dt-pa-wrap--{{ e($paAlign) }}">{!! $paBtnHtml !!}</div>
                     @endif
                 @endif
             </div>
@@ -174,19 +201,24 @@
     </div>
 
 @elseif (!$product->addableToCart() || !$selected_price)
-    <div class="product-seller-info mt-4">
-        <div class="product-stock-status content-box p-4 rounded-3 shadow-box text-center">
-            <div class="product-stock-title mb-2">
-                <span class="badge bg-secondary rounded-pill px-3 py-2 font-14">ناموجود</span>
+    {{-- حالت ناموجودی — کارت قالب ویترین؛ هوک‌های قدیمی stock_notify_btn /
+         product-stock-title / product-stock-body / product-stock-action حفظ شده --}}
+    <div class="product-seller-info">
+        <div class="buybox product-stock-status">
+            <div class="product-stock-title row g10">
+                <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-info"/></svg></span>
+                <div class="grow">
+                    <span class="badge b-soft-ink">ناموجود</span>
+                </div>
             </div>
-            <div class="product-stock-body text-muted font-14 mb-3">
+            <div class="product-stock-body fs12 sub fw7">
                 متاسفانه این کالا در حال حاضر موجود نیست. می‌توانید از طریق لیست بالای
                 صفحه، از محصولات مشابه این کالا دیدن نمایید
             </div>
             <button id="stock_notify_btn" data-user="{{ auth('web')->check() ? auth('web')->user()->id : '' }}"
                     data-product="{{ $product->id }}"
-                    class="product-stock-action btn border-0 main-color-one-bg rounded-pill" type="button">
-                <i class="bi bi-info-circle"></i>
+                    class="product-stock-action btn btn-ghost btn-block" type="button">
+                <svg class="ic ic16"><use href="#i-bell"/></svg>
                 موجود شد به من اطلاع بده
             </button>
         </div>

@@ -4,7 +4,7 @@
      • ساختار PAGE SHELL قالب: header پارشیال + main + footer پارشیال
      • تم روشن/تیره: کوکی vit-theme (سمت سرور روی <html> رندر می‌شود)
        + localStorage — قبل از رندر اعمال می‌شود تا فلش نگیرد
-     • پوستهٔ رنگی پنل (PaletteEngine → option saniar_appearance)
+     • پوستهٔ رنگی پنل (PaletteEngine → option vitrin_appearance)
        به‌صورت override متغیرهای CSS قالب (--red و ...) تزریق می‌شود
      • اسکریپت‌ها: theme.js + profile.js (هر دو با گارد داخلی امن)
      ============================================================ --}}

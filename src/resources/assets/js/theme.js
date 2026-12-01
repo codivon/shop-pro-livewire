@@ -1897,6 +1897,26 @@
     go(0);
   }
 
+
+  /* ---------------- Recently-viewed products (W-22/W-42) ----------------
+     در صفحهٔ محصول، شناسهٔ کالا در کوکی vit_recent_products ثبت می‌شود تا
+     ویجت‌های «بازدیدهای اخیر» سمت سرور بتوانند همان کالاها را بخوانند. */
+  function initRecentProducts() {
+    var isProductPage = document.querySelector(".js-product[data-product-id], .pdetail[data-product-id]");
+    if (!isProductPage) return;
+    var pid = isProductPage.getAttribute("data-product-id")
+      || (isProductPage.dataset && isProductPage.dataset.productId);
+    if (!pid || parseInt(pid, 10) <= 0) return;
+    var m = document.cookie.match(/(?:^|;\s*)vit_recent_products=([^;]*)/);
+    var ids = [];
+    try { ids = decodeURIComponent(m ? m[1] : "").split(",").filter(Boolean); } catch (e) { ids = []; }
+    ids = ids.filter(function (x) { return parseInt(x, 10) !== parseInt(pid, 10); });
+    ids.unshift(String(parseInt(pid, 10)));
+    ids = ids.slice(0, 12);
+    document.cookie = "vit_recent_products=" + encodeURIComponent(ids.join(","))
+      + "; path=/; max-age=" + (60 * 60 * 24 * 14) + "; SameSite=Lax";
+  }
+
   /* VITRIN theme patch: expose toast for server-side toasts */
   window.vitrinToast = vitrinToast;
 
@@ -1927,6 +1947,7 @@
     initMobileUI();
     initSearchOverlay();
     initCartUX();
+    initRecentProducts();
     decorateCards();
   }
   if (document.readyState === "loading") {

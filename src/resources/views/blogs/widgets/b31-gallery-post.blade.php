@@ -1,0 +1,65 @@
+{{-- ============================================================
+    VITRIN Theme — B-31 گالری تصاویر رویداد (gallery post)
+    ------------------------------------------------------------
+    مارک‌آپ:  عیناً blog.html قالب (B-31) — sec-head + grid gc3 از
+              کاشی‌های .ugc (عکس مربعی قالب)
+    سربرگ:    به‌صورت دستی ساخته می‌شود (نه helper) تا لینک گزینهٔ
+              «link» (ارسال عکس) در جایگاه sec-more قالب رندر شود؛
+              respect گزینهٔ show_title هم دارد.
+    اسلات‌ها: تصویر اصلی گزینهٔ image + تصاویر slot1..4 (اگر link اسلات
+              پر باشد کاشی لینک‌دار می‌شود) — فقط تصاویر پرُر.
+    ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
+    ============================================================ --}}
+@php
+    $attrs = vitrin_section_attrs($widget);
+
+    $vitTitle   = trim((string) $widget->option('title', '')) ?: 'گالری تصاویر رویداد';
+    $vitHeadOk  = $widget->option('show_title', 'yes') === 'yes' && $vitTitle !== '';
+    $vitLink    = trim((string) $widget->option('link', ''));
+
+    $vitTiles = [];
+    if (trim((string) $widget->option('image', '')) !== '') {
+        $vitTiles[] = ['image' => trim((string) $widget->option('image', '')), 'link' => $vitLink];
+    }
+    for ($vitI = 1; $vitI <= 4; $vitI++) {
+        if ($widget->option('slot' . $vitI . '_show', 'yes') !== 'yes') {
+            continue;
+        }
+        $vitImg = trim((string) $widget->option('slot' . $vitI . '_image', ''));
+        if ($vitImg === '') {
+            continue;
+        }
+        $vitTiles[] = [
+            'image' => $vitImg,
+            'link'  => trim((string) $widget->option('slot' . $vitI . '_link', '')),
+        ];
+    }
+@endphp
+@if($vitTiles && ($vitHeadOk || count($vitTiles)))
+    <div @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
+      @if($vitHeadOk)
+        <div class="sec-head">
+          <div class="row g10">
+            <span class="sec-ico soft-pink"><svg class="ic ic18"><use href="#i-image"/></svg></span>
+            <div><h2 class="sec-title">{{ $vitTitle }}</h2><div class="sec-sub">عکس‌های واقعی محصولات، از زبان خریداران</div></div>
+          </div>
+          @if($vitLink !== '')
+            <a class="sec-more" href="{{ $vitLink }}">ارسال عکس <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+          @endif
+        </div>
+      @endif
+      <div class="grid gc3">
+        @foreach($vitTiles as $vitTile)
+          @if($vitTile['link'] !== '')
+            <a class="ugc" href="{{ $vitTile['link'] }}" aria-label="مشاهده تصویر">
+              <img src="{{ asset($vitTile['image']) }}" alt="تصویر گالری" loading="lazy" decoding="async">
+            </a>
+          @else
+            <div class="ugc">
+              <img src="{{ asset($vitTile['image']) }}" alt="تصویر گالری" loading="lazy" decoding="async">
+            </div>
+          @endif
+        @endforeach
+      </div>
+    </div>
+@endif

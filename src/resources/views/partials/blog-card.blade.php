@@ -52,13 +52,22 @@
 
     /* اولین کارتِ هر گرید lazy نمی‌شود (رفتار قدیمی) */
     $vitShowLazy       = !($loop ?? null) || ! $loop->first;
+
+    /* toggles ابزارک‌های مجله — پیش‌فرض همه روشن؛ ویجت‌ها با گزینهٔ خودشان می‌فرستند */
+    $vitOptCat     = $showCat ?? true;
+    $vitOptAuthor  = $showAuthor ?? true;
+    $vitOptViews   = $showViews ?? true;
+    $vitOptReading = $showReading ?? true;
+    $vitOptDesc    = $showExcerpt ?? true;
 @endphp
 <article class="postcard">
     <a href="{{ route('front.articles.show', ['slug' => $post->slug]) }}" class="pimg" aria-label="{{ $post->title }}">
         <img src="{{ $vitCardImage }}"
              alt="{{ $post->title }}"
              @if($vitShowLazy) loading="lazy" decoding="async" @endif>
-        <span class="pcat">{{ $vitCardCat ?? 'دسته بندی نشده' }}</span>
+        @if($vitOptCat)
+            <span class="pcat">{{ $vitCardCat ?? 'دسته بندی نشده' }}</span>
+        @endif
         @if($post->post_type === 'video')
             <span class="ptype" title="ویدیو"><svg class="ic ic16"><use href="#i-video"/></svg></span>
         @elseif($post->post_type === 'podcast')
@@ -67,12 +76,12 @@
     </a>
     <div class="pbody">
         <a href="{{ route('front.articles.show', ['slug' => $post->slug]) }}" class="ptitle">{{ $post->title }}</a>
-        @if($vitCardDesc !== '')
+        @if($vitOptDesc && $vitCardDesc !== '')
             <p class="pdesc">{{ $vitCardDesc }}</p>
         @endif
         <div class="pfoot">
             <div class="pauthor">
-                @if($vitCardAuthorName)
+                @if($vitOptAuthor && $vitCardAuthorName)
                     <span class="avatar av-24" style="background:{{ $vitAvatarColor }}">{{ mb_substr($vitCardAuthorName, 0, 1) }}</span>
                     @if($vitCardAuthorUrl)
                         <a class="n" href="{{ $vitCardAuthorUrl }}">{{ $vitCardAuthorName }}</a>
@@ -83,8 +92,12 @@
             </div>
             <div class="pmeta">
                 <span class="m"><svg class="ic ic12"><use href="#i-calendar"/></svg> {{ $vitCardDate }}</span>
-                <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num($vitCardReadMin) }} دقیقه</span>
-                <span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ $vitCardViewTxt }}</span>
+                @if($vitOptReading)
+                    <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num($vitCardReadMin) }} دقیقه</span>
+                @endif
+                @if($vitOptViews)
+                    <span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ $vitCardViewTxt }}</span>
+                @endif
             </div>
         </div>
     </div>

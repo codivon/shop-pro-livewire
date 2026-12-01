@@ -102,7 +102,7 @@ $(document).ready(function() {
             },
         });
 
-        $form.off('submit.saniarContact').on('submit.saniarContact', function (e) {
+        $form.off('submit.vitrinContact').on('submit.vitrinContact', function (e) {
             e.preventDefault();
             if (!$(this).valid()) { return; }
 
@@ -147,5 +147,5 @@ $(document).ready(function() {
 
     /* اجرای اولیه + بعد از هر ناوبری SPA (فرم تازه صفحهٔ جدید بایند می‌شود) */
     jQuery(document).ready(bindContactForm);
-    (window.saniarReinit = window.saniarReinit || []).push(bindContactForm);
+    (window.vitrinReinit = window.vitrinReinit || []).push(bindContactForm);
 })();

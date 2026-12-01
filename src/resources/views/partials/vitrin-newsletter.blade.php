@@ -41,7 +41,7 @@
             box-shadow: var(--shadow-red);
         }
         .vit-nl button:disabled { opacity: .75; cursor: wait; }
-        .vit-nl .saniar-newsletter-error { color: var(--red); font-size: 11px; font-weight: 600; width: 100%; margin-top: 6px; }
-        .newsletter .vit-nl .saniar-newsletter-error { color: #ffb4c0; }
+        .vit-nl .vitrin-newsletter-error { color: var(--red); font-size: 11px; font-weight: 600; width: 100%; margin-top: 6px; }
+        .newsletter .vit-nl .vitrin-newsletter-error { color: #ffb4c0; }
     </style>
 @endonce

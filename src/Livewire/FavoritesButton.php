@@ -7,12 +7,12 @@ use App\Models\Product;
 use Livewire\Component;
 
 /**
- * SaniarTheme — دکمهٔ «علاقه‌مندی» صفحهٔ تک‌محصول (لایووایر ۴)
+ * VitrinTheme — دکمهٔ «علاقه‌مندی» صفحهٔ تک‌محصول (لایووایر ۴)
  * ---------------------------------------------------------------------------
  * فاز ۱۸۵ — هر چیزی که لازم دارد داخل خودِ تم است:
  *   • کلاس: Themes\vitrinTheme\src\Livewire\FavoritesButton
  *   • ویو:  front::livewire.favorites-button
- *   • ثبت با نام «saniar-favorites-button» در ThemeServiceProvider
+ *   • ثبت با نام «vitrin-favorites-button» در ThemeServiceProvider
  *
  * رفتار:
  *   • کاربر واردشده → افزودن/حذف درجا (بدون رفرش، state با wire:click)

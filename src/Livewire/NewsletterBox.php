@@ -7,11 +7,11 @@ use Livewire\Component;
 use Illuminate\Validation\ValidationException;
 
 /**
- * SaniarTheme — فرم خبرنامهٔ فوتر (لایووایر ۴)
+ * VitrinTheme — فرم خبرنامهٔ فوتر (لایووایر ۴)
  * ---------------------------------------------------------------------------
  * فاز ۱۸۵ — منطق همان NewsletterController::subscribe است ولی کاملاً داخل
  * خود تم: کلاس Themes\vitrinTheme\src\Livewire\NewsletterBox + ویو
- * front::livewire.newsletter-box + نام «saniar-newsletter-box».
+ * front::livewire.newsletter-box + نام «vitrin-newsletter-box».
  *
  * مزیت: فرم در هر ناوبری SPA (تعویض فوتر) بدون بایند مجدد jQuery کار می‌کند.
  *

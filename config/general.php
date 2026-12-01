@@ -7,7 +7,7 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.0.1',
+    'version' => '1.1.0',
 
     'sliderGroups' => [
         'home' => [
@@ -146,11 +146,11 @@ return [
     'bannerGroups' => [
         'home' => [
             [
-                'group' => 'index_middle_banners',
-                'name' => 'بنر تکی',
-                'width' => 1300,
+                'group' => 'w04_two_banners',
+                'name' => 'دو بنر (W-04)',
+                'width' => 820,
                 'height' => 300,
-                'count' => 1,
+                'count' => 2,
                 'size' => '300 * 820',
                 'images' => [
                     $default_images_path . 'banner1.jpg',
@@ -158,90 +158,306 @@ return [
                 ],
             ],
             [
-                'group' => 'index_middle_2_banners',
-                'name' => 'بنر دوتایی',
-                'width' => 820,
-                'height' => 300,
-                'count' => 2,
-                'size' => '300 * 820',
-                'images' => [
-                    $default_images_path . 'banner3.jpg',
-                    $default_images_path . 'banner4.jpg',
-                ],
-            ],
-            [
-                /* فاز ۲۰۰ — گروه «بنر سه‌تایی» به گروه‌های نمایش اضافه شد:
-                   فرم افزودن/ویرایش بنر در پنل مدیریت، گروه‌ها را از همین
-                   کانفیگ (general.bannerGroups) می‌خواند؛ چون گروه
-                   index_middle_3_banners اینجا نبود، ادمین نمی‌توانست بنری
-                   را به ویجت «بنر سه‌تایی» متصل کند */
-                'group' => 'index_middle_3_banners',
-                'name' => 'بنر سه‌تایی',
+                'group' => 'w07_three_banners',
+                'name' => 'سه بنر (W-07)',
                 'width' => 540,
                 'height' => 300,
                 'count' => 3,
                 'size' => '300 * 540',
                 'images' => [
+                    $default_images_path . 'banner1.jpg',
+                    $default_images_path . 'banner2.jpg',
+                    $default_images_path . 'banner3.jpg',
+                ],
+            ],
+            [
+                'group' => 'w09_sale_wide_banner',
+                'name' => 'بنر عریض حراج پایان فصل (W-09)',
+                'width' => 1300,
+                'height' => 300,
+                'count' => 1,
+                'size' => '300 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w16_instagram',
+                'name' => 'اینستاگرام (W-16)',
+                'width' => 220,
+                'height' => 170,
+                'count' => 6,
+                'size' => '170 * 220',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                    $default_images_path . 'banner2.jpg',
                     $default_images_path . 'banner3.jpg',
                     $default_images_path . 'banner4.jpg',
                     $default_images_path . 'banner5.jpg',
-                ],
-            ],
-            [
-                'group' => 'index_middle_4_banners',
-                'name' => 'بنر چهارتایی',
-                'width' => 320,
-                'height' => 240,
-                'count' => 4,
-                'size' => '300 * 820',
-                'images' => [
-                    $default_images_path . 'banner5.jpg',
                     $default_images_path . 'banner6.jpg',
-                    $default_images_path . 'banner7.jpg',
-                    $default_images_path . 'banner8.jpg',
                 ],
             ],
             [
-                'group' => 'index_slider_banners',
-                'name' => 'بنر کنار اسلایدر اصلی',
-                'width' => 856,
-                'height' => 428,
-                'count' => 2,
-                'size' => '428 * 856',
-                'images' => [
-                    $default_images_path . 'banner_slider1.gif',
-                    $default_images_path . 'banner_slider2.jpg',
-                ]
-            ],
-            [
-                'group' => 'index_highest_banner',
-                'name' => 'بنر تکی بالای هدر',
+                'group' => 'w20_magazine_video_banner',
+                'name' => 'بنر ویدیویی مجله (W-20)',
                 'width' => 1300,
-                'height' => 60,
+                'height' => 300,
                 'count' => 1,
-                'size' => '1352 * 60',
+                'size' => '300 * 1300',
                 'images' => [
-                    $default_images_path . 'top_header_banner.webp',
+                    $default_images_path . 'banner1.jpg',
                 ],
             ],
-        ],
-        'posts' => [
             [
-                'group' => 'index_middle_4_banners',
-                'name' => 'بنر چهارتایی',
-                'width' => 320,
-                'height' => 240,
-                'count' => 4,
+                'group' => 'w24_gift_side_banner',
+                'name' => 'بنر کنار ایده‌های کادویی (W-24)',
+                'width' => 540,
+                'height' => 520,
+                'count' => 1,
+                'size' => '520 * 540',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w28_wallet_banner',
+                'name' => 'کیف پول (W-28)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w29_installment_banner',
+                'name' => 'خرید اقساطی (W-29)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w31_daily_fresh_banner',
+                'name' => 'تازگی هر روز (W-31)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w35_half_banners',
+                'name' => 'بنرهای دونیمه (W-35)',
+                'width' => 820,
+                'height' => 300,
+                'count' => 2,
                 'size' => '300 * 820',
                 'images' => [
+                    $default_images_path . 'banner1.jpg',
+                    $default_images_path . 'banner2.jpg',
+                ],
+            ],
+            [
+                'group' => 'w36_season_collections',
+                'name' => 'کالکشن‌های فصل (W-36)',
+                'width' => 540,
+                'height' => 260,
+                'count' => 3,
+                'size' => '260 * 540',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                    $default_images_path . 'banner2.jpg',
+                    $default_images_path . 'banner3.jpg',
+                ],
+            ],
+            [
+                'group' => 'w43_giftcard_banner',
+                'name' => 'گیفت‌کارت (W-43)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w44_warranty_banner',
+                'name' => 'گارانتی و ضمانت (W-44)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w45_corporate_buy_banner',
+                'name' => 'خرید سازمانی (W-45)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w49_club_banner',
+                'name' => 'باشگاه مشتریان (W-49)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w52_flash_sale_banner',
+                'name' => 'فلاش سیل (W-52)',
+                'width' => 1300,
+                'height' => 300,
+                'count' => 1,
+                'size' => '300 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w58_economy_packs',
+                'name' => 'پک‌های اقتصادی (W-58)',
+                'width' => 420,
+                'height' => 320,
+                'count' => 6,
+                'size' => '320 * 420',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                    $default_images_path . 'banner2.jpg',
+                    $default_images_path . 'banner3.jpg',
+                    $default_images_path . 'banner4.jpg',
                     $default_images_path . 'banner5.jpg',
                     $default_images_path . 'banner6.jpg',
-                    $default_images_path . 'banner7.jpg',
-                    $default_images_path . 'banner8.jpg',
+                ],
+            ],
+            [
+                'group' => 'w60_stock_retrieval_banner',
+                'name' => 'استوک‌برد و تحویل (W-60)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w65_buyers_photos',
+                'name' => 'عکس خریداران (W-65)',
+                'width' => 300,
+                'height' => 180,
+                'count' => 6,
+                'size' => '180 * 300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                    $default_images_path . 'banner2.jpg',
+                    $default_images_path . 'banner3.jpg',
+                    $default_images_path . 'banner4.jpg',
+                    $default_images_path . 'banner5.jpg',
+                    $default_images_path . 'banner6.jpg',
+                ],
+            ],
+            [
+                'group' => 'w73_staggered_discount_banner',
+                'name' => 'تخفیف پلکانی (W-73)',
+                'width' => 1300,
+                'height' => 300,
+                'count' => 1,
+                'size' => '300 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w76_become_seller_banner',
+                'name' => 'فروشنده شوید (W-76)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w83_rent_instead_banner',
+                'name' => 'اجاره به‌جای خرید (W-83)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w86_phone_insurance_banner',
+                'name' => 'بیمه گوشی (W-86)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w87_corporate_gift_banner',
+                'name' => 'گیفت سازمانی (W-87)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
+                ],
+            ],
+            [
+                'group' => 'w88_bulk_buy_banner',
+                'name' => 'خرید عمده (W-88)',
+                'width' => 1300,
+                'height' => 220,
+                'count' => 1,
+                'size' => '220 * 1300',
+                'images' => [
+                    $default_images_path . 'banner1.jpg',
                 ],
             ],
         ],
-        'sellers'=>[]
+
+            'posts' => [
+            [
+                'group' => 'b20_sidebar_banner',
+                'name' => 'بنر سایدبار مجله (B-20)',
+                'width' => 320,
+                'height' => 280,
+                'count' => 1,
+                'size' => '280 * 320',
+                'images' => [
+                    $default_images_path . 'banner3.jpg',
+                ],
+            ],
+        ],
+
+            'sellers'=>[]
     ],
 
     'bannerGroupsPlace' => [
@@ -390,7 +606,7 @@ return [
                input-type=custom ⇒ در پنل بدون قاب عمومی و با سربرگ و طراحی
                خودش رندر می‌شود (پشتیبانی generic در ویو settings پنل اضافه شد)
                و ذخیره هم مستقل داخل کامپوننت خودش انجام می‌شود
-               (option «saniar_appearance» — کلید در هستهٔ پلتفرم ثبت شده و مستقل از زبان است). */
+               (option «vitrin_appearance» — کلید در هستهٔ پلتفرم ثبت شده و مستقل از زبان است). */
             [
                 'input-type' => 'linebreak',
                 'title'      => 'ظاهر و رنگ‌بندی',

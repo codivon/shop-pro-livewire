@@ -91,8 +91,8 @@ class ThemeServiceProvider extends ServiceProvider
         // load views
         $this->loadViewsFrom(__DIR__ . '/resources/views', 'front');
 
-        /* فاز ۱۸۵ — کامپوننت‌های لایووایر ۴ تم سانیار (مستقلِ خودِ تم).
-           همه با پیشوند «saniar-» ثبت می‌شوند تا با کامپوننت‌های هسته/پنل
+        /* فاز ۱۸۵ — کامپوننت‌های لایووایر ۴ تم ویترین (مستقلِ خودِ تم).
+           همه با پیشوند «vitrin-» ثبت می‌شوند تا با کامپوننت‌های هسته/پنل
            تداخلی پیش نیاید؛ ویوها از front::livewire.* خوانده می‌شوند. */
         if (class_exists(\Livewire\Livewire::class)) {
             \Livewire\Livewire::component('vitrin-favorites-button', \Themes\vitrinTheme\src\Livewire\FavoritesButton::class);
@@ -100,7 +100,7 @@ class ThemeServiceProvider extends ServiceProvider
 
             /* فاز ۲۰۸ — کارت اختصاصی «تنظیمات ظاهری قالب» در پنل مدیریت
                (صفحهٔ تنظیمات قالب ← بخش custom قالب فعال) — ذخیرهٔ مستقل
-               پوستهٔ رنگی در option سانیار_appearance + تزریق CSS در فرانت. */
+               پوستهٔ رنگی در option «vitrin_appearance» + تزریق CSS در فرانت. */
             \Livewire\Livewire::component('vitrin-appearance-settings', \Themes\vitrinTheme\src\Livewire\Admin\AppearanceSettings::class);
         }
 

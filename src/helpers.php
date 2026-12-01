@@ -19,10 +19,10 @@ use App\Models\Tag;
  * provider تکراری)، توابع دوباره تعریف نمی‌شوند و از «Cannot redeclare
  * function» جلوگیری می‌شود.
  */
-if (defined('SANIAR_THEME_HELPERS_LOADED')) {
+if (defined('VITRIN_THEME_HELPERS_LOADED')) {
     return;
 }
-define('SANIAR_THEME_HELPERS_LOADED', 1);
+define('VITRIN_THEME_HELPERS_LOADED', 1);
 
 /**
  * FIX مقیاس: middleware throttle فقط در production — در تست/محیط تست محدودیتی نیست.
@@ -146,918 +146,843 @@ function front_products_freshness(): string
 }
 }
 
+/* ==========================================================================
+ * لایهٔ دادهٔ ابزارک‌های تم ویترین (VITRIN)
+ * ------------------------------------------------------------
+ * نسخهٔ W-01..W-90 (صفحهٔ اصلی) و B-01..B-42 (مجله)
+ * هر ویجتِ قالب = یک ابزارک با تنظیمات شخصی‌سازی کامل.
+ * جایگزینِ کاملِ سوییچ قدیمی get_widget_uncached — هر ویو با فراخوانِ
+ * مستقیم همین توابع دادهٔ خودش را می‌سازد (کش ۵ دقیقه‌ای با کلید widget.id).
+ * ========================================================================== */
+
+if (!function_exists('vitrin_widget_remember')) {
 /**
- * فاز ۲۰۶ — واکشی مشترک بنرهای «تکی/دوتایی/سه‌تایی/چهارتایی» برای ویجت‌ها:
- *
- * ریشهٔ گزارشِ «بنر اضافه کردم اما نمایش نمی‌دهد»:
- *   ۱) فیلتر SQL روی places با مقدارِ خالی/نالِ گزینهٔ «گروه» ابزارک
- *      (whereJsonContains('places', null) همیشه خالی برمی‌گرداند)
- *   ۲) فیلتر دوباره در ویو با in_array روی placesِ خالیِ بنر
- *
- * منطق جدید:
- *   - گروه بنر ثابت است (پارامتر)؛ فقط «گروه نمایش/موقعیت» (place1 تا place4)
- *     از تنظیمات خود ابزارک خوانده می‌شود.
- *   - بنرِ بدون هیچ موقعیت ثبت‌شده، در همهٔ گروه‌های نمایش دیده می‌شود
- *     (تا بنرهایی که فقط گروه و صفحه‌شان ثبت شده پنهان نشوند).
- *   - صفحه: اول بنرهای همین صفحه؛ اگر نبود، فالبک به بنرهای بی‌محدودیت/همان
- *     گروه تا ابزار هیچ‌وقت جلوه‌گاه خالی ندهد.
- *
- * @param mixed  $widget
- * @param string $group    گروه بنر (index_middle_banners و ...)
- * @param int    $count    تعداد ثابت ابزارک (۱/۲/۳/۴)
- * @param string $placeKey کلید گزینهٔ «گروه نمایش» در تنظیمات ابزارک
- * @return \Illuminate\Support\Collection
+ * کشِ کوتاهِ دادهٔ هر ابزارک (۵ دقیقه) — کلید شامل id و updated_at ویجت.
+ * برای منبع «بازدیدهای اخیر کاربر» از بیرون این تابع bypass می‌شود.
  */
-if (!function_exists('front_widget_banners')) {
-function front_widget_banners($widget, string $group, int $count, string $placeKey = 'place')
+function vitrin_widget_remember($widget, string $suffix, \Closure $cb)
 {
-    $place    = $widget->option($placeKey, 'index_banners_place1');
-    $ordering = $widget->option('ordering', 'asc');
-
-    $groupBanners = Banner::whereJsonContains('groups', $group)
-        ->where('published', true)
-        ->orderBy('ordering', in_array($ordering, ['asc', 'desc']) ? $ordering : 'asc')
-        ->get();
-
-    /* فیلتر موقعیت: بنر بدون موقعیت = همهٔ گروه‌ها */
-    $byPlace = function ($banners) use ($place) {
-        return $banners->filter(function (Banner $banner) use ($place) {
-            return empty($banner->places) || in_array($place, (array) $banner->places, true);
-        })->values();
-    };
-
-    /* فیلتر صفحه: بنرِ بدون صفحه ثبت‌شده = همهٔ صفحات */
-    $byPage = function ($banners, string $page) {
-        return $banners->filter(function (Banner $banner) use ($page) {
-            return empty($banner->pages) || in_array($page, (array) $banner->pages, true);
-        })->values();
-    };
-
-    $banners = $byPlace($byPage($groupBanners, (string) $widget->page));
-
-    /* فالبک: اگر ادمین بنر را فقط برای صفحهٔ دیگری آپلود کرده باشد (اشتباه رایج)،
-       بنرهای همان گروه/موقعیت بدون محدودیت صفحه نمایش داده شوند */
-    if (count($banners) === 0) {
-        $banners = $byPlace($groupBanners);
+    try {
+        $key = 'vit.w.' . ($widget->id ?? '0') . '.' . $suffix . '.'
+            . ($widget->updated_at ? $widget->updated_at->timestamp : 0);
+        return Cache::remember($key, 300, $cb);
+    } catch (\Throwable $e) {
+        return $cb();
     }
-
-    return $banners->take($count)->values();
 }
 }
 
-if (!function_exists('get_widget')) {
-function get_widget($widget)
+if (!function_exists('vitrin_section_attrs')) {
+/**
+ * کلاس/استایلِ wrapper بخش از گزینه‌های ابزارک (bg_style / container / mt).
+ * خروجی: ['class' => ..., 'style' => ..., 'wrap' => bool]
+ */
+function vitrin_section_attrs($widget): array
 {
-    /*
-     * گارد null: اگر رکورد ویجت در دیتابیس نباشد (نصب تازه یا ویجت
-     * غیرفعال‌شده)، برخی کنترلرها first() خالی پاس می‌دهند و دسترسی به
-     * $widget->key باعث «Attempt to read property key on null» می‌شد.
-     * آرایهٔ خالی برمی‌گردد تا ویوها با @if/count() بدون Fatal مدیریتش کنند.
-     */
-    if (empty($widget) || !isset($widget->key)) {
-        return [];
+    $bg      = (string) $widget->option('bg_style', 'none');
+    $bgCustom = (string) $widget->option('bg_custom', '');
+    $wrap    = $widget->option('container', 'wrap') !== 'full';
+    $mt      = (int) $widget->option('mt', 0);
+
+    $class  = ['sec', 'reveal'];
+    $style  = [];
+
+    $gradients = ['grad-red', 'grad-gold', 'grad-dark', 'grad-green'];
+    $softs = [
+        'soft-red'    => 'var(--red-soft)',
+        'soft-orange' => 'var(--orange-soft)',
+        'soft-gold'   => 'var(--gold-soft)',
+        'soft-violet' => 'var(--violet-soft)',
+        'soft-teal'   => 'var(--teal-soft)',
+        'soft-green'  => 'var(--green-soft)',
+        'soft-pink'   => 'var(--pink-soft)',
+    ];
+
+    if (in_array($bg, $gradients, true)) {
+        $class[] = 'grad-' . substr($bg, 5); // grad-red → red
+        $class[] = 'vit-bg';
+    } elseif (isset($softs[$bg])) {
+        $style[] = 'background:' . $softs[$bg];
+        $class[] = 'vit-bg-soft';
+    } elseif ($bg === 'panel') {
+        $style[] = 'background:var(--card)';
+        $class[] = 'vit-bg-panel';
+    } elseif ($bg === 'pbox') {
+        $style[] = 'background:var(--card)';
+        $class[] = 'vit-bg-panel';
+        $class[] = 'vit-bg-pbox';
     }
 
-    if (WidgetRegistry::has($widget->key)) {
-        return WidgetRegistry::handle($widget->key, $widget);
+    if ($bgCustom !== '') {
+        $style[] = 'background:' . $bgCustom;
+    }
+    if ($mt > 0) {
+        $style[] = 'margin-top:' . $mt . 'px';
     }
 
-    // FIX کارایی مقیاس: خروجی ویجت‌های صفحه اصلی تا ۵ دقیقه کش می‌شود.
-    // کلید شامل updated_at ویجت است تا ویرایش ویجت در پنل، بلافاصله کش را باطل کند.
-    // + مهر تازگی محصول/قیمت: تغییر شگفت‌انگیز/تخفیف بدون غیرفعال‌کردن
-    // ویجت هم بلافاصله (حداکثر ۶۰ ثانیه) در صفحهٔ اصلی اعمال شود.
-    $cacheKey = 'front.widget.' . $widget->id . '.'
-        . ($widget->updated_at ? $widget->updated_at->timestamp : 0)
-        . '.' . md5(front_products_freshness());
+    return [
+        'class' => implode(' ', array_unique($class)),
+        'style' => $style ? implode(';', $style) : '',
+        'wrap'  => $wrap,
+    ];
+}
+}
 
-    return Cache::remember($cacheKey, 300, function () use ($widget) {
-        return get_widget_uncached($widget);
+if (!function_exists('vitrin_head_data')) {
+/**
+ * دادهٔ سربرگ بخش (sec-head) از گزینه‌های ابزارک.
+ * اگر show_title != yes باشد false برمی‌گرداند (ویو سربرگ نمی‌سازد).
+ */
+function vitrin_head_data($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star')
+{
+    if ($widget->option('show_title', 'yes') !== 'yes') {
+        return false;
+    }
+
+    $title    = trim((string) $widget->option('title', ''));
+    $subtitle = trim((string) $widget->option('subtitle', ''));
+
+    return [
+        'title'     => $title !== '' ? $title : $fallbackTitle,
+        'subtitle'  => $subtitle !== '' ? $subtitle : $fallbackSubtitle,
+        'icon'      => (string) ($widget->option('icon', '') ?: $fallbackIcon),
+        'link'      => (string) $widget->option('title_link', ''),
+        'link_text' => (string) ($widget->option('title_link_text', '') ?: 'مشاهده همه'),
+    ];
+}
+}
+
+if (!function_exists('vitrin_slot')) {
+/**
+ * خواندن گزینهٔ اسلات شماره‌دار (slot3_title و ...)
+ */
+function vitrin_slot($widget, int $i, string $key, $default = null)
+{
+    $v = $widget->option('slot' . $i . '_' . $key, $default);
+    if (is_string($v)) {
+        $v = trim($v);
+    }
+    return ($v === '' || $v === null) ? $default : $v;
+}
+}
+
+if (!function_exists('vitrin_slot_visible')) {
+/**
+ * آیا اسلات i روشن است؟ (فیلد را «پُر» بودن تعیین می‌کند؛ چیزی که خالی
+ * ثبت نشده در پنل هم نمایش داده نمی‌شود)
+ */
+function vitrin_slot_visible($widget, int $i, array $requiredKeys): bool
+{
+    foreach ($requiredKeys as $k) {
+        if ((string) vitrin_slot($widget, $i, $k, '') !== '') {
+            return true;
+        }
+    }
+    return false;
+}
+}
+
+if (!function_exists('vitrin_widget_category_ids')) {
+/**
+ * شناسه‌های دستهٔ انتخاب‌شده در گزینهٔ category-option ابزارک (همراه زیرشاخه‌ها)
+ */
+function vitrin_widget_category_ids($widget, string $optionKey = 'product_categories', bool $withSub = true): array
+{
+    $filter = $widget->options->where('key', $optionKey)->first();
+
+    return front_widget_category_ids($filter, $withSub);
+}
+}
+
+if (!function_exists('vitrin_widget_products')) {
+/**
+ * محصولات یک ابزارک — بر پایهٔ گزینه‌های source/count/only_* / product_categories.
+ * $overrides اجازه می‌دهد ویو مقدار گزینه‌ای را موقتاً override کند
+ * (مثلاً تب دوم و05 با source متفاوت از همین تابع می‌خواند).
+ */
+function vitrin_widget_products($widget, array $overrides = [])
+{
+    $opt = fn ($k, $d = null) => $overrides[$k] ?? $widget->option($k, $d);
+    $source = (string) $opt('source', 'newest');
+
+    /* منبع «بازدیدهای اخیر» وابسته به کوکیِ مرورگر است → نباید کش شود */
+    if ($source === 'recent') {
+        return vitrin_widget_products_uncached($opt);
+    }
+
+    return vitrin_widget_remember($widget, 'products.' . md5(json_encode($overrides)), function () use ($opt) {
+        return vitrin_widget_products_uncached($opt);
     });
 }
 }
 
-if (!function_exists('get_widget_uncached')) {
-function get_widget_uncached($widget)
+if (!function_exists('vitrin_widget_products_uncached')) {
+function vitrin_widget_products_uncached(\Closure $opt)
 {
-    $variables = [];
+    $source = (string) $opt('source', 'newest');
 
-    switch ($widget->key) {
+    $query = Product::query()
+        ->with(['lowestPrice', 'category:id,title,slug', 'labels:id,title'])
+        ->select('id', 'title', 'type', 'category_id', 'brand_id', 'slug', 'image', 'image_alt', 'special', 'special_end_date', 'pre_order', 'view', 'sell', 'discount', 'published_at', 'created_at')
+        ->published();
 
-        case 'fullscreen-slider': {
-            $variables['fullscreen_slider'] = Slider::detectLang()
-                ->whereJsonContains('groups', 'fullscreen_slider')
-                ->whereJsonContains('pages', $widget->page)
-                ->where('published', true)
-                ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                ->take($widget->option('number', 5))
-                ->get();
+    if ($opt('only_available', 'yes') === 'yes') {
+        $query->available();
+    }
+    if ($opt('only_special', 'no') === 'yes') {
+        $query->special();
+    }
+    if ($opt('only_discount', 'no') === 'yes') {
+        $query->discount();
+    }
 
-            /* تعداد اسلایدر موبایل از تنظیمات خود ابزارک */
-            $variables['mobile_sliders'] = Slider::detectLang()
-                ->whereJsonContains('groups', 'mobile_sliders')
-                ->whereJsonContains('pages', $widget->page)
-                ->where('published', true)
-                ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                ->take($widget->option('mobile_number', $widget->option('number', 5)))
-                ->get();
-
+    switch ($source) {
+        case 'special':
+            $query->special()->latest();
             break;
-        }
 
-        case 'main-slider': {
-            $variables['main_sliders'] = Slider::whereJsonContains('groups', 'main_sliders')
-                ->whereJsonContains('pages', $widget->page)
-                ->where('published', true)
-                ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                ->take($widget->option('number', 5))
-                ->get();
-
-            /* فالبک: اگر ادمین اسلایدری در گروه main_sliders نگذاشته،
-               اسلایدرهای گروه fullscreen_slider (که روی سایت موجود است) نمایش داده
-               می‌شوند تا ابزار همیشه کار کند و صفحهٔ خالی دیده نشود. */
-            if (count($variables['main_sliders']) === 0) {
-                $variables['main_sliders'] = Slider::whereJsonContains('groups', 'fullscreen_slider')
-                    ->whereJsonContains('pages', $widget->page)
-                    ->where('published', true)
-                    ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                    ->take($widget->option('number', 5))
-                    ->get();
-            }
-
-            $variables['mobile_sliders'] = Slider::whereJsonContains('groups', 'mobile_sliders')
-                ->whereJsonContains('pages', $widget->page)
-                ->where('published', true)
-                ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                ->take($widget->option('number', 5))
-                ->get();
-
-            /* تنظیمات مخصوص همین نمونه ابزارک:
-               ستون محصولات شگفت‌انگیز با تایمر + دو بنر کناری هرکدام با کلید
-               «بله/خیر» خودشان — تا هر نمونه main-slider چیدمان متفاوتی بگیرد */
-            $variables['moment_products'] = collect();
-            if ($widget->option('show_moment', 'yes') === 'yes') {
-                $variables['moment_products'] = Product::query()
-                    ->with('lowestPrice', 'category:id,title,slug')
-                    ->select('id', 'title', 'type', 'category_id', 'slug', 'image', 'special', 'image_alt')
-                    ->published()
-                    ->available()
-                    ->special()
-                    ->orderByStock()
-                    ->latest()
-                    ->take(((int) $widget->option('moment_number', 6)) ?: 6)
-                    ->get();
-            }
-
-            $variables['index_slider_banners'] = collect();
-            if ($widget->option('show_banners', 'no') === 'yes') {
-                $variables['index_slider_banners'] = Banner::whereJsonContains('groups', 'index_slider_banners')
-                    ->whereJsonContains('pages', $widget->page)
-                    ->where('published', true)
-                    ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                    ->take(((int) $widget->option('banner_number', 2)) ?: 2)
-                    ->get();
-            }
-
+        case 'discount':
+            $query->discount()->latest();
             break;
-        }
 
-        /* فاز ۲۰۶ — منطق مشترک بنرهای «تکی/دوتایی/سه‌تایی/چهارتایی»:
-           ریشهٔ «بنر نمایش داده نمی‌شود» دو باگ بود:
-           ۱) فیلتر SQL با مقدار null/خالیِ گزینهٔ «گروه» (whereJsonContains روی null)
-           ۲) فیلتر دوباره در ویو (in_array روی places خالی بنر)
-           حالا: واکشی کل بنرهای گروه + فیلتر صفحه/موقعیت در PHP؛ بنر بدون
-           هیچ موقعیت ثبت‌شده در همهٔ گروه‌ها دیده می‌شود و اگر ادمین بنر را
-           فقط برای صفحهٔ دیگری آپلود کرده باشد، فالبک بنر همان گروه جلوه‌گاه
-           خالی را می‌بندد. */
-        case 'middle-banners': {
-            $variables['index_middle_banners'] = front_widget_banners($widget, 'index_middle_banners', 1);
+        case 'preorder':
+            $query->where('pre_order', true)->latest();
             break;
-        }
 
-        /* اسلایدر شگفت‌انگیز ویترین: محصولات ویژه با تایمر + قیمت/تخفیف */
-        case 'amazing-slider': {
-            $amazingQuery = Product::query()
-                ->with(['lowestPrice', 'category:id,title,slug', 'labels:id,title'])
-                ->select(
-                    'id',
-                    'title',
-                    'title_en',
-                    'short_description',
-                    'type',
-                    'category_id',
-                    'slug',
-                    'image',
-                    'special',
-                    'special_end_date',
-                    'image_alt'
-                )
-                ->published()
-                ->available()
-                ->special()
-                ->orderByStock();
-
-            $amazingCategoryFilter = $widget->options->where('key', 'categories')->first();
-            if ($ids = front_widget_category_ids($amazingCategoryFilter, $widget->option('sub_category_products', 'yes') == 'yes')) {
-                $amazingQuery->whereIn('category_id', $ids);
-            }
-
-            /* رفع ارور SQLSTATE[42S22] (Unknown column 'ordering' in 'order clause'):
-               جدول products ستون ordering ندارد؛ مرتب‌سازی بر اساس گزینهٔ sort_type
-               خود ابزارک (جدیدترین/پرفروش‌ترین/پربازدیدترین/ارزان‌ترین/گران‌ترین) */
-            switch ($widget->option('sort_type', 'latest')) {
-                case 'sell': {
-                    $amazingQuery->orderBy('sell', 'desc');
-                    break;
-                }
-                case 'view': {
-                    $amazingQuery->orderBy('view', 'desc');
-                    break;
-                }
-                case 'cheapest': {
-                    $amazingQuery->orderByPrice('asc');
-                    break;
-                }
-                case 'expensivest': {
-                    $amazingQuery->orderByPrice('desc');
-                    break;
-                }
-                default: {
-                    $amazingQuery->latest();
-                    break;
-                }
-            }
-
-            $variables['amazing_products'] = $amazingQuery
-                ->take((int) $widget->option('number', 6))
-                ->get();
-
+        case 'mostviewed':
+            $query->orderByDesc('view')->latest();
             break;
-        }
 
-        /* اسلایدر + دو بنر زیر هم کنارش (همان گروه‌های main-slider
-           تا اسلایدر/بنرهای آپلودشدهٔ ادمین بدون تنظیم مجدد نمایش داده شوند) */
-
-        case 'middle-brands': {
-            /* فاز ۱۹۱ — بازطراحی ویجت برند:
-               - فیلتر «نمایش در صفحهٔ اصلی» (show_on_home) — فقط وقتی ستون اضافه شده باشد
-               - ترتیب نمایش از تنظیمات خود ابزارک (asc/desc)
-               - تعداد از تنظیمات ابزارک */
-            $brandsQuery = Brand::whereNotNull('image')
-                ->where('image', '!=', '');
-
-            /* ستون show_on_home اختیاری است (ادمین خودش مایگریشن را اجرا می‌کند)؛
-               تا وقتی ستون نبود، همهٔ برندهای دارای تصویر نمایش داده می‌شوند */
-            static $brandsShowOnHomeColumn = null;
-            if ($brandsShowOnHomeColumn === null) {
-                $brandsShowOnHomeColumn = Schema::hasColumn((new Brand)->getTable(), 'show_on_home');
-            }
-
-            if ($brandsShowOnHomeColumn) {
-                $brandsQuery->where('show_on_home', true);
-            }
-
-            /* فاز ۱۹۲ — ترتیب نمایش از ستون ordering (مایگریشن ویرایش‌شدهٔ برندها):
-               - اگر ستون ordering روی جدول موجود باشد → مرتب‌سازی دستی ادمین
-               - در غیر این صورت (هاست‌هایی که هنوز ستون را اضافه نکرده‌اند) →
-                 فالبک به created_at تا صفحهٔ اصلی هرگز ۴۲S22 نگیرد
-               (هات‌فیکس قبلی orderBy('created_at') با این تغییر دیگر لازم نیست) */
-            static $brandsOrderingColumn = null;
-            if ($brandsOrderingColumn === null) {
-                try {
-                    $brandsOrderingColumn = Schema::hasColumn((new Brand)->getTable(), 'ordering');
-                } catch (\Throwable) {
-                    $brandsOrderingColumn = false;
-                }
-            }
-
-            $variables['index_middle_brands'] = $brandsQuery
-                ->orderBy($brandsOrderingColumn ? 'ordering' : 'created_at', $widget->option('ordering', 'asc'))
-                ->take((int) ($widget->option('number', 5) ?: 5))
-                ->get();
-
+        case 'mostsale':
+            $query->orderByDesc('sell')->latest();
             break;
-        }
 
-        case 'slider-side-banners': {
-            $variables['main_sliders'] = Slider::whereJsonContains('groups', 'main_sliders')
-                ->whereJsonContains('pages', $widget->page)
-                ->where('published', true)
-                ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                ->take($widget->option('number', 5))
-                ->get();
-
-            /* فالبک گروه fullscreen_slider — ابزار بدون آپلود جدید کار کند */
-            if (count($variables['main_sliders']) === 0) {
-                $variables['main_sliders'] = Slider::whereJsonContains('groups', 'fullscreen_slider')
-                    ->whereJsonContains('pages', $widget->page)
-                    ->where('published', true)
-                    ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                    ->take($widget->option('number', 5))
-                    ->get();
-            }
-
-            /* تعداد بنر کناری از تنظیمات خود ابزارک (پیش‌فرض ۲ بنر زیر هم) */
-            $variables['index_slider_banners'] = Banner::whereJsonContains('groups', 'index_slider_banners')
-                ->whereJsonContains('places', $widget->option('place'))
-                ->whereJsonContains('pages', $widget->page)
-                ->where('published', true)
-                ->orderBy('ordering', $widget->option('ordering', 'asc'))
-                ->take((int) $widget->option('banner_number', 1) ?: 1)
-                ->get();
-
-            break;
-        }
-
-        case 'middle-banners-2': {
-            /* فاز ۲۰۰: تعداد ثابت = ۲ — فاز ۲۰۶: واکشی مشترک با فیلتر درست موقعیت */
-            $variables['index_middle_2_banners'] = front_widget_banners($widget, 'index_middle_2_banners', 2);
-            break;
-        }
-
-        case 'middle-banners-3': {
-            /* فاز ۲۰۰: تعداد ثابت = ۳ — فاز ۲۰۶: واکشی مشترک با فیلتر درست موقعیت */
-            $variables['index_middle_3_banners'] = front_widget_banners($widget, 'index_middle_3_banners', 3);
-            break;
-        }
-
-        case 'middle-banners-4': {
-            /* فاز ۲۰۰: تعداد ثابت = ۴ — فاز ۲۰۶: واکشی مشترک با فیلتر درست موقعیت */
-            $variables['index_middle_4_banners'] = front_widget_banners($widget, 'index_middle_4_banners', 4);
-            break;
-        }
-
-        case 'coworker-sliders': {
-            $variables['coworker_sliders'] = Slider::whereJsonContains('groups', 'coworker_sliders')
-                ->whereJsonContains('pages', $widget->page)
-                ->where('published', true)
-                ->orderBy('ordering')
-                ->take($widget->option('number', 2))
-                ->get();
-
-            break;
-        }
-
-        case 'sevices-sliders': {
-            $variables['sevices_sliders'] = Slider::whereJsonContains('groups', 'sevices_sliders')
-                ->whereJsonContains('pages', $widget->page)
-                ->where('published', true)
-                ->orderBy('ordering')
-                ->take($widget->option('number', 2))
-                ->get();
-
-            break;
-        }
-
-        case 'categories': {
-            $ids             = [];
-            $category_filter = $widget->options->where('key', 'categories')->first();
-
-            if ($category_filter && $category_filter->hasCategory()) {
-                $ids = $category_filter->categories()->pluck('categories.id');
-            }
-
-            /* اگر ادمین هیچ دسته‌ای انتخاب نکرده باشد ویجت کاملاً خالی
-               رندر می‌شد؛ حالا همهٔ دسته‌های ریشهٔ محصول نمایش داده می‌شوند. */
-            $categoryQuery = Category::published()->orderBy('ordering');
-
-            if ($ids->isNotEmpty()) {
-                $categoryQuery->whereIn('id', $ids);
+        case 'cheapest':
+        case 'expensive':
+            if (Schema::hasColumn('products', 'min_price')) {
+                $query->whereNotNull('min_price')
+                    ->orderBy('min_price', $source === 'cheapest' ? 'asc' : 'desc');
             } else {
-                $categoryQuery->where('type', 'productcat')->whereNull('category_id');
+                $query->latest();
             }
-
-            $variables['categories'] = $categoryQuery->get();
-
             break;
-        }
 
-        case 'post-categories': {
-            $ids             = [];
-            $category_filter = $widget->options->where('key', 'post_categories')->first();
+        case 'rating':
+            /* میانگین نظرات تأییدشده — زیرکوئری مرتب‌ساز */
+            $query->addSelect([
+                'vit_rating_avg' => \App\Models\Review::query()
+                    ->selectRaw('COALESCE(AVG(rating),0)')
+                    ->whereColumn('reviews.product_id', 'products.id')
+                    ->where('status', 'accepted'),
+            ])->orderByDesc('vit_rating_avg')->latest();
+            break;
 
-            if ($category_filter && $category_filter->hasCategory()) {
-                $ids = $category_filter->categories()->pluck('categories.id');
-            }
-
-            /* فالبک: بدون انتخاب دسته، همهٔ دسته‌های ریشهٔ مقالات (postcat)
-               نمایش داده می‌شوند تا ویجت در صفحهٔ مقالات خالی نباشد. */
-            $postCategoryQuery = Category::published()->orderBy('ordering');
-
-            if ($ids->isNotEmpty()) {
-                $postCategoryQuery->whereIn('id', $ids);
+        case 'recent':
+            /* بازدیدهای اخیر کاربر (کوکی vit_recent_products — theme.js) */
+            $ids = vitrin_recent_product_ids();
+            if (empty($ids)) {
+                $query->latest();
             } else {
-                $postCategoryQuery->where('type', 'postcat')->whereNull('category_id');
+                $query->whereIn('id', $ids);
+                /* حفظ ترتیب کوکی */
+                $query->orderByRaw('FIELD(id, ' . implode(',', array_map('intval', $ids)) . ')');
             }
-
-            $variables['categories'] = $postCategoryQuery->get();
-
             break;
-        }
 
-        case 'posts': {
-            /* with(category) برای جلوگیری از N+1 در کارت مقاله (blog-card) */
-            $posts = Post::query()->with('category:id,title,slug');
-
-            $category_filter = $widget->options->where('key', 'categories')->first();
-            if ($ids = front_widget_category_ids($category_filter)) {
-                $posts->whereIn('category_id', $ids);
-            }
-
-            switch ($widget->option('sort_type', 'latest')) {
-                case 'latest': {
-                    $posts->latest();
-                    break;
-                }
-                case 'view': {
-                    $posts->orderBy('view', 'desc');
-                    break;
-                }
-            }
-
-            $posts->published()->latest()->take($widget->option('number', 10));
-
-            $variables['posts'] = $posts->get();
-
-            break;
-        }
-
-        case 'products-default-block':
-        case 'products-moment-block':
-        case 'products-multi-block':
-        case 'products-colorful-block': {
-            $products = Product::query()
-                ->with('lowestPrice', 'category:id,title,slug,type')
-                ->select(
-                    'id',
-                    'title',
-                    'type',
-                    'category_id',
-                    'slug',
-                    'image',
-                    'special',
-                    'image_alt'
-                );
-
-            $category_filter = $widget->options->where('key', 'categories')->first();
-            if ($ids = front_widget_category_ids($category_filter, $widget->option('sub_category_products', 'yes') == 'yes')) {
-                $products->whereIn('category_id', $ids);
-            }
-
-            switch ($widget->option('order_by_stock', 'yes')) {
-                case 'yes': {
-                    $products->orderByStock();
-                    break;
-                }
-            }
-
-            switch ($widget->option('products_type', 'all')) {
-                case 'discount': {
-                    $products->discount();
-                    break;
-                }
-                case 'special': {
-                    $products->special();
-                    break;
-                }
-                case 'moment': {
-                    $products->special();
-                    break;
-                }
-            }
-
-            switch ($widget->option('inventory_status', 'all')) {
-                case 'available': {
-                    $products->available();
-                    break;
-                }
-                case 'unavailable': {
-                    $products->unavailable();
-                    break;
-                }
-            }
-
-            switch ($widget->option('sort_type', 'latest')) {
-                case 'latest': {
-                    $products->latest();
-                    break;
-                }
-                case 'sell': {
-                    $products->orderBy('sell', 'desc');
-                    break;
-                }
-                case 'view': {
-                    $products->orderBy('view', 'desc');
-                    break;
-                }
-                case 'cheapest': {
-                    $products->orderByPrice('asc');
-                    break;
-                }
-                case 'expensivest': {
-                    $products->orderByPrice('desc');
-                    break;
-                }
-            }
-
-            $products->published()->latest()->take($widget->option('number', 10));
-
-            $variables['products'] = $products->get();
-
-            break;
-        }
-
-        case 'posts-default-block': {
-            $posts = Post::query()
-                ->with('category:id,title,slug');
-
-            $category_filter = $widget->options->where('key', 'post_categories')->first();
-            if ($category_filter && $category_filter->hasCategory()) {
-                if ($ids = front_widget_category_ids($category_filter, $widget->option('sub_category_post', 'yes') == 'yes')) {
-                    $posts->whereIn('category_id', $ids);
-                }
-            }
-
-            switch ($widget->option('posts_type', 'all')) {
-                case 'is_editor_pick': {
-                    $posts->where('is_editor_pick', true);
-                    break;
-                }
-            }
-
-            switch ($widget->option('sort_type', 'latest')) {
-                case 'latest': {
-                    $posts->latest();
-                    break;
-                }
-                case 'oldest': {
-                    $posts->oldest();
-                    break;
-                }
-                case 'view': {
-                    $posts->orderBy('view', 'desc');
-                    break;
-                }
-                case 'random': {
-                    $posts->inRandomOrder();
-                    break;
-                }
-            }
-
-            $posts->published()->take($widget->option('number', 10));
-
-            $variables['posts'] = $posts->get();
-
-            break;
-        }
-
-        case 'posts-three-box-block': {
-            /* with(admin): جلوگیری از N+1 متای نویسنده در کارت بزرگ */
-            $posts = Post::query()
-                ->with(['category:id,title,slug', 'admin']);
-
-            $category_filter = $widget->options->where('key', 'post_categories')->first();
-            if ($category_filter && $category_filter->hasCategory()) {
-                if ($ids = front_widget_category_ids($category_filter, $widget->option('sub_category_post', 'yes') == 'yes')) {
-                    $posts->whereIn('category_id', $ids);
-                }
-            }
-
-            switch ($widget->option('posts_type', 'all')) {
-                case 'is_editor_pick': {
-                    $posts->where('is_editor_pick', true);
-                    break;
-                }
-            }
-
-            switch ($widget->option('sort_type', 'latest')) {
-                case 'latest': {
-                    $posts->latest();
-                    break;
-                }
-                case 'oldest': {
-                    $posts->oldest();
-                    break;
-                }
-                case 'view': {
-                    $posts->orderBy('view', 'desc');
-                    break;
-                }
-                case 'random': {
-                    $posts->inRandomOrder();
-                    break;
-                }
-            }
-
-            $posts->published()->take(3);
-
-            $variables['posts'] = $posts->get();
-
-            break;
-        }
-
-        case 'posts-big-box-block': {
-            /* with(admin): جلوگیری از N+1 متای نویسنده در کارت بزرگ */
-            $posts = Post::query()
-                ->with(['category:id,title,slug', 'admin']);
-
-            $category_filter = $widget->options->where('key', 'post_categories')->first();
-            if ($category_filter && $category_filter->hasCategory()) {
-                if ($ids = front_widget_category_ids($category_filter, $widget->option('sub_category_post', 'yes') == 'yes')) {
-                    $posts->whereIn('category_id', $ids);
-                }
-            }
-
-            switch ($widget->option('posts_type', 'all')) {
-                case 'is_editor_pick': {
-                    $posts->where('is_editor_pick', true);
-                    break;
-                }
-            }
-
-            switch ($widget->option('sort_type', 'latest')) {
-                case 'latest': {
-                    $posts->latest();
-                    break;
-                }
-                case 'oldest': {
-                    $posts->oldest();
-                    break;
-                }
-                case 'view': {
-                    $posts->orderBy('view', 'desc');
-                    break;
-                }
-                case 'random': {
-                    $posts->inRandomOrder();
-                    break;
-                }
-            }
-
-            $posts->published()->take(6);
-
-            $variables['posts'] = $posts->get();
-
-            break;
-        }
-
-        case 'posts-tags': {
-            $tags = Tag::query()
-                ->select('tags.*')
-                ->whereHas('posts', function ($query) {
-                    $query->published();
-                })
-                ->withCount(['posts' => function ($query) {
-                    $query->published();
-                }]);
-
-            switch ($widget->option('sort_type', 'most_used')) {
-                case 'most_used': {
-                    $tags->orderBy('posts_count', 'desc');
-                    break;
-                }
-                case 'latest': {
-                    $tags->latest();
-                    break;
-                }
-                case 'oldest': {
-                    $tags->oldest();
-                    break;
-                }
-                case 'view': {
-                    $tags->orderBy('view_count', 'desc');
-                    break;
-                }
-                case 'random': {
-                    $tags->inRandomOrder();
-                    break;
-                }
-            }
-
-            $ordering = $widget->option('ordering', 'asc');
-            if ($widget->option('sort_type', 'most_used') != 'random') {
-                $tags->orderBy('name', $ordering);
-            }
-
-            $tags->take($widget->option('number', 10));
-
-            $variables['tags'] = $tags->get();
-
-            break;
-        }
-
-        /* ==================================================================
-           ویجت‌های صفحهٔ مقالات (مطابق blog.html تمپلیت ویترین)
-           ================================================================== */
-
-        /* ۱) هدر وبلاگ: دسته‌بندی‌ها + بنر + خبرهای داغ */
-        case 'blog-header': {
-            /* دسته‌بندی‌های مقالات (سایدبار راست) */
-            $variables['blog_header_categories'] = Category::published()
-                ->where('type', 'postcat')
-                ->whereNull('category_id')
-                ->orderBy('ordering')
-                ->get(['id', 'title', 'slug', 'image']);
-
-            /* فاز ۲۰۶ — بنر از ویجت‌های بنر (تکی/دوتایی/سه‌تایی/چهارتایی):
-               نوع بنر + گروه نمایش (گروه اول تا چهارم) از تنظیمات خود ابزارک؛
-               بنرِ بدون هیچ موقعیت ثبت‌شده در همهٔ گروه‌ها دیده می‌شود و اگر
-               ادمین بنر را فقط برای صفحهٔ اصلی آپلود کرده باشد، فالبک همان
-               گروه نشان داده می‌شود تا جلوه‌گاه خالی نماند. */
-            $variables['blog_header_banners'] = collect();
-            $blogHeaderBannerGroup = $widget->option('banner_type', 'index_middle_banners');
-            if ($blogHeaderBannerGroup !== 'none') {
-                $blogHeaderBannerCount = match (true) {
-                    $blogHeaderBannerGroup === 'index_middle_2_banners' => 2,
-                    $blogHeaderBannerGroup === 'index_middle_3_banners' => 3,
-                    $blogHeaderBannerGroup === 'index_middle_4_banners' => 4,
-                    default => 1,
-                };
-
-                $variables['blog_header_banners'] = front_widget_banners($widget, $blogHeaderBannerGroup, $blogHeaderBannerCount, 'banner_place');
-            }
-
-            /* سازگاری: کلید قدیمی (اولین بنر) برای ویوهای سفارشی احتمالی */
-            $variables['blog_header_banner'] = $variables['blog_header_banners']->first();
-
-            /* خبرهای داغ (۳ کارت blog-news-item) */
-            $headerNewsQuery = Post::query()
-                ->with('category:id,title,slug')
-                ->select('id', 'title', 'slug', 'image', 'post_type', 'category_id', 'view', 'created_at');
-
-            $headerNewsFilter = $widget->options->where('key', 'post_categories')->first();
-            if ($headerNewsFilter && $headerNewsFilter->hasCategory()) {
-                if ($ids = front_widget_category_ids($headerNewsFilter, $widget->option('sub_category_post', 'yes') == 'yes')) {
-                    $headerNewsQuery->whereIn('category_id', $ids);
-                }
-            }
-
-            if ($widget->option('news_editor_pick', 'no') === 'yes') {
-                $headerNewsQuery->where('is_editor_pick', true);
-            }
-
-            switch ($widget->option('sort_type', 'latest')) {
-                case 'view': {
-                    $headerNewsQuery->orderBy('view', 'desc');
-                    break;
-                }
-                case 'random': {
-                    $headerNewsQuery->inRandomOrder();
-                    break;
-                }
-                default: {
-                    $headerNewsQuery->latest();
-                    break;
-                }
-            }
-
-            $variables['blog_header_news'] = $headerNewsQuery
-                ->published()
-                ->take((int) $widget->option('news_number', 3) ?: 3)
-                ->get();
-
-            break;
-        }
-
-        /* ۲) اسلایدر مطالب وبلاگ (پربازدیدترین/جدیدترین/...) */
-        case 'blog-mostviewed-slider': {
-            $blogSliderQuery = Post::query()
-                ->with('category:id,title,slug')
-                ->select('id', 'title', 'slug', 'image', 'post_type', 'category_id', 'view', 'created_at');
-
-            $blogSliderFilter = $widget->options->where('key', 'post_categories')->first();
-            if ($blogSliderFilter && $blogSliderFilter->hasCategory()) {
-                if ($ids = front_widget_category_ids($blogSliderFilter, $widget->option('sub_category_post', 'yes') == 'yes')) {
-                    $blogSliderQuery->whereIn('category_id', $ids);
-                }
-            }
-
-            switch ($widget->option('sort_type', 'view')) {
-                case 'latest': {
-                    $blogSliderQuery->latest();
-                    break;
-                }
-                case 'oldest': {
-                    $blogSliderQuery->oldest();
-                    break;
-                }
-                case 'random': {
-                    $blogSliderQuery->inRandomOrder();
-                    break;
-                }
-                default: {
-                    $blogSliderQuery->orderBy('view', 'desc');
-                    break;
-                }
-            }
-
-            $variables['blog_slider_posts'] = $blogSliderQuery
-                ->published()
-                ->take((int) $widget->option('number', 10) ?: 10)
-                ->get();
-
-            break;
-        }
-
-        /* ۳) ویدیوهای وبلاگ: گرید tv-blog-item + پلی‌لیست سایدبار */
-        case 'blog-videos': {
-            $gridNumber    = (int) $widget->option('grid_number', 6) ?: 6;
-            $sidebarNumber = (int) $widget->option('sidebar_number', 7) ?: 7;
-
-            $videosQuery = Post::query()
-                ->with('category:id,title,slug')
-                ->select('id', 'title', 'slug', 'image', 'post_type', 'category_id', 'view', 'created_at')
-                ->where('post_type', 'video');
-
-            $videosFilter = $widget->options->where('key', 'post_categories')->first();
-            if ($videosFilter && $videosFilter->hasCategory()) {
-                if ($ids = front_widget_category_ids($videosFilter, $widget->option('sub_category_post', 'yes') == 'yes')) {
-                    $videosQuery->whereIn('category_id', $ids);
-                }
-            }
-
-            if ($widget->option('sort_type', 'latest') === 'view') {
-                $videosQuery->orderBy('view', 'desc');
-            } else {
-                $videosQuery->latest();
-            }
-
-            $blogVideos = $videosQuery->published()
-                ->take(max($gridNumber, $sidebarNumber))
-                ->get();
-
-            /* فالبک: اگر هیچ ویدیویی نبود، آخرین مقالات (بدون آیکون پخش) */
-            if ($blogVideos->isEmpty() && $widget->option('fallback_to_latest', 'yes') === 'yes') {
-                $fallbackQuery = Post::query()
-                    ->with('category:id,title,slug')
-                    ->select('id', 'title', 'slug', 'image', 'post_type', 'category_id', 'view', 'created_at');
-
-                if ($videosFilter && $videosFilter->hasCategory()) {
-                    if ($ids = front_widget_category_ids($videosFilter, $widget->option('sub_category_post', 'yes') == 'yes')) {
-                        $fallbackQuery->whereIn('category_id', $ids);
-                    }
-                }
-
-                $blogVideos = $fallbackQuery->published()
-                    ->latest()
-                    ->take(max($gridNumber, $sidebarNumber))
-                    ->get();
-            }
-
-            $variables['video_grid_posts']    = $blogVideos->take($gridNumber)->values();
-            $variables['video_sidebar_posts'] = $blogVideos->take($sidebarNumber)->values();
-
-            break;
-        }
-
-        /* ۴) گرید آخرین مطالب وبلاگ */
-        case 'blog-latest-grid': {
-            $blogGridQuery = Post::query()
-                ->with('category:id,title,slug')
-                ->select('id', 'title', 'slug', 'image', 'post_type', 'category_id', 'view', 'created_at');
-
-            $blogGridFilter = $widget->options->where('key', 'post_categories')->first();
-            if ($blogGridFilter && $blogGridFilter->hasCategory()) {
-                if ($ids = front_widget_category_ids($blogGridFilter, $widget->option('sub_category_post', 'yes') == 'yes')) {
-                    $blogGridQuery->whereIn('category_id', $ids);
-                }
-            }
-
-            switch ($widget->option('sort_type', 'latest')) {
-                case 'view': {
-                    $blogGridQuery->orderBy('view', 'desc');
-                    break;
-                }
-                case 'oldest': {
-                    $blogGridQuery->oldest();
-                    break;
-                }
-                case 'random': {
-                    $blogGridQuery->inRandomOrder();
-                    break;
-                }
-                default: {
-                    $blogGridQuery->latest();
-                    break;
-                }
-            }
-
-            $variables['blog_grid_posts'] = $blogGridQuery
-                ->published()
-                ->take((int) $widget->option('number', 8) ?: 8)
-                ->get();
-
-            break;
-        }
-
-        case 'faqs':
-            $variables['faqs'] = \App\Models\Faq::where('published', true)
-                ->take($widget->option('number', 10))
-                ->orderBy('order', 'asc')
-                ->get();
+        case 'newest':
+        default:
+            $query->latest();
             break;
     }
 
-    return $variables;
+    /* فیلتر دسته‌ها (همراه زیرشاخه‌ها) */
+    $ids = $opt('category_ids', null);
+    if ($ids === null) {
+        $ids = vitrin_widget_category_ids($widget ?? null, 'product_categories');
+    }
+    if (!empty($ids)) {
+        $query->where(function ($q) use ($ids) {
+            $q->whereIn('category_id', $ids);
+        });
+    }
+
+    $count = max(1, (int) $opt('count', 8) ?: 8);
+
+    return $query->take($count)->get();
+}
+}
+
+if (!function_exists('vitrin_recent_product_ids')) {
+/**
+ * شناسه‌های کالاهایی که کاربر اخیراً دیده (کوکی vit_recent_products —
+ * در theme.js هنگام بازدید صفحهٔ محصول ست می‌شود)؛ حداکثر ۱۲ مورد.
+ */
+function vitrin_recent_product_ids(): array
+{
+    try {
+        $raw = (string) request()->cookie('vit_recent_products', '');
+        if ($raw === '') {
+            return [];
+        }
+        $ids = array_filter(array_map('intval', explode(',', $raw)), fn ($v) => $v > 0);
+
+        return array_slice(array_values(array_unique($ids)), 0, 12);
+    } catch (\Throwable $e) {
+        return [];
+    }
+}
+}
+
+if (!function_exists('vitrin_widget_posts')) {
+/**
+ * مقالات یک ابزارک مجله — بر پایهٔ source/post_type/post_categories/count
+ */
+function vitrin_widget_posts($widget, array $overrides = [])
+{
+    return vitrin_widget_remember($widget, 'posts.' . md5(json_encode($overrides)), function () use ($widget, $overrides) {
+        $opt = fn ($k, $d = null) => $overrides[$k] ?? $widget->option($k, $d);
+
+        $query = \App\Models\Post::query()
+            ->with(['admin', 'categories'])
+            ->published();
+
+        switch ((string) $opt('source', 'latest')) {
+            case 'mostviewed':
+                $query->orderByDesc('view');
+                break;
+
+            case 'mostcommented':
+                $query->withCount(['acceptedComments' => fn ($q) => $q->where('status', 'accepted')])
+                    ->orderByDesc('accepted_comments_count');
+                break;
+
+            case 'editor_pick':
+                $query->editorPick()->latest();
+                break;
+
+            case 'category':
+                $ids = vitrin_widget_category_ids($widget, 'post_categories');
+                if (!empty($ids)) {
+                    $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids));
+                } else {
+                    $query->latest();
+                }
+                break;
+
+            case 'latest':
+            default:
+                $query->latest();
+                break;
+        }
+
+        $postType = (string) $opt('post_type', 'all');
+        if (in_array($postType, ['text', 'video', 'podcast'], true)) {
+            $query->where('post_type', $postType);
+        }
+
+        $count = max(1, (int) $opt('count', 6) ?: 6);
+
+        return $query->take($count)->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_posts_paginated')) {
+/**
+ * لیست اصلی صفحه‌بندی‌شدهٔ مجله (ویجت b04/b05) — با احترام به ?cat و ?sort
+ */
+function vitrin_widget_posts_paginated($widget, ?int $perPage = null)
+{
+    $perPage = $perPage ?: max(1, (int) $widget->option('per_page', 9) ?: 9);
+
+    $query = \App\Models\Post::query()->with(['admin', 'categories'])->published();
+
+    if ($widget->option('respect_filters', 'yes') === 'yes') {
+        $cat = request()->filled('cat')
+            ? \App\Models\Category::where('slug', request('cat'))->first()
+            : null;
+        if ($cat) {
+            $query->whereHas('categories', fn ($q) => $q->where('categories.id', $cat->id));
+        }
+
+        $ids = vitrin_widget_category_ids($widget, 'post_categories');
+        if (!empty($ids)) {
+            $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids));
+        }
+
+        switch ((string) request('sort', 'latest')) {
+            case 'most_viewed':
+                $query->orderByDesc('view');
+                break;
+            case 'most_popular':
+                $query->withCount('likes')->orderByDesc('likes_count');
+                break;
+            case 'most_commented':
+                $query->withCount(['acceptedComments' => fn ($q) => $q->where('status', 'accepted')])
+                    ->orderByDesc('accepted_comments_count');
+                break;
+            case 'editor_pick':
+                $query->where('is_editor_pick', true)->latest();
+                break;
+            default:
+                $query->latest();
+        }
+    } else {
+        $source = (string) $widget->option('source', 'latest');
+        if ($source === 'mostviewed') {
+            $query->orderByDesc('view');
+        } elseif ($source === 'mostcommented') {
+            $query->withCount(['acceptedComments' => fn ($q) => $q->where('status', 'accepted')])
+                ->orderByDesc('accepted_comments_count');
+        } else {
+            $query->latest();
+        }
+    }
+
+    return $query->paginate($perPage)->withQueryString();
+}
+}
+
+if (!function_exists('vitrin_widget_banners')) {
+/**
+ * بنرهای یک ابزارک بر پایهٔ «گروه بنر» تنظیم‌شده در خود ابزارک
+ * (گروه‌ها در مدیریت بنرها — general.bannerGroups).
+ * فال‌بک صفحه: اگر گروهِ این صفحه خالی بود، بنرهای همان گروه بدون محدودیت صفحه.
+ */
+function vitrin_widget_banners($widget, ?string $group = null, ?int $count = null)
+{
+    $group  = $group ?: (string) $widget->option('banner_group', '');
+    $count  = $count ?: max(1, (int) $widget->option('banner_count', 1) ?: 1);
+    $ordering = $widget->option('banner_ordering', 'asc') === 'desc' ? 'desc' : 'asc';
+
+    if ($group === '') {
+        return collect();
+    }
+
+    return vitrin_widget_remember($widget, 'banners.' . $group, function () use ($group, $count, $ordering, $widget) {
+        $page = (string) ($widget->page ?: 'home');
+
+        $query = Banner::whereJsonContains('groups', $group)
+            ->where('published', true)
+            ->orderBy('ordering', $ordering);
+
+        $banners = (clone $query)
+            ->where(function ($q) use ($page) {
+                $q->whereJsonContains('pages', $page)
+                  ->orWhereJsonContains('pages', 'all');
+            })
+            ->take($count)
+            ->get();
+
+        if ($banners->isEmpty()) {
+            $banners = $query->take($count)->get();
+        }
+
+        return $banners;
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_sliders')) {
+/**
+ * اسلایدهای یک ابزارک از گروه مشخص + فال‌بک اختیاری به fullscreen_slider
+ */
+function vitrin_widget_sliders($widget, ?string $group = null, ?int $count = null)
+{
+    $group = $group ?: (string) $widget->option('slider_group', 'main_sliders');
+    $count = $count ?: max(1, (int) $widget->option('slider_count', 5) ?: 5);
+    $ordering = $widget->option('slider_ordering', 'asc') === 'desc' ? 'desc' : 'asc';
+    $page = (string) ($widget->page ?: 'home');
+
+    return vitrin_widget_remember($widget, 'sliders.' . $group, function () use ($group, $count, $ordering, $page, $widget) {
+        $query = Slider::detectLang()
+            ->whereJsonContains('groups', $group)
+            ->where('published', true)
+            ->orderBy('ordering', $ordering);
+
+        $sliders = (clone $query)
+            ->whereJsonContains('pages', $page)
+            ->take($count)
+            ->get();
+
+        if ($sliders->isEmpty()) {
+            $sliders = $query->take($count)->get();
+        }
+
+        /* فال‌بک به اسلایدر تمام‌صفحه تا ابزار هرگز خالی نماند */
+        if ($sliders->isEmpty()
+            && $group !== 'fullscreen_slider'
+            && $widget->option('fallback_fullscreen', 'no') === 'yes') {
+            $sliders = Slider::detectLang()
+                ->whereJsonContains('groups', 'fullscreen_slider')
+                ->where('published', true)
+                ->orderBy('ordering', $ordering)
+                ->take($count)
+                ->get();
+        }
+
+        return $sliders;
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_brands')) {
+/**
+ * برندها (پرباران‌ترین اول) — نوار برندها / همهٔ برندها
+ */
+function vitrin_widget_brands($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 12) ?: 12);
+
+    return vitrin_widget_remember($widget, 'brands.' . $count, function () use ($count, $widget) {
+        return Brand::query()
+            ->withCount('products')
+            ->orderByDesc('products_count')
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_product_categories')) {
+/**
+ * دسته‌های محصول برای کاشی‌ها/چیپ‌ها — یا انتخاب ادمین یا دسته‌های show_in_index
+ */
+function vitrin_widget_product_categories($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 10) ?: 10);
+
+    return vitrin_widget_remember($widget, 'pcats.' . $count, function () use ($count, $widget) {
+        $ids = vitrin_widget_category_ids($widget, 'product_categories', false);
+
+        $query = \App\Models\Category::query()->where('type', 'productcat');
+
+        if (!empty($ids)) {
+            $query->whereIn('id', $ids);
+        } else {
+            $query->where('show_in_index', 1);
+        }
+
+        return $query->orderBy('ordering')
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_blog_categories')) {
+/**
+ * دسته‌های مجله با شمارش مقالات منتشرشده
+ */
+function vitrin_widget_blog_categories($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 8) ?: 8);
+
+    return vitrin_widget_remember($widget, 'bcats.' . $count, function () use ($count) {
+        return \App\Models\Category::query()
+            ->where('type', 'postcat')
+            ->whereHas('post', fn ($q) => $q->published())
+            ->withCount(['post' => fn ($q) => $q->published()])
+            ->orderByDesc('post_count')
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_sellers')) {
+/**
+ * فروشندگان برتر — غرفه‌های منتشرشده با بیشترین کالای منتشرشده
+ */
+function vitrin_widget_sellers($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 4) ?: 4);
+
+    return vitrin_widget_remember($widget, 'sellers.' . $count, function () use ($count) {
+        return Seller::query()
+            ->published()
+            ->with(['seller_info'])
+            ->withCount(['products' => fn ($q) => $q->published()])
+            ->orderByDesc('products_count')
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_faqs')) {
+/**
+ * پرسش‌های متداول منتشرشده
+ */
+function vitrin_widget_faqs($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 6) ?: 6);
+
+    return vitrin_widget_remember($widget, 'faqs.' . $count, function () use ($count) {
+        return \App\Models\Faq::query()
+            ->where('published', true)
+            ->orderBy('order', 'asc')
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_comments')) {
+/**
+ * نظرات تأییدشده برای اسلایدر «نظرات مشتریان»
+ */
+function vitrin_widget_comments($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 6) ?: 6);
+    $minRating = (int) $widget->option('min_rating', 0);
+
+    return vitrin_widget_remember($widget, 'comments.' . $count . '.' . $minRating, function () use ($count, $minRating) {
+        /* نظرات polymorphic هستند (commentable) — فقط نظرات کالاهای منتشرشده */
+        $query = Comment::query()
+            ->with(['user:id,first_name,last_name', 'commentable'])
+            ->accepted()
+            ->where('comment_id', null)
+            ->where('commentable_type', Product::class)
+            ->whereIn('commentable_id', Product::query()->published()->select('id'));
+
+        if ($minRating > 0) {
+            $query->where('rating', '>=', $minRating);
+        }
+
+        return $query->latest()
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_tags')) {
+/**
+ * تگ‌های داغ مجله
+ */
+function vitrin_widget_tags($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 12) ?: 12);
+
+    return vitrin_widget_remember($widget, 'tags.' . $count, function () use ($count) {
+        return Tag::query()
+            ->withCount('posts')
+            ->orderByDesc('posts_count')
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_stats')) {
+/**
+ * آمار «به روایت عدد» — فقط شمارنده‌های فعال با یک کوئری جمعی
+ */
+function vitrin_widget_stats($widget): array
+{
+    return vitrin_widget_remember($widget, 'stats', function () use ($widget) {
+        $stats = [];
+
+        $stats['products'] = $widget->option('stat_products', 'yes') === 'yes'
+            ? Product::query()->published()->count() : null;
+        $stats['posts'] = $widget->option('stat_posts', 'yes') === 'yes'
+            ? \App\Models\Post::query()->published()->count() : null;
+        $stats['users'] = $widget->option('stat_users', 'yes') === 'yes'
+            ? \App\Models\User::query()->count() : null;
+        $stats['sellers'] = $widget->option('stat_sellers', 'yes') === 'yes'
+            ? Seller::query()->published()->count() : null;
+        $stats['brands'] = $widget->option('stat_brands', 'yes') === 'yes'
+            ? Brand::query()->count() : null;
+
+        foreach ([1, 2] as $i) {
+            $t = (string) vitrin_slot($widget, $i, 'title', '');
+            $v = (string) vitrin_slot($widget, $i, 'value', '');
+            if ($t !== '' && $v !== '') {
+                $stats['custom' . $i] = ['title' => $t, 'value' => $v];
+            }
+        }
+
+        return $stats;
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_blog_stats')) {
+/**
+ * آمار مجله (ویجت b34)
+ */
+function vitrin_widget_blog_stats($widget): array
+{
+    return vitrin_widget_remember($widget, 'blogstats', function () use ($widget) {
+        return [
+            'posts'    => $widget->option('stat_posts', 'yes') === 'yes'
+                ? \App\Models\Post::query()->published()->count() : null,
+            'authors'  => $widget->option('stat_authors', 'yes') === 'yes'
+                ? \App\Models\Admin::query()->whereHas('posts', fn ($q) => $q->published())->count() : null,
+            'views'    => $widget->option('stat_views', 'yes') === 'yes'
+                ? (int) \App\Models\Post::query()->published()->sum('view') : null,
+            'comments' => $widget->option('stat_comments', 'yes') === 'yes'
+                ? Comment::query()->where('commentable_type', \App\Models\Post::class)->count() : null,
+        ];
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_authors')) {
+/**
+ * نویسندگان مجله (ویجت b14)
+ */
+function vitrin_widget_authors($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 5) ?: 5);
+
+    return vitrin_widget_remember($widget, 'authors.' . $count, function () use ($count) {
+        return \App\Models\Admin::query()
+            ->whereHas('posts', fn ($q) => $q->published())
+            ->withCount(['posts' => fn ($q) => $q->published()])
+            ->orderByDesc('posts_count')
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+if (!function_exists('vitrin_widget_top_commenters')) {
+/**
+ * برترین نظردهندگان مقالات (ویجت b37)
+ */
+function vitrin_widget_top_commenters($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 4) ?: 4);
+
+    return vitrin_widget_remember($widget, 'topcommenters.' . $count, function () use ($count) {
+        return \App\Models\User::query()
+            ->select('id', 'first_name', 'last_name')
+            ->withCount(['comments' => fn ($q) => $q
+                ->where('commentable_type', \App\Models\Post::class)
+                ->where('status', 'accepted')])
+            ->having('comments_count', '>', 0)
+            ->orderByDesc('comments_count')
+            ->take($count)
+            ->get();
+    });
+}
+}
+
+/* ==========================================================
+   نمایشگرهای مشترک (formatting) — همهٔ ویوهای ابزارک
+   ========================================================== */
+
+if (!function_exists('vitrin_reading_min')) {
+function vitrin_reading_min($post): int
+{
+    return max(1, (int) ceil(str_word_count(strip_tags((string) (($post->body ?: $post->content) ?? ''))) / 200));
+}
+}
+
+if (!function_exists('vitrin_views_fmt')) {
+function vitrin_views_fmt($n): string
+{
+    $n = (int) $n;
+    $s = $n >= 1000000 ? number_format($n / 1000000, 1, '.', '') . 'M'
+        : ($n >= 1000 ? number_format($n / 1000, 1, '.', '') . 'K' : (string) $n);
+    return vitrin_fa_num(str_replace('.', '٫', $s));
+}
+}
+
+if (!function_exists('vitrin_avatar_color')) {
+function vitrin_avatar_color($post): string
+{
+    $palette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
+    return $palette[($post->id ?? 0) % count($palette)];
+}
+}
+
+if (!function_exists('vitrin_excerpt')) {
+function vitrin_excerpt($post, int $words = 24): string
+{
+    $text = trim(strip_tags((string) (($post->excerpt ?: $post->short_description ?: $post->body) ?? '')));
+    if ($text === '') {
+        return '';
+    }
+    $parts = preg_split('/\s+/u', $text) ?: [];
+    if (count($parts) <= $words) {
+        return $text;
+    }
+    return implode(' ', array_slice($parts, 0, $words)) . '…';
+}
+}
+
+if (!function_exists('vitrin_article_url')) {
+function vitrin_article_url($post): string
+{
+    try {
+        return route('front.articles.show', ['slug' => $post->slug]);
+    } catch (\Throwable $e) {
+        return '#';
+    }
+}
+}
+
+if (!function_exists('vitrin_section_head')) {
+/**
+ * خروجی HTML سربرگ استاندارد بخش (sec-head قالب ویترین) — استفاده در همهٔ ویوها
+ */
+function vitrin_section_head($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star'): string
+{
+    $head = vitrin_head_data($widget, $fallbackTitle, $fallbackSubtitle, $fallbackIcon);
+
+    if ($head === false || $head['title'] === '') {
+        return '';
+    }
+
+    $out  = '<div class="sec-head">';
+    $out .= '<div class="row g10">';
+    $out .= '<span class="sec-ico soft-' . e($head['icon']) . '"><svg class="ic ic18"><use href="#i-' . e($head['icon']) . '"/></svg></span>';
+    $out .= '<div>';
+    $out .= '<h2 class="sec-title">' . e($head['title']) . '</h2>';
+    if ($head['subtitle'] !== '') {
+        $out .= '<div class="sec-sub">' . e($head['subtitle']) . '</div>';
+    }
+    $out .= '</div></div>';
+
+    if ($head['link'] !== '') {
+        $out .= '<a class="sec-more" href="' . e($head['link']) . '">' . e($head['link_text']) . ' <svg class="ic ic14"><use href="#i-chevl"/></svg></a>';
+    }
+
+    $out .= '</div>';
+
+    return $out;
+}
+}
+
+if (!function_exists('vitrin_banner_box')) {
+/**
+ * خروجی HTML یک بنر (bbox قالب ویترین) با گزینه‌های ابزارک
+ */
+function vitrin_widget_banner_box($widget, $banner, int $index = 1): string
+{
+    $height = (int) $widget->option('banner_height', 0);
+    $radius = (int) $widget->option('banner_radius', 16);
+    $fit    = $widget->option('banner_fit', 'cover') === 'contain' ? 'contain' : 'cover';
+    $target = $widget->option('banner_new_tab', 'no') === 'yes' ? ' target="_blank" rel="noopener"' : '';
+
+    $style  = 'border-radius:' . $radius . 'px;';
+    if ($height > 0) {
+        $style .= 'height:' . $height . 'px;';
+    }
+
+    $src = $banner->image ? asset($banner->image) : '';
+    if ($src === '') {
+        return '';
+    }
+
+    return '<a class="bbox" href="' . e($banner->link ?: '#') . '"' . $target
+        . ' style="' . e($style) . '" aria-label="' . e($banner->title ?: 'بنر') . '">'
+        . '<img src="' . e($src) . '" alt="' . e($banner->image_alt ?: ($banner->title ?: 'بنر'))
+        . '" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:' . $fit . ';border-radius:inherit">'
+        . '</a>';
 }
 }
 
@@ -1378,6 +1303,14 @@ function highest_banner()
 
 
 if (!function_exists('widget_seeder')) {
+/**
+ * بذرپاشی ابزارک‌های پیش‌فرض تم ویترین — نسخهٔ W-01..W-90 / B-01..B-42
+ * ------------------------------------------------------------
+ * ترتیب پیش‌فرض = ترتیب ظاهری بخش‌ها در قالب vitrin-html-template
+ * (index.html و blog.html). همهٔ گزینه‌ها با مقدار default کانفیگ پر می‌شوند
+ * تا صفحهٔ پیش‌فرض دقیقاً شبیه قالب باشد؛ ادمین بعداً هر ابزارک را با
+ * بیشترین شخصی‌سازی تنظیم می‌کند.
+ */
 function widget_seeder()
 {
     $theme = current_theme_name();
@@ -1386,206 +1319,95 @@ function widget_seeder()
         return;
     }
 
-    // ویجت‌های صفحه اصلی
-    $homeWidgets = [
-        [
-            'widget' => ['title' => 'بنر تکی', 'key' => 'middle-banners', 'theme' => $theme, 'ordering' => 1],
-            /* فاز ۲۰۰ — گزینهٔ number حذف شد (تعداد برای بنرها ثابت است) */
-            'options' => [['key' => 'place', 'value' => 'index_banners_place1']]
-        ],
-        [
-            'widget' => ['title' => 'اسلایدر اصلی و بنر کناری', 'key' => 'main-slider', 'theme' => $theme, 'ordering' => 2],
-            'options' => [['key' => 'number', 'value' => '5'], ['key' => 'banner_position', 'value' => 'left']]
-        ],
-        [
-            'widget' => ['title' => 'استوری و هایلایت ها', 'key' => 'main-story', 'theme' => $theme, 'ordering' => 3],
-            'options' => [['key' => 'number', 'value' => '10']]
-        ],
-        [
-            'widget' => ['title' => 'محصولات ویژه', 'key' => 'products-colorful-block', 'theme' => $theme, 'ordering' => 4],
-            'options' => array_merge(
-                [['key' => 'title', 'value' => 'محصولات ویژه'], ['key' => 'block_color', 'value' => '#2ba5da']],
-                baseProductOptions()
-            )
-        ],
-        [
-            'widget' => ['title' => 'بنر چهارتایی', 'key' => 'middle-banners-4', 'theme' => $theme, 'ordering' => 5],
-            'options' => [['key' => 'place', 'value' => 'index_banners_place1']]
-        ],
-        [
-            'widget' => ['title' => 'محصولات ویژه دو', 'key' => 'products-colorful-block', 'theme' => $theme, 'ordering' => 6],
-            'options' => array_merge(
-                [['key' => 'title', 'value' => 'محصولات ویژه'], ['key' => 'block_color', 'value' => '#53c83c']],
-                baseProductOptions()
-            )
-        ],
-        [
-            'widget' => ['title' => 'کادر محصولات با پیشنهاد لحظه ای', 'key' => 'products-moment-block', 'theme' => $theme, 'ordering' => 7],
-            'options' => [
-                ['key' => 'products_type', 'value' => 'all'],
-                ['key' => 'inventory_status', 'value' => 'all'],
-                ['key' => 'sort_type', 'value' => 'latest'],
-                ['key' => 'order_by_stock', 'value' => 'yes'],
-                ['key' => 'number', 'value' => '10'],
-                ['key' => 'categories', 'value' => 'off'],
-                ['key' => 'sub_category_products', 'value' => 'yes'],
-            ]
-        ],
-        [
-            'widget' => ['title' => 'دسته بندی ها', 'key' => 'categories', 'theme' => $theme, 'ordering' => 8],
-            'options' => [
-                ['key' => 'categories', 'value' => 'on', 'type' => 'product_categories', 'categories' => Category::where(['show_in_index' => 1, 'type' => 'productcat'])->pluck('id')]
-            ]
-        ],
-        [
-            'widget' => ['title' => 'محصولات تخفیف دار', 'key' => 'products-default-block', 'theme' => $theme, 'ordering' => 9],
-            'options' => array_merge([['key' => 'title', 'value' => 'محصولات تخفیف دار'], ['key' => 'products_type', 'value' => 'discount']], baseProductOptions('no'))
-        ],
-        [
-            'widget' => ['title' => 'بنر 4 تایی', 'key' => 'middle-banners-4', 'theme' => $theme, 'ordering' => 10],
-            'options' => [['key' => 'place', 'value' => 'index_banners_place2']]
-        ],
-        [
-            'widget' => ['title' => 'جدید ترین محصولات', 'key' => 'products-default-block', 'theme' => $theme, 'ordering' => 11],
-            'options' => array_merge([['key' => 'title', 'value' => 'جدید ترین محصولات']], baseProductOptions('no'))
-        ],
-        [
-            'widget' => ['title' => 'بنر دوتایی', 'key' => 'middle-banners-2', 'theme' => $theme, 'ordering' => 12],
-            'options' => [['key' => 'place', 'value' => 'index_banners_place1']]
-        ],
-        [
-            'widget' => ['title' => 'اسلایدر لوگو همکاران', 'key' => 'coworker-sliders', 'theme' => $theme, 'ordering' => 13],
-            'options' => [['key' => 'number', 'value' => '10']]
-        ],
-        [
-            'widget' => ['title' => 'بنر تکی', 'key' => 'middle-banners', 'theme' => $theme, 'ordering' => 14],
-            'options' => [['key' => 'place', 'value' => 'index_banners_place2']]
-        ],
+    /* ترتیب ظاهری بخش‌های index.html قالب ویترین */
+    $homeOrder = [
+        'w25-notif-bar', 'w01-hero-slider', 'w02-cats-circle-strip', 'w03-amazing',
+        'w51-hourly-deals', 'w04-two-banners', 'w05-tabbed-products', 'w52-flash-sale-banner',
+        'w06-brands-strip', 'w32-price-drops', 'w29-installment-banner', 'w08-week-popular',
+        'w73-staggered-discount-banner', 'w10-new-arrivals', 'w13-category-tiles', 'w24-gift-ideas',
+        'w33-presale', 'w07-three-banners', 'w09-sale-wide-banner', 'w11-best-sellers',
+        'w54-smart-guide', 'w55-budget-buy', 'w23-fresh-today', 'w35-half-banners',
+        'w12-discount-wall', 'w28-wallet-banner', 'w30-supermarket-fresh', 'w31-daily-fresh-banner',
+        'w21-top-rated', 'w58-economy-packs', 'w22-recent-views', 'w53-quick-phone-compare',
+        'w36-season-collections', 'w43-giftcard-banner', 'w14-services', 'w15-magazine-preview',
+        'w46-magazine-picks', 'w69-buy-guides', 'w20-magazine-video-banner', 'w37-video-reviews',
+        'w19-week-read-cards', 'w48-coupon-strip', 'w49-club-banner', 'w26-popular-searches',
+        'w64-influencers', 'w65-buyers-photos-wall', 'w16-instagram', 'w38-customer-reviews',
+        'w66-glance', 'w34-top-sellers', 'w86-phone-insurance', 'w84-service-center',
+        'w82-reverse-auction', 'w81-fortune-wheel', 'w70-comparisons-reviews', 'w47-price-index',
+        'w68-market-price-table', 'w71-size-guide', 'w72-season-colors', 'w85-operator-services',
+        'w83-rent-instead-banner', 'w60-stock-retrieval-banner', 'w56-voice-search-banner', 'w57-ar-tryon-banner',
+        'w59-monthly-subscription', 'w88-bulk-buy', 'w45-corporate-buy', 'w76-become-seller',
+        'w87-corporate-gift', 'w61-gift-lists', 'w74-referral-banner', 'w75-sms-club',
+        'w80-online-support', 'w89-user-qna', 'w41-faq', 'w63-brand-story',
+        'w78-good-buy-good-work', 'w79-green-packaging', 'w77-careers', 'w50-physical-stores',
+        'w67-shipping-coverage', 'w90-editors-choice', 'w40-app-download', 'w62-outlet',
+        'w17-all-brands', 'w44-warranty-banner', 'w27-quick-cat-access', 'w42-recent-views-history',
+        'w39-stats-numbers', 'w18-newsletter',
     ];
 
-    // ویجت‌های صفحه مقالات
-    $postWidgets = [
-        /* ویجت‌های جدید صفحهٔ مقالات (مطابق blog.html تمپلیت) — بالای لیست */
-        [
-            'widget' => ['title' => 'هدر وبلاگ', 'key' => 'blog-header', 'theme' => $theme, 'ordering' => 1, 'page' => 'posts'],
-            'options' => [
-                ['key' => 'show_search', 'value' => 'yes'],
-                ['key' => 'show_categories', 'value' => 'yes'],
-                /* فاز ۲۰۶ — بنر از ویجت‌های بنر: نوع بنر + گروه نمایش */
-                ['key' => 'banner_type', 'value' => 'index_middle_banners'],
-                ['key' => 'banner_place', 'value' => 'index_banners_place1'],
-                ['key' => 'news_number', 'value' => '3'],
-                ['key' => 'sort_type', 'value' => 'latest'],
-                ['key' => 'news_editor_pick', 'value' => 'no'],
-                ['key' => 'sub_category_post', 'value' => 'yes'],
-            ]
-        ],
-        [
-            'widget' => ['title' => 'پربازدید ترین مطالب', 'key' => 'blog-mostviewed-slider', 'theme' => $theme, 'ordering' => 2, 'page' => 'posts'],
-            'options' => [
-                ['key' => 'title', 'value' => 'پربازدید ترین مطالب'],
-                ['key' => 'sort_type', 'value' => 'view'],
-                ['key' => 'number', 'value' => '10'],
-                ['key' => 'link', 'value' => '/blog/articles?sort=most_viewed'],
-                ['key' => 'link_title', 'value' => 'مشاهده همه'],
-                ['key' => 'sub_category_post', 'value' => 'yes'],
-            ]
-        ],
-        [
-            'widget' => ['title' => 'آخرین ویدیوهای', 'key' => 'blog-videos', 'theme' => $theme, 'ordering' => 3, 'page' => 'posts'],
-            'options' => [
-                ['key' => 'title', 'value' => 'آخرین ویدیوهای'],
-                ['key' => 'grid_number', 'value' => '6'],
-                ['key' => 'sidebar_number', 'value' => '7'],
-                ['key' => 'sort_type', 'value' => 'latest'],
-                ['key' => 'fallback_to_latest', 'value' => 'yes'],
-                ['key' => 'link_title', 'value' => 'مشاهده همه'],
-                ['key' => 'sub_category_post', 'value' => 'yes'],
-            ]
-        ],
-        [
-            'widget' => ['title' => 'آخرین مطالب', 'key' => 'blog-latest-grid', 'theme' => $theme, 'ordering' => 4, 'page' => 'posts'],
-            'options' => [
-                ['key' => 'title', 'value' => 'آخرین مطالب'],
-                ['key' => 'sort_type', 'value' => 'latest'],
-                ['key' => 'number', 'value' => '8'],
-                ['key' => 'link', 'value' => '/blog/articles'],
-                ['key' => 'link_title', 'value' => 'مشاهده همه'],
-                ['key' => 'sub_category_post', 'value' => 'yes'],
-            ]
-        ],
-        [
-            'widget' => ['title' => 'دسته بندی ها', 'key' => 'post-categories', 'theme' => $theme, 'ordering' => 5, 'page' => 'posts'],
-            'options' => [
-                ['key' => 'post_categories', 'value' => 'on', 'type' => 'post_categories', 'categories' => Category::where(['show_in_index' => 1, 'type' => 'postcat'])->pluck('id')]
-            ]
-        ],
-        [
-            'widget' => ['title' => 'برگزیده ها', 'key' => 'posts-three-box-block', 'theme' => $theme, 'ordering' => 6, 'page' => 'posts'],
-            'options' => [['key' => 'title', 'value' => 'برگزیده ها'], ['key' => 'sort_type', 'value' => 'latest'], ['key' => 'sub_category_post', 'value' => 'yes']]
-        ],
-        [
-            'widget' => ['title' => 'مقالات تصادفی', 'key' => 'posts-big-box-block', 'theme' => $theme, 'ordering' => 7, 'page' => 'posts'],
-            'options' => [['key' => 'title', 'value' => 'مقالات تصادفی'], ['key' => 'sort_type', 'value' => 'random'], ['key' => 'sub_category_post', 'value' => 'yes']]
-        ],
-        [
-            'widget' => ['title' => 'مقالات', 'key' => 'posts-default-block', 'theme' => $theme, 'ordering' => 8, 'page' => 'posts'],
-            'options' => [
-                ['key' => 'title', 'value' => 'پربازدید ترین ها'],
-                ['key' => 'sort_type', 'value' => 'latest'],
-                ['key' => 'link_title', 'value' => 'بیشتر'],
-                ['key' => 'number', 'value' => '10'],
-                ['key' => 'sub_category_post', 'value' => 'yes'],
-            ]
-        ],
-        [
-            'widget' => ['title' => 'بنر چهارتایی', 'key' => 'middle-banners-4', 'theme' => $theme, 'ordering' => 9, 'page' => 'posts'],
-            'options' => [['key' => 'place', 'value' => 'index_banners_place1'], ['key' => 'number', 'value' => '4']]
-        ],
-        [
-            'widget' => ['title' => 'هشتگ های داغ', 'key' => 'posts-tags', 'theme' => $theme, 'ordering' => 10, 'page' => 'posts'],
-            'options' => [['key' => 'title', 'value' => 'هشتگ های داغ'], ['key' => 'sort_type', 'value' => 'most_used'], ['key' => 'ordering', 'value' => 'asc']]
-        ],
+    /* ترتیب منطقی بخش‌های blog.html: بالای صفحه → ستون اصلی → سایدبار → پایین */
+    $postsOrder = [
+        'b01-featured-hero', 'b02-news-ticker', 'b03-category-chips',
+        'b23-sortbar', 'b04-latest-grid', 'b22-pagination',
+        'b05-list-rows', 'b06-editors-pick', 'b07-trending-week', 'b08-video-articles',
+        'b09-podcast-strip', 'b10-guides-cards', 'b11-scored-reviews', 'b12-comparison-teaser',
+        'b13-price-watch', 'b14-authors-strip', 'b15-tags-cloud', 'b16-newsletter-mini',
+        'b17-most-commented', 'b18-sidebar-search', 'b19-sidebar-categories', 'b20-sidebar-banner',
+        'b21-sidebar-social', 'b24-infographics', 'b25-quote-card', 'b26-interview-card',
+        'b27-event-countdown', 'b28-poll-widget', 'b29-qna-strip', 'b30-daily-digest',
+        'b31-gallery-post', 'b32-news-grid-compact', 'b33-topic-hub', 'b34-blog-stats',
+        'b35-follow-strip', 'b36-articles-by-cat', 'b37-top-commenters', 'b38-ebook-cta',
+        'b39-course-cta', 'b40-glossary', 'b41-content-calendar', 'b42-comments-preview',
     ];
 
-    // ایجاد ویجت‌ها
-    createWidgets($homeWidgets);
-    createWidgets($postWidgets);
+    vitrin_seed_widget_page($theme, 'home', $homeOrder);
+    vitrin_seed_widget_page($theme, 'posts', $postsOrder);
 }
 }
 
-// گزینه‌های پایه محصولات
-if (!function_exists('baseProductOptions')) {
-function baseProductOptions($orderByStock = 'yes')
+if (!function_exists('vitrin_seed_widget_page')) {
+/**
+ * ساخت رکوردهای ابزارک یک صفحه از روی کانفیگ تم — گزینه‌ها = defaultها
+ * (گزینه‌های file و product_categories/post_categories بذر نمی‌شوند)
+ */
+function vitrin_seed_widget_page(string $theme, string $page, array $order): void
 {
-    return [
-        ['key' => 'inventory_status', 'value' => 'all'],
-        ['key' => 'sort_type', 'value' => 'latest'],
-        ['key' => 'order_by_stock', 'value' => $orderByStock],
-        ['key' => 'link', 'value' => '/product/specials'],
-        ['key' => 'link_title', 'value' => 'مشاهده همه'],
-        ['key' => 'image', 'value' => theme_asset("images/amazing/amazing.png")],
-        ['key' => 'sub_category_products', 'value' => 'yes'],
-        ['key' => 'number', 'value' => '10'],
-    ];
-}
-}
+    $templates = config('front.' . $page . '-widgets', []);
 
-// ایجاد ویجت‌ها و آپشن‌ها
-if (!function_exists('createWidgets')) {
-function createWidgets($widgets)
-{
-    foreach ($widgets as $data) {
-        $widget = Widget::create($data['widget']);
+    $ordering = 1;
+    foreach ($order as $key) {
+        $template = $templates[$key] ?? null;
 
-        foreach ($data['options'] as $option) {
-            if (isset($option['type']) && in_array($option['type'], ['product_categories', 'post_categories'])) {
-                $opt = $widget->options()->create(['key' => $option['key'], 'value' => $option['value']]);
-                if (!empty($option['categories'])) {
-                    $opt->categories()->sync($option['categories']);
-                }
-            } else {
-                $widget->options()->create($option);
+        /* اگر کلیدی در کانفیگ نبود، رد می‌شود (کانفیگ مرجع واحد است) */
+        if (!is_array($template) || !isset($template['title'])) {
+            continue;
+        }
+
+        $widget = Widget::create([
+            'title'    => $template['title'],
+            'key'      => $key,
+            'theme'    => $theme,
+            'page'     => $page,
+            'ordering' => $ordering++,
+            'is_active' => true,
+        ]);
+
+        foreach (($template['options'] ?? []) as $option) {
+            if (!is_array($option) || !isset($option['key'])) {
+                continue;
+            }
+
+            /* گزینهٔ دسته‌ها/فایل: بدون مقدار پیش‌فرض بذر نمی‌شود */
+            if (in_array($option['input-type'] ?? '', ['file', 'product_categories', 'post_categories'], true)) {
+                continue;
+            }
+
+            if (isset($option['default']) && $option['default'] !== '') {
+                $widget->options()->create([
+                    'key'   => $option['key'],
+                    'value' => (string) $option['default'],
+                ]);
             }
         }
     }
@@ -1855,7 +1677,7 @@ if (!function_exists('snr_mdi_glyph_codepoints')) {
     function snr_mdi_glyph_codepoints(): array
     {
         try {
-            return Cache::remember('saniar_mdi_codepoints_v2', now()->addHours(24), function () {
+            return Cache::remember('vitrin_mdi_codepoints_v2', now()->addHours(24), function () {
                 $map = [];
 
                 /* ۱) نقشهٔ آیکون‌پیکر پنل مدیریت — هم‌نسخهٔ فونت v7 تم */

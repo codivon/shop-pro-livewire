@@ -1,5 +1,5 @@
 /**
- * SaniarTheme — پاپ‌آپ اعلان‌ها + کانتر بلادرنگ (Pusher)
+ * VitrinTheme — پاپ‌آپ اعلان‌ها + کانتر بلادرنگ (Pusher)
  * استخراج‌شده از popup-message.blade.php — داده‌ها از data-island با id="npop-data" خوانده می‌شود.
  */
 (function () {
@@ -116,8 +116,8 @@
             });
 
             /* فاز ۱۸۵ (SPA) — این شنونده با هر ناوبری دوباره ثبت نشود */
-            if (!window.__saniarNpopEscBound) {
-                window.__saniarNpopEscBound = true;
+            if (!window.__vitrinNpopEscBound) {
+                window.__vitrinNpopEscBound = true;
                 document.addEventListener('keydown', function (e) {
                     var overlay = document.getElementById('npop-overlay');
                     if (e.key === 'Escape' && overlay && overlay.classList.contains('is-open')) {
@@ -144,17 +144,17 @@
        باید فقط یک‌بار ساخته و subscribe شود (اتصال تکراری = لیک اتصال و
        چندبرابرشدن کانتر). هندلرها هر بار به DOM فعلی نگاه می‌کنند، پس
        بعد از ناوبری هم درست کار می‌کنند. */
-    var pusherInstance = window.__saniarPusher;
+    var pusherInstance = window.__vitrinPusher;
     if (!pusherInstance) {
         pusherInstance = new Pusher(pusherKey, { cluster: pusherCluster });
-        window.__saniarPusher = pusherInstance;
+        window.__vitrinPusher = pusherInstance;
     }
 
     var channelName = 'inbox-user-' + userId;
     var channel = pusherInstance.channel(channelName) || pusherInstance.subscribe(channelName);
 
-    if (!channel.__saniarCounterBound) {
-        channel.__saniarCounterBound = true;
+    if (!channel.__vitrinCounterBound) {
+        channel.__vitrinCounterBound = true;
         channel.bind('send-message-user', function (data) {
         var wrapper = document.querySelector('.front-dropdown-notification');
         if (!wrapper) return;

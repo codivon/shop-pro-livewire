@@ -27,8 +27,13 @@
 @endpush
 
 @section('content')
+    {{-- ============================================================
+         صفحهٔ اصلی تم ویترین — رندر ویجت‌محور (W-01..W-90)
+         هر ابزارکِ فعالِ صفحه (ترتیب ادمین) → ویوی هم‌نام در front::widgets.{key}
+         ویجت‌های ماژول‌ها (WidgetRegistry) اولویت دارند؛ در نبود ویوی تم هم
+         هیچ‌چیز رندر نمی‌شود (ابزارک غیرفعال = بدون خروجی).
+         ============================================================ --}}
     @foreach ($widgets as $widget)
-        {{-- wrapper ابزارک برای ویجت‌ساز پنل (هایلایت/اسکرول) — بدون تغییر ظاهری --}}
         <div id="widget-{{ $widget->id }}">
             @php
                 // اول چک کن آیا ماژولی این ویجت رو ثبت کرده
@@ -39,81 +44,8 @@
             @if ($moduleHasWidget)
                 {{-- ویجت از ماژول لود میشه --}}
                 @include($moduleView)
-            @else
-                @switch($widget->key)
-                    @case('main-slider')
-                        @include('front::widgets.main-slider')
-                        @break
-
-                    @case('fullscreen-slider')
-                        @include('front::widgets.fullscreen-slider')
-                        @break
-
-                    @case('amazing-slider')
-                        @include('front::widgets.amazing-slider')
-                        @break
-
-                    @case('slider-side-banners')
-                        @include('front::widgets.slider-side-banners')
-                        @break
-
-                    @case('products-moment-block')
-                        @include('front::widgets.products-moment-block')
-                        @break
-
-                    @case('products-multi-block')
-                        @include('front::widgets.products-multi-block')
-                        @break
-    
-
-                    @case('products-default-block')
-                        @include('front::widgets.products-default-block')
-                        @break
-
-                    @case('products-colorful-block')
-                        @include('front::widgets.products-colorful-block')
-                        @break
-
-                    @case('middle-brands')
-                        @include('front::widgets.middle-brands')
-                        @break
-
-                    @case('middle-banners')
-                        @include('front::widgets.middle-banners')
-                        @break
-
-                    @case('middle-banners-2')
-                        @include('front::widgets.middle-banners-2')
-                        @break
-
-                    @case('middle-banners-3')
-                        @include('front::widgets.middle-banners-3')
-                        @break
-
-                    @case('middle-banners-4')
-                        @include('front::widgets.middle-banners-4')
-                        @break
-
-                    @case('coworker-sliders')
-                        @include('front::widgets.coworker-sliders')
-                        @break
-
-                    @case('sevices-sliders')
-                        @include('front::widgets.sevices-sliders')
-                        @break
-
-                    @case('categories')
-                        @include('front::widgets.categories')
-                        @break
-
-                    @case('posts')
-                        @include('front::widgets.posts')
-                        @break
-
-                    @case('faqs')
-                        @include('front::widgets.faqs')
-                        @break
-                @endswitch
+            @elseif (view()->exists('front::widgets.' . $widget->key))
+                @include('front::widgets.' . $widget->key)
             @endif
         </div>
     @endforeach

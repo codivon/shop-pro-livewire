@@ -6,7 +6,7 @@
      • بدون هدر/فوتر سایت — body با data-nomnav مثل auth.html قالب
      • تم روشن/تیره: کوکی vit-theme (سمت سرور روی <html>) + localStorage
        — قبل از رندر اعمال می‌شود تا فلش نگیرد (همان گارد layouts/master)
-     • پوستهٔ رنگی پنل (PaletteEngine → option saniar_appearance)
+     • پوستهٔ رنگی پنل (PaletteEngine → option vitrin_appearance)
        کپی همان تزریق متغیرهای CSS قالب ویترین از layouts/master.blade.php
      • اسکریپت‌ها: همان ست موردنیاز فرم‌های احراز هویت قدیمی
        (jQuery + blockUI + validate + customToast + scripts.js + countdown)

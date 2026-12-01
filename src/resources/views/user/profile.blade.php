@@ -130,7 +130,7 @@
     {{-- بنرهای چهارتایی + محصولات ویژه — همان بخش پایینی قدیمی داشبورد --}}
     <div class="wrap mt16">
         @if($widgets)
-            @include('front::widgets.middle-banners-4',['widget'=>$widgets])
+            @include('front::widgets.w04-two-banners',['widget'=>$widgets])
         @endif
 
         @if($special_products->count())

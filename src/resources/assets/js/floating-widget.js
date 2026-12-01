@@ -1,5 +1,5 @@
 /**
- * SaniarTheme — floating-widget.js
+ * VitrinTheme — floating-widget.js
  * =========================================================================
  * ویجت شناور تماس (fab/panel/tabs)
  *
@@ -101,5 +101,5 @@
     document.addEventListener('livewire:navigated', function () {
         initFloatingWidget();
     });
-    (window.saniarReinit = window.saniarReinit || []).push(initFloatingWidget);
+    (window.vitrinReinit = window.vitrinReinit || []).push(initFloatingWidget);
 })();

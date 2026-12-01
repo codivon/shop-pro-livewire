@@ -26,7 +26,7 @@
     $saFontColor = $fontColor !== '' ? $fontColor : \Themes\vitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR;
     $saFontColorDark = $fontColorDark !== '' ? $fontColorDark : \Themes\vitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK;
 @endphp
-<div id="saniar-appearance" class="ap-card overflow-hidden p-0">
+<div id="vitrin-appearance" class="ap-card overflow-hidden p-0">
 
     {{-- ===== سربرگ کارت ===== --}}
     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
@@ -348,7 +348,7 @@
          همان PHP است و فقط هنگام «ذخیرهٔ پوسته» شبکه درگیر می‌شود.
        • این کامپوننت داخل فرم والد است — هیچ دکمه‌ای submit نمی‌کند.
        ============================================================ */
-    const saRoot = document.getElementById('saniar-appearance');
+    const saRoot = document.getElementById('vitrin-appearance');
     const saPalettes = @json($palettes);
     const saIndex = {};
     saPalettes.forEach((p) => { saIndex[p.key] = p; });

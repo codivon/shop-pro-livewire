@@ -46,7 +46,7 @@
     $sa_partial_gradient = 'linear-gradient(' . (int) ($sa_partial_payload['gradient_angle'] ?? 135) . 'deg, '
         . implode(', ', $sa_partial_payload['gradient'] ?? ['#D62976']) . ')';
 @endphp
-<style id="saniar-appearance-vars">
+<style id="vitrin-appearance-vars">
     :root {
         --main-color-one: {{ $sa_partial_payload['base'] }};
         --main-color-one-hover: {{ $sa_partial_payload['hover'] }};

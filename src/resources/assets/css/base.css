@@ -1210,3 +1210,18 @@ html[data-theme="dark"] .srch-ov { background: rgba(8, 6, 12, 0.66); }
 html[data-theme="dark"] .schip { background: rgba(255, 186, 110, 0.05); border-color: rgba(255, 186, 110, 0.14); }
 html[data-theme="dark"] .schip:hover { background: rgba(230, 46, 77, 0.14); }
 html[data-theme="dark"] .sbn.g-gold { background: linear-gradient(140deg, #8a5a08, #6b4406); }
+
+/* ============================================================
+   VITRIN — پس‌زمینه‌های ابزارک‌ها (گزینهٔ bg_style همهٔ ویجت‌های ۹۰گانه)
+   ============================================================ */
+.vit-bg, .vit-bg-soft, .vit-bg-panel { border-radius: 24px; padding-block: 22px; }
+.vit-bg-soft { color: var(--ink); }
+.vit-bg-panel { box-shadow: 0 0 0 1px var(--line); }
+.vit-bg-pbox { box-shadow: var(--shadow-card); }
+.vit-bg { color: #fff; }
+.vit-bg .sec-title, .vit-bg .sec-more { color: #fff; }
+.vit-bg .sec-sub { color: rgba(255, 255, 255, 0.78); }
+.vit-bg .sec-ico { background: rgba(255, 255, 255, 0.16); color: #fff; }
+@media (max-width: 820px) {
+  .vit-bg, .vit-bg-soft, .vit-bg-panel { border-radius: 16px; }
+}

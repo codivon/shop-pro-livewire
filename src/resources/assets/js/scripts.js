@@ -84,7 +84,7 @@ $.ajaxSetup({
                یک بازآوری محافظت‌شده (بدون حلقهٔ بی‌پایان). */
             showCustomToast('نشست شما منقضی شده است؛ صفحه برای ادامه بازآوری می‌شود…','error');
             try {
-                var stamp419 = 'saniar-419-reload';
+                var stamp419 = 'vitrin-419-reload';
                 var last419 = parseInt(sessionStorage.getItem(stamp419) || '0', 10);
                 if (Date.now() - last419 > 30000) {
                     sessionStorage.setItem(stamp419, String(Date.now()));

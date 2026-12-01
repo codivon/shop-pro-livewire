@@ -3,7 +3,7 @@
 namespace Themes\vitrinTheme\src\Support;
 
 /* ============================================================
-   SaniarTheme — PaletteEngine (فاز ۲۰۸ — فاز ۲۱۰)
+   VitrinTheme — PaletteEngine (فاز ۲۰۸ — فاز ۲۱۰)
    موتور پالت‌های رنگی «تنظیمات ظاهری قالب»:
    • پالت‌های آماده + شخصی‌سازی (رنگ دلخواه مدیر)
    • اسلایدر گرمی/سردی: چرخش Hue به سمت گرم (نارنجی/سرخ) یا سرد (آبی)
@@ -12,7 +12,7 @@ namespace Themes\vitrinTheme\src\Support;
    • فاز ۲۱۰ — رنگ فونت (متن) سایت، جدا برای حالت روشن و تم شب؛
      خالی بودن هرکدام = پیش‌فرض قالب (#۳۳۳ در روشن / روشن در تم شب).
    • خروجیِ نهایی (payload) همان چیزی است که در option
-     «saniar_appearance» ذخیره و در master.blade.php به‌صورت
+     «vitrin_appearance» ذخیره و در master.blade.php به‌صورت
      متغیرهای CSS تزریق می‌شود — فرانت هیچ محاسبه‌ای ندارد.
 
    همین ریاضی، نسخهٔ جاوااسکریپتِ مشابهی هم دارد (داخل ویو
@@ -23,7 +23,7 @@ namespace Themes\vitrinTheme\src\Support;
 class PaletteEngine
 {
     /** کلید option ذخیرهٔ پوسته (در non_language_options هسته ثبت شده — مستقل از زبان) */
-    public const OPTION_KEY = 'saniar_appearance';
+    public const OPTION_KEY = 'vitrin_appearance';
 
     /** پالت پیش‌فرض — قرمز برند ویترین (رنگ اصلی قالب) */
     public const DEFAULT_PALETTE = 'vitrin';

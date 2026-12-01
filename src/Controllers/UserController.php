@@ -295,7 +295,7 @@ class UserController extends Controller
         $user        = auth()->user();
         $last_orders = $user->orders()->latest()->take(3)->get();
         $special_products=Product::where('special',true)->published()->latest()->take(15)->get();
-        $widgets = Widget::with('options')->where('key', 'middle-banners-4')->where('is_active', true)->orderBy('ordering')->first();
+        $widgets = Widget::with('options')->where('key', 'w04-two-banners')->where('is_active', true)->orderBy('ordering')->first();
         $active="profile";
         return view('front::user.profile', compact('user', 'last_orders','special_products','widgets','active'));
     }

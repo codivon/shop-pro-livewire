@@ -1060,6 +1060,8 @@ a.pf-ticket:hover > .ic { color: var(--red); }
 
 @media (max-width: 992px) {
   .vms, .vms-side-right { grid-template-columns: minmax(0, 1fr); }
+  .vms > .vms-hero, .vms > .vms-side,
+  .vms-side-right > .vms-hero, .vms-side-right > .vms-side { grid-column: auto; grid-row: auto; }
   .vms .vms-side { flex-direction: column; }
   .vms-hero .vms-imgwrap { height: 240px; }
   .vms-amz-list { max-height: 420px; }

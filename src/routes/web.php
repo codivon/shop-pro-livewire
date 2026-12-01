@@ -57,7 +57,7 @@ Route::group(['as' => 'front.'], function () {
             Route::post('/comments/{comment}/like', [ArticleController::class, 'commentLike'])->name('like');
         });
 
-        // ─── استوری‌ها (ویجت main-story تمپلیت سانیار) ───
+        // ─── استوری‌ها (ویجت main-story تمپلیت ویترین) ───
         // لایک استوری = همان لایک پست (Post با تریت HasLikes)
         Route::post('stories/like', [ArticleController::class, 'likeToggle'])->name('setStoryLike');
         // ردیابی «دیده‌شدن» و تعامل استوری — endpoint سبک JSON (بدون دیتابیس)

@@ -429,9 +429,9 @@ class ProductController extends Controller
         try {
             if (DB::getDriverName() === 'mysql') {
                 $indexes = [
-                    'categories' => 'saniar_categories_title_index',
-                    'brands'     => 'saniar_brands_name_index',
-                    'searches'   => 'saniar_searches_keyword_index',
+                    'categories' => 'vitrin_categories_title_index',
+                    'brands'     => 'vitrin_brands_name_index',
+                    'searches'   => 'vitrin_searches_keyword_index',
                 ];
 
                 foreach ($indexes as $table => $index) {

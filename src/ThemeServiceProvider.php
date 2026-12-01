@@ -180,7 +180,7 @@ class ThemeServiceProvider extends ServiceProvider
             $view->with(compact('footer_links', 'links'));
         });
 
-        view()->composer(['front::partials.menu.menu', 'front::partials.mobile-menu.menu'], function ($view) {
+        view()->composer(['front::partials.header'], function ($view) {
 
             // FIX مقیاس: درخت منو قبلاً به‌خاطر cache-forget داخل کانستراکتور
             // CategoryObserver در «هر ریکوئست» بازسازی می‌شد — الان کش واقعاً کار می‌کند.
@@ -216,7 +216,7 @@ class ThemeServiceProvider extends ServiceProvider
             $view->with(compact('productcats', 'postcats', 'menus'));
         });
 
-        view()->composer(['front::blogs.partials.sidebar'], function ($view) {
+        view()->composer(['front::articles.partials.sidebar'], function ($view) {
 
             $latest_posts = Cache::remember('front.blog.latest_posts', 300, function () {
                 return Post::where('published', true)->latest()->take(6)->get();

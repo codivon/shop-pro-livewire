@@ -307,17 +307,17 @@ function vitrin_widget_products($widget, array $overrides = [])
 
     /* منبع «بازدیدهای اخیر» وابسته به کوکیِ مرورگر است → نباید کش شود */
     if ($source === 'recent') {
-        return vitrin_widget_products_uncached($opt);
+        return vitrin_widget_products_uncached($widget, $opt);
     }
 
-    return vitrin_widget_remember($widget, 'products.' . md5(json_encode($overrides)), function () use ($opt) {
-        return vitrin_widget_products_uncached($opt);
+    return vitrin_widget_remember($widget, 'products.' . md5(json_encode($overrides)), function () use ($widget, $opt) {
+        return vitrin_widget_products_uncached($widget, $opt);
     });
 }
 }
 
 if (!function_exists('vitrin_widget_products_uncached')) {
-function vitrin_widget_products_uncached(\Closure $opt)
+function vitrin_widget_products_uncached($widget, \Closure $opt)
 {
     $source = (string) $opt('source', 'newest');
 
@@ -398,7 +398,7 @@ function vitrin_widget_products_uncached(\Closure $opt)
     /* فیلتر دسته‌ها (همراه زیرشاخه‌ها) */
     $ids = $opt('category_ids', null);
     if ($ids === null) {
-        $ids = vitrin_widget_category_ids($widget ?? null, 'product_categories');
+        $ids = $widget ? vitrin_widget_category_ids($widget, 'product_categories') : [];
     }
     if (!empty($ids)) {
         $query->where(function ($q) use ($ids) {

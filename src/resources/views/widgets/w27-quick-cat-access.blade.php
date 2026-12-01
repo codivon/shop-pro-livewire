@@ -12,13 +12,14 @@
     $cats = vitrin_widget_product_categories($widget);
 
     $vitIcons = $widget->option('show_icons', 'yes') === 'yes';
+    $vitCols = (int) $widget->option('cols', 6) ?: 6;
     $vitSoft  = ['soft-red', 'soft-violet', 'soft-green', 'soft-orange', 'soft-pink', 'soft-teal', 'soft-gold', 'soft-ink'];
 @endphp
 @if(count($cats))
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
         {!! vitrin_section_head($widget, 'دسترسی سریع به دسته‌ها', 'با یک کلیک وارد بازار مورد علاقه‌ات شو', 'zap') !!}
-        <div class="grid gc6">
+        <div class="grid gc{{ max(3, min(8, $vitCols)) }}">
           @foreach($cats as $cat)
             <a class="catcircle" href="{{ route('front.products.category', ['category' => $cat]) }}">
               @if($vitIcons)

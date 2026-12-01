@@ -7,7 +7,7 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.2.1',
+    'version' => '1.3.0',
 
     'sliderGroups' => [
         'home' => [
@@ -145,6 +145,21 @@ return [
 
     'bannerGroups' => [
         'home' => [
+            /* فاز ۲۲۶ — گروه بنرهای کنار اسلایدر اصلی؛ ابزارک «اسلایدر اصلی و
+               محصولات شگفت‌انگیز» (main-slider) با گزینهٔ «نمایش دو بنر کناری»
+               بنرهای این گروه را کنار اسلایدر می‌چیند. */
+            [
+                'group' => 'main_slider_banners',
+                'name' => 'بنر کنار اسلایدر اصلی (main-slider)',
+                'width' => 300,
+                'height' => 480,
+                'count' => 2,
+                'size' => '480 * 300',
+                'images' => [
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                ],
+            ],
             [
                 'group' => 'w04_two_banners',
                 'name' => 'دو بنر (W-04)',

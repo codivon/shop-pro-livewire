@@ -1,66 +1,25 @@
 {{-- ============================================================
-    VITRIN Theme — W-21 بالاترین امتیازها
+    VITRIN Theme — w21-top-rated (فاز ۲۲۶ — ادغام در ابزارک واحد w-products)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-21) — sec-head (با data-rail-scope و
-              دات/فلش‌ها) + .rail.pw-5[data-rail] با کارت‌های .pcard.
-    موتور ریل: theme.js → initRails.
-    گزینه‌ها:  head + product_block (source=rating/count/only_*/show_*؛
-              show_rating پیش‌فرض روشن)
-    داده:     vitrin_widget_products($widget) + partial مشترک product-card
+    این ابزارک با بقیهٔ اسلایدر/گریدهای محصولِ قالب مارک‌آپِ کاملاً یکسان
+    داشت؛ طبق بازطراحی، «یک ابزارک واحد» (w-products) با گزینه‌های
+    layout/source/count/… ساخته شد و این کلید فقط «نام مستعار» است:
+    ابزارک‌های قدیمیِ ذخیره‌شده در پنل همچنان رندر می‌شوند (preset های
+    زیر فقط وقتی اعمال می‌شوند که ابزارک مقدار ذخیره‌شده نداشته باشد؛
+    مقدار ذخیره‌شدهٔ مدیر همیشه بر preset اولویت دارد).
+    ابزارک جدید از لیست «ابزارک‌های صفحه اصلی» با کلید w-products اضافه
+    می‌شود و از فرم آن، همین بخش‌ها با هر منبعی قابل ساخت است.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $products = vitrin_widget_products($widget);
-    $head = vitrin_head_data($widget, 'بالاترین امتیازها', 'بر اساس امتیاز واقعی خریداران', 'award');
-
-    $vitShowRating = $widget->option('show_rating', 'yes') === 'yes';
-    $vitWithTimer  = $widget->option('with_timer', 'no') === 'yes';
-    $vitSoft = [
-        'flame' => 'orange', 'sparkles' => 'red', 'percent' => 'red', 'target' => 'red',
-        'gift' => 'red', 'news' => 'red', 'trend' => 'green', 'basket' => 'green',
-        'leaf' => 'green', 'truck' => 'green', 'medal' => 'gold', 'star' => 'gold',
-        'send' => 'gold', 'eye' => 'violet', 'book' => 'violet', 'instagram' => 'pink',
-        'store' => 'ink', 'award' => 'ink', 'grid' => 'ink', 'search' => 'ink', 'zap' => 'orange',
+    $presets = [
+        'title' => 'بالاترین امتیازها',
+        'subtitle' => 'بر اساس امتیاز واقعی خریداران',
+        'icon' => 'star',
+        'layout' => 'rail-5',
+        'wide' => 'no',
+        'source' => 'rating',
+        'count' => '5',
+        'show_rating' => 'yes',
     ];
 @endphp
-@if(count($products))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="sec-head" data-rail-scope>
-          @if($head)
-            <div class="row g10">
-              <span class="sec-ico soft-{{ $vitSoft[$head['icon']] ?? 'ink' }}"><svg class="ic ic18"><use href="#i-{{ $head['icon'] }}"/></svg></span>
-              <div>
-                <h2 class="sec-title">{{ $head['title'] }}</h2>
-                @if($head['subtitle'] !== '')
-                  <div class="sec-sub">{{ $head['subtitle'] }}</div>
-                @endif
-              </div>
-            </div>
-          @endif
-          <div class="row g8">
-            @if($head && $head['link'] !== '')
-              <a class="sec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
-            @endif
-            <div class="dots" data-dots></div>
-            <button class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
-            <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
-          </div>
-        </div>
-        <div class="rail pw-5" data-rail>
-          <div class="rail-track">
-            @foreach($products as $product)
-              @include('front::partials.product-card', [
-                  'product'     => $product,
-                  'withTimer'   => $vitWithTimer,
-                  'showRating'  => $vitShowRating,
-                  'showOff'     => $widget->option('show_discount', 'yes') === 'yes',
-                  'showFav'     => $widget->option('show_fav', 'yes') === 'yes',
-                  'showViewBtn' => $widget->option('show_view_btn', 'yes') === 'yes',
-              ])
-            @endforeach
-          </div>
-        </div>
-      </div>
-    </section>
-@endif
+@include('front::widgets.w-products', ['widget' => $widget, 'presets' => $presets])

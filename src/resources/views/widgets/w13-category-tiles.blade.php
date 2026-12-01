@@ -15,6 +15,7 @@
     $vitCounts = $widget->option('show_counts', 'yes') === 'yes';
     $vitSubs   = $widget->option('show_subcats', 'yes') === 'yes';
     $vitSoftTile = $widget->option('tile_bg', 'soft') === 'soft';
+    $vitCols = (int) $widget->option('cols', 5) ?: 5;
 
     if ($vitCounts && count($cats)) {
         $cats->loadCount('products');
@@ -29,7 +30,7 @@
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
         {!! vitrin_section_head($widget, 'همه دسته‌بندی‌ها', 'هر چه لازم داری، این‌جا دسته‌بندی شده', 'grid') !!}
-        <div class="grid gc5">
+        <div class="grid gc{{ max(3, min(8, $vitCols)) }}">
           @foreach($cats as $cat)
             <a class="catcircle" href="{{ route('front.products.category', ['category' => $cat]) }}">
               <span class="cimg @if($vitSoftTile) {{ $vitSoft[$loop->index % count($vitSoft)] }} @endif">

@@ -1,36 +1,27 @@
 {{-- ============================================================
-    VITRIN Theme — W-23 فریش امروز
+    VITRIN Theme — w23-fresh-today (فاز ۲۲۶ — ادغام در ابزارک واحد w-products)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-23) — sec-head استاندارد (با sec-more)
-              + grid gc4 pgrid از .pcard با نشان «ارسال امروز» کف تصویر
-              (extraBadge پارشیال مشترک).
-    گزینه‌ها:  head + product_block (source/count/only_*/show_*)
-    داده:     vitrin_widget_products($widget) + partial مشترک product-card
+    این ابزارک با بقیهٔ اسلایدر/گریدهای محصولِ قالب مارک‌آپِ کاملاً یکسان
+    داشت؛ طبق بازطراحی، «یک ابزارک واحد» (w-products) با گزینه‌های
+    layout/source/count/… ساخته شد و این کلید فقط «نام مستعار» است:
+    ابزارک‌های قدیمیِ ذخیره‌شده در پنل همچنان رندر می‌شوند (preset های
+    زیر فقط وقتی اعمال می‌شوند که ابزارک مقدار ذخیره‌شده نداشته باشد؛
+    مقدار ذخیره‌شدهٔ مدیر همیشه بر preset اولویت دارد).
+    ابزارک جدید از لیست «ابزارک‌های صفحه اصلی» با کلید w-products اضافه
+    می‌شود و از فرم آن، همین بخش‌ها با هر منبعی قابل ساخت است.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $products = vitrin_widget_products($widget);
-
-    $vitWithTimer = $widget->option('with_timer', 'no') === 'yes';
+    $presets = [
+        'title' => 'فریش امروز',
+        'subtitle' => 'سبد تازه‌های هر روز صبح',
+        'icon' => 'leaf',
+        'layout' => 'grid-4',
+        'wide' => 'no',
+        'source' => 'newest',
+        'count' => '4',
+        'show_rating' => 'no',
+        'extra_badge' => 'ارسال امروز',
+        'badge_class' => 'b-orange',
+    ];
 @endphp
-@if(count($products))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        {!! vitrin_section_head($widget, 'فریش امروز', 'سبد تازه‌های هر روز صبح', 'leaf') !!}
-        <div class="grid gc4 pgrid">
-          @foreach($products as $product)
-            @include('front::partials.product-card', [
-                'product'     => $product,
-                'withTimer'   => $vitWithTimer,
-                'extraBadge'  => 'ارسال امروز',
-                'badgeClass'  => 'b-orange',
-                'showRating'  => $widget->option('show_rating', 'no') === 'yes',
-                'showOff'     => $widget->option('show_discount', 'yes') === 'yes',
-                'showFav'     => $widget->option('show_fav', 'yes') === 'yes',
-                'showViewBtn' => $widget->option('show_view_btn', 'yes') === 'yes',
-            ])
-          @endforeach
-        </div>
-      </div>
-    </section>
-@endif
+@include('front::widgets.w-products', ['widget' => $widget, 'presets' => $presets])

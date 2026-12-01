@@ -13,13 +13,20 @@
 
     $vitIcons = $widget->option('show_icons', 'yes') === 'yes';
     $vitSize  = max(48, (int) $widget->option('icon_size', 88) ?: 88);
+    $vitDisplay = $widget->option('display', 'rail') === 'grid' ? 'grid' : 'rail';
+    $vitCols    = (int) $widget->option('cols', 6) ?: 6;
     $vitSoft  = ['soft-red', 'soft-violet', 'soft-green', 'soft-orange', 'soft-pink', 'soft-teal', 'soft-gold', 'soft-ink'];
 @endphp
 @if(count($cats))
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+        @if($vitDisplay === 'grid')
+        {{-- فاز ۲۲۶ — حالت گرید چندردیفه (مثل «دسته‌بندی‌های پرطرفدار» نسخهٔ ۲ صفحهٔ اصلی قالب) --}}
+        <div class="grid gc{{ max(3, min(8, $vitCols)) }}">
+        @else
         <div class="rail pw-6" data-rail>
           <div class="rail-track">
+        @endif
             @foreach($cats as $cat)
               <a class="catcircle" href="{{ route('front.products.category', ['category' => $cat]) }}">
                 @if($vitIcons)
@@ -36,7 +43,9 @@
                 <span class="clabel">{{ $cat->title }}</span>
               </a>
             @endforeach
+        @if($vitDisplay !== 'grid')
           </div>
+        @endif
         </div>
       </div>
     </section>

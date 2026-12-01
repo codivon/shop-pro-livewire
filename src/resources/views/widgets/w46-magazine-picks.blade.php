@@ -16,6 +16,7 @@
     $vitShowViews   = $widget->option('show_views', 'yes') === 'yes';
     $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
 
+    $vitStyle = $widget->option('style', 'postcard') === 'editorial' ? 'editorial' : 'postcard';
     $vitFeatured = $posts->first();
     $vitSide     = $posts->skip(1)->take(2)->values();
 @endphp
@@ -28,7 +29,7 @@
               $vitFeatCat = $vitFeatured->categories->first()->title ?? '';
               $vitAuthor  = $vitFeatured->admin->full_name ?? 'ناشناس';
           @endphp
-          <article class="postrow postcard">
+          <article class="postrow {{ $vitStyle === 'editorial' ? '' : 'postcard' }}">
             <a href="{{ vitrin_article_url($vitFeatured) }}" class="pimg" style="width:340px;min-height:260px">
               <img src="{{ $vitFeatured->image ? asset($vitFeatured->image) : asset('/no-image-product.svg') }}"
                    loading="lazy" decoding="async" alt="{{ $vitFeatured->title }}">
@@ -70,16 +71,16 @@
             <div class="col g14">
               @foreach($vitSide as $post)
                 @php $vitCat = $post->categories->first()->title ?? ''; @endphp
-                <article class="postcard">
-                  <a href="{{ vitrin_article_url($post) }}" class="pimg" style="height:120px">
+                <article class="{{ $vitStyle === 'editorial' ? 'postrow' : 'postcard' }}">
+                  <a href="{{ vitrin_article_url($post) }}" class="pimg" style="{{ $vitStyle === 'editorial' ? 'width:190px' : 'height:120px' }}">
                     <img src="{{ $post->image ? asset($post->image) : asset('/no-image-product.svg') }}"
                          loading="lazy" decoding="async" alt="{{ $post->title }}">
-                    @if(trim($vitCat) !== '')
+                    @if(trim($vitCat) !== '' && $vitStyle !== 'editorial')
                       <span class="pcat">{{ $vitCat }}</span>
                     @endif
                   </a>
                   <div class="pbody">
-                    <a href="{{ vitrin_article_url($post) }}" class="ptitle clamp2" style="height:auto">{{ $post->title }}</a>
+                    <a href="{{ vitrin_article_url($post) }}" class="ptitle{{ $vitStyle === 'editorial' ? '' : ' clamp2' }}" style="height:auto">{{ $post->title }}</a>
                     @if($vitShowViews || $vitShowReading)
                       <div class="pmeta">
                         @if($vitShowViews)

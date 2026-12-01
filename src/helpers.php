@@ -268,6 +268,25 @@ function vitrin_slot($widget, int $i, string $key, $default = null)
 }
 }
 
+if (!function_exists('vitrin_media_url')) {
+/**
+ * URL نهایی یک مسیر رسانهٔ ذخیره‌شده در DB (اسلایدر/بنر).
+ * نسخه‌های قدیمیِ ردیف‌ها «themes/VitrinTheme/src/resources/assets/...»
+ * را نوشته بودند؛ مسیر منتشرشده روی public برابر «themes/VitrinTheme/...»
+ * است، پس پیشوند قدیمی اینجا سالم می‌شود (بدون نیاز به اجرای مجدد reset).
+ */
+function vitrin_media_url($path): string
+{
+    $v = trim((string) $path);
+
+    if ($v === '') {
+        return asset('/no-image-product.svg');
+    }
+
+    return asset((string) preg_replace('#^themes/VitrinTheme/src/resources/assets/#', 'themes/VitrinTheme/', $v));
+}
+}
+
 if (!function_exists('vitrin_fallback_image')) {
 /**
  * فال‌بک تصویر بنر — مقدار گزینهٔ fallback_image با نرمال‌سازی مسیر.

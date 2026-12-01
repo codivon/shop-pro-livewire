@@ -3261,3 +3261,128 @@ if (! function_exists('shop_heal_brands_upload_permissions')) {
         }
     }
 }
+
+/* =====================================================================
+ * فاز ۲۲۷ — گروه‌های نمایش اسلایدر/بنر «بر اساس قالب فعال»
+ * ---------------------------------------------------------------------
+ * هر قالب، گروه‌های اسلایدر و بنر مخصوص خودش را در فایل کانفیگ
+ * themes/{Theme}/config/general.php با کلیدهای sliderGroups /
+ * bannerGroups / bannerGroupsPlace تعریف می‌کند (صفحه => لیست گروه).
+ * پنل مدیریت (افزودن/ویرایش اسلایدر و بنر) باید فقط گروه‌های همان
+ * قالب فعال را نشان دهد؛ مثلاً تم ویترین گروه‌هایی مثل
+ * w04_two_banners دارد که در تم‌های دیگر معنا ندارند.
+ * اگر قالبِ فعال این کلیدها را تعریف نکرده باشد (قالب‌های قدیمی)،
+ * مدل‌ها به کاتالوگ ثابت قبلی خودشان fallback می‌کنند.
+ * ===================================================================== */
+
+if (! function_exists('theme_slider_groups')) {
+    /**
+     * گروه‌های نمایش اسلایدر از کانفیگ قالب فعال.
+     * خروجی: [key => ['label' => .., 'size' => .., 'icon' => .., 'page' => ..]]
+     */
+    function theme_slider_groups(): array
+    {
+        $catalog = config('front.sliderGroups', []);
+
+        if (! is_array($catalog) || $catalog === []) {
+            return [];
+        }
+
+        $out = [];
+
+        foreach ($catalog as $page => $items) {
+            foreach ((array) $items as $item) {
+                $key = is_array($item) ? ($item['group'] ?? null) : null;
+
+                if (! $key || isset($out[$key])) {
+                    continue;
+                }
+
+                /* ابعاد — از size ('890 * 1780') یا width/height */
+                $size = (string) ($item['size'] ?? '');
+                if ($size === '' && isset($item['width'], $item['height'])) {
+                    $size = $item['width'].' * '.$item['height'];
+                }
+                $size = str_replace('*', '×', $size);
+
+                $out[$key] = [
+                    'label' => (string) ($item['name'] ?? $key),
+                    'size'  => $size,
+                    'icon'  => 'fa-image',
+                    'page'  => (string) $page,
+                ];
+            }
+        }
+
+        return $out;
+    }
+}
+
+if (! function_exists('theme_banner_groups')) {
+    /**
+     * گروه‌های نمایش بنر از کانفیگ قالب فعال.
+     * خروجی: [key => ['label' => .., 'size' => .., 'icon' => .., 'page' => ..]]
+     */
+    function theme_banner_groups(): array
+    {
+        $catalog = config('front.bannerGroups', []);
+
+        if (! is_array($catalog) || $catalog === []) {
+            return [];
+        }
+
+        $out = [];
+
+        foreach ($catalog as $page => $items) {
+            foreach ((array) $items as $item) {
+                $key = is_array($item) ? ($item['group'] ?? null) : null;
+
+                if (! $key || isset($out[$key])) {
+                    continue;
+                }
+
+                $size = (string) ($item['size'] ?? '');
+                if ($size === '' && isset($item['width'], $item['height'])) {
+                    $size = $item['width'].' * '.$item['height'];
+                }
+                $size = str_replace('*', '×', $size);
+
+                $out[$key] = [
+                    'label' => (string) ($item['name'] ?? $key),
+                    'size'  => $size,
+                    'icon'  => 'fa-square',
+                    'page'  => (string) $page,
+                ];
+            }
+        }
+
+        return $out;
+    }
+}
+
+if (! function_exists('theme_banner_places')) {
+    /**
+     * موقعیت‌های نمایش بنر از کانفیگ قالب فعال (bannerGroupsPlace).
+     * خروجی: [key => label]
+     */
+    function theme_banner_places(): array
+    {
+        $catalog = config('front.bannerGroupsPlace', []);
+
+        if (! is_array($catalog) || $catalog === []) {
+            return [];
+        }
+
+        $out = [];
+
+        foreach ($catalog as $item) {
+            $key = is_array($item) ? ($item['group'] ?? null) : null;
+
+            if ($key && ! isset($out[$key])) {
+                $out[$key] = (string) ($item['name'] ?? $key);
+            }
+        }
+
+        return $out;
+    }
+}

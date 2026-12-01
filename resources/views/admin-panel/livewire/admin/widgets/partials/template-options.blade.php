@@ -58,7 +58,9 @@
                         {!! $apOptAttrs($option['attributes'] ?? null) !!}>
                     @foreach (($option['options'] ?? []) as $item)
                         @php $item = is_array($item) ? $item : ['value' => $item, 'title' => $item]; @endphp
-                        <option value="{{ $apOptScalar($item['value'] ?? null) }}" @selected($this->optionValue($optionKey) == $item['value'])>
+                        {{-- فاز ۲۲۷ — در حالت «افزودن» (optionValue خالی) پیش‌فرض کانفیگ تم
+                             انتخاب شود، نه گزینهٔ اول لیست --}}
+                        <option value="{{ $apOptScalar($item['value'] ?? null) }}" @selected(($this->optionValue($optionKey) ?? $apOptScalar($option['default'] ?? null)) == $item['value'])>
                             {{ $apOptString($item['title'] ?? ($item['value'] ?? '')) }}
                         </option>
                     @endforeach

@@ -59,6 +59,14 @@ class WidgetForm extends Component
             $this->is_active = (bool) $widget->is_active;
 
             $this->loadOptionValues();
+        } else {
+            /* فاز ۲۲۷ — در حالت «افزودن» اگر نوع ابزارک از query آمده باشد،
+             * مقادیر options از پیش‌فرض کانفیگ تم پر می‌شود تا select ها
+             * مقدار پیش‌فرض را نشان دهند (نه گزینهٔ اول لیست) و ذخیرهٔ
+             * بی‌ویرایشِ فرم، مقادیر نادرست ذخیره نکند. */
+            if ($this->key !== '') {
+                $this->loadOptionDefaults();
+            }
         }
     }
 
@@ -114,6 +122,46 @@ class WidgetForm extends Component
                     $this->widget->option($optionKey, $option['default'] ?? '')
                 );
             }
+        }
+    }
+
+    /**
+     * فاز ۲۲۷ — پر کردن مقادیر options از پیش‌فرض کانفیگ تم (حالت افزودن).
+     * select های فرم مقدار پیش‌فرض را نشان می‌دهند؛ ذخیرهٔ بی‌ویرایش هم
+     * مقادیر پیش‌فرض درست را ثبت می‌کند.
+     */
+    protected function loadOptionDefaults(): void
+    {
+        $this->optionValues = [];
+        $this->fileUploads = [];
+
+        $template = $this->template;
+
+        if (! $template || empty($template['options'])) {
+            return;
+        }
+
+        foreach ($template['options'] as $option) {
+            $optionKey = $option['key'];
+
+            if (in_array($option['input-type'], ['post_categories', 'product_categories'], true)) {
+                $this->optionValues[$optionKey] = [];
+                continue;
+            }
+
+            if ($option['input-type'] !== 'file') {
+                $this->optionValues[$optionKey] = WidgetTemplateRegistry::scalarOrNull(
+                    $option['default'] ?? ''
+                );
+            }
+        }
+    }
+
+    /** فاز ۲۲۷ — با تغییر «نوع ابزارک» در حالت افزودن، پیش‌فرض‌های تمپلیت جدید اعمال شود */
+    public function updatedKey($value): void
+    {
+        if (! $this->isEditing && $value !== '') {
+            $this->loadOptionDefaults();
         }
     }
 

@@ -38,9 +38,24 @@ class Slider extends Model
      * گروه‌های اسلایدر با ابعاد مورد نیاز تصویر.
      * کلید = مقدار ذخیره‌شده در DB
      * مقدار = ['label' => نام فارسی, 'size' => ابعاد تصویر, 'icon' => آیکون]
+     *
+     * فاز ۲۲۷ — گروه‌های نمایش «بر اساس قالب فعال» از کانفیگ قالب
+     * (themes/{Theme}/config/general.php → sliderGroups) خوانده می‌شود؛
+     * هر قالب گروه‌های اسلایدر مخصوص خودش را دارد. اگر قالبِ فعال
+     * این کلید را تعریف نکرده باشد، به کاتالوگ ثابت زیر fallback می‌شود.
      */
     public static function availableGroups(): array
     {
+        /* گروه‌های قالب فعال (اگر تعریف شده باشند) */
+        $themeGroups = function_exists('theme_slider_groups')
+            ? theme_slider_groups()
+            : [];
+
+        if ($themeGroups !== []) {
+            return $themeGroups;
+        }
+
+        /* fallback — قالب‌هایی که کاتالوگ گروه اسلایدر ندارند */
         return [
             'main_sliders'      => [
                 'label' => 'اسلایدر اصلی',

@@ -33,9 +33,25 @@ class Banner extends Model
 
     /**
      * گروه‌های بنر با ابعاد تصویر.
+     *
+     * فاز ۲۲۷ — گروه‌های نمایش «بر اساس قالب فعال» از کانفیگ قالب
+     * (themes/{Theme}/config/general.php → bannerGroups) خوانده می‌شود؛
+     * هر قالب گروه‌های بنر مخصوص خودش را دارد (مثلاً تم ویترین
+     * w04_two_banners/w07_three_banners و …). اگر قالبِ فعال این کلید
+     * را تعریف نکرده باشد، به کاتالوگ ثابت زیر fallback می‌شود.
      */
     public static function availableGroups(): array
     {
+        /* گروه‌های قالب فعال (اگر تعریف شده باشند) */
+        $themeGroups = function_exists('theme_banner_groups')
+            ? theme_banner_groups()
+            : [];
+
+        if ($themeGroups !== []) {
+            return $themeGroups;
+        }
+
+        /* fallback — قالب‌هایی که کاتالوگ گروه بنر ندارند */
         return [
             'index_middle_banners'   => [
                 'label' => 'بنر تکی',
@@ -76,9 +92,20 @@ class Banner extends Model
 
     /**
      * موقعیت‌های نمایش بنر.
+     *
+     * فاز ۲۲۷ — «بر اساس قالب فعال» از bannerGroupsPlace کانفیگ قالب؛
+     * اگر قالب تعریف نکرده باشد، کاتالوگ ثابت زیر استفاده می‌شود.
      */
     public static function availablePlaces(): array
     {
+        $themePlaces = function_exists('theme_banner_places')
+            ? theme_banner_places()
+            : [];
+
+        if ($themePlaces !== []) {
+            return $themePlaces;
+        }
+
         return [
             'index_banners_place1' => 'گروه اول',
             'index_banners_place2' => 'گروه دوم',

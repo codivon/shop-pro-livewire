@@ -50,21 +50,25 @@ return [
                     $default_images_path . 'slider-search2.jpg',
                 ],
             ],
-            /* [
-                 'group' => 'mobile_sliders',
-                 'name'  => 'اسلایدر حالت موبایل',
-                 'width' => 658,
-                 'height' => 436,
-                 'count' => 2,
-                 'size'  => '436 * 658',
-                 'images'  => [
-                     $default_images_path . 'slider1.jpg',
-                     $default_images_path . 'slider2.jpg',
-                     $default_images_path . 'slider3.jpg',
-                     $default_images_path . 'slider4.jpg',
-                     $default_images_path . 'slider5.jpg',
-                 ],
-             ],*/
+            /* فاز ۲۲۷ — گروه «اسلایدر حالت موبایل» فعال شد: ویجت اسلایدر
+               هیروی همین تم گروه mobile_sliders را می‌خواند ولی این گروه
+               در کاتالوگ commented بود؛ با گروه‌های نمایش «بر اساس قالب
+               فعال» در پنل، ادمین نمی‌توانست اسلایدری به این گروه متصل کند. */
+            [
+                'group' => 'mobile_sliders',
+                'name'  => 'اسلایدر حالت موبایل',
+                'width' => 658,
+                'height' => 436,
+                'count' => 2,
+                'size'  => '436 * 658',
+                'images'  => [
+                    $default_images_path . 'slider1.jpg',
+                    $default_images_path . 'slider2.jpg',
+                    $default_images_path . 'slider3.jpg',
+                    $default_images_path . 'slider4.jpg',
+                    $default_images_path . 'slider5.jpg',
+                ],
+            ],
             [
                 'group' => 'coworker_sliders',
                 'name' => 'اسلایدر لوگو همکاران',

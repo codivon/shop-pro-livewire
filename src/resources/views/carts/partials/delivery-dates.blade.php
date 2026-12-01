@@ -1,6 +1,10 @@
 {{-- ============================================================
      بازه‌های تاریخ ارسال (روش‌های user_select) — نسخهٔ کامل پارشیال قدیمی
-     (با بازطراحی به مارک‌آپ قالب ویترین؛ دیتای AllDeliveryDates حفظ شده)
+     (با مارک‌آپ قالب ویترین: .co-slot-grid / .co-slot در checkout.html؛
+      دیتای AllDeliveryDates از MainController::getPrices حفظ شده)
+     • کلیدهای carrier_id_store / carrier_id_seller_{id} عیناً حفظ شده‌اند
+     • دکمه‌های بازه با data-date / data-jalali / data-group-id
+       (قرارداد JS قدیمی syncWhen/انتخاب بازه)
 ============================================================ --}}
 @php
     $carrierKey = $group['is_store'] ? 'carrier_id_store' : 'carrier_id_seller_' . ($group['seller_id'] ?? '');
@@ -19,7 +23,10 @@
 @endphp
 @if($showDeliveryDates)
     <div data-carrier-dates="{{ $groupId }}">
-        <div class="fs12 fw8 mb8"><svg class="ic ic14 red"><use href="#i-calendar"/></svg> تاریخ تحویل:</div>
+        <div class="co-slot-label">
+            <b><svg class="ic ic16 red"><use href="#i-calendar"/></svg> تاریخ تحویل را انتخاب کنید</b>
+            <span class="fs11 sub">بازهٔ دلخواه برای این مرسوله</span>
+        </div>
         <div class="co-slot-grid">
             @foreach($AllDeliveryDates[$carrierKey] as $DeliveryDate)
                 <button type="button"

@@ -1,14 +1,17 @@
 {{-- ============================================================
-     سایدبار «سفارش شما» — مارک‌آپ قالب ویترین (.summary-box / .srow)
+     سایدبار «سفارش شما» — مارک‌آپ قالب ویترین (.summary-box / .srow در checkout.html)
      • منطق قدیمی کامل حفظ شده: subtotal/totalDiscount/هزینه ارسال تفکیکی/
        جمع نهایی و هوک‌های پکیج CreditPay
+     • متغیر $cart از کامپوزر تم (ThemeServiceProvider → front::carts.partials.checkout-sidebar)
+       و متغیرهای ای‌جکسی از MainController::getPrices
+       (subtotal / discount / totalShippingCost / sellerShippingCosts / finalPrice)
      • ریشهٔ #checkout-sidebar برای رندر مجدد AJAX (PUT سبد و checkout-prices)
      • دکمهٔ پایانی: در صفحهٔ سبد لینک به چک‌اوت؛ در صفحهٔ چک‌اوت submit واقعی
        فرم #checkout-form (اکتشن قدیمی POST front.orders.store با @csrf)
 ============================================================ --}}
 <div id="checkout-sidebar">
     <div class="summary-box">
-        <div class="fs13 fw9 mb10 row g8"><span class="sec-ico soft-red" style="width:34px;height:34px"><svg class="ic ic16"><use href="#i-basket"/></svg></span> سفارش شما</div>
+        <div class="fs13 fw9 mb10 row g8"><span class="sec-ico soft-red"><svg class="ic ic16"><use href="#i-basket"/></svg></span> سفارش شما</div>
 
         <div class="srow"><span class="k">مبلغ کل ({{ vitrin_fa_num($cart->quantity) }} کالا)</span><span class="v">{{ vitrin_fa_num(number_format($subtotal ?? $cart->priceWithoutDiscount())) }} <small class="fs10 sub fw7">تومان</small></span></div>
 

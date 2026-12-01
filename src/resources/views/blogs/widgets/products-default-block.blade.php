@@ -1,4 +1,9 @@
-{{-- اسلایدر محصولات سانیار — ویجت‌ساز وبلاگ (حالت ویژه shortcode حفظ شده) --}}
+{{-- اسلایدر محصولات — ویجت‌ساز وبلاگ — بازنویسی با مارک‌آپ قالب ویترین --}}
+{{-- الگو: سکشن ریل قالب (§3.1 کتاب دستور) → .rail.pw-5 + کارت محصول یکدست
+     (front::partials.product-card — PCARD قالب) --}}
+{{-- حالت ویژهٔ shortcode حفظ شده: وقتی همین ویجت با کلید products-moment-block
+     از شورت‌کد فراخوانی شود، اول گرید شگفت‌انگیز (ویجت صفحهٔ اصلی) و بعد
+     ریل محصولات رندر می‌شود --}}
 @php
     $variables = get_widget($widget);
     $products  = $variables['products'];
@@ -9,70 +14,63 @@
     }
 @endphp
 
-@if($widget->key=="products-moment-block")
-    {{-- حالت ویژه: اسلایدر شگفت‌انگیز + اسلایدر محصولات در ستون عریض --}}
-    @if($widget_1==$widget->ordering && $shortCode==true)
-        @php
-            $css_col_lg_10 = 'col-lg-10';
-        @endphp
+@if ($widget->key == "products-moment-block")
+    {{-- حالت ویژه: گرید شگفت‌انگیز + ریل محصولات --}}
+    @if ($widget_1 == $widget->ordering && $shortCode == true)
         @include('front::widgets.products-moment-block')
 
-        <div class="product-slider site-slider py-20">
-            <div class="container-fluid">
-                <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                    <div class="title d-flex align-items-center">
-                        <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
-                        <h5 class="font-16 ms-3"><span class="main-color-one-color d-inline-block ms-1">{{ $widget->option('title') }}</span></h5>
-                    </div>
-                </div>
-            </div>
-
-            <div class="parent">
-                <div class="container-fluid">
-                    <div class="swiper product-slider-swiper">
-                        <div class="swiper-wrapper">
-                            @foreach($products as $product)
-                                <div class="swiper-slide">
-                                    @include('front::partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
-                                </div>
-                            @endforeach
+        <section class="sec reveal">
+            <div class="wrap">
+                <div class="sec-head" data-rail-scope>
+                    <div class="row g10">
+                        <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-target"/></svg></span>
+                        <div>
+                            <h2 class="sec-title">{{ $widget->option('title') }}</h2>
                         </div>
-                        <div class="swiper-button-next d-lg-flex d-none"></div>
-                        <div class="swiper-button-prev d-lg-flex d-none"></div>
-                        <div class="swiper-pagination"></div>
+                        <div class="row g8 ms-auto">
+                            <div class="dots" data-dots></div>
+                            <button type="button" class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
+                            <button type="button" class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rail pw-5" data-rail>
+                    <div class="rail-track">
+                        @foreach ($products as $product)
+                            @include('front::partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
+                        @endforeach
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     @endif
 @else
     @if ($products->count())
-        <div class="product-slider site-slider py-20">
-            <div class="container-fluid">
-                <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                    <div class="title d-flex align-items-center">
-                        <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
-                        <h5 class="font-16 ms-3"><span class="main-color-one-color d-inline-block ms-1">{{ $widget->option('title') }}</span></h5>
-                    </div>
-                </div>
-            </div>
-
-            <div class="parent">
-                <div class="container-fluid">
-                    <div class="swiper product-slider-swiper">
-                        <div class="swiper-wrapper">
-                            @foreach($products as $product)
-                                <div class="swiper-slide">
-                                    @include('front::partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
-                                </div>
-                            @endforeach
+        <section class="sec reveal">
+            <div class="wrap">
+                <div class="sec-head" data-rail-scope>
+                    <div class="row g10">
+                        <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-target"/></svg></span>
+                        <div>
+                            <h2 class="sec-title">{{ $widget->option('title') }}</h2>
                         </div>
-                        <div class="swiper-button-next d-lg-flex d-none"></div>
-                        <div class="swiper-button-prev d-lg-flex d-none"></div>
-                        <div class="swiper-pagination"></div>
+                        <div class="row g8 ms-auto">
+                            <div class="dots" data-dots></div>
+                            <button type="button" class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
+                            <button type="button" class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rail pw-5" data-rail>
+                    <div class="rail-track">
+                        @foreach ($products as $product)
+                            @include('front::partials.product-card', ['product' => $product, 'withTimer' => false, 'hoverBtns' => true])
+                        @endforeach
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     @endif
 @endif

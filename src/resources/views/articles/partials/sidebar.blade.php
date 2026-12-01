@@ -1,14 +1,27 @@
 {{-- ============================================================
-    VITRIN Theme — سایدبار مقالات (articles/partials/sidebar)
+    VITRIN Theme — سایدبار مجله/مقالات (articles/partials/sidebar)
     ------------------------------------------------------------
-    بازنویسی با ویجت‌های سایدبار قالب ویترین (B-18/B-19/B-07/B-15/
-    B-20/B-16 از docs/WIDGETS.md §7). مستقل از دادهٔ کنترلر: داده‌ها
-    را خودش با کوئری واقعی می‌سازد تا در آرشیو و دستهٔ مقالات هم
-    همیشه پر باشد. منطق قدیمی حفظ: جستجو → front.articles.index?search
-    ، دسته‌ها → ?cat=slug ، تگ‌ها → ?tag=slug.
+    بازنویسی با ویجت‌های سایدبار blog.html قالب ویترین:
+    B-18 جستجو / B-19 دسته‌ها / تازه‌ترین مقالات / B-07 پرخواننده‌ها /
+    B-15 برچسب‌ها / B-20 بنر / B-16 خبرنامه (docs/WIDGETS.md §7).
+    متغیرها:
+      • $latest_posts — اگر کامپوزر تم (ThemeServiceProvider) ارسال کند
+        استفاده می‌شود؛ در غیر این صورت با همان کوئری/کلید کش کامپوزر
+        ('front.blog.latest_posts') ساخته می‌شود تا ویجت همیشه پر باشد.
+      • بقیهٔ داده‌ها مستقل از کنترلر با کوئری واقعی ساخته می‌شوند تا در
+        آرشیو و دستهٔ مقالات همیشه پر باشند.
+    منطق قدیمی حفظ شده: جستجو → front.articles.index?search ،
+    دسته‌ها → ?cat=slug ، تگ‌ها → ?tag=slug ، لینک مقاله → show+slug.
     استفاده: @include('front::articles.partials.sidebar')
     ============================================================ --}}
 @php
+    /* تازه‌ترین مقالات — متغیر کامپوزر تم ($latest_posts) یا همان کوئریِ
+       کش‌شدهٔ کامپوزر (کلید مشترک front.blog.latest_posts) */
+    $vitSideLatest = ($latest_posts ?? null)
+        ?: Cache::remember('front.blog.latest_posts', 300, function () {
+            return App\Models\Post::where('published', true)->latest()->take(6)->get();
+        });
+
     /* دسته‌های مقالات با شمارش منتشرشده‌ها
        (رابطهٔ دسته↔مقاله در هسته: Category::post() — belongsToMany) */
     $vitSideCats = App\Models\Category::query()
@@ -42,7 +55,7 @@
 
     {{-- B-18 : sidebar search — جستجوی واقعی مقالات (پارامتر search کنترلر قدیمی) --}}
     <div class="swidget">
-        <div class="stitle"><svg class="ic ic16 red"><use href="#i-search"/></svg> جستجو در مقالات</div>
+        <div class="stitle"><svg class="ic ic16 red"><use href="#i-search"/></svg> جستجو در مجله</div>
         <form method="get" action="{{ route('front.articles.index') }}" role="search" class="pos-rel">
             <input class="inp" style="padding-inline-start:42px" type="text" name="search"
                    value="{{ request('search') }}" placeholder="مثلاً: راهنمای خرید لپ‌تاپ" aria-label="جستجوی مقالات">
@@ -50,10 +63,10 @@
         </form>
     </div>
 
-    {{-- B-19 : sidebar categories — دسته‌ها با شمارش واقعی --}}
+    {{-- B-19 : sidebar categories — دسته‌ها با شمارش واقعی (لینک ?cat=slug قدیمی) --}}
     @if($vitSideCats->isNotEmpty())
         <div class="swidget">
-            <div class="stitle"><svg class="ic ic16 red"><use href="#i-grid"/></svg> دسته‌های مقالات</div>
+            <div class="stitle"><svg class="ic ic16 red"><use href="#i-grid"/></svg> دسته‌های مجله</div>
             <a class="fitem" href="{{ route('front.articles.index') }}">
                 <svg class="ic ic14 red"><use href="#i-news"/></svg> همه مقالات
                 <span class="cnt">{{ vitrin_fa_num($vitSideTotal) }}</span>
@@ -69,10 +82,28 @@
         </div>
     @endif
 
+    {{-- تازه‌ترین مقالات — ویجت قدیمی سایدبار (mini-blog-item) با متغیر کامپوزر --}}
+    @if($vitSideLatest->isNotEmpty())
+        <div class="swidget">
+            <div class="stitle"><svg class="ic ic16 orange"><use href="#i-clock"/></svg> تازه‌ترین مقالات</div>
+            @foreach($vitSideLatest->take(5) as $vitSidePost)
+                <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitSidePost->slug]) }}">
+                    <span>
+                        <span class="tt">{{ $vitSidePost->title }}</span>
+                        <span class="tm">
+                            <span class="m"><svg class="ic ic12"><use href="#i-user"/></svg> {{ $vitSidePost->admin->full_name ?? 'ناشناس' }}</span>
+                            <span class="m"><svg class="ic ic12"><use href="#i-calendar"/></svg> {{ jdate($vitSidePost->created_at)->format('d F Y') }}</span>
+                        </span>
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    @endif
+
     {{-- B-07 : trending week — پرخواننده‌های واقعی --}}
     @if($vitSideTrending->isNotEmpty())
         <div class="swidget">
-            <div class="stitle"><svg class="ic ic16 red"><use href="#i-trend"/></svg> پرخواننده‌ها</div>
+            <div class="stitle"><svg class="ic ic16 red"><use href="#i-trend"/></svg> پرخواننده‌های هفته</div>
             @foreach($vitSideTrending as $vitSidePost)
                 <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitSidePost->slug]) }}">
                     <span class="tnum">{{ vitrin_fa_num($loop->iteration) }}</span>
@@ -88,10 +119,10 @@
         </div>
     @endif
 
-    {{-- B-15 : tags cloud — تگ‌های واقعی با روت فیلتر --}}
+    {{-- B-15 : tags cloud — تگ‌های واقعی با روت فیلتر (?tag=slug قدیمی) --}}
     @if($vitSideTags->isNotEmpty())
         <div class="swidget">
-            <div class="stitle"><svg class="ic ic16 violet"><use href="#i-tag"/></svg> هشتگ‌های داغ</div>
+            <div class="stitle"><svg class="ic ic16 violet"><use href="#i-tag"/></svg> برچسب‌های داغ</div>
             <div class="tagcloud">
                 @foreach($vitSideTags as $vitSideTag)
                     <a class="tg {{ $loop->iteration <= 2 ? 'big' : '' }}"

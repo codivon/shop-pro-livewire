@@ -1,49 +1,53 @@
-{{-- گرید دسته‌بندی محصولات سانیار (ویجت‌ساز وبلاگ) --}}
-{{-- فالبک آیکونی برای دسته‌های بدون تصویر (به‌جای no-image محصول) --}}
+{{-- ============================================================
+    VITRIN Theme — گرید دسته‌بندی محصولات (ویجت‌ساز وبلاگ)
+    ------------------------------------------------------------
+    معادل قالب ویترین: W-02 نوار دسته‌بندی دایره‌ای (catcircle روی ریل)
+    فالبک آیکونی دسته‌های بدون تصویر: vitrin_cat_icon (اسپرایت قالب)
+    دیتا و optionهای قدیمی دست‌نخورده:
+      $variables['categories'] + $category->link + شمارش واقعی کالاها
+      (allPublishedProducts) + option('title')
+    ============================================================ --}}
 @php
     $variables  = get_widget($widget);
     $categories = $variables['categories'];
+    $vitSofts   = ['soft-red', 'soft-violet', 'soft-green', 'soft-orange', 'soft-pink', 'soft-teal', 'soft-gold', 'soft-ink'];
 @endphp
 
 @if ($categories->count())
-    <div class="category py-20">
-        <div class="container-fluid">
-            <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                <div class="title d-flex align-items-center">
-                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
-                    <h5 class="font-16 ms-3">{{ $widget->option('title','دسته بندی محصولات') }}</h5>
-                </div>
-            </div>
-
-            <div class="category-items">
-                <div class="row gy-3 justify-content-center">
-                    @foreach ($categories as $category)
-                        <div class="col-lg-3 col-sm-6 col-12">
-                            <div class="category-item snr-cat-card p-3 rounded-3 bg-white shadow-box">
-                                <a href="{{ $category->link }}" aria-label="{{ $category->title }}">
-                                    <div class="d-flex align-items-center justify-content-md-flex-start justify-content-between">
-                                        <div class="image">
-                                            @if($category->image)
-                                                <img src="{{ asset($category->image) }}" alt="{{ $category->title }}" class="img-fluid" loading="lazy">
-                                            @else
-                                                <span class="snr-cat-fallback" role="img" aria-label="{{ $category->title }}">
-                                                    <i class="bi bi-grid"></i>
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <div class="text ms-3">
-                                            <p class="font-14 fw-bold text-overflow-1 mb-2">{{ $category->title }}</p>
-                                            <span class="snr-cat-more">{{ $category->allPublishedProducts()->count() }} کالا
-                                                <i class="bi bi-chevron-double-left"></i>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
+    <section class="sec reveal">
+        <div class="wrap">
+            @if($widget->option('title'))
+                <div class="sec-head">
+                    <div class="row g10">
+                        <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-grid"/></svg></span>
+                        <div>
+                            <h2 class="sec-title">{{ $widget->option('title', 'دسته بندی محصولات') }}</h2>
+                            <div class="sec-sub">خرید بر اساس دسته‌بندی</div>
                         </div>
+                    </div>
+                </div>
+            @endif
+
+            <div class="rail pw-6" data-rail data-rail-scope>
+                <div class="rail-track">
+                    @foreach ($categories as $category)
+                        <a class="catcircle" href="{{ $category->link }}" aria-label="{{ $category->title }}">
+                            <span class="cimg {{ $vitSofts[$loop->index % count($vitSofts)] }}">
+                                @if($category->image)
+                                    <img src="{{ asset($category->image) }}" alt="{{ $category->title }}"
+                                         loading="lazy" decoding="async"
+                                         style="width:100%;height:100%;object-fit:contain">
+                                @else
+                                    <svg class="ic ic20"><use href="#i-{{ vitrin_cat_icon($category->icon ?? '') }}"/></svg>
+                                @endif
+                            </span>
+                            <span class="clabel">{{ $category->title }}</span>
+                            {{-- شمارش واقعی کالاهای منتشرشدهٔ دسته (منطق قدیمی) --}}
+                            <span class="fs10 sub fw7">{{ vitrin_fa_num($category->allPublishedProducts()->count()) }} کالا</span>
+                        </a>
                     @endforeach
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 @endif

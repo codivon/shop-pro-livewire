@@ -27,14 +27,15 @@
 {{-- جستجوی آدرس روی نقشه --}}
 <div class="row g8 mt12">
     <div class="grow pos-rel">
-        <input autocomplete="off" type="text" id="search" class="inp wfull"
+        <input autocomplete="off" type="text" id="search" class="inp" style="width:100%"
             placeholder="جستجوی آدرس" aria-label="جستجوی آدرس">
     </div>
     <button type="button" class="btn btn-ghost btn-sm" id="search-clear" aria-label="پاک کردن جستجو">
         <svg class="ic ic14"><use href="#i-x"/></svg>
     </button>
 </div>
-<div class="search-results mt8" hidden>
+<div class="search-results mt8" hidden
+    style="border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden">
     <div class="search-result-item"></div>
 </div>
 

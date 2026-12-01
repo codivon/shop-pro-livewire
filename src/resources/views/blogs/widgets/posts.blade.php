@@ -1,4 +1,6 @@
-{{-- اسلایدر مطالب وبلاگ سانیار (ویجت‌ساز وبلاگ) : کارت مدرن مشترک (blog-card) --}}
+{{-- اسلایدر مطالب وبلاگ (ویجت‌ساز وبلاگ) — بازنویسی با مارک‌آپ قالب ویترین --}}
+{{-- الگو: ریل اسلایدر قالب (.rail + .rail-track با دکمه‌های data-rail و نقاط data-dots)
+     + کارت مقالهٔ یکدست قالب (front::partials.blog-card — POSTCARD) --}}
 @php
     $variables = get_widget($widget);
     /* FIX: کلید خروجی helpers برای ویجت «posts» همان «posts» است
@@ -6,40 +8,35 @@
     $posts     = $variables['posts'];
 @endphp
 
-@if(count($posts))
-    <div class="blog-slider site-slider site-slider-sm py-20">
-        <div class="container-fluid">
-            <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                <div class="title d-flex align-items-center">
-                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
-                    <h5 class="font-16 ms-3">{{ $widget->option('title', 'آخرین مطالب') }} <span class="main-color-one-color d-inline-block">وبلاگ</span></h5>
-                </div>
-                @if($widget->option('link'))
-                    <div class="link">
-                        <a href="{{ $widget->option('link') }}" class="border-animate fromCenter pb-1 fw-bold">
-                            {{ $widget->option('link_title', 'مشاهده همه') }}
-                            <i class="bi bi-chevron-double-left main-color-one-color"></i>
-                        </a>
+@if (count($posts))
+    <section class="sec reveal">
+        <div class="wrap">
+            <div class="sec-head" data-rail-scope>
+                <div class="row g10">
+                    <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-news"/></svg></span>
+                    <div>
+                        <h2 class="sec-title">{{ $widget->option('title', 'آخرین مطالب') }} <span class="red">وبلاگ</span></h2>
                     </div>
+                    <div class="row g8 ms-auto">
+                        <div class="dots" data-dots></div>
+                        <button type="button" class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
+                        <button type="button" class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
+                    </div>
+                </div>
+                @if ($widget->option('link'))
+                    <a class="sec-more" href="{{ $widget->option('link') }}">
+                        {{ $widget->option('link_title', 'مشاهده همه') }} <svg class="ic ic14"><use href="#i-chevl"/></svg>
+                    </a>
                 @endif
             </div>
-        </div>
 
-        <div class="parent">
-            <div class="container-fluid">
-                <div class="swiper product-slider-swiper">
-                    <div class="swiper-wrapper">
-                        @foreach($posts as $post)
-                            <div class="swiper-slide">
-                                @include('front::partials.blog-card', ['post' => $post])
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="swiper-button-next d-lg-flex d-none"></div>
-                    <div class="swiper-button-prev d-lg-flex d-none"></div>
-                    <div class="swiper-pagination"></div>
+            <div class="rail pw-4" data-rail>
+                <div class="rail-track">
+                    @foreach ($posts as $post)
+                        @include('front::partials.blog-card', ['post' => $post])
+                    @endforeach
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 @endif

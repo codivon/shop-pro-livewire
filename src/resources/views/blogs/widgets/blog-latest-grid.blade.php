@@ -1,5 +1,11 @@
-{{-- گرید آخرین مطالب وبلاگ سانیار (مطابق blog.html تمپلیت) --}}
-{{-- کارت blog-item در col-lg-3 (گرید ۴ ستونه) --}}
+{{-- ============================================================
+    VITRIN Theme — گرید آخرین مطالب وبلاگ (ویجت‌ساز وبلاگ)
+    ------------------------------------------------------------
+    معادل قالب ویترین: B-04 (sec-head + grid gc3 از POSTCARD)
+    کارت مقاله: front::partials.blog-card (کارت مشترک قالب ویترین)
+    دیتا و optionهای قدیمی دست‌نخورده:
+      $variables['blog_grid_posts'] + option('title'/'link'/'link_title')
+    ============================================================ --}}
 @php
     $variables     = get_widget($widget);
     $blogGridPosts = $variables['blog_grid_posts'] ?? collect();
@@ -7,32 +13,29 @@
 @endphp
 
 @if(count($blogGridPosts))
-    <div class="gird-post-blog py-20">
-        <div class="container-fluid">
-            <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                <div class="title d-flex align-items-center">
-                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
-                    <h5 class="font-16 ms-3">{{ $widget->option('title', 'آخرین مطالب') }} <span class="main-color-one-color d-inline-block">وبلاگ</span></h5>
+    <section class="sec reveal">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="row g10">
+                    <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-news"/></svg></span>
+                    <div>
+                        <h2 class="sec-title">{{ $widget->option('title', 'آخرین مطالب وبلاگ') }}</h2>
+                        <div class="sec-sub">تازه‌ترین مطالب منتشرشده در مجله</div>
+                    </div>
                 </div>
                 @if($widget->option('link_title'))
-                    <div class="link">
-                        <a href="{{ $blogGridLink }}" class="border-animate fromCenter pb-1 fw-bold">
-                            {{ $widget->option('link_title') }}
-                            <i class="bi bi-chevron-double-left main-color-one-color"></i>
-                        </a>
-                    </div>
+                    <a class="sec-more" href="{{ $blogGridLink }}">
+                        {{ $widget->option('link_title') }}
+                        <svg class="ic ic14"><use href="#i-chevl"/></svg>
+                    </a>
                 @endif
             </div>
-        </div>
 
-        <div class="container-fluid">
-            <div class="row gy-3">
+            <div class="grid gc3">
                 @foreach($blogGridPosts as $post)
-                    <div class="col-lg-3 col-md-6 col-12">
-                        @include('front::partials.blog-card', ['post' => $post])
-                    </div>
+                    @include('front::partials.blog-card', ['post' => $post])
                 @endforeach
             </div>
         </div>
-    </div>
+    </section>
 @endif

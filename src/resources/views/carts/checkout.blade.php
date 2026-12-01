@@ -1,5 +1,15 @@
-{{-- چک‌اوت روی لایهٔ مستقل قالب ویترین (carts/layout — بدون هدر/فوتر سایت) --}}
-@extends('front::carts.layout')
+{{-- ============================================================
+     چک‌اوت — مارک‌آپ قالب ویترین (checkout.html) روی لایهٔ مستقل
+     layouts/checkout (بدون هدر/فوتر سایت — فقط نوار لوگو + مراحل خرید)
+     ------------------------------------------------------------
+     • فرم واقعی ثبت سفارش: POST front.orders.store با @csrf
+     • ایجکسی‌های حفظ‌شده: GET front.checkout.prices (carriers[] +
+       idGroupSelect + city_id → checkout_sidebar / carriers_container /
+       deliveryDateForOne) + فعال‌سازی آدرس + POST/DELETE کد تخفیف
+     • همهٔ id/data-attributeهای وابسته به JS عیناً حفظ شده‌اند
+     • checkout-sidebar داخلش include می‌شود (ریشهٔ #checkout-sidebar)
+     ============================================================ --}}
+@extends('front::layouts.checkout')
 
 @section('content')
     <main data-checkout>
@@ -124,6 +134,15 @@
                                 @include('front::carts.partials.payment-method', ['cart' => $cart])
                             </div>
                         </form>
+
+                        {{-- ردیف اعتماد (svc — مطابق checkout.html قالب) --}}
+                        <div class="grid gc5 mt16">
+                            <div class="svc"><span class="ico soft-green"><svg class="ic ic20"><use href="#i-shield"/></svg></span><span class="t1">ضمانت اصالت کالا</span><span class="t2">روی همه سفارش‌ها</span></div>
+                            <div class="svc"><span class="ico soft-red"><svg class="ic ic20"><use href="#i-truck"/></svg></span><span class="t1">ارسال سریع</span><span class="t2">به سراسر ایران</span></div>
+                            <div class="svc"><span class="ico soft-gold"><svg class="ic ic20"><use href="#i-card"/></svg></span><span class="t1">پرداخت امن</span><span class="t2">درگاه معتبر بانکی</span></div>
+                            <div class="svc"><span class="ico soft-teal"><svg class="ic ic20"><use href="#i-headset"/></svg></span><span class="t1">پشتیبانی ۲۴/۷</span><span class="t2">همیشه پاسخگو</span></div>
+                            <div class="svc"><span class="ico soft-orange"><svg class="ic ic20"><use href="#i-refresh"/></svg></span><span class="t1">۷ روز بازگشت</span><span class="t2">بدون قید و شرط</span></div>
+                        </div>
 
                     </div>
 
@@ -278,6 +297,7 @@
            carrier_id_{group} + carrier_date_{group} + @csrf)
     ============================================================ --}}
     @push('scripts')
+
         <script>
 (function () {
     'use strict';

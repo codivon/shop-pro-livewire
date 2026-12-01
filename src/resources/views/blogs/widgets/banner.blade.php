@@ -1,21 +1,33 @@
-{{-- بنر تک‌عرضی سانیار (ویجت‌ساز وبلاگ) --}}
+{{-- ============================================================
+    VITRIN Theme — بنر عریض مجله (ویجت‌ساز وبلاگ)
+    ------------------------------------------------------------
+    معادل قالب ویترین: W-09 بنر عریض (bbox grad-deep + bimg)
+    دیتا و optionهای قدیمی دست‌نخورده:
+      $variables['banner'] + option('link') / option('image')
+    ============================================================ --}}
 @php
     $variables = get_widget($widget);
-    $banners   = $variables['banner'];
+    $banners   = $variables['banner'] ?? collect();
 @endphp
 
 @if (count($banners))
-    <div class="banner py-20">
-        <div class="container-fluid">
-            <div class="row g-3">
+    <section class="sec reveal">
+        <div class="wrap">
+            <div class="col g14">
                 @foreach($banners as $banner)
-                    <div class="col-12">
-                        <a href="{{ $widget->option('link', '#') }}" title="{{ $banner->title }}">
-                            <img src="{{ asset($widget->option('image')) }}" class="img-fluid rounded-3 shadow-box w-100" alt="{{ $banner->title ?: 'بنر' }}" loading="lazy" decoding="async">
-                        </a>
-                    </div>
+                    <a class="bbox grad-deep" style="min-height:190px"
+                       href="{{ $widget->option('link', '#') }}" title="{{ $banner->title }}">
+                        <div>
+                            <div class="btitle">{{ $banner->title ?: 'پیشنهاد ویژه' }}</div>
+                            <span class="btn btn-white btn-sm mt12">مشاهده کنید</span>
+                        </div>
+                        @if($widget->option('image'))
+                            <img class="bimg" src="{{ asset($widget->option('image')) }}"
+                                 alt="{{ $banner->title ?: 'بنر' }}" loading="lazy" decoding="async">
+                        @endif
+                    </a>
                 @endforeach
             </div>
         </div>
-    </div>
+    </section>
 @endif

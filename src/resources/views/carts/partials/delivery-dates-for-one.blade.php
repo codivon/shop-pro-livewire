@@ -1,9 +1,12 @@
 {{-- ============================================================
      بازهٔ تاریخ ارسال برای یک مرسوله (روش‌های user_select) — پاسخ ای‌جکسی
-     front.checkout.prices (deliveryDateForOne) — مارک‌آپ قالب: .co-slot-grid / .co-slot
+     front.checkout.prices (deliveryDateForOne) — مارک‌آپ قالب ویترین:
+     .co-slot-grid / .co-slot در checkout.html
      • رادیوهای واقعی name="carrier_date_{groupId}" با کلاس delivery-Date
        و data-date / data-jalali / data-group-id (فرم ثبت سفارش حفظ شده)
      • ریشهٔ #send-period-container-{groupId} توسط JS چک‌اوت جایگزین می‌شود
+       (holder.outerHTML = پاسخ deliveryDateForOne) — پس id باید داخل
+       HTML پاسخ هم باشد
 ============================================================ --}}
 
 @if($deliveryDateForOne and count($deliveryDateForOne['deliveryDateForOne']))
@@ -12,7 +15,10 @@
         $carrier_id=$deliveryDateForOne['carrier_id'];
     @endphp
     <div id="send-period-container-{{ $groupId }}" data-carrier-dates="{{ $groupId }}">
-        <div class="fs12 fw8 mb8"><svg class="ic ic14 red"><use href="#i-calendar"/></svg> تاریخ تحویل:</div>
+        <div class="co-slot-label">
+            <b><svg class="ic ic16 red"><use href="#i-calendar"/></svg> یک بازهٔ زمانی برای تحویل انتخاب کنید</b>
+            <span class="fs11 sub">هزینهٔ ارسال بر اساس انتخاب شما بروز می‌شود</span>
+        </div>
         <div class="co-slot-grid">
             @foreach($deliveryDateForOne['deliveryDateForOne'] as $key=> $DeliveryDate)
                 <label class="co-slot {{ !$DeliveryDate['is_selectable'] ? 'disabled' : '' }}"

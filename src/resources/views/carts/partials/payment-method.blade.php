@@ -1,11 +1,12 @@
 {{-- ============================================================
-     انتخاب شیوهٔ پرداخت — مارک‌آپ قالب ویترین (کارت‌های .co-paym)
+     انتخاب شیوهٔ پرداخت — مارک‌آپ قالب ویترین (کارت‌های .co-paym در checkout.html)
      • درگاه‌های واقعی (Gateway::active) با رادیو name="gateway"
      • کیف پول واقعی (موجودی کاربر) — کلاس/شناسه‌های قدیمی wallet-select و
        wallet-balance و has-balance / increase-balance حفظ شده‌اند
      • هوک‌های پکیج‌های CreditPay و DigiPay (شرط‌های قدیمی) حفظ شده‌اند
      • کد تخفیف واقعی (POST front.discount.store / DELETE front.discount.destroy)
        با همان شناسه‌های قدیمی discount-inline-*
+       (داخل فرم چک‌اوت هستیم؛ فرم تو در تو مجاز نیست → ثبت/حذف ای‌جکسی)
 ============================================================ --}}
 <div class="card r20">
     <div class="row g10 p16" style="border-bottom:1px solid var(--line)">
@@ -14,7 +15,7 @@
             <div class="fs14 fw9">روش پرداخت</div>
             <div class="fs11 sub mt4">انتخاب شده: <b class="ink" data-co-pay-label>{{ $gateways->first()->name ?? 'پرداخت اینترنتی' }}</b></div>
         </div>
-        <span class="badge b-soft-green"><svg class="ic ic12"><use href="#i-shield"/></svg> پرداخت امن</span>
+        <span class="badge b-soft-green"><svg class="ic ic12"><use href="#i-shield"/></svg> درگاه امن شاپرک</span>
     </div>
 
     <div class="p16 co-pay-list">
@@ -141,8 +142,8 @@
                     @else
                         <div class="co-disc-form">
                             <input type="text" id="discount-inline-code" class="inp"
-                                placeholder="کد تخفیف جدید را وارد کنید" autocomplete="off">
-                            <button type="button" id="discount-inline-submit" class="btn btn-red btn-sm">ثبت</button>
+                                placeholder="مثلاً OPASHOP14" autocomplete="off">
+                            <button type="button" id="discount-inline-submit" class="btn btn-red btn-sm">اعمال کد</button>
                         </div>
                     @endif
                 </div>

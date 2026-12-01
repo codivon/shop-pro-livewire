@@ -1,10 +1,13 @@
 {{-- ============================================================
-    VITRIN Theme — گرید مقالات (articles-list)
+    VITRIN Theme — فهرست مقالات (articles-list)
     ------------------------------------------------------------
-    بازنویسی با کارت POSTCARD قالب + حالت خالی هم‌شکل قالب.
-    نسخهٔ AJAX قدیمی (articles/index.js) دیگر وجود ندارد؛ این پارشیال
-    رندر سراسری گرید است و در articles/index و articles/category و
-    پاسخ JSON کنترلر استفاده می‌شود.
+    گرید کارت‌های POSTCARD قالب (grid gc3) + حالت خالی هم‌شکل قالب.
+    «فقط گرید»: صفحه‌بندی داخل این پارشیال نیست چون کنترلر مقالات در
+    پاسخ AJAX، دو پارشیال را جدا رندر می‌کند (data و pagination) و
+    articles/index هم آن را جداگانه با articles/partials/pagination
+    می‌گنجاند — دقیقاً مثل ساختار قدیمی. صفحه‌بندی با پوستهٔ قالب:
+    front::partials.vitrin-pagination.
+    استفاده: @include('front::articles.partials.articles-list', ['posts' => $posts])
     ============================================================ --}}
 <div class="articles-list-container">
     @if($posts->isNotEmpty())

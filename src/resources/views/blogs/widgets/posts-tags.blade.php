@@ -1,29 +1,30 @@
-{{-- هشتگ‌های داغ وبلاگ سانیار --}}
+{{-- هشتگ‌های داغ وبلاگ — بازنویسی با مارک‌آپ قالب ویترین --}}
+{{-- الگو: B-15 «ابر برچسب‌ها» قالب (blog-2.html نسخهٔ تمام‌عرض) → .wfull + .tagcloud --}}
 @php
     $variables = get_widget($widget);
     $tags      = $variables['tags'];
 @endphp
 
 @if ($tags->count())
-    <div class="py-20">
-        <div class="container-fluid">
-            <div class="content-box">
-                <div class="container-fluid">
-                    <div class="header-content mb-4 d-flex align-items-center justify-content-between flex-wrap">
-                        <div class="title d-flex align-items-center">
-                            <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
-                            <h5 class="font-16 ms-3 mb-0">{{ $widget->option('title', 'هشتگ‌های') }} <span class="main-color-one-color d-inline-block">داغ</span></h5>
+    <section class="sec reveal">
+        <div class="wrap">
+            <div class="wfull">
+                <div class="sec-head" style="margin-bottom:16px">
+                    <div class="row g10">
+                        <span class="sec-ico soft-violet"><svg class="ic ic18"><use href="#i-tag"/></svg></span>
+                        <div>
+                            <h2 class="sec-title">{{ $widget->option('title', 'هشتگ‌های') }} <span class="red">داغ</span></h2>
+                            <div class="sec-sub">پرکاربردترین برچسب‌های مقالات</div>
                         </div>
                     </div>
-                    <ul class="hashtags mb-0">
-                        @foreach ($tags as $tag)
-                            <li>
-                                <a href="{{ route('front.articles.index').'?tag='.$tag->slug }}">{{ $tag->name }}</a>
-                            </li>
-                        @endforeach
-                    </ul>
+                </div>
+                <div class="tagcloud">
+                    @foreach ($tags as $tag)
+                        <a class="tg {{ $loop->iteration <= 2 ? 'big' : '' }}"
+                           href="{{ route('front.articles.index', ['tag' => $tag->slug]) }}">{{ $tag->name }}</a>
+                    @endforeach
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 @endif

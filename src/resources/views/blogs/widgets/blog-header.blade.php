@@ -1,136 +1,166 @@
-{{-- هدر وبلاگ سانیار (مطابق blog.html تمپلیت) --}}
-{{-- جستجوی مقالات + فهرست دسته‌بندی‌ها (سایدبار) + بنر + خبرهای داغ --}}
-{{-- استایلها در style.css تمپلیت (بخش .side-right-blog / .blog-news-item / .navbar-blog) --}}
-{{-- فاز ۲۰۶ — بنر از ویجت‌های بنر (تکی/دوتایی/سه‌تایی/چهارتایی) با گروه نمایش
-     (گروه اول تا چهارم) از تنظیمات ابزارک؛ ارتفاع سایدبار دسته‌بندی‌ها همیشه
-     هم‌ترازِ ستون بنر/خبرهاست و اگر دسته‌بندی‌ها زیاد شوند اسکرول داخلی می‌گیرد
-     (کلاس snr-blog-side--sync فقط وقتی ستون چپ وجود دارد فعال می‌شود) --}}
+{{-- ============================================================
+    VITRIN Theme — هدر وبلاگ (ویجت‌ساز وبلاگ)
+    ------------------------------------------------------------
+    معادل قالب ویترین: سایدبار B-18 (جستجو) + B-19 (دسته‌های مجله)
+    + ستون اصلی B-01 (feat-hero: بنرها + خبرهای داغ)
+    دیتا و optionهای قدیمی دست‌نخورده:
+      $variables['blog_header_categories' / 'blog_header_banners' / 'blog_header_news']
+      option('show_search') / option('show_categories')
+      بنرها از گروه‌های تکی/دوتایی/سه‌تایی/چهارتایی (فاز ۲۰۶)
+    ============================================================ --}}
 @php
     $variables            = get_widget($widget);
     $blogHeaderCategories = $variables['blog_header_categories'] ?? collect();
     $blogHeaderBanners    = $variables['blog_header_banners'] ?? collect();
     $blogHeaderNews       = $variables['blog_header_news'] ?? collect();
 
-    /* آیکون‌های چرخشی فهرست دسته‌بندی‌ها (مطابق تمپلیت) */
-    $blogCatIcons = ['bi-newspaper', 'bi-bounding-box-circles', 'bi-controller', 'bi-journal-richtext', 'bi-film', 'bi-cup-hot', 'bi-tag', 'bi-book'];
+    /* آیکون‌های چرخشی فهرست دسته‌بندی‌ها (جفت رنگ/آیکون اسپرایت قالب ویترین) */
+    $blogCatIcons = [
+        ['red', 'book'], ['gold', 'star'], ['orange', 'news'], ['violet', 'layers'],
+        ['teal', 'bulb'], ['green', 'compass'], ['pink', 'home'], ['red', 'tag'],
+    ];
 
-    /* ستون چپ (بنر + خبرهای داغ) — شرط هم‌ترازی ارتفاع سایدبار */
+    /* ستون چپ (بنر + خبرهای داغ) — شرط هم‌ترازی سایدبار */
     $blogHeaderHasLeft = count($blogHeaderBanners) || count($blogHeaderNews);
     $blogHeaderHasSide = $widget->option('show_search', 'yes') === 'yes'
         || ($widget->option('show_categories', 'yes') === 'yes' && count($blogHeaderCategories));
 
     /* ستون‌بندی گرید بنر بر اساس تعداد (دوتایی: کنار هم، چهارتایی: ۴ ستون) */
-    $blogBannerCol = [
-        1 => 'col-12',
-        2 => 'col-md-6 col-12',
-        3 => 'col-md-4 col-12',
-        4 => 'col-md-3 col-12',
-    ][min(count($blogHeaderBanners), 4)] ?? 'col-12';
+    $blogBannerGrid = [
+        1 => 'col g14',
+        2 => 'b2grid',
+        3 => 'b3grid',
+        4 => 'grid gc4',
+    ][min(count($blogHeaderBanners), 4)] ?? 'col g14';
 @endphp
 
 @if($blogHeaderHasSide || $blogHeaderHasLeft)
-    <div class="container-fluid py-20">
-        <div class="row gy-3 snr-blog-header-row">
-            {{-- سایدبار: جستجو + دسته‌بندی‌ها --}}
-            @if($blogHeaderHasSide)
-                <div class="col-lg-3 snr-blog-side {{ $blogHeaderHasLeft ? 'snr-blog-side--sync' : '' }}">
-                    <div class="content-box h-100">
-                        <div class="container-fluid">
-                            <div class="side-right-blog">
-                                @if($widget->option('show_search', 'yes') === 'yes')
-                                    <div class="search-form">
-                                        <form action="{{ route('front.articles.index') }}" method="get" role="search">
-                                            <div class="search-filed">
-                                                <label class="sr-only" for="blog-header-search">جستجوی مقالات</label>
-                                                <input type="text" id="blog-header-search" name="search" value="{{ request('search') }}"
-                                                       placeholder="جستجوی مقالات ..." class="form-control search-input">
-                                                <button type="submit" class="btn search-btn main-color-one-bg rounded-pill" aria-label="جستجو">
-                                                    <i class="bi bi-search"></i>
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                @endif
+    <section class="sec reveal">
+        <div class="wrap">
+            {{-- چیدمان سایدبار+اصلی فقط وقتی سایدبار وجود دارد (در نبود سایدبار، ستون اصلی تمام‌عرض می‌شود — رفتار قدیمی) --}}
+            <div class="{{ $blogHeaderHasSide ? 'cat-layout' : 'col g16' }}">
 
-                                @if($widget->option('show_categories', 'yes') === 'yes' && count($blogHeaderCategories))
-                                    <div class="navbar-blog">
-                                        <nav class="navbar" aria-label="دسته بندی مقالات">
-                                            <ul class="navbar-nav">
-                                                <li class="nav-item mco-hover">
-                                                    <a href="{{ route('front.articles.index') }}" class="nav-link">
-                                                        <i class="bi bi-newspaper font-25 me-3"></i>جدیدترین مطالب
-                                                    </a>
-                                                </li>
-                                                @foreach($blogHeaderCategories as $blogHeaderCategory)
-                                                    <li class="nav-item">
-                                                        <a href="{{ route('front.articles.index').'?cat='.$blogHeaderCategory->slug }}" class="nav-link">
-                                                            <i class="bi {{ $blogCatIcons[$loop->index % count($blogCatIcons)] }} font-25 me-3"></i>{{ $blogHeaderCategory->title }}
-                                                        </a>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                        </nav>
+                {{-- سایدبار: جستجو + دسته‌بندی‌ها --}}
+                @if($blogHeaderHasSide)
+                    <aside class="col g16">
+
+                        @if($widget->option('show_search', 'yes') === 'yes')
+                            {{-- B-18 : جستجوی مقالات (فرم واقعی قدیمی) --}}
+                            <div class="swidget">
+                                <label class="stitle" for="blog-header-search">
+                                    <svg class="ic ic16 red"><use href="#i-search"/></svg> جستجوی مقالات
+                                </label>
+                                <form action="{{ route('front.articles.index') }}" method="get" role="search">
+                                    <div class="pos-rel">
+                                        <input type="text" id="blog-header-search" name="search"
+                                               value="{{ request('search') }}" placeholder="جستجوی مقالات ..."
+                                               class="inp" style="padding-inline-start:42px"
+                                               aria-label="جستجوی مقالات">
+                                        <svg class="ic ic18 sub pos-abs" style="top:14px;inset-inline-start:14px"><use href="#i-search"/></svg>
                                     </div>
-                                @endif
+                                    <button type="submit" class="btn btn-red btn-sm mt8" style="width:100%">
+                                        <svg class="ic ic14"><use href="#i-search"/></svg> جستجو
+                                    </button>
+                                </form>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            @endif
+                        @endif
 
-            {{-- بنر (از ویجت‌های بنر: تکی/دوتایی/سه‌تایی/چهارتایی) + خبرهای داغ --}}
-            @if($blogHeaderHasLeft)
-                <div class="{{ $blogHeaderHasSide ? 'col-lg-9' : 'col-12' }}">
-                    <div class="side-left-blog">
-                        <div class="row gy-3">
-                            @if(count($blogHeaderBanners))
-                                @foreach($blogHeaderBanners as $blogHeaderBanner)
-                                    <div class="{{ $blogBannerCol }}">
-                                        @if($blogHeaderBanner->link)
-                                            <a href="{{ $blogHeaderBanner->link }}" aria-label="{{ $blogHeaderBanner->title ?: 'بنر' }}">
-                                                <img src="{{ $blogHeaderBanner->image ? asset($blogHeaderBanner->image) : asset('/no-image-product.svg') }}"
-                                                     class="img-fluid shadow-box rounded-4 snr-blog-banner-img" loading="lazy" decoding="async"
-                                                     alt="{{ $blogHeaderBanner->title ?: 'بنر' }}">
-                                            </a>
-                                        @else
-                                            <img src="{{ $blogHeaderBanner->image ? asset($blogHeaderBanner->image) : asset('/no-image-product.svg') }}"
-                                                 class="img-fluid shadow-box rounded-4 snr-blog-banner-img" loading="lazy" decoding="async"
-                                                 alt="{{ $blogHeaderBanner->title ?: 'بنر' }}">
-                                        @endif
-                                    </div>
+                        @if($widget->option('show_categories', 'yes') === 'yes' && count($blogHeaderCategories))
+                            {{-- B-19 : دسته‌بندی مقالات (همان لینک‌های قدیمی ?cat=) --}}
+                            <div class="swidget">
+                                <div class="stitle"><svg class="ic ic16 red"><use href="#i-grid"/></svg> دسته بندی مقالات</div>
+                                <a class="fitem" href="{{ route('front.articles.index') }}">
+                                    <svg class="ic ic14 red"><use href="#i-news"/></svg> جدیدترین مطالب
+                                </a>
+                                @foreach($blogHeaderCategories as $blogHeaderCategory)
+                                    @php $blogCatIcon = $blogCatIcons[$loop->index % count($blogCatIcons)]; @endphp
+                                    <a class="fitem" href="{{ route('front.articles.index').'?cat='.$blogHeaderCategory->slug }}">
+                                        <svg class="ic ic14 {{ $blogCatIcon[0] }}"><use href="#i-{{ $blogCatIcon[1] }}"/></svg>
+                                        {{ $blogHeaderCategory->title }}
+                                    </a>
                                 @endforeach
-                            @endif
+                            </div>
+                        @endif
 
-                            @foreach($blogHeaderNews as $blogHeaderNewsItem)
-                                <div class="{{ $loop->index === 1 ? 'col-md-6' : 'col-md-3' }} col-12">
-                                    <div class="blog-news-item">
-                                        <a href="{{ route('front.articles.show', ['slug' => $blogHeaderNewsItem->slug]) }}" aria-label="{{ $blogHeaderNewsItem->title }}">
+                    </aside>
+                @endif
+
+                {{-- بنر (از ویجت‌های بنر: تکی/دوتایی/سه‌تایی/چهارتایی) + خبرهای داغ --}}
+                @if($blogHeaderHasLeft)
+                    <div class="col g16">
+
+                        @if(count($blogHeaderBanners))
+                            <div class="{{ $blogBannerGrid }}">
+                                @foreach($blogHeaderBanners as $blogHeaderBanner)
+                                    @if($blogHeaderBanner->link)
+                                        <a class="bbox" href="{{ $blogHeaderBanner->link }}" aria-label="{{ $blogHeaderBanner->title ?: 'بنر' }}">
+                                            <img src="{{ $blogHeaderBanner->image ? asset($blogHeaderBanner->image) : asset('/no-image-product.svg') }}"
+                                                 style="width:100%;height:100%;object-fit:cover;border-radius:inherit"
+                                                 loading="lazy" decoding="async"
+                                                 alt="{{ $blogHeaderBanner->title ?: 'بنر' }}">
+                                        </a>
+                                    @else
+                                        <div class="bbox">
+                                            <img src="{{ $blogHeaderBanner->image ? asset($blogHeaderBanner->image) : asset('/no-image-product.svg') }}"
+                                                 style="width:100%;height:100%;object-fit:cover;border-radius:inherit"
+                                                 loading="lazy" decoding="async"
+                                                 alt="{{ $blogHeaderBanner->title ?: 'بنر' }}">
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if(count($blogHeaderNews))
+                            {{-- خبرهای داغ — ساختار feat-hero قالب ویترین (مقالهٔ بزرگ + مینی‌ها) --}}
+                            <div class="feat-hero" @if(count($blogHeaderNews) === 1) style="grid-template-columns:1fr" @endif>
+                                @foreach($blogHeaderNews as $blogHeaderNewsItem)
+                                    @if($loop->first)
+                                        <a href="{{ route('front.articles.show', ['slug' => $blogHeaderNewsItem->slug]) }}" class="feat-main">
                                             <img src="{{ $blogHeaderNewsItem->image ? asset($blogHeaderNewsItem->image) : asset('/no-image-product.svg') }}"
-                                                 @if(! $loop->first) loading="lazy" decoding="async" @endif
-                                                 alt="{{ $blogHeaderNewsItem->title }}" class="img-fluid">
-                                            <div class="desc">
-                                                <h3 class="title">
-                                                    {{-- فاز ۲۰۶ — نشان ویدیو (پلی) / پادکست (هدفون) --}}
+                                                 alt="{{ $blogHeaderNewsItem->title }}">
+                                            <span class="shade"></span>
+                                            <div class="fbody">
+                                                <div class="ftags">
                                                     @if($blogHeaderNewsItem->post_type === 'video')
-                                                        <i class="bi bi-play-btn-fill main-color-one-color me-1"></i>
+                                                        <span class="ftag"><svg class="ic ic12"><use href="#i-video"/></svg> ویدیو</span>
                                                     @elseif($blogHeaderNewsItem->post_type === 'podcast')
-                                                        <i class="bi bi-headphones main-color-one-color me-1"></i>
+                                                        <span class="ftag"><svg class="ic ic12"><use href="#i-headphones"/></svg> پادکست</span>
                                                     @endif
-                                                    {{ $blogHeaderNewsItem->title }}
-                                                </h3>
-                                                <div class="date">
-                                                    <span class="text-date">{{ jdate($blogHeaderNewsItem->created_at)->format('d F Y') }}</span>
-                                                    <i class="bi bi-arrow-left"></i>
+                                                    @if($blogHeaderNewsItem->category)
+                                                        <span class="ftag">{{ $blogHeaderNewsItem->category->title }}</span>
+                                                    @endif
+                                                </div>
+                                                <h2 class="ftitle">{{ $blogHeaderNewsItem->title }}</h2>
+                                                <div class="fmeta">
+                                                    <span class="m"><svg class="ic ic14"><use href="#i-calendar"/></svg> {{ jdate($blogHeaderNewsItem->created_at)->format('d F Y') }}</span>
                                                 </div>
                                             </div>
                                         </a>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
+                                    @else
+                                        <a href="{{ route('front.articles.show', ['slug' => $blogHeaderNewsItem->slug]) }}" class="feat-mini">
+                                            <img src="{{ $blogHeaderNewsItem->image ? asset($blogHeaderNewsItem->image) : asset('/no-image-product.svg') }}"
+                                                 loading="lazy" decoding="async"
+                                                 alt="{{ $blogHeaderNewsItem->title }}">
+                                            <span class="shade"></span>
+                                            <div class="ft">
+                                                @if($blogHeaderNewsItem->post_type === 'video')
+                                                    <svg class="ic ic12 gold"><use href="#i-video"/></svg>
+                                                @elseif($blogHeaderNewsItem->post_type === 'podcast')
+                                                    <svg class="ic ic12 gold"><use href="#i-headphones"/></svg>
+                                                @endif
+                                                {{ $blogHeaderNewsItem->title }}
+                                            </div>
+                                        </a>
+                                    @endif
+                                @endforeach
+                            </div>
+                        @endif
+
                     </div>
-                </div>
-            @endif
+                @endif
+
+            </div>
         </div>
-    </div>
+    </section>
 @endif

@@ -5,6 +5,8 @@
      • لینک ویرایش → مودال آدرس چک‌اوت (data-url / data-UpdateUrl قدیمی)
      • دکمهٔ آدرس جدید → همان مودال (data-address-new)
      • فعال‌سازی آدرس و بروزرسانی قیمت‌ها با JS داخلی checkout
+       (قراردادهای حفظ‌شده: data-co-addr / data-city / data-address-id /
+        data-active-url / .edit-address-link / [data-address-new])
 ============================================================ --}}
 @foreach($addresses as $address)
     <label class="co-addr {{ $address->active ? 'on' : '' }}"

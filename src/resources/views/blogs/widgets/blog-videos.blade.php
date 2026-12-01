@@ -1,6 +1,13 @@
-{{-- آخرین ویدیوهای وبلاگ سانیار (مطابق blog.html تمپلیت) --}}
-{{-- گرید tv-blog-item (col-lg-9) + پلی‌لیست video-blog-item (سایدبار col-lg-3) --}}
-{{-- استایلها در style.css تمپلیت (بخش .tv-blog-item / .video-blog-item / .navbar-video) --}}
+{{-- ============================================================
+    VITRIN Theme — ویدیوهای وبلاگ (ویجت‌ساز وبلاگ)
+    ------------------------------------------------------------
+    معادل قالب ویترین: B-08 ویدیوهای مجله (grid gc3 از videocard)
+    + پلی‌لیست قدیمی (سایدبار video-blog-item) به‌صورت ردیف‌های
+    فشردهٔ newscard — فقط وقتی گرید پُر است (رفتار قدیمی d-none)
+    دیتا و optionهای قدیمی دست‌نخورده:
+      $variables['video_grid_posts' / 'video_sidebar_posts']
+      + option('title'/'link'/'link_title')
+    ============================================================ --}}
 @php
     $variables         = get_widget($widget);
     $videoGridPosts    = $variables['video_grid_posts'] ?? collect();
@@ -9,98 +16,81 @@
 @endphp
 
 @if(count($videoGridPosts) || count($videoSidebarPosts))
-    <div class="py-20">
-        <div class="container-fluid">
-            <div class="header-content mb-4 bg-white shadow-box rounded-3 p-3 d-flex align-items-center justify-content-between flex-wrap">
-                <div class="title d-flex align-items-center">
-                    <img src="{{ theme_asset('images/square.png') }}" alt="" class="img-fluid">
-                    <h5 class="font-16 ms-3">{{ $widget->option('title', 'آخرین ویدیوهای') }} <span class="main-color-one-color d-inline-block">وبلاگ</span></h5>
+    <section class="sec reveal">
+        <div class="wrap">
+            <div class="sec-head">
+                <div class="row g10">
+                    <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-video"/></svg></span>
+                    <div>
+                        <h2 class="sec-title">{{ $widget->option('title', 'آخرین ویدیوهای وبلاگ') }}</h2>
+                        <div class="sec-sub">نقد و آموزش به زبان تصویر</div>
+                    </div>
                 </div>
                 @if($widget->option('link_title'))
-                    <div class="link">
-                        <a href="{{ $videosLink }}" class="border-animate fromCenter pb-1 fw-bold">
-                            {{ $widget->option('link_title') }}
-                            <i class="bi bi-chevron-double-left main-color-one-color"></i>
-                        </a>
-                    </div>
+                    <a class="sec-more" href="{{ $videosLink }}">
+                        {{ $widget->option('link_title') }}
+                        <svg class="ic ic14"><use href="#i-chevl"/></svg>
+                    </a>
                 @endif
             </div>
-        </div>
 
-        <div class="container-fluid">
-            <div class="row gy-3">
-                {{-- پلی‌لیست ویدیوها (سایدبار) --}}
-                @if(count($videoSidebarPosts))
-                    <div class="col-lg-3 {{ count($videoGridPosts) ? '' : 'd-none' }}">
-                        <div class="content-box h-100">
-                            <div class="container-fluid">
-                                <div class="side-right-blog">
-                                    <div class="navbar-video">
-                                        <nav class="navbar" aria-label="پلی لیست ویدیوها">
-                                            <ul class="navbar-nav">
-                                                @foreach($videoSidebarPosts as $sidebarVideo)
-                                                    <li class="nav-item">
-                                                        <a href="{{ route('front.articles.show', ['slug' => $sidebarVideo->slug]) }}" class="nav-link" aria-label="{{ $sidebarVideo->title }}">
-                                                            <div class="video-blog-item @if($sidebarVideo->post_type === 'video') @elseif($sidebarVideo->post_type === 'podcast') video-item-podcast @else video-item-text @endif">
-                                                                <div class="image">
-                                                                    <img src="{{ $sidebarVideo->image ? asset($sidebarVideo->image) : asset('/no-image-product.svg') }}"
-                                                                         loading="lazy" decoding="async" class="img-fluid" alt="{{ $sidebarVideo->title }}">
-                                                                </div>
-                                                                <div class="d-flex align-items-start desc flex-wrap flex-column justify-content-between">
-                                                                    <h5 class="title">
-                                                                        {{-- فاز ۲۰۶ — نشان ویدیو (پلی) / پادکست (هدفون) --}}
-                                                                        @if($sidebarVideo->post_type === 'video')
-                                                                            <i class="bi bi-play-btn-fill main-color-one-color me-1"></i>
-                                                                        @elseif($sidebarVideo->post_type === 'podcast')
-                                                                            <i class="bi bi-headphones main-color-one-color me-1"></i>
-                                                                        @endif
-                                                                        {{ $sidebarVideo->title }}
-                                                                    </h5>
-                                                                    <div class="d-flex align-items-center">
-                                                                        <p class="text-muted mb-0">{{ jdate($sidebarVideo->created_at)->format('d F Y') }}</p>
-                                                                        <div class="text-end ms-2"><i class="bi bi-arrow-left main-color-one-color"></i></div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </a>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                        </nav>
-                                    </div>
+            {{-- گرید ویدیوها (B-08) --}}
+            @if(count($videoGridPosts))
+                <div class="grid gc3">
+                    @foreach($videoGridPosts as $gridVideo)
+                        <a class="videocard"
+                           href="{{ route('front.articles.show', ['slug' => $gridVideo->slug]) }}"
+                           aria-label="{{ $gridVideo->title }}">
+                            <img src="{{ $gridVideo->image ? asset($gridVideo->image) : asset('/no-image-product.svg') }}"
+                                 @if(! $loop->first) loading="lazy" decoding="async" @endif
+                                 alt="{{ $gridVideo->title }}">
+                            {{-- نشان نوع: ویدیو (پلی) / پادکست (هدفون) — فاز ۲۰۶ --}}
+                            @if($gridVideo->post_type === 'video')
+                                <span class="play"><svg class="ic ic20"><use href="#i-play"/></svg></span>
+                            @elseif($gridVideo->post_type === 'podcast')
+                                <span class="play"><svg class="ic ic20"><use href="#i-headphones"/></svg></span>
+                            @endif
+                            <div class="vt">
+                                {{ $gridVideo->title }}
+                                <span class="row g4 fs10 fw6 mt4" style="opacity:.75">
+                                    <svg class="ic ic12"><use href="#i-calendar"/></svg>
+                                    {{ jdate($gridVideo->created_at)->format('d F Y') }}
+                                </span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- پلی‌لیست ویدیوها (سایدبار قدیمی) — فقط وقتی گرید پُر است --}}
+            @if(count($videoGridPosts) && count($videoSidebarPosts))
+                <div class="grid gc2 mt16">
+                    @foreach($videoSidebarPosts as $sidebarVideo)
+                        <a class="newscard"
+                           href="{{ route('front.articles.show', ['slug' => $sidebarVideo->slug]) }}"
+                           aria-label="{{ $sidebarVideo->title }}">
+                            <img src="{{ $sidebarVideo->image ? asset($sidebarVideo->image) : asset('/no-image-product.svg') }}"
+                                 loading="lazy" decoding="async"
+                                 alt="{{ $sidebarVideo->title }}">
+                            <div>
+                                <div class="nt clamp2">
+                                    @if($sidebarVideo->post_type === 'video')
+                                        <svg class="ic ic12 gold"><use href="#i-play"/></svg>
+                                    @elseif($sidebarVideo->post_type === 'podcast')
+                                        <svg class="ic ic12 gold"><use href="#i-headphones"/></svg>
+                                    @endif
+                                    {{ $sidebarVideo->title }}
+                                </div>
+                                <div class="nd">
+                                    <svg class="ic ic12"><use href="#i-calendar"/></svg>
+                                    {{ jdate($sidebarVideo->created_at)->format('d F Y') }}
+                                    <svg class="ic ic12 ms-auto red"><use href="#i-chevl"/></svg>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                @endif
-
-                {{-- گرید ویدیوها --}}
-                @if(count($videoGridPosts))
-                    <div class="{{ count($videoSidebarPosts) ? 'col-lg-9' : 'col-12' }}">
-                        <div class="side-left-blog">
-                            <div class="row gy-3">
-                                @foreach($videoGridPosts as $gridVideo)
-                                    <div class="{{ $loop->index < 3 ? ($loop->index === 1 ? 'col-md-6' : 'col-md-3') : 'col-md-4' }} col-12">
-                                        <div class="tv-blog-item @if($gridVideo->post_type === 'podcast') tv-item-podcast @elseif($gridVideo->post_type !== 'video') tv-item-text @endif">
-                                            <a href="{{ route('front.articles.show', ['slug' => $gridVideo->slug]) }}" aria-label="{{ $gridVideo->title }}">
-                                                <img src="{{ $gridVideo->image ? asset($gridVideo->image) : asset('/no-image-product.svg') }}"
-                                                     @if(! $loop->first) loading="lazy" decoding="async" @endif
-                                                     alt="{{ $gridVideo->title }}" class="img-fluid">
-                                                <div class="desc">
-                                                    <h3 class="title">{{ $gridVideo->title }}</h3>
-                                                    <div class="date">
-                                                        <span class="text-date">{{ jdate($gridVideo->created_at)->format('d F Y') }}</span>
-                                                    </div>
-                                                </div>
-                                            </a>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                @endif
-            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
         </div>
-    </div>
+    </section>
 @endif

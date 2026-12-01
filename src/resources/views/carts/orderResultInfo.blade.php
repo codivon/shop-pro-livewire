@@ -1,14 +1,15 @@
 {{-- =====================================================================
     نتیجهٔ پرداخت — مارک‌آپ قالب ویترین (payment-success.html / payment-failed.html)
-    روی لایهٔ مستقل carts/layout (بدون هدر/فوتر سایت)
+    لایهٔ مستقل چک‌اوت: carts/layout (فقط نوار لوگو + مراحل خرید، بدون هدر/فوتر سایت)
     وضعیت واقعی سفارش: paid / cancelled / ناموفق + پیام خطای درگاه
+    منطق قدیمی عیناً حفظ شده (متغیرها/شرط‌ها/روت‌ها/سشن‌ها) — فقط مارک‌آپ VITRIN است.
 ====================================================================== --}}
 @extends('front::carts.layout')
 
 @section('ch-step', '3')
 
 @php
-    /* ---------- تشخیص وضعیت نهایی ---------- */
+    /* ---------- تشخیص وضعیت نهایی (منطق قدیمی) ---------- */
     $isSuccess = ($order->status == 'paid') || session('message') == 'ok';
     $isCancelled = ($order->status == 'cancelled');
     $txError = session('transaction-error');
@@ -65,30 +66,30 @@
         <div class="wrap">
             <div class="pay-wrap">
 
-                {{-- ===== کارت وضعیت پرداخت ===== --}}
+                {{-- ===== کارت وضعیت پرداخت (payment-success / payment-failed قالب) ===== --}}
                 <div class="pay-card {{ $state === 'success' ? 'ok' : 'fail' }}" role="status">
                     <div class="pay-mark"><span class="ring"></span><svg class="ic main-ic" style="width:44px;height:44px"><use href="#i-{{ $state === 'success' ? 'checkc' : 'x' }}"/></svg></div>
                     <h1 class="pay-title">{{ $stateTitle }}</h1>
                     <p class="pay-sub">{{ $stateDesc }}</p>
 
-                    {{-- خطای درگاه / خطای سیستم / هشدار وضعیت ناموفق --}}
+                    {{-- خطای درگاه / خطای سیستم / هشدار وضعیت ناموفق / دلیل لغو (منطق قدیمی) --}}
                     @if($txError)
                         <div class="pay-failbox"><svg class="ic ic16 shrink0"><use href="#i-info"/></svg><span><b>پیام درگاه پرداخت:</b> {{ $txError }}</span></div>
                     @elseif($sysError)
                         <div class="pay-failbox"><svg class="ic ic16 shrink0"><use href="#i-info"/></svg><span><b>خطا:</b> {{ $sysError }}</span></div>
                     @elseif($state === 'fail')
-                        <div class="pay-failbox"><svg class="ic ic16 shrink0"><use href="#i-clock"/></svg><span>برای جلوگیری از لغو سیستمی سفارش، تا <b>۲۴ ساعت</b> آینده پرداخت را انجام دهید. چنانچه طی این فرایند مبلغی از حساب شما کسر شده است، طی <b>۷۲ ساعت</b> آینده به حساب شما بازخواهد گشت.</span></div>
+                        <div class="pay-failbox"><svg class="ic ic16 shrink0"><use href="#i-clock"/></svg><span>برای جلوگیری از لغو سیستمی سفارش، تا <b>{{ vitrin_fa_num(24) }} ساعت</b> آینده پرداخت را انجام دهید. چنانچه طی این فرایند مبلغی از حساب شما کسر شده است، طی <b>{{ vitrin_fa_num(72) }} ساعت</b> آینده به حساب شما بازخواهد گشت.</span></div>
                     @elseif($state === 'cancel' && $order->failed_reason)
                         <div class="pay-failbox"><svg class="ic ic16 shrink0"><use href="#i-info"/></svg><span><b>دلیل لغو:</b> {{ $order->failed_reason }}</span></div>
                     @endif
 
-                    {{-- رسید سفارش (دیتای واقعی) --}}
+                    {{-- رسید سفارش (دیتای واقعی سفارش) --}}
                     <div class="pay-rows">
                         <div class="pay-row"><span class="k">شماره سفارش</span><span class="v"><svg class="ic ic16"><use href="#i-package"/></svg> {{ vitrin_fa_num($order->id) }}</span></div>
                         <div class="pay-row"><span class="k">نام تحویل‌گیرنده</span><span class="v">{{ $order->name }}</span></div>
-                        <div class="pay-row"><span class="k">شماره تماس</span><span class="v ltr">{{ $order->mobile }}</span></div>
+                        <div class="pay-row"><span class="k">شماره تماس</span><span class="v ltr">{{ vitrin_fa_num($order->mobile) }}</span></div>
                         <div class="pay-row"><span class="k">تعداد اقلام</span><span class="v">{{ vitrin_fa_num($itemsCount) }} عدد</span></div>
-                        <div class="pay-row"><span class="k">تاریخ سفارش</span><span class="v"><svg class="ic ic16"><use href="#i-calendar"/></svg> {{ $orderDate }}</span></div>
+                        <div class="pay-row"><span class="k">تاریخ سفارش</span><span class="v"><svg class="ic ic16"><use href="#i-calendar"/></svg> {{ vitrin_fa_num($orderDate) }}</span></div>
                         <div class="pay-row"><span class="k">وضعیت پرداخت</span>
                             <span class="v {{ $payClass === 'b-green' ? 'ok' : ($payClass === 'b-red' ? 'bad' : '') }}">
                                 {{ $payLabel }}
@@ -102,11 +103,11 @@
                         </div>
                     </div>
 
-                    {{-- دکمه‌های عملیات — مسیرهای واقعی سفارش‌ها --}}
+                    {{-- دکمه‌های عملیات — روت‌های قدیمی سفارش‌ها --}}
                     <div class="pay-actions">
                         @if($state === 'fail')
                             {{-- مسیر رسمی تلاش مجدد پرداخت — مانند user/orders/show با پارامتر gateway
-                                 (pay() مقدار gateway را required اعتبارسنجی می‌کند) --}}
+                                 (متد pay() مقدار gateway را required اعتبارسنجی می‌کند) --}}
                             <a href="{{ route('front.orders.pay', ['order' => $order]) }}?gateway={{ $order->gatewayRelation ? $order->gatewayRelation->key : 'wallet' }}" class="btn btn-red">
                                 <svg class="ic ic16"><use href="#i-refresh"/></svg> تلاش مجدد برای پرداخت
                             </a>
@@ -125,7 +126,7 @@
 
                 {{-- ===== اقلام سفارش (دیتای واقعی) ===== --}}
                 @if($order->items->count())
-                    <div class="pay-card {{ $state === 'success' ? 'ok' : 'fail' }} mt16" style="max-width:560px;text-align:start">
+                    <div class="pay-card {{ $state === 'success' ? 'ok' : 'fail' }} mt16">
                         <div class="row g8 fs13 fw9 mb10"><svg class="ic ic16 red"><use href="#i-package"/></svg> اقلام سفارش</div>
                         <div class="pay-rows" style="margin-top:0">
                             @foreach($order->items as $item)

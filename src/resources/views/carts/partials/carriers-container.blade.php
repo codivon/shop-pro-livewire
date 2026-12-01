@@ -1,6 +1,7 @@
 {{-- ============================================================
-     مرسوله‌ها و شیوهٔ ارسال — مارک‌آپ قالب ویترین (کارت‌های .co-ship)
+     مرسوله‌ها و شیوهٔ ارسال — مارک‌آپ قالب ویترین (کارت‌های .co-ship در checkout.html)
      • دیتای واقعی sellerGroups (گروه‌بندی بر اساس فروشنده — MainController::checkout)
+       و در پاسخ ای‌جکسی getPrices با متغیرهای request_carrier / AllDeliveryDates
      • رادیوهای واقعی name="carrier_id_{groupId}" با کلاس carrier-select-btn
      • placeholder تاریخی #send-period-container-{groupId} برای بازهٔ ارسال
        (پاسخ ای‌جکسی checkout.prices → deliveryDateForOne جای آن می‌نشیند)
@@ -12,7 +13,7 @@
     @foreach($sellerGroups as $groupId => $group)
         @php
             /* لوگوی فروشنده: اگر فروشنده تصویر نداشت یا لینکش خراب بود،
-               تصویر پیش‌فالت تم (logo-seller) نمایش داده می‌شود؛ جایگزینی لینک‌های
+               تصویر پیش‌فالت تم (logo) نمایش داده می‌شود؛ جایگزینی لینک‌های
                خراب با data-snr-fallback و شنوندهٔ error در JS داخلی چک‌اوت انجام می‌شود. */
             $sellerLogo = trim((string) @$group['logo']);
             $sellerLogoUrl = $sellerLogo !== '' ? $sellerLogo : theme_asset('img/logo.png');

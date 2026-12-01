@@ -145,7 +145,26 @@
                 </div>
             </div>
 
-            {{-- Actions — لغو درخواست — همان فرم قدیمی --}}
+            {{-- Actions — ثبت ارسال محصول (mark-shipped) + لغو درخواست — همان فرم‌های قدیمی --}}
+            @if($returnRequest->isApproved())
+                <div class="od-acard">
+                    <h3><svg class="ic ic16"><use href="#i-truck"/></svg> محصول را ارسال کردم</h3>
+                    <p class="fs10 fw7 sub" style="line-height:2.2;margin:6px 0 0">پس از تایید اولیه، محصول را با پست/باربری برای انبار اوپا ارسال کنید و کد رهگیری را ثبت کنید.</p>
+                    <form action="{{ route('front.returns.mark_shipped', $returnRequest) }}" method="POST" onsubmit="return confirm('آیا محصول را برای انبار ارسال کرده‌اید؟')">
+                        @csrf
+                        <div class="fcell mt10">
+                            <div class="flabel">کد رهگیری مرسوله <span class="sub fw7">(اختیاری)</span></div>
+                            <input type="text" name="tracking_code" class="inp wfull" style="height:46px;border-radius:13px" inputmode="numeric" maxlength="50" placeholder="مثلاً کد رهگیری پست یا باربری">
+                        </div>
+                        <div class="fcell mt10">
+                            <div class="flabel">توضیحات <span class="sub fw7">(اختیاری)</span></div>
+                            <textarea name="description" class="inp wfull" rows="3" maxlength="500" placeholder="اگر نکته‌ای دربارهٔ ارسال محصول دارید بنویسید..." style="height:auto;min-height:90px;padding:12px 14px;resize:vertical"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-red btn-block mt10"><svg class="ic ic16"><use href="#i-truck"/></svg> ثبت ارسال محصول</button>
+                    </form>
+                </div>
+            @endif
+
             @if($returnRequest->canBeCancelled())
                 <div class="od-acard">
                     <h3><svg class="ic ic16"><use href="#i-x"/></svg> اقدامات</h3>

@@ -4,7 +4,8 @@
 
 @section('panel')
 
-    {{-- پیام‌ها و اطلاعیه‌ها — مارک‌آپ pf-ticket/pf-notif قالب ویترین + دیتای واقعی + مودال جزئیات آجاکسی --}}
+    {{-- پیام‌های مدیریت — آیتم‌های اعلان قالب ویترین (pf-notif) + دیتای واقعی
+         + مودال جزئیات آجاکسی (rv-ov) با همان endpoint قدیمی route('front.messages.show') --}}
     <div class="pf-head">
         <span class="tico"><svg class="ic ic20"><use href="#i-bell"/></svg></span>
         <div>
@@ -40,20 +41,27 @@
                 $status = $statuses[$message->id] ?? 'unseen';
                 $isUnread = $status !== 'seen';
             @endphp
-            <a class="pf-ticket" href="#" data-message-detail="{{ route('front.messages.show', ['message' => $message]) }}" onclick="return false;">
-                <span class="tico @if($isUnread) soft-red @else soft-green @endif">
+            <div class="pf-notif" role="button" tabindex="0" data-message-detail="{{ route('front.messages.show', ['message' => $message]) }}" style="cursor:pointer">
+                <span class="nico @if($isUnread) soft-red @else soft-green @endif">
                     <svg class="ic ic20"><use href="#i-{{ $isUnread ? 'mail' : 'checkc' }}"/></svg>
                 </span>
-                <div class="grow">
-                    <b>{{ $message->title }}</b>
-                    <div class="tmeta ltr">{{ vitrin_fa_num(jdate($message->created_at)) }}</div>
+                <div>
+                    <b>
+                        {{ $message->title }}
+                        @if($isUnread)
+                            <span class="badge b-soft-red" data-msg-title-badge><span class="dot" style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span> جدید</span>
+                        @endif
+                    </b>
+                    <p>{{ \Illuminate\Support\Str::limit(strip_tags($message->description), 90) }} — {{ trans('front::messages.profile.show') }}</p>
                 </div>
-                <span class="badge @if($isUnread) b-soft-red @else b-soft-green @endif">
-                    <span class="dot" style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span>
-                    @if($isUnread) دیده‌نشده @else دیده‌شده @endif
-                </span>
-                <span class="fs11 fw8 sub row g4">{{ trans('front::messages.profile.show') }} <svg class="ic ic14"><use href="#i-chevl"/></svg></span>
-            </a>
+                <div style="margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                    <span class="fs10 fw7 sub" style="display:inline-flex;align-items:center;gap:4px"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num(jdate($message->created_at)->ago()) }}</span>
+                    <span class="badge @if($isUnread) b-soft-red @else b-soft-green @endif" data-msg-badge>
+                        <span class="dot" style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span>
+                        @if($isUnread) دیده‌نشده @else دیده‌شده @endif
+                    </span>
+                </div>
+            </div>
         @endforeach
 
         @include('front::partials.vitrin-pagination', ['paginator' => $messages])
@@ -74,6 +82,15 @@
 
             /* جزئیات پیام — همان endpoint قدیمی route('front.messages.show') که پارشال HTML برمی‌گرداند
                و آیتم را «دیده‌شده» می‌کند */
+            /* دسترس‌پذیری: باز شدن با Enter/Space روی آیتم‌های role=button */
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                var item = e.target.closest('[data-message-detail]');
+                if (!item) return;
+                e.preventDefault();
+                item.click();
+            });
+
             document.addEventListener('click', function (e) {
                 var btn = e.target.closest('[data-message-detail]');
                 if (!btn) return;
@@ -82,7 +99,7 @@
                     .then(function (r) { return r.text(); })
                     .then(function (html) {
                         var ov = document.createElement('div');
-                        ov.className = 'rv-ov on';
+                        ov.className = 'rv-ov';
                         ov.innerHTML = '<div class="rv-modal" style="width:min(560px,94vw)">' +
                             '<div class="rv-head"><b class="rv-title">{{ trans('front::messages.profile.message-details') }}</b>' +
                             '<button type="button" class="rv-x" data-x aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button></div>' +
@@ -92,13 +109,18 @@
                         function close() { ov.remove(); document.documentElement.style.overflow = ''; }
                         ov.addEventListener('click', function (ev) { if (ev.target === ov) close(); });
                         ov.querySelector('[data-x]').addEventListener('click', close);
-                        /* آیتم حالا دیده‌شده است — بج کارت را به‌روز کن */
-                        var badge = btn.querySelector('.badge');
-                        if (badge) {
+                        /* آیتم حالا دیده‌شده است — بج‌های کارت را به‌روز کن */
+                        btn.querySelectorAll('[data-msg-badge]').forEach(function (badge) {
                             badge.classList.remove('b-soft-red');
                             badge.classList.add('b-soft-green');
                             badge.innerHTML = '<span class="dot" style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block"></span> دیده‌شده';
-                        }
+                        });
+                        var ico = btn.querySelector('.nico');
+                        if (ico) { ico.classList.remove('soft-red'); ico.classList.add('soft-green'); }
+                        var icUse = ico && ico.querySelector('use');
+                        if (icUse) icUse.setAttribute('href', '#i-checkc');
+                        /* بج «جدید» کنار تیتر حذف می‌شود */
+                        btn.querySelectorAll('[data-msg-title-badge]').forEach(function (b2) { b2.remove(); });
                     });
             });
         })();

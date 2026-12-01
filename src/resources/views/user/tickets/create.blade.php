@@ -98,7 +98,7 @@
                 area.addEventListener('input', function () { chars.textContent = fa(area.value.length); });
             }
 
-            /* ارسال آجاکسی تیکت — همان رفتار قدیمی (پاسخ success سپس ریدایرکت data-redirect) */
+            /* ارسال آجاکسی تیکت — همان رفتار قدیمی (پاسخ success + پیام موفقیت سپس ریدایرکت data-redirect) */
             var form = document.getElementById('ticket-create-form');
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -106,7 +106,12 @@
                 if (btn) btn.disabled = true;
                 fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                     .then(function (r) {
-                        if (r.ok) { window.location.href = form.getAttribute('data-redirect'); return null; }
+                        if (r.ok) {
+                            /* حالت موفقیت قدیمی: پیام «تیکت با موفقیت ایجاد شد» سپس ریدایرکت */
+                            if (window.vitrinToast) { window.vitrinToast('تیکت با موفقیت ایجاد شد', null); }
+                            window.location.href = form.getAttribute('data-redirect');
+                            return null;
+                        }
                         return r.json().catch(function () { return null; }).then(function (d) {
                             var msg = (d && d.message) ? d.message : 'ثبت تیکت ناموفق بود؛ فیلدهای ستاره‌دار را کامل کنید.';
                             if (d && d.errors) { var first = Object.values(d.errors)[0]; if (first && first[0]) msg = first[0]; }

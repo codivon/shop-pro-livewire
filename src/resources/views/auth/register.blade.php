@@ -39,9 +39,10 @@
             <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
         @enderror
 
+        {{-- id="password" — وابسته به JS: قاعدهٔ equalTo:"#password" در js/pages/register.js --}}
         <div class="field mt12">
-            <label for="reg-password">رمز عبور</label>
-            <input class="inp" type="password" id="reg-password" name="password" placeholder="••••••••">
+            <label for="password">رمز عبور</label>
+            <input class="inp" type="password" id="password" name="password" placeholder="••••••••">
         </div>
         @error('password')
             <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>

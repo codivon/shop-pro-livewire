@@ -4,7 +4,9 @@
 
 @section('panel')
 
-    {{-- لیست علاقه‌مندی‌ها — مارک‌آپ profile-favorites.html قالب ویترین (pcard) --}}
+    {{-- لیست علاقه‌مندی‌ها — گرید profile-favorites.html قالب ویترین (pcard)
+         + منطق قدیمی: دکمهٔ حذف .favorite-remove-btn با data-action (route DELETE
+         قدیمی) → مودال favorite-delete-modal (همان هوک favorites/index.js قدیمی) --}}
     <div class="pf-head">
         <span class="tico"><svg class="ic ic20"><use href="#i-heart"/></svg></span>
         <div>
@@ -18,22 +20,21 @@
             @foreach ($favorites as $favorite)
                 <div style="position:relative">
                     @include('front::partials.product-card', ['product' => $favorite->product])
-                    {{-- حذف واقعی از علاقه‌مندی‌ها — همان route DELETE قدیمی --}}
-                    <form action="{{ route('front.favorites.destroy', ['favorite' => $favorite]) }}" method="POST"
-                          style="position:absolute;top:8px;inset-inline-end:8px;z-index:5"
-                          onsubmit="return confirm('آیا تمایل به حذف این محصول از لیست علاقه‌مندی‌ها دارید؟')">
-                        @csrf
-                        @method('delete')
-                        <button type="submit" class="btn btn-ghost btn-sm" aria-label="حذف از علاقه‌مندی‌ها"
-                                style="width:32px;height:32px;border-radius:50%;padding:0;background:var(--card);box-shadow:0 4px 12px rgba(23,20,28,0.12)">
-                            <svg class="ic ic14" style="color:var(--red)"><use href="#i-trash"/></svg>
-                        </button>
-                    </form>
+                    {{-- حذف واقعی از علاقه‌مندی‌ها — همان data-action قدیمی (mودال پایین صفحه) --}}
+                    <button type="button" class="favorite-remove-btn"
+                            data-action="{{ route('front.favorites.destroy', ['favorite' => $favorite]) }}"
+                            aria-label="حذف از علاقه‌مندی‌ها" title="حذف از علاقه‌مندی‌ها"
+                            style="position:absolute;top:8px;inset-inline-end:8px;z-index:5;width:32px;height:32px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--card);box-shadow:0 4px 12px rgba(23,20,28,0.12);cursor:pointer">
+                        <svg class="ic ic14" style="color:var(--red)"><use href="#i-trash"/></svg>
+                    </button>
                 </div>
             @endforeach
         </div>
 
         @include('front::partials.vitrin-pagination', ['paginator' => $favorites])
+
+        {{-- مودال تأیید حذف — همان پارشال قدیمی با idهای قدیمی (#favorite-remove-form) --}}
+        @include('front::user.partials.favorite-delete-modal')
     @else
         <div class="ot-empty card r18">
             <svg class="ic"><use href="#i-heart"/></svg>

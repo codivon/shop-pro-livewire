@@ -1,4 +1,5 @@
-{{-- ویجت شگفت‌انگیز (W-03 قالب ویترین) --}}
+{{-- ویجت شگفت‌انگیز (W-03 قالب ویترین)
+     کارت‌های محور .amazing با تایمر data-countdown (قرارداد initCountdowns theme.js) --}}
 @php
     $variables = get_widget($widget);
     $amazing_products = $variables['amazing_products'] ?? collect();
@@ -26,18 +27,24 @@
                   $vitOld = $product->getLowestDiscount(true);
                   $vitOff = $product->discount;
                   $vitStock = (int) ($product->lowestPrice->stock ?? 0);
+                  /* فالبک قرارداد قدیمی: قیمت عددی نیست → رشتهٔ فرمت‌شدهٔ خود مدل */
+                  $vitNewText = $vitNew !== null
+                      ? vitrin_fa_num(number_format($vitNew))
+                      : vitrin_fa_num($product->getLowestPrice());
               @endphp
               <a class="amz-item" href="{{ route('front.products.show', ['product' => $product]) }}">
-                <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}" alt="{{ $product->title }}" loading="lazy" decoding="async">
+                <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
+                     @if(!$loop->first) loading="lazy" decoding="async" @endif
+                     alt="{{ $product->image_alt ?: $product->title }}">
                 @if($vitOff && $vitOff > 0)
                   <span class="aoff">٪{{ vitrin_fa_num($vitOff) }}</span>
                 @endif
                 <div class="an">{{ $product->title }}</div>
                 <div class="aprice">
-                  @if($vitOld && $vitOld > $vitNew)
+                  @if($vitNew !== null && $vitOld && $vitOld > $vitNew)
                     <span class="aold">{{ vitrin_fa_num(number_format($vitOld)) }}</span>
                   @endif
-                  <span class="anew">{{ vitrin_fa_num(number_format($vitNew)) }} <small>تومان</small></span>
+                  <span class="anew">{{ $vitNewText }} <small>تومان</small></span>
                 </div>
                 <div class="aleft mt6">{{ $vitStock > 0 && $vitStock <= 5 ? 'فقط ' . vitrin_fa_num($vitStock) . ' عدد' : '' }}</div>
                 <div class="stock" style="margin-top:6px;width:100%"><i style="width:{{ $vitStock > 0 ? min(85, max(30, 100 - $vitStock * 6)) : 100 }}%"></i></div>

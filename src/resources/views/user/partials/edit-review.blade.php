@@ -1,169 +1,303 @@
-@push('styles')
-    <link rel="stylesheet" href="{{ theme_asset('css/bootstrap-slider.min.css') }}">
+{{-- ============================================================
+    مودال ویرایش دیدگاه کاربر — بازنویسی با کلاس‌های قالب ویترین
+    (پوستهٔ rv-ov / rv-modal از base.css — بدون بوت‌استرپ/اسلایدر بوت‌استرپ)
+    ------------------------------------------------------------
+    قدیمی: modal fade بوت‌استرپ + bootstrap-slider + edit-review-modal.js
+    منطق قدیمی ۱۰۰٪ حفظ شده (همان قراردادِ هوک‌ها):
+      • #edit-product-review-modal — مودال (کلیک روی .add-product-review-modal-btn بازش می‌کند)
+      • #add-product-review-form (action = front.reviews.store، method=post)
+      • input[name=product_id] از data-productid دکمهٔ ویرایش
+      • fetch روی data-url دکمه (route('front.reviews.show') → JSON review)
+      • پرکردن: #product_title / input[name=title] / textarea[name=body] /
+        rating (رادیوهای مقدار ۱..۵ معادل اسلایدر قدیمی) / suggest (#review-suggest-*)
+        / نقاط قوت و ضعف با همان الگوی قدیمی: مقدار در #advantage-input و
+        #disadvantage-input سپس trigger روی #advantages/#disadvantages .js-icon-form-add
+      • چیپ‌ها: .js-advantage-item / .js-disadvantage-item + input های مخفی
+        review[advantages][] / review[disadvantages][] + حذف با .js-icon-form-remove
+        (حداکثر ۵ مورد — مثل show.js قدیمی)
+      • امتیاز ستاره‌ای با همان id های پارشال add-review: #review-star-input-1..5
+      • سابمیت آجاکسی — پاسخ متنی 'success' سپس toast + بستن + رفرش لیست
+============================================================ --}}
+@if (isset($product) && $product)
+    @auth('web')
+        @push('styles')
+            <style>
+                /* امتیاز ستاره‌ای فرم (همان استایل پارشال add-review قالب) */
+                .vit-stars { display: flex; gap: 4px; direction: ltr; }
+                .vit-stars input { display: none; }
+                .vit-stars label { cursor: pointer; color: #d8d4e0; transition: all .15s; }
+                .vit-stars label:hover { transform: scale(1.15); }
+                .vit-stars input:checked ~ label .ic { fill: var(--gold); color: var(--gold); }
+                .vit-chip-add { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+                .vit-chip-add .vit-point {
+                    display: inline-flex; align-items: center; gap: 5px; background: var(--soft);
+                    border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; color: var(--ink);
+                }
+                .vit-chip-add .vit-point button { border: 0; background: none; color: var(--sub); cursor: pointer; display: grid; place-items: center; }
+                .vit-chip-add .vit-point button:hover { color: var(--red); }
+                .vit-rv-meta { font-size: 11px; font-weight: 700; color: var(--sub); }
+            </style>
+        @endpush
 
-@endpush
-<!-- Modal -->
-<div class="modal fade" data-action="" id="edit-product-review-modal" tabindex="-1" aria-labelledby="add-product-review-label" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header pb-0">
-                <h5 class="modal-title" id="price-changes-modal-label">افزودن نظر</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p id="product_title"></p>
-                <hr>
-                <div class="row comments-add-col--content">
-                    <div class="col-md-6 col-sm-12">
-                        <div class="form-ui">
-                            <form id="add-product-review-form" action="{{ route('front.reviews.store') }}" class="px-2" method="post">
-                                @csrf
-                                <input type="hidden" name="product_id" value="">
-                                <div class="row">
-                                    <div class="col-12">
-                                        <div class="form-row-title mb-2"> امتیاز دهید!<span class="text-danger">*</span></div>
-                                        <div class="product-review-rate">
-                                            <div class="col-sm-12 col-12 mb-3">
-                                                <div class="comments-product-attributes-title">
-                                                   </div>
-                                                <input name="rating" style="width: 100%" id="ex1" type="text" data-provide="slider"
-                                                       data-slider-ticks="[ 0, 1, 2, 3, 4, 5]"
-                                                       data-slider-ticks-labels='["","خیلی بد", "بد", "معمولی","خوب","عالی"]'
-                                                       data-slider-min="1" data-slider-max="6" data-slider-step="1"
-                                                       data-slider-value="0" data-slider-tooltip="show" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                    @if (auth('web')->user()->hasBoughtProduct($product))
-                                        <div class="col-12 mt-3">
-                                            <div class="product-offer-question">
-                                                <div class="form-row-title mb-3">خرید این محصول را به دیگران ...</div>
-                                                <div class="product-review-suggest d-flex">
-
-                                                    <div>
-                                                        <input class="hide" type="radio" id="review-suggest-yes" name="suggest" value="yes">
-                                                        <div class="review-suggest-item">
-                                                            <label for="review-suggest-yes">
-                                                                <i class="bi bi-hand-thumbs-up"></i>
-                                                                <p> پیشنهاد می کنم</p>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-
-                                                    <div>
-                                                        <input class="hide" type="radio" id="review-suggest-not-sure" name="suggest" value="not_sure">
-                                                        <div class="review-suggest-item">
-                                                            <label for="review-suggest-not-sure">
-                                                                <i class="bi bi-question-circle"></i>
-                                                                <p> مطمئن نیستم</p>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-
-
-                                                    <div>
-                                                        <input class="hide" type="radio" id="review-suggest-no" name="suggest" value="no">
-                                                        <div class="review-suggest-item">
-                                                            <label  for="review-suggest-no">
-                                                                <i class="bi bi-hand-thumbs-down"></i>
-                                                                <p> پیشنهاد نمی کنم</p>
-                                                            </label>
-                                                        </div>
-                                                    </div>
-
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    <div class="col-12">
-                                        <div class="form-row-title mb-2">عنوان نظر شما
-                                            (اجباری)
-                                            <span class="text-danger">*</span></div>
-                                        <div class="form-row">
-                                            <input class="input-ui pr-2" name="title" type="text" placeholder="عنوان نظر خود را بنویسید" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 form-comment-title--positive mt-2">
-                                        <div class="form-row-title mb-2 pr-2">
-                                            نقاط قوت
-                                        </div>
-                                        <div id="advantages" class="form-row">
-                                            <div class="ui-input--add-point">
-                                                <input class="input-ui pr-2 ui-input-field" type="text" id="advantage-input" autocomplete="off" value="">
-                                                <button class="ui-input-point js-icon-form-add" type="button"></button>
-                                            </div>
-                                            <div class="form-comment-dynamic-labels js-advantages-list"></div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 form-comment-title--negative mt-2">
-                                        <div class="form-row-title mb-2 pr-2">
-                                            نقاط ضعف
-                                        </div>
-                                        <div id="disadvantages" class="form-row">
-                                            <div class="ui-input--add-point">
-                                                <input class="input-ui pr-2 ui-input-field" type="text" id="disadvantage-input" autocomplete="off" value="">
-                                                <button class="ui-input-point js-icon-form-add" type="button"></button>
-                                            </div>
-                                            <div class="form-comment-dynamic-labels js-disadvantages-list"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-12 mt-2">
-                                        <div class="form-row-title mb-2">متن نظر شما
-                                            (اجباری) <span class="text-danger">*</span></div>
-                                        <div class="form-row">
-                                            <textarea name="body" class="input-ui pr-2 pt-2" rows="5" style="height: auto" placeholder="متن خود را بنویسید" required></textarea>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-12 mt-2">
-                                        <button class="btn btn-danger product-add-to-cart-btn comment-submit-btn" style="padding: 10px 41%;margin: 15px 5px;">
-                                            ثبت نظر
-                                        </button>
-                                        <p class="d-block">با “ثبت نظر” موافقت خود را با
-                                            <a class="border-bottom-dt "
-                                               target="_blank">قوانین
-                                                انتشار محتوا
-                                            </a> در {{ option('info_site_title', 'او پی شاپ') }} اعلام می‌کنم.
-                                        </p>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    <div class="col-md-6 col-sm-12">
-                        @if (option('dt_product_reviews_description'))
-                            {!! option('dt_product_reviews_description') !!}
-                        @else
-                            <h3>دیگران را با نوشتن نظرات خود، برای انتخاب این محصول راهنمایی کنید.</h3>
-                            <div class="desc-comment">
-                                <p>لطفا پیش از ارسال نظر، خلاصه قوانین زیر را مطالعه کنید:</p>
-                                <p>فارسی بنویسید و از کیبورد فارسی استفاده کنید. بهتر است از فضای خالی (Space)
-                                    بیش‌از‌حدِ معمول، شکلک یا ایموجی استفاده نکنید و از کشیدن حروف یا کلمات با
-                                    صفحه‌کلید بپرهیزید.</p>
-                                <p>نظرات خود را براساس تجربه و استفاده‌ی عملی و با دقت به نکات فنی ارسال کنید؛
-                                    بدون
-                                    تعصب به محصول خاص، مزایا و معایب را بازگو کنید و بهتر است از ارسال نظرات
-                                    چندکلمه‌‌ای خودداری کنید.</p>
-                                <p>بهتر است در نظرات خود از تمرکز روی عناصر متغیر مثل قیمت، پرهیز کنید.</p>
-                                <p>به کاربران و سایر اشخاص احترام بگذارید. پیام‌هایی که شامل محتوای توهین‌آمیز و
-                                    کلمات نامناسب باشند، حذف می‌شوند.</p>
-                                <p>از ارسال لینک‌های سایت‌های دیگر و ارایه‌ی اطلاعات شخصی خودتان مثل شماره تماس،
-                                    ایمیل و آی‌دی شبکه‌های اجتماعی پرهیز کنید.</p>
-                                <p>با توجه به ساختار بخش نظرات، از پرسیدن سوال یا درخواست راهنمایی در این بخش
-                                    خودداری کرده و سوالات خود را در بخش «پرسش و پاسخ» مطرح کنید.</p>
+        <div class="rv-ov" id="edit-product-review-modal" style="display:none" role="dialog" aria-modal="true" aria-label="ویرایش نظر">
+            <div class="rv-modal" style="width:min(640px,94vw)">
+                <div class="rv-head">
+                    <div class="rv-title">ویرایش نظر <span class="fs11 sub fw7" id="product_title"></span></div>
+                    <button type="button" class="rv-x" data-er-modal-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
+                </div>
+                <div class="rv-body">
+                    <form id="add-product-review-form" action="{{ route('front.reviews.store') }}" method="post">
+                        {{-- حفاظت ربات‌گیر (تلهٔ زمان/هانی‌پات) + کپچای اختیاری — مثل پارشال add-review --}}
+                        {!! \App\Services\CommentProtection::hiddenFields() !!}
+                        @if(\App\Services\SecuritySettings::captchaEnabled('comments'))
+                            <div class="row g10">
+                                <x-captcha point="comments" />
                             </div>
                         @endif
-                    </div>
+                        <input type="hidden" name="product_id" value="">
+
+                        {{-- امتیاز ستاره‌ای — رادیوهای مخفی (معادل اسلایدر قدیمی با همان name=rating) --}}
+                        <div>
+                            <div class="rv-label">امتیاز شما به این کالا<b class="req">*</b></div>
+                            <div class="row g10 wrap-f mt4">
+                                <div class="vit-stars" role="radiogroup" aria-label="امتیاز از ۵">
+                                    @for ($i = 5; $i >= 1; $i--)
+                                        <input type="radio" name="rating" id="review-star-input-{{ $i }}"
+                                               value="{{ $i }}" required>
+                                        <label class="review-star" for="review-star-input-{{ $i }}"
+                                               data-value="{{ $i }}" data-text="{{ [1 => 'خیلی بد', 2 => 'بد', 3 => 'معمولی', 4 => 'خوب', 5 => 'عالی'][$i] }}"
+                                               aria-label="{{ vitrin_fa_num($i) }} ستاره از ۵">
+                                            <svg class="ic ic22"><use href="#i-star"/></svg>
+                                        </label>
+                                    @endfor
+                                </div>
+                                <div class="vit-rv-meta" id="edit-review-rating-text"></div>
+                            </div>
+                        </div>
+
+                        @if (auth('web')->user()->hasBoughtProduct($product))
+                            {{-- پیشنهاد به دیگران — همان id های قدیمی (review-suggest-*) --}}
+                            <div>
+                                <div class="rv-label">خرید این محصول را به دیگران ...</div>
+                                <div class="row g8 wrap-f mt4">
+                                    <label class="btn btn-ghost btn-sm" for="review-suggest-yes">
+                                        <input type="radio" id="review-suggest-yes" name="suggest" value="yes" style="display:none">
+                                        <svg class="ic ic14 green"><use href="#i-thumbup"/></svg> پیشنهاد می‌کنم
+                                    </label>
+                                    <label class="btn btn-ghost btn-sm" for="review-suggest-not-sure">
+                                        <input type="radio" id="review-suggest-not-sure" name="suggest" value="not_sure" style="display:none">
+                                        <svg class="ic ic14 gold"><use href="#i-help"/></svg> مطمئن نیستم
+                                    </label>
+                                    <label class="btn btn-ghost btn-sm" for="review-suggest-no">
+                                        <input type="radio" id="review-suggest-no" name="suggest" value="no" style="display:none">
+                                        <svg class="ic ic14 red"><use href="#i-thumbdown"/></svg> پیشنهاد نمی‌کنم
+                                    </label>
+                                </div>
+                            </div>
+                        @endif
+
+                        <div>
+                            <div class="rv-label">عنوان نظر شما (اجباری)<b class="req">*</b></div>
+                            <input class="inp mt4" name="title" type="text" placeholder="عنوان نظر خود را بنویسید" required>
+                        </div>
+
+                        {{-- نقاط قوت/ضعف — همان ساختار و id های قدیمی (هوک show.js/edit-review-modal.js) --}}
+                        <div class="row g10 wrap-f">
+                            <div class="col g6" id="advantages" style="flex:1;min-width:220px">
+                                <div class="rv-label">نقاط قوت</div>
+                                <div class="frow g6 mt4">
+                                    <input class="inp" type="text" id="advantage-input" autocomplete="off" value="" placeholder="یک نقطه قوت بنویسید">
+                                    <button class="btn btn-ghost js-icon-form-add" type="button" aria-label="افزودن" style="width:44px">
+                                        <svg class="ic ic16"><use href="#i-plus"/></svg>
+                                    </button>
+                                </div>
+                                <div class="vit-chip-add form-comment-dynamic-labels js-advantages-list"></div>
+                            </div>
+                            <div class="col g6" id="disadvantages" style="flex:1;min-width:220px">
+                                <div class="rv-label">نقاط ضعف</div>
+                                <div class="frow g6 mt4">
+                                    <input class="inp" type="text" id="disadvantage-input" autocomplete="off" value="" placeholder="یک نقطه ضعف بنویسید">
+                                    <button class="btn btn-ghost js-icon-form-add" type="button" aria-label="افزودن" style="width:44px">
+                                        <svg class="ic ic16"><use href="#i-plus"/></svg>
+                                    </button>
+                                </div>
+                                <div class="vit-chip-add form-comment-dynamic-labels js-disadvantages-list"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="rv-label">متن نظر شما (اجباری)<b class="req">*</b></div>
+                            <textarea name="body" class="inp mt4" rows="5" placeholder="متن خود را بنویسید" required></textarea>
+                        </div>
+
+                        <button type="submit" class="rv-submit ready">
+                            <svg class="ic ic16"><use href="#i-send"/></svg> ثبت نظر
+                        </button>
+                        <p class="rv-note">با «ثبت نظر» موافقت خود را با
+                            <a target="_blank">قوانین انتشار محتوا</a>
+                            در {{ option('info_site_title', 'او پی شاپ') }} اعلام می‌کنم.
+                        </p>
+                    </form>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-@push('scripts')
-    <script src="{{theme_asset('js/bootstrap-slider.min.js')}}"></script>
-    <script src="{{ theme_asset('js/pages/products/show.js') }}?v=25"></script>
-    <script src="{{ theme_asset('js/pages/user/edit-review-modal.js') }}"></script>
-@endpush
+
+        @push('scripts')
+            <script>
+                (function () {
+                    'use strict';
+
+                    var ov = document.getElementById('edit-product-review-modal');
+                    if (!ov) return;
+                    var form = document.getElementById('add-product-review-form');
+
+                    function toast(msg) {
+                        if (window.vitrinToast) { window.vitrinToast(msg, null); } else { alert(msg); }
+                    }
+                    function open() {
+                        ov.style.display = 'grid';
+                        document.documentElement.style.overflow = 'hidden';
+                    }
+                    function close() {
+                        ov.style.display = 'none';
+                        document.documentElement.style.overflow = '';
+                    }
+
+                    /* ---------- باز/بستن ---------- */
+                    ov.addEventListener('click', function (e) {
+                        if (e.target === ov || e.target.closest('[data-er-modal-close]')) close();
+                    });
+                    document.addEventListener('keydown', function (e) {
+                        if (e.key === 'Escape' && ov.style.display !== 'none') close();
+                    });
+
+                    /* ---------- متن امتیاز ستاره‌ها ---------- */
+                    var ratingText = document.getElementById('edit-review-rating-text');
+                    ov.querySelectorAll('.vit-stars input').forEach(function (inp) {
+                        inp.addEventListener('change', function () {
+                            var lbl = ov.querySelector('.vit-stars label[for="' + inp.id + '"]');
+                            if (ratingText && lbl) ratingText.textContent = lbl.getAttribute('data-text');
+                        });
+                    });
+
+                    /* ---------- نقاط قوت/ضعف — همان رفتار show.js قدیمی ---------- */
+                    function wirePoints(containerId, inputId, listSel, hiddenName, itemClass) {
+                        var container = document.getElementById(containerId);
+                        if (!container) return;
+                        var input = document.getElementById(inputId);
+                        var list = ov.querySelector(listSel);
+                        var addBtn = container.querySelector('.js-icon-form-add');
+                        function addItem() {
+                            if (!input || !list) return;
+                            if (input.value.trim().length < 1) return;
+                            if (list.querySelectorAll('.' + itemClass).length >= 5) return;
+                            var chip = document.createElement('span');
+                            chip.className = 'vit-point ' + itemClass;
+                            chip.innerHTML = input.value.trim() + ' <button type="button" class="js-icon-form-remove" aria-label="حذف"><svg class="ic ic12"><use href="#i-x"/></svg></button>';
+                            var hid = document.createElement('input');
+                            hid.type = 'hidden';
+                            hid.name = hiddenName;
+                            hid.value = input.value.trim();
+                            chip.appendChild(hid);
+                            list.appendChild(chip);
+                            input.value = '';
+                            input.focus();
+                        }
+                        if (addBtn) addBtn.addEventListener('click', addItem);
+                        if (input) input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
+                    }
+                    wirePoints('advantages', 'advantage-input', '.js-advantages-list', 'review[advantages][]', 'js-advantage-item');
+                    wirePoints('disadvantages', 'disadvantage-input', '.js-disadvantages-list', 'review[disadvantages][]', 'js-disadvantage-item');
+                    ov.addEventListener('click', function (e) {
+                        var rm = e.target.closest('.js-icon-form-remove');
+                        if (rm) { e.preventDefault(); rm.closest('.vit-point').remove(); }
+                    });
+
+                    /* ---------- هوک دکمه‌های ویرایش — همان رفتار edit-review-modal.js قدیمی:
+                       product_id از data-productid + fetch روی data-url و پرکردن فرم ---------- */
+                    document.addEventListener('click', function (e) {
+                        var btn = e.target.closest('.add-product-review-modal-btn');
+                        if (!btn) return;
+                        e.preventDefault();
+
+                        var pid = form.querySelector('input[name="product_id"]');
+                        if (pid && btn.getAttribute('data-productid')) pid.value = btn.getAttribute('data-productid');
+
+                        /* حالت اولیهٔ امتیاز — معادل $('input[name=rating]').val(3) قدیمی */
+                        if (!form.querySelector('input[name="rating"]:checked')) {
+                            var d = form.querySelector('input[name="rating"][value="3"]');
+                            if (d) d.checked = true;
+                        }
+
+                        /* خالی کردن چیپ‌ها قبل از پرکردن — مثل $('.js-advantages-list').empty() قدیمی */
+                        var advList = ov.querySelector('.js-advantages-list');
+                        var disList = ov.querySelector('.js-disadvantages-list');
+                        if (advList) advList.innerHTML = '';
+                        if (disList) disList.innerHTML = '';
+
+                        open();
+
+                        fetch(btn.getAttribute('data-url'), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                            .then(function (r) { return r.json(); })
+                            .then(function (data) {
+                                var review = data && data.review ? data.review : null;
+                                if (!review) return;
+                                var pt = document.getElementById('product_title');
+                                if (pt && review.product) pt.textContent = review.product.title;
+                                var t = form.querySelector('input[name="title"]');
+                                if (t) t.value = review.title || '';
+                                var b = form.querySelector('textarea[name="body"]');
+                                if (b) b.value = review.body || '';
+                                if (review.rating) {
+                                    var rIn = form.querySelector('input[name="rating"][value="' + review.rating + '"]');
+                                    if (rIn) { rIn.checked = true; rIn.dispatchEvent(new Event('change')); }
+                                }
+                                if (review.suggest) {
+                                    var sIn = form.querySelector('input[name="suggest"][value="' + review.suggest + '"]');
+                                    if (sIn) sIn.checked = true;
+                                }
+                                /* نقاط قوت/ضعف — همان الگوی قدیمی: مقدار در input + trigger روی دکمهٔ افزودن */
+                                (review.points || []).forEach(function (p) {
+                                    if (p.type === 'positive') {
+                                        var ai = document.getElementById('advantage-input');
+                                        if (ai) { ai.value = p.text; var ab = document.querySelector('#advantages .js-icon-form-add'); if (ab) ab.click(); }
+                                    } else {
+                                        var di = document.getElementById('disadvantage-input');
+                                        if (di) { di.value = p.text; var db = document.querySelector('#disadvantages .js-icon-form-add'); if (db) db.click(); }
+                                    }
+                                });
+                            })
+                            .catch(function () { /* بدون نظر قبلی — فرم خالی می‌ماند */ });
+                    });
+
+                    /* ---------- سابمیت آجاکسی — endpoint قدیمی front.reviews.store (پاسخ 'success') ---------- */
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        var btn = form.querySelector('button[type="submit"]');
+                        if (btn) btn.disabled = true;
+                        fetch(form.getAttribute('action'), {
+                            method: 'POST',
+                            body: new FormData(form),
+                            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                        })
+                            .then(function (r) { return r.text(); })
+                            .then(function (txt) {
+                                if (String(txt).indexOf('success') !== -1) {
+                                    toast('دیدگاه شما ثبت شد و پس از تأیید منتشر می‌شود');
+                                    close();
+                                    setTimeout(function () { window.location.reload(); }, 400);
+                                } else {
+                                    toast('خطا در ثبت دیدگاه؛ فیلدهای ستاره‌دار را کامل کنید.');
+                                    if (btn) btn.disabled = false;
+                                }
+                            })
+                            .catch(function () {
+                                toast('خطا در ارتباط با سرور');
+                                if (btn) btn.disabled = false;
+                            });
+                    });
+                })();
+            </script>
+        @endpush
+    @endauth
+@endif

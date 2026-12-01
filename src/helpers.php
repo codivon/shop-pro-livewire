@@ -268,6 +268,22 @@ function vitrin_slot($widget, int $i, string $key, $default = null)
 }
 }
 
+if (!function_exists('vitrin_fallback_image')) {
+/**
+ * فال‌بک تصویر بنر — مقدار گزینهٔ fallback_image با نرمال‌سازی مسیر.
+ * نسخه‌های قدیمیِ ردیف‌ها «themes/VitrinTheme/src/resources/assets/...»
+ * را نوشته بودند؛ مسیر منتشرشده روی public برابر
+ * «themes/VitrinTheme/...» است، پس پیشوند قدیمی اینجا سالم می‌شود
+ * (بدون نیاز به اجرای مجدد reset، عکس‌ها درست نمایش داده می‌شوند).
+ */
+function vitrin_fallback_image($widget): string
+{
+    $v = trim((string) ($widget->options->where('key', 'fallback_image')->first()->value ?? ''));
+
+    return (string) preg_replace('#^themes/VitrinTheme/src/resources/assets/#', 'themes/VitrinTheme/', $v);
+}
+}
+
 if (!function_exists('vitrin_slot_visible')) {
 /**
  * آیا اسلات i روشن است؟ (فیلد را «پُر» بودن تعیین می‌کند؛ چیزی که خالی
@@ -325,7 +341,7 @@ function vitrin_widget_products_uncached($widget, \Closure $opt)
 
     $query = Product::query()
         ->with(['lowestPrice', 'category:id,title,slug', 'labels:id,title'])
-        ->select('id', 'title', 'type', 'category_id', 'brand_id', 'slug', 'image', 'image_alt', 'special', 'special_end_date', 'pre_order', 'view', 'sell', 'published_at', 'created_at')
+        ->select('id', 'title', 'type', 'category_id', 'brand_id', 'slug', 'image', 'image_alt', 'special', 'special_end_date', 'pre_order', 'view', 'sell', 'publish_date', 'created_at')
         ->published();
 
     if ($opt('only_available', 'yes') === 'yes') {

@@ -36,15 +36,16 @@ class VitrinResetWidgetsCommand extends Command
 
     protected $description = 'بازسازی مرتب ابزارک‌های تم VitrinTheme — حذف نمونه‌های قبلی و افزودن تمام ویجت‌های کانفیگ با ترتیب پیش‌فرض';
 
-    /** تصاویر واقعی قالب HTML برای فال‌بک بنرها (از assets/img/products قالب) */
+    /** تصاویر واقعی قالب HTML برای فال‌بک بنرها (از assets/img/products قالب)
+     *  مسیر نسبت به public (پس از انتشار دارایی‌های تم): themes/VitrinTheme/img/products/... */
     protected array $templateBannerImages = [
-        'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-        'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-        'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
-        'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
-        'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
-        'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
-        'themes/VitrinTheme/src/resources/assets/img/products/products-6b0724a0b232f.jpg',
+        'themes/VitrinTheme/img/products/products-6aff5de9e1f31.jpg',
+        'themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg',
+        'themes/VitrinTheme/img/products/products-6b07237717520.jpg',
+        'themes/VitrinTheme/img/products/products-6b007226b37a3.jpg',
+        'themes/VitrinTheme/img/products/products-6b04b15dcdb1d.jpg',
+        'themes/VitrinTheme/img/products/products-6b0565cc02f3f.jpg',
+        'themes/VitrinTheme/img/products/products-6b0724a0b232f.jpg',
     ];
 
     public function handle(): int
@@ -128,15 +129,22 @@ class VitrinResetWidgetsCommand extends Command
                             'page'      => $page,
                         ]);
 
-                        /* ۳) فقط گزینه‌هایی که «حتماً» باید ردیف داشته باشند:
+                        /* ۳) گزینه‌ها:
                             - دسته‌بندی‌ها: value='off' (فیلتر دسته خالی)
                             - fallback_image: تصویر واقعی قالب HTML
-                            بقیهٔ گزینه‌ها ردیف نمی‌گیرند تا پیش‌فرضِ کانفیگ در option() اعمال شود. */
+                            - بقیهٔ گزینه‌ها: مقدار «default» کانفیگ به‌عنوان ردیف
+                              ذخیره می‌شود (اگر non-empty باشد) تا ابزارک بدون
+                              ویرایش مدیر، عیناً مثل قالب HTML رندر شود؛ چون
+                              Widget::option() فقط ردیف‌های DB را می‌خواند و
+                              پیش‌فرض کانفیگ را نمی‌بیند. */
                         $bannerIndex = 0;
 
                         foreach (($tpl['options'] ?? []) as $option) {
                             $type   = (string) ($option['input-type'] ?? '');
                             $optKey = (string) ($option['key'] ?? '');
+                            if ($optKey === '') {
+                                continue;
+                            }
 
                             if ($type === 'product_categories' || $type === 'post_categories') {
                                 $widget->options()->create(['key' => $optKey, 'value' => 'off']);
@@ -153,6 +161,18 @@ class VitrinResetWidgetsCommand extends Command
 
                                 continue;
                             }
+
+                            /* default کانفیگ — فقط اسکالرِ غیرخالی ذخیره می‌شود
+                               (آرایه‌ها مثل گزینه‌های select هم ممکن است آرایه باشند → رد) */
+                            $default = $option['default'] ?? null;
+                            if (is_array($default) || $default === null || $default === '') {
+                                continue;
+                            }
+
+                            $widget->options()->create([
+                                'key'   => $optKey,
+                                'value' => (string) $default,
+                            ]);
                         }
 
                         $created++;

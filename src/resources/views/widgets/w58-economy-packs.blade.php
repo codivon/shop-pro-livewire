@@ -7,10 +7,22 @@
               title/description/image/link. قیمت و درصد تخفیف مارک‌آپ قالب
               دادهٔ واقعی ندارند و حذف شدند؛ تصویر دوم به بعد وجود ندارد
               (بنر تک‌تصویر است) و زنجیره به همان یک تصویر ساده می‌شود.
+    فال‌بک:   گروه بنر خالی → ۳ کارت پک نمونهٔ قالب (W-58) با تصاویر
+              باندل‌شدهٔ قالب و همان مارک‌آپ کارت.
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
     $vitBanners = vitrin_widget_banners($widget);
+
+    /* فال‌بک محتوایی — گروه بنر خالی → ۳ پک نمونهٔ قالب (W-58)؛
+       آبجکت‌های ثابت با همان فیلدهای Banner تا حلقه دست‌نخورده بماند */
+    if ($vitBanners->isEmpty()) {
+        $vitBanners = collect([
+            (object) ['title' => 'پک موبایل کامل', 'description' => 'آیفون ۱۷ + ردمی A5 + گلس و قاب', 'image' => 'themes/VitrinTheme/img/products/products-6aff5de9e1f31.jpg', 'link' => ''],
+            (object) ['title' => 'پک همراه اقتصادی', 'description' => 'گلکسی A08 + ردمی A5 برای زوج‌ها', 'image' => 'themes/VitrinTheme/img/products/products-6b07237717520.jpg', 'link' => ''],
+            (object) ['title' => 'پک خانواده', 'description' => 'گلکسی A07 + رنسو R220 برای همه اعضای خانه', 'image' => 'themes/VitrinTheme/img/products/products-6b0724a0b232f.jpg', 'link' => ''],
+        ]);
+    }
 @endphp
 @if(count($vitBanners))
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

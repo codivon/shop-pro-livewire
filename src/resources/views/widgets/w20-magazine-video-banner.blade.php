@@ -13,7 +13,7 @@
     $banners = vitrin_widget_banners($widget)->filter(fn ($b) => (string) $b->image !== '')->values();
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست */
-    $vitFallback = $widget->options->where('key', 'fallback_image')->first()->value ?? '';
+    $vitFallback = vitrin_fallback_image($widget);
     $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? asset($vitFallback) : null;
 
     $vitHeight = (int) $widget->option('banner_height', 0);

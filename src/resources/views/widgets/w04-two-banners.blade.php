@@ -10,7 +10,7 @@
     $banners = vitrin_widget_banners($widget);
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست */
-    $vitFallback = $widget->options->where('key', 'fallback_image')->first()->value ?? '';
+    $vitFallback = vitrin_fallback_image($widget);
     if ($banners->isEmpty() && $vitFallback) {
         $vitFallbackUrl = asset($vitFallback);
     } else {

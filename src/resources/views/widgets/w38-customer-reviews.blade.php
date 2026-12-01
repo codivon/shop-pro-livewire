@@ -9,6 +9,8 @@
               نشان کارت «نظر تأییدشده» است (وضعیت accepted — ادعای خرید
               تأییدشده در قالب دادهٔ واقعی نداشت).
               گزینهٔ autoplay در موتور ریل theme.js قراردادی ندارد و اثر ندارد.
+    فال‌بک:   بدون نظر تأییدشده → ۳ کارت نمونهٔ قالب (W-38) با همان مارک‌آپ
+              .testi — به‌شکل آبجکت‌های ثابت داخل همان حلقه رندر می‌شوند.
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -17,6 +19,16 @@
 
     $vitShowProduct = $widget->option('show_product', 'yes') === 'yes';
     $vitPalette     = ['#0e9f6e', '#ec4899', '#8b5cf6', '#e62e4d', '#ff7a1a', '#14b8a6'];
+
+    /* فال‌بک محتوایی — بدون نظر تأییدشده، ۳ کارت نمونهٔ قالب (W-38)؛
+       آبجکت‌های ثابت با همان فیلدهای Comment تا حلقه دست‌نخورده بماند */
+    if (count($comments) === 0) {
+        $comments = collect([
+            (object) ['id' => 1, 'rating' => 5, 'body' => 'کیفیت عالی بود، خیلی سریع هم رسید — از خرید راضی‌ام.', 'user' => (object) ['first_name' => 'مهسا', 'last_name' => 'ک.'], 'commentable' => null],
+            (object) ['id' => 2, 'rating' => 5, 'body' => 'از سفارش تا تحویل کمتر از پنج ساعت طول کشید؛ بسته‌بندی هم خیلی حرفه‌ای بود.', 'user' => (object) ['first_name' => 'رضا', 'last_name' => 'از تهران'], 'commentable' => null],
+            (object) ['id' => 3, 'rating' => 4, 'body' => 'قیمتش از همه جا بهتر بود و کد تخفیف خبرنامه هم رویش اعمال شد.', 'user' => (object) ['first_name' => 'کیان', 'last_name' => 'از مشهد'], 'commentable' => null],
+        ]);
+    }
 @endphp
 @if(count($comments))
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

@@ -870,7 +870,8 @@
       '<div class="mside-body">' +
         MEGA.map(function (c, i) {
           var cols = c.cols.map(function (col) {
-            return '<div class="mv-col"><div class="mct">' + col.t + "</div><ul>" +
+            /* عنوان مادر (mct) هم لینک‌دار شد — کلیک روی آن به صفحهٔ همان دسته می‌رود */
+            return '<div class="mv-col"><a class="mct" href="' + megaItemHref(col, "category.html") + '">' + col.t + "</a><ul>" +
               col.items.map(function (it) { return '<li><a href="' + megaItemHref(it, "category.html") + '">' + megaItemLabel(it) + "</a></li>"; }).join("") +
             "</ul></div>";
           }).join("");
@@ -961,7 +962,8 @@
         '<ul class="mdk-acc no-sb">' +
           MEGA.map(function (c) {
             var subs = c.cols.map(function (col) {
-              return '<div class="mdk-subcol"><div class="mdk-subtitle">' + ico(c.icon, "ic12") + " " + col.t + "</div>" +
+              /* عنوان مادر در حالت آکاردئون هم لینک‌دار شد */
+              return '<div class="mdk-subcol"><a class="mdk-subtitle" href="' + megaItemHref(col, "category.html") + '">' + ico(c.icon, "ic12") + " " + col.t + "</a>" +
                 '<div class="mdk-subgrid">' +
                   col.items.map(function (it) { return '<a href="' + megaItemHref(it, "category.html") + '">' + megaItemLabel(it) + "</a>"; }).join("") +
                 "</div></div>";
@@ -1665,9 +1667,9 @@
       "یخچال ساید بای ساید", "پلی‌استیشن ۵"
     ];
     var SLIDES = [
-      { cls: "g-red", tag: "شگفت‌انگیز اوپا", title: "تا ۴۵٪ تخفیف گوشی‌های پرچمدار", sub: "آیفون ۱۸ پرو ماکس و گلکسی S اورجینال — فقط تا امشب", img: "assets/img/products/products-6b0b1870e63a1.jpg", cta: "خرید کنید" },
-      { cls: "g-violet", tag: "هفته دیجیتال", title: "لپ‌تاپ و صوتی با قیمت باورنکردنی", sub: "ارسال فوری در تهران؛ اقساط بدون ضامن اوپا", img: "assets/img/products/products-6b04b15dcdb1d.jpg", cta: "مشاهده" },
-      { cls: "g-gold", tag: "جدیدترین‌ها", title: "گوشی‌های میان‌رده پرفروش", sub: "گلکسی A07، ردمی A5 و بیشتر با ضمانت اصالت", img: "assets/img/products/products-6b0724a0b232f.jpg", cta: "دیدن" }
+      { cls: "g-red", tag: "شگفت‌انگیز اوپا", title: "تا ۴۵٪ تخفیف گوشی‌های پرچمدار", sub: "آیفون ۱۸ پرو ماکس و گلکسی S اورجینال — فقط تا امشب", img: "themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg", cta: "خرید کنید" },
+      { cls: "g-violet", tag: "هفته دیجیتال", title: "لپ‌تاپ و صوتی با قیمت باورنکردنی", sub: "ارسال فوری در تهران؛ اقساط بدون ضامن اوپا", img: "themes/VitrinTheme/img/products/products-6b04b15dcdb1d.jpg", cta: "مشاهده" },
+      { cls: "g-gold", tag: "جدیدترین‌ها", title: "گوشی‌های میان‌رده پرفروش", sub: "گلکسی A07، ردمی A5 و بیشتر با ضمانت اصالت", img: "themes/VitrinTheme/img/products/products-6b0724a0b232f.jpg", cta: "دیدن" }
     ];
 
     var ov = document.createElement("div");

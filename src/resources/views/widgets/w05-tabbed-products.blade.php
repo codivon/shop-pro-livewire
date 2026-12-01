@@ -12,6 +12,9 @@
               tabN_categories + toggles کارت (show_discount/show_fav/...)
     داده:     vitrin_widget_products($widget, overrides) برای هر تب —
               فیلتر دسته از طریق category_ids (شامل زیرشاخه‌ها)
+    فال‌بک:   بدون ردیف گزینه (نصب تازه)، عنوان/منبع هر تب به پیش‌فرضِ
+              کانفیگ برمی‌گردد تا بخش همیشه رندر شود؛ تب خالی از محصول
+              همچنان حذف می‌شود.
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -26,12 +29,14 @@
         'store' => 'ink', 'award' => 'ink', 'grid' => 'ink', 'search' => 'ink', 'zap' => 'orange',
     ];
 
-    /* تب‌ها: عنوان خالی یا بدون محصول → تب حذف می‌شود */
+    /* تب‌ها: عنوان خالی یا بدون محصول → تب حذف می‌شود
+       (پیش‌فرض‌های ویو = پیش‌فرض کانفیگ؛ در نصب تازه بدون ردیف گزینه،
+       تب‌ها مثل قالب رندر می‌شوند) */
     $vitCfgs = [
-        1 => ['title' => $widget->option('tab1_title', ''), 'source' => $widget->option('source', 'special'), 'catkey' => 'tab1_categories'],
-        2 => ['title' => $widget->option('tab2_title', ''), 'source' => $widget->option('tab2_source', ''), 'catkey' => 'tab2_categories'],
-        3 => ['title' => $widget->option('tab3_title', ''), 'source' => $widget->option('tab3_source', ''), 'catkey' => 'tab3_categories'],
-        4 => ['title' => $widget->option('tab4_title', ''), 'source' => $widget->option('tab4_source', ''), 'catkey' => 'tab4_categories'],
+        1 => ['title' => $widget->option('tab1_title', 'پیشنهاد ویژه'), 'source' => $widget->option('source', 'special'), 'catkey' => 'tab1_categories'],
+        2 => ['title' => $widget->option('tab2_title', 'پرطرفدارها'), 'source' => $widget->option('tab2_source', 'mostsale'), 'catkey' => 'tab2_categories'],
+        3 => ['title' => $widget->option('tab3_title', 'جدیدترین‌ها'), 'source' => $widget->option('tab3_source', 'newest'), 'catkey' => 'tab3_categories'],
+        4 => ['title' => $widget->option('tab4_title', ''), 'source' => $widget->option('tab4_source', 'discount'), 'catkey' => 'tab4_categories'],
     ];
 
     $vitTabs = [];

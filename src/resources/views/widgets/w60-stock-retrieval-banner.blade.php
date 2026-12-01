@@ -11,7 +11,7 @@
     $vitBanners = vitrin_widget_banners($widget);
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w04) */
-    $vitFallback = $widget->options->where('key', 'fallback_image')->first()->value ?? '';
+    $vitFallback = vitrin_fallback_image($widget);
     $vitFallbackUrl = ($vitBanners->isEmpty() && $vitFallback) ? asset($vitFallback) : null;
 
     $vitRadius = (int) $widget->option('banner_radius', 16);

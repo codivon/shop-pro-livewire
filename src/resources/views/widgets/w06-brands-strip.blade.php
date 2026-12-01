@@ -8,6 +8,8 @@
     گزینه‌ها:  head (show_title/title/subtitle/icon/title_link) + count + show_name
     داده:     vitrin_widget_brands($widget) — name/image/slug
               لینک برند: front.brands.show (slug)
+    فال‌بک:   بدون برند در دیتابیس → چیپ‌های متنی برندهای نمونهٔ قالب (W-06)
+              با همان مارک‌آپ .brandcard/.bname (بدون تصویر).
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -15,6 +17,10 @@
     $head = vitrin_head_data($widget, 'برندهای محبوب', 'با گارانتی رسمی نمایندگی در اوپاشاپ', 'store');
 
     $vitShowName = $widget->option('show_name', 'no') === 'yes';
+
+    /* فال‌بک محتوایی — بدون برند، چیپ‌های متنی نمونهٔ قالب (W-06) */
+    $vitFallback = $brands->isEmpty();
+    $vitFallbackBrands = ['اپل', 'سامسونگ', 'شیائومی', 'هوآوی', 'رنسو', 'انرژیزر', 'جی‌بی‌ال', 'انکر'];
     $vitSoft = [
         'flame' => 'orange', 'sparkles' => 'red', 'percent' => 'red', 'target' => 'red',
         'gift' => 'red', 'news' => 'red', 'trend' => 'green', 'basket' => 'green',
@@ -23,7 +29,7 @@
         'store' => 'ink', 'award' => 'ink', 'grid' => 'ink', 'search' => 'ink', 'zap' => 'orange',
     ];
 @endphp
-@if(count($brands))
+@if(count($brands) || $vitFallback)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
         <div class="sec-head" data-rail-scope>
@@ -46,16 +52,24 @@
         </div>
         <div class="rail pw-6" data-rail>
           <div class="rail-track">
-            @foreach($brands as $brand)
-              <a class="brandcard" href="{{ route('front.brands.show', ['brand' => $brand]) }}">
-                @if($brand->image)
-                  <img src="{{ asset($brand->image) }}" alt="{{ $brand->name }}" loading="lazy" decoding="async">
-                @endif
-                @if($vitShowName || !$brand->image)
-                  <span class="bname">{{ $brand->name }}</span>
-                @endif
-              </a>
-            @endforeach
+            @if(count($brands))
+              @foreach($brands as $brand)
+                <a class="brandcard" href="{{ route('front.brands.show', ['brand' => $brand]) }}">
+                  @if($brand->image)
+                    <img src="{{ asset($brand->image) }}" alt="{{ $brand->name }}" loading="lazy" decoding="async">
+                  @endif
+                  @if($vitShowName || !$brand->image)
+                    <span class="bname">{{ $brand->name }}</span>
+                  @endif
+                </a>
+              @endforeach
+            @else
+              @foreach($vitFallbackBrands as $vitBrand)
+                <a class="brandcard" href="#">
+                  <span class="bname">{{ $vitBrand }}</span>
+                </a>
+              @endforeach
+            @endif
           </div>
         </div>
       </div>

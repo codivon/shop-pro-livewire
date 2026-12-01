@@ -6,6 +6,8 @@
     گزینه‌ها:  head + instagram_url (مقصد sec-more و فال‌بک لینک تایل‌ها) +
               banner_group/banner_count/banner_height/banner_radius/banner_fit
     داده:     vitrin_widget_banners($widget) — image/link/title
+    فال‌بک:   گروه بنر خالی → ۶ تایل با fallback_image (الگوی w43)؛
+              بدون ردیف گزینه، تصویر واقعی قالب استفاده می‌شود.
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -20,6 +22,14 @@
     $vitFit    = $widget->option('banner_fit', 'cover') === 'contain' ? 'contain' : 'cover';
     $vitTarget = $widget->option('banner_new_tab', 'no') === 'yes' ? ' target="_blank" rel="noopener"' : '';
 
+    /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w43)؛
+       بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
+    $vitFallback = trim((string) (vitrin_fallback_image($widget)));
+    if ($vitFallback === '') {
+        $vitFallback = 'themes/VitrinTheme/img/products/products-6b007226b37a3.jpg';
+    }
+    $vitFallbackUrl = $banners->isEmpty() ? asset($vitFallback) : null;
+
     /* رنگ پس‌زمینهٔ sec-ico بر اساس کلید آیکون (پیش‌فرض قالب: اینستاگرام/صورتی) */
     $vitSoft = [
         'flame' => 'orange', 'sparkles' => 'red', 'percent' => 'red', 'target' => 'red',
@@ -29,7 +39,7 @@
         'store' => 'ink', 'award' => 'ink', 'grid' => 'ink', 'search' => 'ink', 'zap' => 'orange',
     ];
 @endphp
-@if(count($banners))
+@if(count($banners) || $vitFallbackUrl)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
         <div class="sec-head">
@@ -49,16 +59,29 @@
           @endif
         </div>
         <div class="grid gc6">
-          @foreach($banners as $banner)
-            <a class="ugc" href="{{ $banner->link ?: ($vitMoreLink ?: '#') }}"{!! $vitTarget !!}
-               @if($vitHeight > 0) style="height:{{ $vitHeight }}px;aspect-ratio:auto" @endif
-               aria-label="{{ $banner->title ?: 'پست اینستاگرام' }}">
-              <img src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
-                   alt="{{ $banner->image_alt ?: ($banner->title ?: 'پست اینستاگرام') }}"
-                   style="object-fit:{{ $vitFit }}">
-              <span class="ulike"><svg class="ic ic12"><use href="#i-heart"/></svg></span>
-            </a>
-          @endforeach
+          @if(count($banners))
+            @foreach($banners as $banner)
+              <a class="ugc" href="{{ $banner->link ?: ($vitMoreLink ?: '#') }}"{!! $vitTarget !!}
+                 @if($vitHeight > 0) style="height:{{ $vitHeight }}px;aspect-ratio:auto" @endif
+                 aria-label="{{ $banner->title ?: 'پست اینستاگرام' }}">
+                <img src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
+                     alt="{{ $banner->image_alt ?: ($banner->title ?: 'پست اینستاگرام') }}"
+                     style="object-fit:{{ $vitFit }}">
+                <span class="ulike"><svg class="ic ic12"><use href="#i-heart"/></svg></span>
+              </a>
+            @endforeach
+          @else
+            @for($vitI = 0; $vitI < 6; $vitI++)
+              <a class="ugc" href="{{ $vitMoreLink ?: '#' }}"{!! $vitTarget !!}
+                 @if($vitHeight > 0) style="height:{{ $vitHeight }}px;aspect-ratio:auto" @endif
+                 aria-label="پست اینستاگرام">
+                <img src="{{ $vitFallbackUrl }}" loading="lazy" decoding="async"
+                     alt="پست اینستاگرام"
+                     style="object-fit:{{ $vitFit }}">
+                <span class="ulike"><svg class="ic ic12"><use href="#i-heart"/></svg></span>
+              </a>
+            @endfor
+          @endif
         </div>
       </div>
     </section>

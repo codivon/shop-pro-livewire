@@ -9,17 +9,22 @@
               autoplay_speed را موتور JS با ۵.۲ ثانیه ثابت مدیریت می‌کند)
               + fallback_fullscreen داخل vitrin_widget_sliders اعمال می‌شود.
     داده:     vitrin_widget_sliders($widget) — فیلدها: title/description/link/image
+    فال‌بک:   بدون اسلاید در گروه → یک اسلاید پیش‌فرض با محتوای قالب (W-01)
+              تا موتور data-hero همیشه کار کند.
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
     $sliders = vitrin_widget_sliders($widget);
+
+    /* فال‌بک محتوایی — وقتی هیچ اسلایدی در گروه نیست، یک اسلاید نمونهٔ قالب رندر می‌شود */
+    $vitFallback = $sliders->isEmpty();
 
     $vitHeight = (int) $widget->option('slider_height', 420);
     $vitDots   = $widget->option('show_bullets', 'yes') === 'yes';
     $vitArrows = $widget->option('show_arrows', 'yes') === 'yes';
     $vitBlobs  = ['var(--orange)', 'var(--green)', 'var(--violet)', 'var(--gold)'];
 @endphp
-@if(count($sliders))
+@if(count($sliders) || $vitFallback)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
         <div class="hero grad-deep" data-hero>
@@ -39,6 +44,18 @@
                    alt="{{ $slider->title ?: 'اسلایدر هیرو' }}">
             </div>
           @endforeach
+          @if($vitFallback)
+            <div class="hero-slide on"@if($vitHeight > 0) style="min-height:{{ $vitHeight }}px"@endif>
+              <span class="hero-blob" style="background:{{ $vitBlobs[0] }};top:-80px;inset-inline-start:10%"></span>
+              <div class="htxt">
+                <span class="htag"><svg class="ic ic14 gold"><use href="#i-sparkles"/></svg> پیشنهاد ویژه</span>
+                <h2 class="htitle">فروش ویژهٔ اوپا</h2>
+                <p class="hdesc">تخفیف‌های باورنکردنی روی محبوب‌ترین کالاها — فقط تا پایان هفته</p>
+                <a class="btn btn-white mt16" href="/products">مشاهده کنید</a>
+              </div>
+              <img class="himg" src="{{ asset('themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg') }}" decoding="async" alt="فروش ویژهٔ اوپا">
+            </div>
+          @endif
           @if($vitDots && count($sliders) > 1)
             <div class="hero-dots"></div>
           @endif

@@ -5,6 +5,8 @@
               (grad-deep/grad-dark + btitle/bsub).
     داده:     vitrin_widget_banners($widget) — بنر دارای تصویر → جعبهٔ تصویری
               (الگوی w04)؛ بنر متنی → جعبهٔ CTA قالب با گرادیان چرخشی.
+    فال‌بک:   گروه بنر خالی → دو جعبهٔ تصویری با fallback_image (الگوی w43)؛
+              بدون ردیف گزینه، تصویر واقعی قالب به‌عنوان فال‌بک استفاده می‌شود.
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -17,33 +19,52 @@
 
     /* گرادیان‌های قالب W-35 به ترتیب */
     $vitGrads = ['grad-deep', 'grad-dark'];
+
+    /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w43)؛
+       بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
+    $vitFallback = trim((string) (vitrin_fallback_image($widget)));
+    if ($vitFallback === '') {
+        $vitFallback = 'themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg';
+    }
+    $vitFallbackUrl = $vitBanners->isEmpty() ? asset($vitFallback) : null;
 @endphp
-@if(count($vitBanners))
+@if(count($vitBanners) || $vitFallbackUrl)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
         <div class="b2grid">
-          @foreach($vitBanners as $banner)
-            @if($banner->image)
-              <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
+          @if(count($vitBanners))
+            @foreach($vitBanners as $banner)
+              @if($banner->image)
+                <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
+                   style="border-radius:{{ $vitRadius }}px{{ $vitHeight > 0 ? ';height:' . $vitHeight . 'px' : '' }}"
+                   aria-label="{{ $banner->title ?: 'بنر' }}">
+                  <img src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
+                       alt="{{ $banner->title ?: 'بنر' }}"
+                       style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
+                </a>
+              @else
+                <a class="bbox {{ $vitGrads[$loop->index % count($vitGrads)] }}" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
+                   style="border-radius:{{ $vitRadius }}px"
+                   aria-label="{{ $banner->title ?: 'بنر' }}">
+                  <div>
+                    <div class="btitle">{{ $banner->title ?: 'پیشنهاد ویژهٔ اوپا' }}</div>
+                    @if(trim((string) $banner->description) !== '')
+                      <div class="bsub">{{ $banner->description }}</div>
+                    @endif
+                  </div>
+                </a>
+              @endif
+            @endforeach
+          @else
+            @for($vitI = 0; $vitI < 2; $vitI++)
+              <a class="bbox" href="#"{!! $vitTarget !!}
                  style="border-radius:{{ $vitRadius }}px{{ $vitHeight > 0 ? ';height:' . $vitHeight . 'px' : '' }}"
-                 aria-label="{{ $banner->title ?: 'بنر' }}">
-                <img src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
-                     alt="{{ $banner->title ?: 'بنر' }}"
+                 aria-label="بنر">
+                <img src="{{ $vitFallbackUrl }}" loading="lazy" decoding="async" alt="بنر"
                      style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
               </a>
-            @else
-              <a class="bbox {{ $vitGrads[$loop->index % count($vitGrads)] }}" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
-                 style="border-radius:{{ $vitRadius }}px"
-                 aria-label="{{ $banner->title ?: 'بنر' }}">
-                <div>
-                  <div class="btitle">{{ $banner->title ?: 'پیشنهاد ویژهٔ اوپا' }}</div>
-                  @if(trim((string) $banner->description) !== '')
-                    <div class="bsub">{{ $banner->description }}</div>
-                  @endif
-                </div>
-              </a>
-            @endif
-          @endforeach
+            @endfor
+          @endif
         </div>
       </div>
     </section>

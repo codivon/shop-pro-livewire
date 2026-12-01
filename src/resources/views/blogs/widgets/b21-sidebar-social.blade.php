@@ -21,13 +21,25 @@
     $vitNets = array_values(array_filter($vitNets, function ($vitN) use ($widget) {
         return trim((string) $widget->option($vitN['key'], '')) !== '';
     }));
+
+    /* فال‌بک نمایشی — وقتی هیچ شبکه‌ای توسط مدیر پر نشده باشد، چهار آیتم
+       پیش‌فرض قالب (اینستاگرام/تلگرام/یوتیوب/ایکس) با لینک '#' رندر می‌شود
+       تا ابزارک هرگز خالی نماند؛ با پر شدن گزینه‌ها رندر گزینه‌محور می‌شود. */
+    if ($vitNets === []) {
+        $vitNets = [
+            ['key' => 'instagram', 'label' => 'اینستاگرام', 'icon' => 'instagram', 'cls' => '',   'url' => '#'],
+            ['key' => 'telegram',  'label' => 'تلگرام',    'icon' => 'send',       'cls' => 'tg', 'url' => '#'],
+            ['key' => 'youtube',   'label' => 'یوتیوب',    'icon' => 'play',       'cls' => '',   'url' => '#'],
+            ['key' => 'x',         'label' => 'ایکس',      'icon' => 'x',          'cls' => '',   'url' => '#'],
+        ];
+    }
 @endphp
 @if($vitNets)
     <div class="swidget">
       <div class="stitle"><svg class="ic ic16 red"><use href="#i-share"/></svg> مجله را دنبال کنید</div>
       <div class="row g10 wrap-f">
         @foreach($vitNets as $vitN)
-          @php $vitUrl = trim((string) $widget->option($vitN['key'], '')); @endphp
+          @php $vitUrl = array_key_exists('url', $vitN) ? $vitN['url'] : trim((string) $widget->option($vitN['key'], '')); @endphp
           <div class="col g4 tc">
             <a class="sharebtn {{ $vitN['cls'] }}" href="{{ $vitUrl }}" target="_blank" rel="noopener" aria-label="{{ $vitN['label'] }}"><svg class="ic ic18"><use href="#i-{{ $vitN['icon'] }}"/></svg></a>
             <span class="fs10 sub fw7">{{ $vitN['label'] }}</span>

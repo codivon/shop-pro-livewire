@@ -399,7 +399,8 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
   margin: 2px 4px 10px; background: var(--soft); border-radius: 14px; padding: 14px;
   display: flex; flex-direction: column; gap: 13px;
 }
-.mdk-subtitle { font-size: 11px; font-weight: 900; color: var(--red); display: flex; align-items: center; gap: 6px; }
+.mdk-subtitle { font-size: 11px; font-weight: 900; color: var(--red); display: flex; align-items: center; gap: 6px; text-decoration: none; }
+.mdk-subtitle:hover { text-decoration: underline; text-underline-offset: 3px; }
 .mdk-subtitle .ic { opacity: 0.75; }
 .mdk-subgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
 .mdk-subgrid a {
@@ -1017,15 +1018,23 @@ html[data-theme="dark"] .m-search input::placeholder { color: #6f6684; }
 .mv-all .ic { transition: transform 0.2s; }
 .mv-all:hover .ic { transform: translateX(-3px); }
 .mv-cols {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 24px;
+  /* چیدمان ستونیِ جریان‌دار (CSS columns) به‌جای گرید: ستون‌ها پشت‌سرهم
+     پر می‌شوند و دیگر بین دسته‌ها «حفرهٔ» ردیف‌های گرید باقی نمی‌ماند */
+  columns: 3; column-gap: 28px; column-fill: balance;
   flex: 1; min-height: 0; overflow-y: auto; padding-block: 4px;
   scrollbar-width: thin; scrollbar-color: rgba(23,20,28,.18) transparent;
 }
 .mv-cols::-webkit-scrollbar { width: 5px; }
 .mv-cols::-webkit-scrollbar-thumb { background: rgba(23, 20, 28, 0.18); border-radius: 99px; }
-.mv-col { padding-inline-start: 16px; border-inline-start: 1px solid var(--line); min-width: 0; }
+.mv-col {
+  break-inside: avoid; -webkit-column-break-inside: avoid; page-break-inside: avoid;
+  padding-inline-start: 16px; border-inline-start: 1px solid var(--line); min-width: 0;
+  margin-block: 4px 16px;
+}
 .mv-col:first-child { border-inline-start: 0; padding-inline-start: 0; }
-.mv-col .mct { font-size: 12.5px; font-weight: 900; color: var(--red); margin-bottom: 10px; }
+.mv-col .mct { display: inline-block; font-size: 12.5px; font-weight: 900; color: var(--red); margin-bottom: 10px; }
+.mv-col a.mct { text-decoration: none; }
+.mv-col a.mct:hover { text-decoration: underline; text-underline-offset: 3px; }
 .mv-col ul { display: flex; flex-direction: column; gap: 9px; }
 .mv-col li a { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--ink); transition: color 0.15s; }
 .mv-col li a::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--line); flex-shrink: 0; transition: background 0.15s; }
@@ -1066,8 +1075,7 @@ html[data-theme="dark"] .mv-banner .mvb-btn { background: rgba(255, 255, 255, 0.
   .mega.mside { width: min(92vw, 780px); }
   .mside-rail { width: 200px; }
   .mv-banner { width: 210px; }
-  .mv-cols { grid-template-columns: repeat(2, 1fr); }
-  .mv-col:nth-child(3) { display: none; }
+  .mv-cols { columns: 2; column-gap: 22px; }
 }
 
 /* =====================================================================

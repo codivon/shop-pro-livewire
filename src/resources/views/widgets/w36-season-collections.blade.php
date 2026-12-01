@@ -6,6 +6,8 @@
     داده:     vitrin_widget_banners($widget) — عنوان/توضیح/لینک/تصویر هر
               کالکشن؛ گرادیان‌های قالب (violet/dark/orange) چرخشی.
               ارتفاع از گزینهٔ banner_height (فال‌بک ۱۸۰px مارک‌آپ قالب).
+    فال‌بک:   گروه بنر خالی → ۳ جعبهٔ متنی/گرادیانی نمونهٔ قالب (W-36) با
+              همان مارک‌آپ (بدون تصویر).
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -19,6 +21,16 @@
 
     /* گرادیان‌های قالب W-36 به ترتیب */
     $vitGrads = ['grad-violet', 'grad-dark', 'grad-orange'];
+
+    /* فال‌بک محتوایی — گروه بنر خالی → ۳ کالکشن نمونهٔ قالب (W-36)؛
+       آبجکت‌های ثابت با همان فیلدهای Banner تا حلقه دست‌نخورده بماند */
+    if ($vitBanners->isEmpty()) {
+        $vitBanners = collect([
+            (object) ['title' => 'کالکشن پاییزی', 'description' => 'ساعت و اکسسوری با رنگ‌های گرم امسال', 'image' => null, 'link' => ''],
+            (object) ['title' => 'کالکشن گیمرها', 'description' => 'هر آنچه یک ست‌آپ واقعی لازم دارد', 'image' => null, 'link' => ''],
+            (object) ['title' => 'کالکشن آشپزخانه', 'description' => 'برقی‌هایی که آشپزی را دلپذیر می‌کنند', 'image' => null, 'link' => ''],
+        ]);
+    }
 @endphp
 @if(count($vitBanners))
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

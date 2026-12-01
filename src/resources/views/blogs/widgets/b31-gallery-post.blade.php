@@ -8,6 +8,8 @@
               respect گزینهٔ show_title هم دارد.
     اسلات‌ها: تصویر اصلی گزینهٔ image + تصاویر slot1..4 (اگر link اسلات
               پر باشد کاشی لینک‌دار می‌شود) — فقط تصاویر پرُر.
+    فال‌بک:   بدون هیچ تصویر، سربرگ + سه کاشی جای‌نگه‌دار (آیکون تصویر)
+              رندر می‌شود تا بخش هرگز خالی نماند.
     ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
     ============================================================ --}}
 @php
@@ -34,6 +36,16 @@
             'link'  => trim((string) $widget->option('slot' . $vitI . '_link', '')),
         ];
     }
+
+    /* فال‌بک نمایشی — بدون تصویر، سه کاشی جای‌نگه‌دار رندر می‌شود؛
+       با آپلود تصویر توسط مدیر، رندر گزینه‌محور عادی برمی‌گردد. */
+    if ($vitTiles === []) {
+        $vitTiles = [
+            ['image' => '', 'link' => ''],
+            ['image' => '', 'link' => ''],
+            ['image' => '', 'link' => ''],
+        ];
+    }
 @endphp
 @if($vitTiles && ($vitHeadOk || count($vitTiles)))
     <div @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
@@ -50,7 +62,10 @@
       @endif
       <div class="grid gc3">
         @foreach($vitTiles as $vitTile)
-          @if($vitTile['link'] !== '')
+          @if($vitTile['image'] === '')
+            {{-- کاشی جای‌نگه‌دار — پس‌زمینهٔ .ugc از CSS قالب --}}
+            <div class="ugc" style="display:grid;place-items:center"><svg class="ic ic24 sub"><use href="#i-image"/></svg></div>
+          @elseif($vitTile['link'] !== '')
             <a class="ugc" href="{{ $vitTile['link'] }}" aria-label="مشاهده تصویر">
               <img src="{{ asset($vitTile['image']) }}" alt="تصویر گالری" loading="lazy" decoding="async">
             </a>

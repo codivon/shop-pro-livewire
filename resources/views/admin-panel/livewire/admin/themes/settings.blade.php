@@ -44,6 +44,19 @@
         }
     }
 
+    // فاز ۲۲۲ — آیا کارت اختصاصی قالب (input-type=custom) در تنظیمات هست؟
+    // دکمهٔ «بازگشت به پیش‌فرض» فقط برای قالب‌هایی که کارت پوسته دارند نمایش داده می‌شود
+    // (کارت از طریق رویداد theme-appearance-reset به آن گوش می‌دهد)
+    $hasAppearanceCard = false;
+    foreach ($final as $sec) {
+        foreach (($sec['fields'] ?? []) as $field) {
+            if (($field['input-type'] ?? '') === 'custom') {
+                $hasAppearanceCard = true;
+                break 2;
+            }
+        }
+    }
+
     $sectionIcons = ['sliders-horizontal', 'palette', 'layout-panel-top', 'shopping-bag', 'newspaper', 'phone', 'share-2', 'settings'];
 @endphp
 <div class="mx-auto max-w-6xl space-y-5">
@@ -189,18 +202,29 @@
                         <span class="hidden sm:inline">تغییرات پس از ذخیره، مستقیماً روی فروشگاه اعمال می‌شود.</span>
                         <span class="sm:hidden">ذخیره = اعمال روی فروشگاه</span>
                     </p>
-                    <button type="submit" wire:loading.attr="disabled" wire:target="save" class="ap-btn-primary !py-2">
-                        <span wire:loading.remove wire:target="save" class="inline-flex items-center gap-2">
-                            <x-admin-panel::icon name="check" class="size-4" />
-                            ذخیره تغییرات
-                        </span>
-                        <span wire:loading wire:target="save" class="inline-flex items-center gap-2">
-                            <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
-                            </svg>
-                            در حال ذخیره…
-                        </span>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        @if ($hasAppearanceCard)
+                            {{-- فاز ۲۲۲ — بازگشت پوستهٔ قالب به پیش‌فرض؛ کنار «ذخیره تغییرات»
+                                 (کارت اختصاصی قالب رویداد theme-appearance-reset را می‌شنود و ریست می‌کند) --}}
+                            <button type="button" wire:click="$dispatch('theme-appearance-reset')"
+                                    class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2 text-[12px] font-bold text-ink-2 transition-colors hover:border-rose-300 hover:text-rose-600 dark:border-night-line dark:bg-night-3 dark:text-night-ink-2 dark:hover:border-rose-500/40 dark:hover:text-rose-400">
+                                <x-admin-panel::icon name="rotate-ccw" class="size-4" />
+                                بازگشت به پیش‌فرض
+                            </button>
+                        @endif
+                        <button type="submit" wire:loading.attr="disabled" wire:target="save" class="ap-btn-primary !py-2">
+                            <span wire:loading.remove wire:target="save" class="inline-flex items-center gap-2">
+                                <x-admin-panel::icon name="check" class="size-4" />
+                                ذخیره تغییرات
+                            </span>
+                            <span wire:loading wire:target="save" class="inline-flex items-center gap-2">
+                                <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
+                                </svg>
+                                در حال ذخیره…
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </form>

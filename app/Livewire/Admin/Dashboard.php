@@ -708,7 +708,7 @@ class Dashboard extends Component
                     'type' => 'bar',
                     'barWidth' => 14,
                     'itemStyle' => ['borderRadius' => [0, 7, 7, 0]],
-                    'label' => ['show' => true, 'position' => 'right', 'color' => '#8b93a1', 'fontSize' => 10, 'formatter' => 'fn:faNum'],
+                    'label' => ['show' => true, 'position' => 'right', 'color' => '#8b93a1', 'fontSize' => 10, 'formatter' => 'fn:faSeriesLabel'],
                     'data' => $values,
                 ],
             ],

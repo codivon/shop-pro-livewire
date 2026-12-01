@@ -290,7 +290,7 @@ class WarehouseShow extends Component
                     'barMaxWidth' => 34,
                     'itemStyle' => ['borderRadius' => [6, 6, 0, 0]],
                     'data' => $top->pluck('sold')->all(),
-                    'label' => ['show' => true, 'position' => 'top', 'color' => '#8b93a1', 'fontSize' => 10, 'formatter' => 'fn:faNum'],
+                    'label' => ['show' => true, 'position' => 'top', 'color' => '#8b93a1', 'fontSize' => 10, 'formatter' => 'fn:faSeriesLabel'],
                 ],
             ],
         ];

@@ -1045,6 +1045,9 @@ a.pf-ticket:hover > .ic { color: var(--red); }
 /* حالت تمام‌صفحه (بدون ستون کناری) — چسبیده به لبهٔ راست/چپ، بدون فاصله */
 .vms-full { margin-top: 0; }
 .vms-full .vms { grid-template-columns: minmax(0, 1fr); }
+/* جایگاه ستون‌های side-right/left بازنشانی شود تا هیرو در ستون ۱ (تنها ستون) بیفتد */
+.vms-full .vms > .vms-hero { grid-column: 1; grid-row: 1; }
+.vms-full .vms > .vms-side { grid-column: 1; grid-row: 2; }
 .vms-full .vms-hero { border-radius: 0; }
 .vms-full .vms-hero .vms-imgwrap { height: 480px; }
 

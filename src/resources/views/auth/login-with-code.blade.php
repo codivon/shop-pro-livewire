@@ -19,8 +19,12 @@
             <input class="inp" type="text" name="mobile" id="mobile" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
         </div>
         @error('mobile')
-            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+            {{-- فاز ۲۳۴ — آلرت زیبا با فونت قرمز به‌جای متن ساده --}}
+            <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
         @enderror
+
+        {{-- فاز ۲۳۴ — جعبهٔ خطای AJAX (خطای ارسال کد بدون رفرش صفحه) --}}
+        <div class="vit-form-error" id="vit-lwc-error" hidden role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span></span></div>
 
         <div class="mt16">
             <x-captcha />
@@ -35,5 +39,13 @@
 @endsection
 
 @push('scripts')
+    {{-- فاز ۲۳۴ — اعلام زیبای خطا با توست قرمز پس از ریدایرکت سرور --}}
+    @if($errors->has('mobile'))
+        <script>
+            window.addEventListener('DOMContentLoaded', function () {
+                if (window.vitrinToast) vitrinToast(@js($errors->first('mobile')), null, 'error');
+            });
+        </script>
+    @endif
     <script src="{{ theme_asset('js/pages/login-with-code.js') }}"></script>
 @endpush

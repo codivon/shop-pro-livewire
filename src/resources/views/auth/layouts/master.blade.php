@@ -67,6 +67,18 @@
     /* ---- هویت فروشگاه برای ستون معرفی ---- */
     $vitSiteTitle = option('info_site_title', 'اوپاشاپ');
     $vitLogo      = trim((string) option('info_logo', ''));
+
+    /* فاز ۲۳۴ — لوگوی صفحات احراز هویت همیشه «تصویر» است:
+       • اگر مدیر لوگو را با آدرس کامل (http/https) ثبت کرده باشد همان URL استفاده می‌شود
+         (asset() روی URL کامل خراب می‌کند و لوگو را ناپدید می‌کرد)
+       • اگر مسیر نسبی باشد با asset() کامل می‌شود
+       • اگر هیچ لوگویی ثبت نشده باشد، لوگوی واقعی قالب (img/logo.png) نمایش داده می‌شود
+       • اگر هم آدرس لوگوی مدیر و هم فال‌بک خطا بدهند، onerror به فال‌بک قالب برمی‌گردد */
+    $vitLogoIsUrl    = str_starts_with($vitLogo, 'http://') || str_starts_with($vitLogo, 'https://');
+    $vitLogoFallback = theme_asset('img/logo.png');
+    $vitLogoSrc      = $vitLogo
+        ? ($vitLogoIsUrl ? $vitLogo : asset($vitLogo))
+        : $vitLogoFallback;
 @endphp
 
 <!DOCTYPE html>
@@ -159,15 +171,8 @@
 
         <aside class="auth-art">
             <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
-                @if($vitLogo)
-                    <span class="mark" style="overflow:hidden"><img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-width:100%;max-height:100%"></span>
-                    <span><span class="t1" style="color:#fff">{{ $vitSiteTitle }}</span><span class="t2" style="color:rgba(255,255,255,.7)">{{ $vitSiteTitle }}</span></span>
-                @else
-                    <span class="mark">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-                    </span>
-                    <span><span class="t1" style="color:#fff">{{ $vitSiteTitle }}</span><span class="t2" style="color:rgba(255,255,255,.7)">ONLINE SHOP</span></span>
-                @endif
+                <span class="mark vit-logo-mark"><img src="{{ $vitLogoSrc }}" alt="{{ $vitSiteTitle }}" onerror="this.onerror=null;this.src='{{ $vitLogoFallback }}';"></span>
+                <span><span class="t1" style="color:#fff">{{ $vitSiteTitle }}</span><span class="t2" style="color:rgba(255,255,255,.7)">ONLINE SHOP</span></span>
             </a>
             <h2 class="fs28 white mt24">به {{ $vitSiteTitle }} خوش آمدید</h2>
             <p class="mt8" style="color:rgba(255,255,255,.75);max-width:420px;line-height:2.2;font-size:13px">با یک حساب کاربری ساده، سفارش‌هایت را پیگیری کن، کالاهای موردعلاقه را ذخیره کن و از تخفیف‌های اختصاصی اعضا جا نمان.</p>
@@ -209,15 +214,8 @@
             <div class="auth-card">
                 <a href="{{ route('front.index') }}" class="row g6 fs12 fw7 sub mb16"><svg class="ic ic14"><use href="#i-arrowr"/></svg> بازگشت به فروشگاه</a>
                 <div class="brandlogo jc-center mb20" style="justify-content:center">
-                    @if($vitLogo)
-                        <span class="mark" style="overflow:hidden"><img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-width:100%;max-height:100%"></span>
-                        <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">{{ $vitSiteTitle }}</span></span>
-                    @else
-                        <span class="mark">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-                        </span>
-                        <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">ONLINE SHOP</span></span>
-                    @endif
+                    <span class="mark vit-logo-mark"><img src="{{ $vitLogoSrc }}" alt="{{ $vitSiteTitle }}" onerror="this.onerror=null;this.src='{{ $vitLogoFallback }}';"></span>
+                    <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">ONLINE SHOP</span></span>
                 </div>
 
                 @yield('content')
@@ -252,10 +250,11 @@
         <script>window.addEventListener('DOMContentLoaded',function(){ if(window.vitrinToast) window.vitrinToast(@js(session('toast-success'))); });</script>
     @endif
     @if(session('toast-error'))
-        <script>window.addEventListener('DOMContentLoaded',function(){ if(window.vitrinToast) window.vitrinToast(@js(session('toast-error'))); });</script>
+        {{-- فاز ۲۳۴ — توست خطا با استایل قرمز (نه استایل موفقیت) --}}
+        <script>window.addEventListener('DOMContentLoaded',function(){ if(window.vitrinToast) window.vitrinToast(@js(session('toast-error')), null, 'error'); });</script>
     @endif
     @if(session('toast-warning'))
-        <script>window.addEventListener('DOMContentLoaded',function(){ if(window.vitrinToast) window.vitrinToast(@js(session('toast-warning'))); });</script>
+        <script>window.addEventListener('DOMContentLoaded',function(){ if(window.vitrinToast) window.vitrinToast(@js(session('toast-warning')), null, 'warn'); });</script>
     @endif
 
     @stack('scripts')

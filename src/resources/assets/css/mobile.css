@@ -185,6 +185,22 @@ img, svg, video, canvas, iframe { max-width: 100%; }
 html[data-theme="dark"] .vtoast { background: #241e30; border: 1px solid rgba(255, 190, 122, 0.22); }
 
 /* =====================================================
+   فاز ۲۳۴ — توست خطا/هشدار (قرمز / طلایی) برای فرم‌ها
+   رمز یا کد ورود اشتباه، خطای اعتبارسنجی و…
+   ===================================================== */
+.vtoast.vtoast-err { border: 1px solid rgba(230, 46, 77, 0.5); }
+.vtoast.vtoast-warn { border: 1px solid rgba(255, 180, 60, 0.5); }
+.vtoast.vtoast-err .vt-ic { color: #ff5a72; }
+.vtoast.vtoast-warn .vt-ic { color: #ffb43c; }
+.vtoast.vtoast-err span:not(.vt-ic):not(.vt-act),
+.vtoast.vtoast-warn span:not(.vt-ic):not(.vt-act) {
+  white-space: normal; line-height: 1.9; /* پیام خطا ممکن است بلند باشد — بریده نشود */
+  color: #ff9fb0; /* فاز ۲۳۴ — متن خطا با فونت قرمز روشن */
+}
+.vtoast.vtoast-warn span:not(.vt-ic):not(.vt-act) { color: #ffd39b; }
+html[data-theme="dark"] .vtoast.vtoast-err { border-color: rgba(255, 90, 114, 0.45); }
+
+/* =====================================================
    PRODUCT CARDS — compact app cards
    ===================================================== */
 .colorrow.mini, .pstock { display: none; } /* desktop keeps the classic card */

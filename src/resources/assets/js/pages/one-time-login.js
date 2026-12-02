@@ -26,6 +26,31 @@ $('#one-time-login-form').submit(function(e) {
                 window.location.href = redirect_url;
             },
 
+            /* فاز ۲۳۴ — کد تایید اشتباه: آلرت زیبا + متن قرمز داخل فرم */
+            error: function(xhr) {
+                var msg = 'کد تایید وارد شده اشتباه است؛ لطفاً دوباره تلاش کنید.';
+                try {
+                    var res = xhr.responseJSON || JSON.parse(xhr.responseText);
+                    if (res && res.errors) {
+                        for (var k in res.errors) {
+                            if (Object.prototype.hasOwnProperty.call(res.errors, k)) {
+                                msg = Array.isArray(res.errors[k]) ? res.errors[k][0] : String(res.errors[k]);
+                                break;
+                            }
+                        }
+                    } else if (res && res.message) {
+                        msg = res.message;
+                    }
+                } catch (e) { /* پاسخ JSON نبود — پیام پیش‌فرض */ }
+                if (window.vitrinToast) vitrinToast(msg, null, 'error');
+                var box = document.getElementById('vit-otp-error');
+                if (box) {
+                    box.querySelector('span').textContent = msg;
+                    box.hidden = false;
+                    box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                }
+            },
+
             beforeSend: function(xhr) {
                 block('.form-ui');
                 xhr.setRequestHeader("X-CSRF-TOKEN", $('meta[name="csrf-token"]').attr('content'));

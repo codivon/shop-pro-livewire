@@ -3,6 +3,11 @@
 @php
     /* ---- منطق قدیمی: URL بازگشت پس از ورود ---- */
     $redirect_url = request("redirect") ?: \Illuminate\Support\Facades\Redirect::intended()->getTargetUrl();
+
+    /* فاز ۲۳۴ — رمز اشتباه: پیام سرور (admin_login_error) یا خطای اعتبارسنجی
+       با توست زیبا هم اعلام می‌شود (قبل از forget شدن سشن در پایین صفحه خوانده شد) */
+    $vitPwToast = session('admin_login_error')
+        ?: ($errors->has('password') ? $errors->first('password') : null);
 @endphp
 
 @section('content')
@@ -35,10 +40,11 @@
         <input name="remember" type="hidden" value="1">
 
         @error('password')
-            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+            {{-- فاز ۲۳۴ — آلرت زیبا با فونت قرمز به‌جای متن ساده --}}
+            <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
         @enderror
         @if(session('admin_login_error'))
-            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ session('admin_login_error') }}</strong></span>
+            <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ session('admin_login_error') }}</span></div>
         @endif
 
         @if(!session('SettFirstOnePassword'))
@@ -58,7 +64,7 @@
                 <input class="inp" name="referralCode" type="text" id="referral-code" value="{{ @request('ref') }}" placeholder="کد معرف">
             </div>
             @error('referralCode')
-                <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+                <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
             @enderror
         @endif
 
@@ -70,6 +76,15 @@
     <script>
         var redirect_url = '{{ $redirect_url }}';
     </script>
+
+    {{-- فاز ۲۳۴ — اعلام زیبای «رمز عبور اشتباه» با توست قرمز --}}
+    @if($vitPwToast)
+        <script>
+            window.addEventListener('DOMContentLoaded', function () {
+                if (window.vitrinToast) vitrinToast(@js($vitPwToast), null, 'error');
+            });
+        </script>
+    @endif
 
 @endpush
 

@@ -319,6 +319,33 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
 .brandlogo .mark::after { content: ""; position: absolute; top: -4px; inset-inline-end: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); border: 2px solid #fff; }
 .brandlogo .t1 { font-size: 21px; font-weight: 900; line-height: 1; color: var(--ink); }
 .brandlogo .t2 { font-size: 9px; font-weight: 800; color: var(--red); margin-top: 4px; letter-spacing: 0.18em; }
+
+/* فاز ۲۳۴ — لوگوی تصویری صفحات احراز هویت (به‌جای آیکن سبد SVG)
+   تصویر واقعی لوگو داخل کادر mark با پس‌زمینهٔ سفید و object-fit:contain
+   نمایش داده می‌شود تا هر لوگویی (بزرگ/کوچک/بصورتی) کامل دیده شود */
+.vit-logo-mark { overflow: hidden; }
+.vit-logo-mark img {
+  display: block; width: 100%; height: 100%;
+  object-fit: contain; box-sizing: border-box;
+  background: #fff; padding: 5px; border-radius: inherit;
+}
+
+/* فاز ۲۳۴ — جعبهٔ خطای درون‌فرمی (آلرت زیبا با فونت قرمز)
+   برای رمز عبور / کد تایید اشتباه و خطاهای اعتبارسنجی فرم‌های احراز هویت */
+.vit-form-error {
+  display: flex; align-items: flex-start; gap: 8px;
+  background: var(--red-soft);
+  border: 1px solid rgba(230, 46, 77, 0.35);
+  color: var(--red);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12px; font-weight: 800;
+  margin-top: 12px;
+  line-height: 1.9;
+}
+.vit-form-error[hidden] { display: none; }
+.vit-form-error .ic { color: var(--red); flex-shrink: 0; margin-top: 3px; }
+html[data-theme="dark"] .vit-form-error { border-color: rgba(255, 90, 114, 0.4); }
 .hsearch { flex: 1; max-width: 640px; margin-inline: auto; }
 .hsearch .box { display: flex; align-items: center; gap: 12px; height: 48px; border-radius: 16px; background: var(--soft); border: 1px solid var(--line); padding-inline: 16px; }
 .hsearch .box input { flex: 1; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--ink); }

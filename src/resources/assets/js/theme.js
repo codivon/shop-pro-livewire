@@ -86,6 +86,8 @@
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     checkc: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    /* فاز ۲۳۴ — آیکن هشدار برای توست‌های خطا (رمز/کد اشتباه و…) */
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>',
     plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
     minus: '<path d="M5 12h14"/>',
     trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
@@ -1771,7 +1773,7 @@
      TOAST — app-style confirmation above the tab bar
      ===================================================================== */
   var toastTimer = null;
-  function vitrinToast(msg, action) {
+  function vitrinToast(msg, action, type) {
     var host = document.querySelector(".vtoast");
     if (!host) {
       host = document.createElement("div");
@@ -1779,7 +1781,13 @@
       host.setAttribute("role", "status");
       document.body.appendChild(host);
     }
-    host.innerHTML = '<span class="vt-ic">' + ico("checkc", "ic18") + "</span><span>" + msg + "</span>" +
+    /* فاز ۲۳۴ — نوع توست: error (قرمز) / warn (طلایی) / پیش‌فرض موفقیت (سبز)
+       پیام خطا همچنین با role=alert برای صفحه‌خوان‌ها اعلام می‌شود */
+    var vitErr = type === "error" || type === "warn";
+    host.classList.toggle("vtoast-err", vitErr);
+    host.classList.toggle("vtoast-warn", type === "warn");
+    host.setAttribute("role", vitErr ? "alert" : "status");
+    host.innerHTML = '<span class="vt-ic">' + ico(vitErr ? "alert" : "checkc", "ic18") + "</span><span>" + msg + "</span>" +
       (action ? '<a class="vt-act" href="' + action.href + '">' + action.label + ' ' + ico("chevl", "ic12") + '</a>' : "");
     requestAnimationFrame(function () { host.classList.add("on"); });
     if (toastTimer) clearTimeout(toastTimer);

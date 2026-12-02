@@ -44,8 +44,12 @@
         </div>
 
         @error('verify_code')
-            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+            {{-- فاز ۲۳۴ — آلرت زیبا با فونت قرمز به‌جای متن ساده --}}
+            <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
         @enderror
+
+        {{-- فاز ۲۳۴ — جعبهٔ خطای AJAX (کد اشتباه بدون رفرش صفحه اینجا قرمز نمایش داده می‌شود) --}}
+        <div class="vit-form-error" id="vit-otp-error" hidden role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span></span></div>
 
         {{-- تایمر ارسال مجدد — همان #countdown-verify-end قدیمی با data-action برای js/pages/one-time-login.js --}}
         <div class="fs11 sub tc mt12"><svg class="ic ic12" style="vertical-align:-2px"><use href="#i-timer"/></svg> ارسال مجدد کد تا <span id="countdown-verify-end" data-action="{{ $back_url }}"></span> دیگر</div>
@@ -59,6 +63,15 @@
         var redirect_url = '{{ $redirect_url }}';
         var resend_time = {{ $resend_time }};
     </script>
+
+    {{-- فاز ۲۳۴ — اعلام زیبای «کد اشتباه» با توست قرمز پس از ریدایرکت سرور --}}
+    @if($errors->has('verify_code'))
+        <script>
+            window.addEventListener('DOMContentLoaded', function () {
+                if (window.vitrinToast) vitrinToast(@js($errors->first('verify_code')), null, 'error');
+            });
+        </script>
+    @endif
 
     {{-- همگام‌سازی otp-row قالب با فیلد واقعی قدیمی (verify_code) --}}
     <script>

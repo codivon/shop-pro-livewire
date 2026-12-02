@@ -7,6 +7,9 @@
     if (request('ref')) {
         $params = "?ref=" . request('ref');
     }
+
+    /* فاز ۲۳۴ — خطای اعتبارسنجی سرور (مثل شمارهٔ تکراری/کپچا) با توست زیبا هم اعلام می‌شود */
+    $vitLoginToast = $errors->any() ? $errors->first() : null;
 @endphp
 
 @section('content')
@@ -43,7 +46,8 @@
             <input class="inp" name="username" type="text" id="email-phone" value="{{ old('username') }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric" required>
         </div>
         @error('username')
-            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+            {{-- فاز ۲۳۴ — آلرت زیبا با فونت قرمز به‌جای متن ساده --}}
+            <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
         @enderror
 
         {{-- کپچاهای چندگانه — درایور نقطهٔ customer_login از تب امنیت --}}
@@ -54,7 +58,7 @@
                 <x-captcha point="customer_login" />
             </div>
             @error($clField)
-                <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+                <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
             @enderror
         @endif
 
@@ -79,6 +83,15 @@
     <script>
         var redirect_url = '{{ $redirect_url }}';
     </script>
+
+    {{-- فاز ۲۳۴ — اعلام زیبای خطای سرور با توست قرمز --}}
+    @if($vitLoginToast)
+        <script>
+            window.addEventListener('DOMContentLoaded', function () {
+                if (window.vitrinToast) vitrinToast(@js($vitLoginToast), null, 'error');
+            });
+        </script>
+    @endif
 
     <script src="{{ theme_asset('js/pages/login.js') }}"></script>
 @endpush

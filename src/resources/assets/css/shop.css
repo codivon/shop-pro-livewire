@@ -1042,6 +1042,17 @@ a.pf-ticket:hover > .ic { color: var(--red); }
 .vms-hero .hero-dots { inset-inline-start: 24px; bottom: 16px; }
 .vms-hero .hero-arrow { background: rgba(255, 255, 255, 0.9); }
 
+/* فاز ۲۲۸ اصلاحیه — در حالت دوستونه، ارتفاع ردیف گرید را ستون کناری تعیین می‌کند
+   (دو بنر روی هم ≈ ۶۵۲px) اما اسلاید فعال با height ثابت ۴۲۰px می‌ماند و پایینِ
+   هیرو یک نوار خالیِ grad-deep دیده می‌شد. با flex ستونی، اسلایدِ فعال و
+   imgwrap کل ارتفاع هیرو را پر می‌کنند؛ حداقل ارتفاع ۴۲۰px حفظ می‌شود.
+   (فقط دوستونه — مارکر حالت تمام‌صفحه روی .vms خودش است: vms-no-side؛
+   کلاس vms-full روی section بیرونی است و با :not روی .vms مچ نمی‌شود) */
+.vms:not(.vms-no-side) > .vms-hero { display: flex; flex-direction: column; }
+.vms:not(.vms-no-side) > .vms-hero .vms-slide { flex: 1 1 auto; }
+.vms:not(.vms-no-side) > .vms-hero .vms-slide.on { display: flex; flex-direction: column; }
+.vms:not(.vms-no-side) > .vms-hero .vms-slide.on .vms-imgwrap { flex: 1 1 auto; height: auto; min-height: 420px; }
+
 /* حالت تمام‌صفحه (بدون ستون کناری) — چسبیده به لبهٔ راست/چپ، بدون فاصله */
 .vms-full { margin-top: 0; }
 .vms-full .vms { grid-template-columns: minmax(0, 1fr); }

@@ -222,7 +222,7 @@
 .pn-card .pt { font-size: 12.5px; font-weight: 800; line-height: 1.9; }
 
 /* TOC */
-.toc { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; position: sticky; top: 16px; }
+.toc { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; position: sticky; top: calc(var(--vit-top-h, 0px) + 16px); }
 .toc .tt { font-size: 13.5px; font-weight: 900; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .toc ol { display: flex; flex-direction: column; gap: 2px; counter-reset: toc; }
 .toc a { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; color: var(--sub); line-height: 1.9; counter-increment: toc; }

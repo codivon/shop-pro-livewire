@@ -300,11 +300,19 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
 .crumb .here { color: var(--ink); font-weight: 800; }
 
 /* ---------------- Desktop header ---------------- */
-/* فاز ۲۳۵ — نوار بالای هدر (hstrip) sticky است و در کل طول صفحه ثابت می‌ماند
-   (دکستاپ و موبایل). ارتفاعش با متغیر --vit-strip-h در اختیار دیگر بخش‌های
-   چسبان (نوار منو، اپ‌بار پنل، سایدبار پروفایل) است تا زیرش گیر نکنند.
-   اگر مدیر نوار را از تنظیمات خاموش کند، متغیر صفر می‌شود. */
-:root { --vit-strip-h: 38px; }
+/* فاز ۲۳۵/۲۳۶ — هدر کامل ثابت است (دکستاپ و موبایل): نوار بالا (.hstrip) و
+   ردیف لوگو/جستجو (.hmain) همیشه در بالای صفحه می‌مانند؛ فقط «نوار منوها»
+   (.hnav) با اسکرول به پایین جمع می‌شود و با اسکرول به بالا دوباره باز می‌شود
+   (موتور در theme.js → initScrollFX). ارتفاع هر بخش با متغیر در اختیار
+   بقیهٔ بخش‌های چسبان (اپ‌بار پنل، سایدبار پروفایل، فیلترها، بای‌باکس) است
+   تا زیر هدر گیر نکنند. اگر مدیر نوار را از تنظیمات خاموش کند،
+   --vit-strip-h صفر می‌شود. */
+:root {
+  --vit-strip-h: 38px;  /* نوار بالای هدر */
+  --vit-head-h: 78px;   /* ردیف لوگو/جستجو */
+  --vit-nav-h: 52px;    /* نوار منوها (فقط دسکتاپ) */
+  --vit-top-h: calc(var(--vit-strip-h) + var(--vit-head-h) + var(--vit-nav-h));
+}
 body:not(:has(.hstrip)) { --vit-strip-h: 0px; }
 .hstrip {
   position: sticky; top: 0; z-index: 97;
@@ -416,20 +424,20 @@ html[data-theme="dark"] .vit-form-error { border-color: rgba(255, 90, 114, 0.4);
 .vit-ic-fa.ic22, .vit-ic-material.ic22, .vit-ic-mdi.ic22 { font-size: 22px; }
 .vit-ic-fa.ic24, .vit-ic-material.ic24, .vit-ic-mdi.ic24 { font-size: 24px; }
 
-/* فاز ۲۳۲ — هدر همیشه static است (خواستهٔ کاربر). فقط «نوار منوها» (.hnav)
-   رفتار هوشمند دارد: با اسکرول به پایین مخفی و با اسکرول به بالا شناور در
-   بالای صفحه نمایش داده می‌شود؛ نزدیک بالای صفحه دوباره به جریان طبیعی هدر
-   برمی‌گردد (موتور در theme.js → initScrollFX)
-   فاز ۲۳۵ — وقتی منو شناور می‌شود، زیر نوار sticky بالای هدر می‌نشیند. */
-header { position: static; }
-.hnav.vit-nav-fixed {
-  position: fixed; top: var(--vit-strip-h, 0px); inset-inline: 0; z-index: 95;
-  background: var(--card);
-  box-shadow: 0 14px 34px -20px rgba(23, 20, 28, 0.35);
-  transform: translateY(-100%);
-  transition: transform 0.28s ease;
+/* فاز ۲۳۶ — کل هدر (ردیف لوگو/جستجو + نوار منوها) sticky است و هیچ‌وقت از
+   بالای صفحه خارج نمی‌شود؛ در هر دو جهت اسکرول ثابت می‌ماند (دکستاپ + موبایل).
+   فقط «نوار منوها» (.hnav) با اسکرول به پایین داخل همان هدر جمع می‌شود
+   (ارتفاعش صفر می‌شود) و با اسکرول به بالا دوباره باز می‌شود؛ نزدیک بالای
+   صفحه هم منو در حالت طبیعی نمایش داده می‌شود (موتور در theme.js → initScrollFX). */
+header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
+.hnav {
+  transition: max-height 0.3s ease, opacity 0.16s linear;
+  max-height: 60px;
 }
-.hnav.vit-nav-fixed.vit-nav-show { transform: translateY(0); }
+header.vit-hnav-hidden .hnav {
+  max-height: 0; overflow: hidden; opacity: 0;
+  border-top-width: 0; pointer-events: none;
+}
 
 /* mega menu — original design, restored · height capped at 410px */
 .cat-menu { position: relative; }

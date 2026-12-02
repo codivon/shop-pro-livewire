@@ -15,7 +15,7 @@ img, svg, video, canvas, iframe { max-width: 100%; }
 @media (max-width: 820px) {
   /* فاز ۲۳۵ — نوار بالای هدر در موبایل هم نمایش داده می‌شود: نوار باریک
      sticky با اسکرول افقی برای لینک‌ها (درخواست: hstrip در موبایل هم ثابت بماند) */
-  :root { --vit-strip-h: 32px; }
+  :root { --vit-strip-h: 32px; --vit-head-h: 58px; --vit-nav-h: 0px; }
   .hstrip {
     display: block;
     height: 32px;
@@ -32,9 +32,10 @@ img, svg, video, canvas, iframe { max-width: 100%; }
   .hstrip .row { flex-shrink: 0; gap: 10px; }
   .hstrip .vsep { height: 12px; }
 
-  /* فاز ۲۳۱ — کل هدر در موبایل static است (درخواست کاربر)؛
-     نمایش/مخفی‌شدن هنگام اسکرول با موتور initScrollFX در theme.js انجام می‌شود */
-  .hmain { position: static; }
+  /* فاز ۲۳۶ — کل هدر در موبایل هم sticky است (درخواست کاربر): نوار بالا +
+   ردیف لوگو/جستجو همیشه در بالای صفحه ثابت می‌مانند؛ در دسکتاپ فقط «نوار
+   منوها» با اسکرول به پایین جمع و با اسکرول به بالا باز می‌شود
+   (موتور initScrollFX در theme.js). */
   .hmain .wrap-w { height: 58px; gap: 10px; }
   /* فاز ۲۲۹ — دکمهٔ همبرگر منوی کشویی (فقط موبایل) */
   .hburger {
@@ -84,9 +85,9 @@ img, svg, video, canvas, iframe { max-width: 100%; }
   /* desktop filters are hidden → rebuilt inside the bottom sheet */
   .cat-layout .filters { display: none; }
 
-  /* sticky sort chips bar — هدر دیگر sticky نیست، نوار مرتب‌سازی به لبهٔ بالای صفحه می‌چسبد */
+  /* sticky sort chips bar — زیر هدر ثابت می‌چسبد (هدر sticky است) */
   .sortbar {
-    position: sticky; top: 0; z-index: 45;
+    position: sticky; top: var(--vit-top-h, 0px); z-index: 45;
     flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
     border-radius: 16px; padding: 8px 10px; gap: 6px;
     -webkit-overflow-scrolling: touch;
@@ -512,7 +513,7 @@ html[data-theme="dark"] .m-filter-fab { background: var(--grad-red); }
 @media (max-width: 820px) {
   .pdp-appbar {
     display: flex; align-items: center; gap: 10px;
-    position: sticky; top: 0; z-index: 70;
+    position: sticky; top: var(--vit-top-h, 0px); z-index: 70;
     background: var(--card); border-bottom: 1px solid var(--line);
     padding: 8px 16px;
     box-shadow: 0 10px 18px -16px rgba(23, 20, 28, 0.35);

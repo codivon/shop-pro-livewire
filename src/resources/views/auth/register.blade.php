@@ -6,10 +6,9 @@
          فرم واقعی قدیمی (route('register')) با همهٔ فیلدها + کپچا حفظ شده
     ============================================================ --}}
 
-    {{-- تب‌های ورود / ثبت‌نام (مطابق minitabs قالب) --}}
+    {{-- فاز ۲۳۰ — ورود و ثبت‌نام یکپارچه شده؛ فقط لینک بازگشت به صفحهٔ ورود --}}
     <div class="minitabs underline mb20" style="justify-content:center">
-        <button type="button" onclick="location.href='{{ route('login') }}'">ورود</button>
-        <button type="button" class="on" onclick="location.href='{{ route('register') }}'">ثبت‌نام</button>
+        <button type="button" onclick="location.href='{{ route('login') }}'">ورود / ثبت‌نام</button>
     </div>
 
     <form id="register-form" action="{{ route('register') }}" method="POST">

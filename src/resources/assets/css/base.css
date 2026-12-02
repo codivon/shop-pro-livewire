@@ -949,8 +949,8 @@ html[data-theme="dark"] ::selection { background: rgba(230, 46, 77, 0.45); color
   /* compact header on mobile */
   .hmain .wrap-w { height: 64px; gap: 12px; }
   .hacts .hlogin { display: none; }
-  /* product page: price & buy card moves to the top, like the mockup */
-  .prod-layout > .buybox { order: -1; }
+  /* فاز ۲۳۰ — تصویر محصول در موبایل اول دیده می‌شود؛ کارت خرید بعد از
+     عنوان در جای طبیعی DOM می‌نشیند (قاعدهٔ order:-1 قبلی حذف شد) */
 }
 html[data-theme="dark"] .m-nav {
   background: rgba(22, 17, 28, 0.94); backdrop-filter: blur(16px);

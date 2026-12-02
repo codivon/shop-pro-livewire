@@ -12,7 +12,7 @@
     @include('front::partials.vitrin-breadcrumbs')
 
     <section class="sec reveal">
-        <div class="wrap">
+        <div class="wrap wrap-shop">
 
             <div class="sec-head">
                 <div class="row g10">

@@ -12,15 +12,15 @@
 @section('content')
     {{-- ============================================================
          ورود / ثبت‌نام — مرحله اول (شماره موبایل یا ایمیل)
-         مارک‌آپ auth.html قالب ویترین: minitabs + فرم واقعی + کپچا
+         فاز ۲۳۰ — تب «ثبت‌نام» حذف شد؛ ورود و ثبت‌نام یکی است:
+         با شماره‌ای که حساب نداشته باشد، حساب به‌طور خودکار ساخته می‌شود.
+         مارک‌آپ auth.html قالب ویترین: فرم واقعی + کپچا
          منطق قدیمی حفظ شده: تلهٔ زمان، هانی‌پات، کپچای نقطهٔ customer_login
     ============================================================ --}}
 
-    {{-- تب‌های ورود / ثبت‌نام (مطابق minitabs قالب) --}}
-    <div class="minitabs underline mb20" style="justify-content:center">
-        <button type="button" class="on" onclick="location.href='{{ route('login') }}'">ورود</button>
-        <button type="button" onclick="location.href='{{ route('register') }}'">ثبت‌نام</button>
-    </div>
+    {{-- عنوان یکپارچهٔ ورود/ثبت‌نام + توضیح برای کاربر --}}
+    <h1 class="fs20 fw9 tc mb8">ورود | ثبت‌نام</h1>
+    <p class="fs12 sub tc mb16" style="line-height:2.1">شمارهٔ موبایل یا ایمیل خود را وارد کنید؛ اگر قبلاً حساب ساخته باشید <b>وارد</b> می‌شوید و اگر حساب نداشته باشید، حساب کاربری‌تان <b>به‌طور خودکار ساخته</b> و وارد می‌شوید.</p>
 
     <form action="{{ route('front.user.CheckMobileEmail').$params }}" id="login" method="post">
         @csrf
@@ -58,7 +58,7 @@
             @enderror
         @endif
 
-        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-phone"/></svg> ورود / ثبت‌نام</button>
+        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-phone"/></svg> ادامه و ورود / ثبت‌نام</button>
     </form>
 
     <div class="row g10 mt16">

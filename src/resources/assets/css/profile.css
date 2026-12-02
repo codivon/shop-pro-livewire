@@ -813,3 +813,68 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
 .pf-menu a.profile-menu-url > span:not([class*="fa-"]):not([class*="mdi-"]):not([class*="material"]):not([class*="ti-"]) {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+
+/* =====================================================================
+   فاز ۲۳۰ — هم‌نوردسازی محتوای پکیج‌های افزودنی (FrontModulePageRegistry)
+   پکیج‌ها صفحات خود را داخل .pf-main رندر می‌کنند و بعضاً از کلاس‌های
+   عمومی (کارت/جدول/هشدار/دکمه) با ظاهر خام استفاده می‌کنند؛ قواعد زیر
+   همان زبان بصری قالب ویترین را روی محتوای پکیج سوار می‌کند.
+   ===================================================================== */
+.pf-main { direction: rtl; min-width: 0; overflow-x: clip; }
+.pf-main > * { max-width: 100%; }
+
+/* کارت عمومی پکیج‌ها */
+.pf-main .card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 18px; color: var(--ink); margin-bottom: 16px;
+}
+.pf-main .card > *:last-child { margin-bottom: 0; }
+
+/* جدول‌های پکیج */
+.pf-main table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font-size: 12.5px; }
+.pf-main table th { background: var(--soft); font-weight: 900; color: var(--ink); padding: 11px 14px; text-align: start; }
+.pf-main table td { padding: 11px 14px; border-top: 1px solid var(--line); color: var(--ink); }
+.pf-main table tbody tr:hover td { background: var(--soft); }
+
+/* هشدارها */
+.pf-main .alert, .pf-main .notice {
+  border-radius: 14px; padding: 13px 16px; font-size: 12.5px; font-weight: 700;
+  border: 1px solid var(--line); background: var(--soft); color: var(--ink); margin-bottom: 14px;
+}
+.pf-main .alert-success { background: var(--green-soft); border-color: rgba(14,159,110,.3); color: var(--green); }
+.pf-main .alert-danger, .pf-main .alert-error { background: rgba(230,46,77,.08); border-color: rgba(230,46,77,.3); color: var(--red); }
+.pf-main .alert-warning { background: var(--gold-soft); border-color: rgba(201,140,10,.3); color: #92620a; }
+
+/* دکمه‌های خام پکیج — هم‌شکل btn قالب */
+.pf-main .btn-primary, .pf-main .btn-success, .pf-main .btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 42px; padding-inline: 20px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--grad-red); color: #fff; font-family: inherit; font-size: 12.5px;
+  font-weight: 900; box-shadow: var(--shadow-red); transition: filter .2s;
+}
+.pf-main .btn-primary:hover, .pf-main .btn-success:hover, .pf-main .btn-secondary:hover { filter: brightness(1.07); }
+.pf-main .btn-outline-secondary, .pf-main .btn-light {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 42px; padding-inline: 20px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--ink); font-family: inherit; font-size: 12.5px;
+  font-weight: 800; cursor: pointer; transition: border-color .2s, color .2s;
+}
+.pf-main .btn-outline-secondary:hover, .pf-main .btn-light:hover { border-color: var(--red); color: var(--red); }
+
+/* فرم‌های خام پکیج */
+.pf-main input[type="text"], .pf-main input[type="number"], .pf-main input[type="tel"],
+.pf-main input[type="email"], .pf-main input[type="date"], .pf-main select, .pf-main textarea {
+  width: 100%; max-width: 100%; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--card); color: var(--ink); padding: 10px 14px; font-family: inherit;
+  font-size: 12.5px; font-weight: 600; transition: border-color .2s;
+}
+.pf-main input:focus, .pf-main select:focus, .pf-main textarea:focus { outline: none; border-color: var(--red); }
+.pf-main label { color: var(--ink); font-size: 12px; font-weight: 800; }
+
+/* آیکون فال‌بک تم داخل آیتم منوی پکیج — هم‌اندازهٔ .mic بومی */
+.pf-menu a.profile-menu-url > .vit-fa-fallback { color: var(--sub); }
+.pf-menu a.profile-menu-url:hover > .vit-fa-fallback,
+.pf-menu a.profile-menu-url.on > .vit-fa-fallback { color: var(--red); }
+
+/* استایل صفحات بدون ستون منو (برخی پکیج‌ها فقط محتوا می‌دهند) */
+.pf-main .row { max-width: 100%; }

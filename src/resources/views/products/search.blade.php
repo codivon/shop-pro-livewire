@@ -20,7 +20,7 @@
     @include('front::partials.vitrin-breadcrumbs')
 
     <section class="sec reveal">
-        <div class="wrap">
+        <div class="wrap wrap-shop">
 
             {{-- هدر نتایج: عنوان + آمار واقعی کنترلر --}}
             <div class="row between wrap-f g16 mb16">

@@ -67,7 +67,7 @@
 
     /* فال‌بک تصویری اسلایدر — بدون اسلاید، یک اسلاید نمونهٔ قالب تا موتور data-hero زنده بماند */
     $vitFallback = $vitSliders->isEmpty();
-@endendphp
+@endphp
 @if(count($vitSliders) || $vitFallback || $vitHasSide)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">

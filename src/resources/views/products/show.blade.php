@@ -135,6 +135,18 @@
     @endphp
     @include('front::partials.vitrin-breadcrumbs')
 
+    {{-- فاز ۲۳۰ — نوار شناور موبایل تک‌محصول: دکمهٔ برگشت + عنوان کالا
+         (فقط ≤۸۲۰px نشان داده می‌شود؛ دسکتاپ و لایهٔ قدیمی دست نمی‌خورد) --}}
+    <div class="pdp-appbar" aria-hidden="false">
+        <button type="button" class="pdp-back" aria-label="برگشت">
+            <svg class="ic ic18"><use href="#i-arrowr"/></svg>
+        </button>
+        <b>{{ $product->title }}</b>
+        <button type="button" class="pdp-share" aria-label="اشتراک‌گذاری">
+            <svg class="ic ic18"><use href="#i-share"/></svg>
+        </button>
+    </div>
+
     @php
         /* ==========================================================
            گالری — آرایهٔ window.VITRIN_GALLERY (initGallery قالب + لایت‌باکس)

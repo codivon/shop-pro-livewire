@@ -33,7 +33,7 @@
     @include('front::partials.vitrin-breadcrumbs')
 
     <section class="sec reveal">
-        <div class="wrap">
+        <div class="wrap wrap-shop">
             <div class="cat-layout">
 
                 {{-- ================= سایدبار فیلترها (فرم GET واقعی قدیمی) ================= --}}
@@ -246,8 +246,8 @@
                     @endif
 
                     @if($products->count())
-                        {{-- وقتی سایدبار فیلتر نیست، محصولات ۴تایی در ردیف --}}
-                        <div class="grid {{ $vitHasFilter ? 'gc3' : 'gc4' }} pgrid mt16">
+                        {{-- فاز ۲۳۰ — با سایدبار فیلتر: ۴تایی؛ بدون سایدبار: ۵تایی --}}
+                        <div class="grid {{ $vitHasFilter ? 'gc4' : 'gc5' }} pgrid mt16">
                             @foreach($products as $product)
                                 @include('front::partials.product-card', ['product' => $product, 'withTimer' => false])
                             @endforeach

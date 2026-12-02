@@ -19,7 +19,7 @@
     @endphp
     @include('front::partials.vitrin-breadcrumbs')
 
-    <div class="wrap">
+    <div class="wrap wrap-shop">
 
         {{-- هدر شگفت‌انگیز + شمارش معکوس واقعی (پایان ویژهٔ اولین کالا) --}}
         <section class="amz-hero reveal" style="margin-top:16px">

@@ -23,7 +23,7 @@
     @include('front::partials.vitrin-breadcrumbs')
 
     <section class="sec reveal">
-        <div class="wrap">
+        <div class="wrap wrap-shop">
 
             {{-- توضیح سئوی دسته — همان {!! $category->description !!} قدیمی با قالب seo-block --}}
             @if ($category->description)

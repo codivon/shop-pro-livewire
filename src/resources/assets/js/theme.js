@@ -2009,9 +2009,122 @@
   /* VITRIN theme patch: expose toast for server-side toasts */
   window.vitrinToast = vitrinToast;
 
+  /* =====================================================================
+     فاز ۲۳۰ — فال‌بک آیکون‌های پکیج‌ها (Font Awesome / Material → اسپرایت تم)
+     پکیج‌های افزودنی در منوی پنل مشتری و صفحاتشان <span class="fas fa-…"> می‌گذارند؛
+     اگر فونت Font Awesome روی صفحه لود نشده باشد، آیکون خالی می‌ماند.
+     این تابع هر آیکون ناشناختهٔ خالی را با آیکون اسپرایت خودِ تم جایگزین می‌کند
+     تا آیتم‌های منو/صفحات پکیج همیشه هم‌شکل بقیهٔ تم دیده شوند.
+     ===================================================================== */
+  var FA_ICON_MAP = {
+    "fa-money-check-alt": "card", "fa-money-check": "card", "fa-credit-card": "card",
+    "fa-money-bill": "banknote", "fa-money-bill-wave": "banknote", "fa-coins": "coins",
+    "fa-user-check": "checkc", "fa-user-gear": "user", "fa-user-cog": "user",
+    "fa-user": "user", "fa-users": "users", "fa-user-plus": "userplus",
+    "fa-calendar-check": "calendar", "fa-calendar-alt": "calendar", "fa-calendar": "calendar",
+    "fa-award": "award", "fa-medal": "medal", "fa-trophy": "crown", "fa-crown": "crown",
+    "fa-share-nodes": "share", "fa-share-alt": "share", "fa-share": "share",
+    "fa-gift": "gift", "fa-book-open": "book", "fa-book": "book",
+    "fa-graduation-cap": "book", "fa-bell": "bell", "fa-heart": "heart",
+    "fa-star": "star", "fa-shopping-cart": "cart", "fa-cart-shopping": "cart",
+    "fa-basket-shopping": "basket", "fa-check": "check", "fa-check-circle": "checkc",
+    "fa-phone": "phone", "fa-headset": "headset", "fa-envelope": "mail",
+    "fa-truck": "truck", "fa-shield": "shield", "fa-shield-alt": "shield",
+    "fa-wallet": "wallet", "fa-tag": "tag", "fa-tags": "tag",
+    "fa-percent": "percent", "fa-percentage": "percent", "fa-flame": "flame",
+    "fa-clock": "clock", "fa-clock-rotate-left": "history", "fa-history": "history",
+    "fa-eye": "eye", "fa-download": "download", "fa-cloud-download": "download",
+    "fa-search": "search", "fa-magnifying-glass": "search", "fa-plus": "plus",
+    "fa-trash": "trash", "fa-trash-alt": "trash", "fa-list": "list",
+    "fa-cog": "wrench", "fa-gear": "wrench", "fa-tools": "wrench", "fa-wrench": "wrench",
+    "fa-external-link": "external", "fa-external-link-alt": "external",
+    "fa-print": "printer", "fa-link": "link", "fa-info-circle": "info",
+    "fa-circle-info": "info", "fa-question-circle": "help", "fa-circle-question": "help",
+    "fa-map-marker-alt": "pin", "fa-location-dot": "pin", "fa-map-marker": "pin",
+    "fa-store": "store", "fa-home": "home", "fa-house": "home",
+    "fa-gem": "gem", "fa-bolt": "zap", "fa-fire": "flame",
+    "fa-thumbtack": "pin", "fa-paperclip": "paperclip", "fa-ticket": "ticket",
+    "fa-smile": "smile", "fa-lightbulb": "bulb", "fa-bullseye": "target",
+    "fa-compass": "compass", "fa-mobile": "smartphone", "fa-mobile-alt": "smartphone",
+    "fa-mobile-screen": "smartphone", "fa-globe": "globe", "fa-laptop": "laptop",
+    "fa-chat": "chat", "fa-comment": "chat", "fa-comments": "chat",
+    "fa-message": "message", "fa-paper-plane": "send", "fa-telegram": "send",
+    "fa-instagram": "instagram", "fa-chart-line": "trend", "fa-arrow-up": "arrowup",
+    "fa-arrow-left": "arrowl", "fa-arrow-right": "arrowr", "fa-rotate": "rotate",
+    "fa-sync": "refresh", "fa-refresh": "refresh", "fa-stethoscope": "stethoscope",
+    "fa-leaf": "leaf", "fa-sparkles": "sparkles", "fa-wand-magic-sparkles": "sparkles",
+    "fa-box": "package", "fa-box-open": "package", "fa-cube": "package",
+    "fa-layer-group": "layers", "fa-th": "grid", "fa-table": "grid",
+    "fa-bars": "menu", "fa-xmark": "x", "fa-times": "x", "fa-close": "x",
+    "fa-chevron-down": "chevd", "fa-chevron-left": "chevl", "fa-chevron-right": "chevr",
+    "fa-angle-down": "chevd", "fa-angle-left": "chevl", "fa-angle-right": "chevr"
+  };
+
+  function faIconFallback() {
+    /* فقط وقتی Font Awesome روی صفحه لود نشده باشد مداخله می‌کنیم */
+    var faLoaded = false;
+    try {
+      faLoaded = Array.prototype.some.call(document.styleSheets, function (s) {
+        return (s.href || "").indexOf("fontawesome") > -1 || (s.href || "").indexOf("font-awesome") > -1;
+      });
+    } catch (e) { /* CORS روی styleSheets بی‌اثر است */ }
+    if (faLoaded) return;
+
+    document.querySelectorAll(
+      '.profile-menu-url > span, .profile-menu-url > i, .pf-main span[class*="fa-"], .pf-main i[class*="fa-"]'
+    ).forEach(function (el) {
+      var faCls = "";
+      (el.className.match(/fa-[a-z0-9-]+/g) || []).forEach(function (c) {
+        if (FA_ICON_MAP[c]) faCls = c;
+      });
+      /* اگر درون span چیزی هست (متن/فونت‌آیکون واقعی) دست نمی‌زنیم */
+      if (!faCls || el.textContent.trim() !== "" || el.querySelector("svg")) return;
+      el.classList.add("vit-fa-fallback");
+      el.innerHTML = ico(FA_ICON_MAP[faCls], "ic16");
+    });
+  }
+
+
+  /* =====================================================================
+     فاز ۲۳۰ — نوار شناور تک‌محصول در موبایل (pdp-appbar)
+     دکمهٔ برگشت: history.back + فال‌بک به صفحهٔ دسته/فهرست محصولات
+     دکمهٔ اشتراک‌گذاری: Web Share API با فال‌بک کپی لینک
+     ===================================================================== */
+  function initPdpAppbar() {
+    var bar = document.querySelector(".pdp-appbar");
+    if (!bar) return;
+    var back = bar.querySelector(".pdp-back");
+    if (back) {
+      back.addEventListener("click", function () {
+        if (history.length > 1) {
+          history.back();
+        } else {
+          var cat = document.querySelector(".prod-layout .ptitle");
+          var fallback = document.querySelector('[data-gallery] a[href]');
+          window.location.href = (fallback && fallback.getAttribute("href")) ? fallback.getAttribute("href") : "/";
+        }
+      });
+    }
+    var share = bar.querySelector(".pdp-share");
+    if (share) {
+      share.addEventListener("click", function () {
+        var url = window.location.href;
+        var title = bar.querySelector("b") ? bar.querySelector("b").textContent : document.title;
+        if (navigator.share) {
+          navigator.share({ title: title, url: url }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            vitrinToast("لینک محصول کپی شد", null);
+          }).catch(function () {});
+        }
+      });
+    }
+  }
+
   /* ---------------- Boot ---------------- */
   function boot() {
     injectSprite();
+    faIconFallback();
     initTheme();
     initMegaMenu();
     linkifyCards();
@@ -2034,6 +2147,7 @@
     initCheckout();
     initProfile();
     initMobileUI();
+    initPdpAppbar();
     /* فاز ۲۲۹ — منوی کشویی موبایل + آکاردئون فیلترها (بعد از ساخت شیت موبایل،
        تا کلون شیت هم آکاردئون شود) */
     initMobileMenu();

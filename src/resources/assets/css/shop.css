@@ -50,6 +50,9 @@
 .pcard { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; position: relative; transition: box-shadow 0.25s ease, transform 0.25s ease; }
 .pcard:hover { box-shadow: var(--shadow-card); }
 .pcard .pimg { position: relative; border-radius: 14px; background: var(--soft); overflow: hidden; height: 170px; display: grid; place-items: center; }
+/* فاز ۲۳۰ — تصویر همهٔ کارت‌های محصول دقیقاً وسط کارد باشد:
+   لینک تصویر خودش گرید مرکزکننده است تا img داخل آن هم وسط بماند */
+.pcard .pimg .pimg-link { display: grid; place-items: center; }
 .pcard .pimg img { width: 82%; height: 82%; object-fit: contain; transition: transform 0.3s ease; }
 .pcard:hover .pimg img { transform: scale(1.06); }
 .pcard .pimg.tall { height: 210px; }
@@ -282,6 +285,10 @@
 .sticky-buy.show { transform: none; }
 
 /* =============== CATEGORY PAGE =============== */
+/* فاز ۲۳۰ — صفحهٔ فروشگاه در دسکتاپ کمی پهن‌تر تا گرید ۴/۵ ستونه جا بگیرد */
+@media (min-width: 1240px) {
+  .wrap-shop { max-width: 1440px; }
+}
 .cat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
 .filters { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; position: sticky; top: 16px; max-height: calc(100vh - 40px); overflow-y: auto; }
 .fgroup { border-bottom: 1px solid var(--line); padding-block: 14px; }
@@ -294,6 +301,7 @@
 .fgroup[data-facc="1"] > .fhead {
   width: 100%; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
   font: inherit; color: inherit; text-align: start;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
 .fgroup[data-facc="1"] > .fhead .ftitle { margin-bottom: 0; }
 .fgroup[data-facc="1"] > .fhead .fh-meta {

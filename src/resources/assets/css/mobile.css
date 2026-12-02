@@ -455,3 +455,84 @@ html[data-theme="dark"] .m-filter-fab { background: var(--grad-red); }
   .sbn img { width: 78px; height: 78px; }
   .sbn b { font-size: 13.5px; }
 }
+
+/* =====================================================================
+   فاز ۲۳۰ — MOBILE PRODUCT PAGE (تک‌محصول در گوشی)
+   • نوار شناور با دکمهٔ برگشت + عنوان + اشتراک‌گذاری، چسبیده به هدر
+   • ترتیب طبیعی: تصویر ← عنوان/متا ← کارت خرید (بدون order:-1)
+   • فاصله‌گذاری منظم همهٔ بلوک‌ها (قبلاً همه‌چیز به هم چسبیده بود)
+   ===================================================================== */
+.pdp-appbar { display: none; }
+@media (max-width: 820px) {
+  .pdp-appbar {
+    display: flex; align-items: center; gap: 10px;
+    position: sticky; top: 58px; z-index: 70;
+    background: var(--card); border-bottom: 1px solid var(--line);
+    padding: 8px 14px;
+    box-shadow: 0 10px 18px -16px rgba(23, 20, 28, 0.35);
+    margin-inline: -16px; margin-bottom: 10px;
+  }
+  .pdp-appbar b {
+    flex: 1; min-width: 0; font-size: 12.5px; font-weight: 900; color: var(--ink);
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .pdp-appbar .pdp-back, .pdp-appbar .pdp-share {
+    width: 38px; height: 38px; border-radius: 12px; border: 0; flex-shrink: 0;
+    background: var(--soft); color: var(--ink); cursor: pointer;
+    display: grid; place-items: center; transition: background .15s, color .15s;
+  }
+  .pdp-appbar .pdp-back:active, .pdp-appbar .pdp-share:active { transform: scale(0.94); }
+  .pdp-appbar .pdp-back:hover, .pdp-appbar .pdp-share:hover { background: var(--red-soft); color: var(--red); }
+
+  /* --- ریتم فاصله‌گذاری صفحه --- */
+  .prod-layout { gap: 0; margin-top: 4px; }
+  .prod-layout > [data-gallery] {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 10px; margin-bottom: 14px;
+  }
+  .gal-main { height: min(66vw, 340px); border-radius: 14px; border: 0; background: var(--soft); }
+  .gal-main img { width: auto; max-width: 88%; height: 88%; }
+  .gal-main .zoomb { bottom: 10px; inset-inline-start: 10px; }
+  .gal-thumbs { margin-top: 8px; }
+  .gal-thumbs button { width: 58px; height: 58px; border-radius: 12px; padding: 5px; }
+
+  /* ستون عنوان/متا — کارت سفید مستقل مثل اپ */
+  .prod-layout > div:not([data-gallery]):not(.buybox) {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 16px 14px; margin-bottom: 14px;
+  }
+  .ptitle h1 { font-size: 14.5px; line-height: 1.9; }
+  .ptitle .pen { font-size: 10.5px; margin-top: 2px; }
+  .pmeta-row { gap: 12px; font-size: 11px; margin-top: 10px; }
+  .spec-chip { font-size: 11px; }
+
+  /* کارت خرید — نفس‌دار و منظم */
+  .prod-layout > .buybox {
+    position: static; border-radius: 20px; padding: 16px 14px; gap: 12px;
+    margin-bottom: 14px;
+  }
+  .buybox .sellerline {
+    gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--soft);
+    display: flex; align-items: center; flex-wrap: nowrap;
+  }
+  .buybox .sellerline .sscore { margin-top: 3px; }
+  .buybox .brow { padding-block: 2px; }
+  .buybox .price-now { padding-block: 8px; margin-top: 4px; }
+  .buybox .btn-add-to-cart { height: 50px; font-size: 14px; }
+  .buybox .vit-fav-row { gap: 8px; }
+
+  /* بخش‌های پایین صفحه — جداکنندهٔ ملایم به‌جای چسبیدگی */
+  .pdp-appbar ~ section .sec, .prod-layout ~ .sec { margin-top: 14px; }
+  .vsec, .prod-layout ~ section .card { border-radius: 18px; }
+  .spec-chips-grid { grid-template-columns: 1fr; gap: 0; }
+  .guar-strip { grid-template-columns: 1fr 1fr; }
+  .rv-cta { border-radius: 18px; padding: 14px; }
+  /* نوار خرید چسبان پایین صفحه — جایگاه امن بالای ناوبری اپ */
+  .sticky-buy { padding: 10px 14px calc(10px + 66px); }
+}
+@media (max-width: 400px) {
+  .gal-main { height: 72vw; }
+}
+@media (min-width: 821px) {
+  .pdp-appbar { display: none !important; }
+}

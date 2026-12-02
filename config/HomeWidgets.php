@@ -172,10 +172,16 @@ return [
             [
                 'title' => 'گروه اسلایدر (مدیریت اسلایدها)',
                 'key' => 'slider_group',
-                'input-type' => 'input',
-                'type' => 'col-md-4 col-12',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-12',
+                'options' => [
+                    ['value' => 'main_sliders', 'title' => 'اسلایدر اصلی'],
+                    ['value' => 'hero_slider', 'title' => 'اسلایدر هیرو'],
+                    ['value' => 'fullscreen_slider', 'title' => 'اسلایدر تمام صفحه'],
+                    ['value' => 'search_sliders', 'title' => 'اسلایدر جستجو'],
+                ],
                 'default' => 'main_sliders',
-                'class' => 'col-md-4 col-6',
+                'attributes' => 'required',
             ],
             [
                 'title' => 'حداکثر تعداد اسلاید',
@@ -442,6 +448,98 @@ return [
             'show_banners'    => 'required|in:yes,no',
             'banner_position' => 'required|in:right,left'
         ]
+    ],
+
+    /* فاز ۲۲۸ — اسلایدر تمام صفحه: همیشه چسبیده به لبهٔ راست/چپ (بدون کانتینر)؛
+       دو حالت نمایش: فقط تصاویر یا مثل اسلایدر هیرو (متن/دکمهٔ اسلایدر). */
+    'fullscreen-slider' => [
+        'title' => 'اسلایدر تمام صفحه',
+        'image' => 'widgets/fullscreen-slider.jpg',
+        'options' => [
+            [
+                'title' => 'حالت نمایش',
+                'key' => 'display_mode',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'images', 'title' => 'فقط تصاویر'],
+                    ['value' => 'hero', 'title' => 'مثل اسلایدر هیرو (متن و دکمه)'],
+                ],
+                'default' => 'images',
+                'attributes' => 'required',
+            ],
+            [
+                'title' => 'گروه اسلایدر (مدیریت اسلایدها)',
+                'key' => 'slider_group',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'fullscreen_slider', 'title' => 'اسلایدر تمام صفحه'],
+                    ['value' => 'main_sliders', 'title' => 'اسلایدر اصلی'],
+                    ['value' => 'hero_slider', 'title' => 'اسلایدر هیرو'],
+                    ['value' => 'search_sliders', 'title' => 'اسلایدر جستجو'],
+                ],
+                'default' => 'fullscreen_slider',
+                'attributes' => 'required',
+            ],
+            [
+                'title' => 'تعداد اسلایدر',
+                'key' => 'slider_count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '5',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'ترتیب نمایش',
+                'key' => 'slider_ordering',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'asc', 'title' => 'صعودی'],
+                    ['value' => 'desc', 'title' => 'نزولی'],
+                ],
+                'default' => 'asc',
+            ],
+            [
+                'title' => 'ارتفاع اسلایدر (px — خالی = پیش‌فرض)',
+                'key' => 'slider_height',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '520',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'نمایش دات‌های ناوبری',
+                'key' => 'show_bullets',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'نمایش فلش‌های قبلی/بعدی',
+                'key' => 'show_arrows',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+        ],
     ],
 
     'w03-amazing' => [
@@ -15434,6 +15532,38 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => '#',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'عنوان حالت متنی (CTA)',
+                'key' => 'cta_title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'فروشنده شوید',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'زیرعنوان حالت متنی (CTA)',
+                'key' => 'cta_subtitle',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'بدون هزینه راه‌اندازی، تسویه هفتگی و دسترسی به میلیون‌ها خریدار',
+                'class' => 'col-md-8 col-12',
+            ],
+            [
+                'title' => 'متن دکمهٔ حالت متنی (CTA)',
+                'key' => 'cta_button_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'ثبت‌نام فروشنده',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'لینک دکمهٔ حالت متنی (CTA)',
+                'key' => 'cta_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '/seller/registration',
                 'class' => 'col-md-4 col-6',
             ],
         ],

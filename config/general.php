@@ -7,10 +7,26 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.3.0',
+    'version' => '1.4.0',
 
     'sliderGroups' => [
         'home' => [
+            /* فاز ۲۲۸ — گروه «اسلایدر هیرو»: اسلایدهای متنی/تبلیغاتی ابزارک
+               W-01 (اسلایدر هیرو) — مثل اسلایدر اصلی است ولی محتوای آن در
+               ابزارک هیرو با عنوان/توضیحات/دکمه نمایش داده می‌شود. */
+            [
+                'group' => 'hero_slider',
+                'name' => 'اسلایدر هیرو',
+                'width' => 1780,
+                'height' => 890,
+                'count' => 5,
+                'size' => '890 * 1780',
+                'images' => [
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                ],
+            ],
             [
                 'group' => 'main_sliders',
                 'name' => 'اسلایدر اصلی',
@@ -98,6 +114,19 @@ return [
             ],
         ],
         'posts' => [
+            /* فاز ۲۲۸ — گروه «اسلایدر هیرو» برای مجله */
+            [
+                'group' => 'hero_slider',
+                'name' => 'اسلایدر هیرو',
+                'width' => 1780,
+                'height' => 890,
+                'count' => 5,
+                'size' => '890 * 1780',
+                'images' => [
+                    'themes/VitrinTheme/src/resources/assets/img/blog/hero1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/blog/home.jpg',
+                ],
+            ],
             [
                 'group' => 'main_sliders',
                 'name' => 'اسلایدر اصلی',

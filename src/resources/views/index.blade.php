@@ -34,7 +34,7 @@
          هیچ‌چیز رندر نمی‌شود (ابزارک غیرفعال = بدون خروجی).
          ============================================================ --}}
     @foreach ($widgets as $widget)
-        @continue(empty($widget->is_active));
+        @continue(empty($widget->is_active))
         <div id="widget-{{ $widget->id }}">
             @php
                 // اول چک کن آیا ماژولی این ویجت رو ثبت کرده

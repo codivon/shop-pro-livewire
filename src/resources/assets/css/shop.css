@@ -1030,14 +1030,40 @@ a.pf-ticket:hover > .ic { color: var(--red); }
 .vms .vms-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
 /* اسلایدر فقط‌تصویر */
+/* توجه: display:none اسلایدِ غیرفعال از .hero-slide قالب می‌آید؛
+   اینجا فقط padding صفر می‌شود (اگر display:block بگذاریم همهٔ
+   اسلایدها زیر هم نمایش داده می‌شوند — رگرسیون فاز ۲۲۶) */
 .vms-hero { border-radius: 26px; overflow: hidden; }
-.vms-hero .vms-slide { padding: 0; display: block; }
+.vms-hero .vms-slide { padding: 0; }
 .vms-hero .vms-slide.on { display: block; }
 .vms-hero .vms-imgwrap { display: block; width: 100%; height: 420px; }
 .vms-hero .vms-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
 .vms-hero .vms-imgwrap:hover .vms-img { transform: scale(1.03); }
 .vms-hero .hero-dots { inset-inline-start: 24px; bottom: 16px; }
 .vms-hero .hero-arrow { background: rgba(255, 255, 255, 0.9); }
+
+/* حالت تمام‌صفحه (بدون ستون کناری) — چسبیده به لبهٔ راست/چپ، بدون فاصله */
+.vms-full { margin-top: 0; }
+.vms-full .vms { grid-template-columns: minmax(0, 1fr); }
+.vms-full .vms-hero { border-radius: 0; }
+.vms-full .vms-hero .vms-imgwrap { height: 480px; }
+
+/* ═════ فاز ۲۲۸ — ابزارک «اسلایدر تمام صفحه» (fullscreen-slider) ═════
+   همیشه بدون کانتینر wrap و چسبیده به لبهٔ راست/چپ صفحه رندر می‌شود؛
+   دو حالت: fs-images (فقط تصویر) و fs-hero (مثل اسلایدر هیرو W-01). */
+.fs-slider { margin-top: 0; }
+.fs-hero { border-radius: 0; }
+/* حالت فقط‌تصویر: بدون پدینگ و تصویر تمام‌ارتفاعِ اسلاید (اسلاید position:relative از .hero-slide) */
+.fs-images .fs-slide { padding: 0; }
+.fs-images .fs-slide.on { display: block; }
+.fs-images .fs-imgwrap { position: absolute; inset: 0; display: block; }
+.fs-img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+.fs-imgwrap:hover .fs-img { transform: scale(1.02); }
+.fs-hero .hero-dots { inset-inline-start: 24px; bottom: 16px; }
+.fs-hero .hero-arrow { background: rgba(255, 255, 255, 0.9); }
+/* حالت هیرو: مطابق W-01 قالب (پس‌زمینهٔ گرادیان + متن سمت راست) —
+   ارتفاع از گزینهٔ slider_height روی خود اسلاید ست می‌شود */
+.fs-hero .fs-slide.on { display: flex; }
 
 /* ستون شگفت‌انگیز عمودی */
 .vms-amz { padding: 16px; display: flex; flex-direction: column; }

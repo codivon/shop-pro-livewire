@@ -56,8 +56,11 @@
     $vitFallback = $vitSliders->isEmpty();
 @endphp
 @if(count($vitSliders) || $vitFallback || $vitHasSide)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    {{-- بدون ستون کناری → اسلایدر تمام‌صفحه: بدون کانتینر wrap و چسبیده به لبهٔ راست/چپ --}}
+    <section class="{{ $attrs['class'] }} @if(!$vitHasSide) vms-full @endif" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
+      @if($vitHasSide)
+        <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+      @endif
         <div class="vms vms-side-{{ $vitSide }} @if(!$vitHasSide) vms-no-side @endif">
           <div class="hero vms-hero grad-deep" data-hero>
             @foreach($vitSliders as $slider)
@@ -140,6 +143,8 @@
             </div>
           @endif
         </div>
+      @if($vitHasSide)
       </div>
+      @endif
     </section>
 @endif

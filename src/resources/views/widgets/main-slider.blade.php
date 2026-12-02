@@ -1,20 +1,21 @@
 {{-- ============================================================
     VITRIN Theme — MAIN-SLIDER اسلایدر اصلی و محصولات شگفت‌انگیز
     ------------------------------------------------------------
-    فاز ۲۲۶ — ابزارک درخواستی مدیر: اسلایدری که «فقط تصویر» نمایش
-    می‌دهد و کنارش ستونِ محصولات شگفت‌انگیز (با تایمر) قرار دارد
-    (چیدمان دیجیتال‌استایلی). طبق قالب طراحی شده:
-      • اسلایدر: همان موتور قالب (.hero[data-hero] + hero-dots/arrow
-        + سوایپ) با hero-slide تمام‌تصویر (بدون متن htxt).
-      • ستون کناری: پنل تیرهٔ .amazing قالب با amz-logo + تایمر
-        + کارت‌های .amz-item به‌صورت عمودی (CSS: vms-).
-      • گزینهٔ «دو بنر کناری»: تصاویر بنر از گروه بنر انتخابی زیر
-        اسلایدر/ستون شگفت‌انگیز.
+    فاز ۲۲۹ — بازطراحی طبق اسکرین‌شات مدیر (چیدمان دیجیتال‌استایلی):
+      • این ابزارک «هرگز» تمام‌صفحه نمی‌شود؛ همیشه دوستونه است —
+        اسلایدری فقط‌تصویر + ستون کناری.
+      • ستون کناری «محصولات شگفت‌انگیز»: پنل تیرهٔ دیجیتال‌استایلی با
+        تایمر چهارخانه (روز/ساعت/دقیقه/ثانیه)، بج درصد تخفیف، تصویر
+        بزرگ محصول، امتیاز، عنوان فارسی/انگلیسی، قیمت + قیمت قدیم،
+        دکمهٔ «خرید محصول» و دات‌های چرخشی بین محصولات ویژه —
+        دقیقاً مثل اسکرین‌شات ارسالی مدیر.
+      • ستون کناری «بنرها»: تصاویر بنر گروه انتخابی، روی هم.
+      • اگر هر دو خاموش باشد → برای اینکه اسلایدر تمام‌صفحه نشود،
+        دو بنر نمونهٔ قالب در ستون کناری رندر می‌شود.
       • جایگاه ستون کناری: راست/چپ (banner_position).
     گزینه‌ها:  number/show_moment/moment_number/show_banners/
               banner_number/banner_position/ordering (خواست مدیر) +
-              slider_group + moment_group (منبع شگفت‌انگیز) +
-              banner_group (گروه بنرهای کناری) + bg/container/mt
+              slider_group + banner_group + bg/container/mt
     داده:     vitrin_widget_sliders + vitrin_widget_products +
               vitrin_widget_banners
     ============================================================ --}}
@@ -49,19 +50,28 @@
     $vitBannerGroup = (string) ($widget->option('banner_group', 'main_slider_banners') ?: 'main_slider_banners');
     $vitBanners     = $vitShowBanners ? vitrin_widget_banners($widget, $vitBannerGroup, $vitBannerNum) : collect();
 
-    $vitSide = $widget->option('banner_position', 'right') !== 'left' ? 'right' : 'left';
-    $vitHasSide = ($vitShowMoment && count($vitMoment)) || count($vitBanners);
+    $vitSide  = $widget->option('banner_position', 'right') !== 'left' ? 'right' : 'left';
 
-    /* فال‌بک تصویری — بدون اسلاید، یک اسلاید نمونهٔ قالب تا موتور data-hero زنده بماند */
+    /* فاز ۲۲۹ — فال‌بک ستون کناری: وقتی نه شگفت‌انگیز هست و نه بنر،
+       دو بنر نمونهٔ قالب رندر می‌شود تا چیدمان دوستونه حفظ بماند
+       و اسلایدر هرگز تمام‌صفحه نشود. */
+    $vitFallbackBanners = [];
+    if (! ($vitShowMoment && count($vitMoment)) && ! count($vitBanners)) {
+        $vitFallbackBanners = [
+            ['img' => 'themes/VitrinTheme/img/blog/home.jpg',  't' => 'فروش ویژهٔ اوپا',   'href' => route('front.products.specials')],
+            ['img' => 'themes/VitrinTheme/img/blog/hero1.jpg', 't' => 'تخفیف‌های پایان فصل', 'href' => route('front.products.discount')],
+        ];
+    }
+
+    $vitHasSide = ($vitShowMoment && count($vitMoment)) || count($vitBanners) || count($vitFallbackBanners);
+
+    /* فال‌بک تصویری اسلایدر — بدون اسلاید، یک اسلاید نمونهٔ قالب تا موتور data-hero زنده بماند */
     $vitFallback = $vitSliders->isEmpty();
-@endphp
+@endendphp
 @if(count($vitSliders) || $vitFallback || $vitHasSide)
-    {{-- بدون ستون کناری → اسلایدر تمام‌صفحه: بدون کانتینر wrap و چسبیده به لبهٔ راست/چپ --}}
-    <section class="{{ $attrs['class'] }} @if(!$vitHasSide) vms-full @endif" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      @if($vitHasSide)
-        <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-      @endif
-        <div class="vms vms-side-{{ $vitSide }} @if(!$vitHasSide) vms-no-side @endif">
+    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
+      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+        <div class="vms vms-side-{{ $vitSide }}">
           <div class="hero vms-hero grad-deep" data-hero>
             @foreach($vitSliders as $slider)
               <div class="hero-slide vms-slide{{ $loop->first ? ' on' : '' }}">
@@ -88,46 +98,67 @@
           @if($vitHasSide)
             <div class="vms-side">
               @if($vitShowMoment && count($vitMoment))
-                <div class="amazing vms-amz">
-                  <div class="amz-head">
-                    <div class="row g10">
-                      <span class="amz-logo"><svg class="ic ic20 gold"><use href="#i-flame"/></svg> شگفت‌انگیز اوپا</span>
-                    </div>
-                    @if($vitTimer > 0)
-                      <div class="timer" data-countdown="{{ (int) $vitTimer }}" dir="ltr"><span class="cd cd-h">۰۰</span><i>:</i><span class="cd cd-m">۰۰</span><i>:</i><span class="cd cd-s">۰۰</span></div>
-                    @endif
+                {{-- ===== پنل شگفت‌انگیز دیجیتال‌استایلی (فاز ۲۲۹ — مثل اسکرین‌شات مدیر) ===== --}}
+                <div class="vms-special">
+                  <div class="vms-sp-head">
+                    <span class="vms-sp-logo"><svg class="ic ic20 gold"><use href="#i-flame"/></svg> شگفت‌انگیز اوپا</span>
+                    <span class="vms-sp-live"><i></i> زنده</span>
                   </div>
-                  <div class="vms-amz-list">
+
+                  {{-- تایمر چهارخانه: روز/ساعت/دقیقه/ثانیه --}}
+                  @if($vitTimer > 0)
+                    <div class="vms-cdgrid" data-countdown="{{ (int) $vitTimer }}" dir="ltr" aria-label="زمان باقی‌ماندهٔ پیشنهاد ویژه">
+                      <span class="cdbox"><b class="cd cd-d">۰۰</b><i>روز</i></span>
+                      <span class="cdbox"><b class="cd cd-h">۰۰</b><i>ساعت</i></span>
+                      <span class="cdbox"><b class="cd cd-m">۰۰</b><i>دقیقه</i></span>
+                      <span class="cdbox"><b class="cd cd-s">۰۰</b><i>ثانیه</i></span>
+                    </div>
+                  @endif
+
+                  {{-- صحنهٔ چرخش محصولات — موتور data-hero (اتوپلی + سوایپ + دات) --}}
+                  <div class="vms-sp-stage" data-hero>
                     @foreach($vitMoment as $product)
                       @php
                           $vitOld = $product->getLowestDiscount(true);
                           $vitNew = $product->getLowestPrice(true);
                           $vitOff = ($vitOld && $vitNew && $vitOld > $vitNew) ? (int) round((($vitOld - $vitNew) / $vitOld) * 100) : 0;
+                          $vitRate = (float) ($product->rating ?? 0);
+                          $vitRateCnt = (int) ($product->reviews_count ?? 0);
                       @endphp
-                      <a class="amz-item" href="{{ route('front.products.show', ['product' => $product]) }}">
-                        <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
-                             @if(!$loop->first) loading="lazy" decoding="async" @endif
-                             alt="{{ $product->image_alt ?: $product->title }}">
-                        @if($vitOff > 0)
-                          <span class="aoff">٪{{ vitrin_fa_num($vitOff) }}</span>
-                        @endif
-                        <div class="an">{{ $product->title }}</div>
-                        <div class="aprice">
+                      <div class="hero-slide vms-sp-slide{{ $loop->first ? ' on' : '' }}">
+                        <a class="vms-sp-card" href="{{ route('front.products.show', ['product' => $product]) }}">
                           @if($vitOff > 0)
-                            <span class="aold">{{ vitrin_fa_num(number_format($vitOld)) }}</span>
+                            <span class="vms-sp-off">٪{{ vitrin_fa_num($vitOff) }} <small>تخفیف</small></span>
                           @endif
-                          @if($vitNew)
-                            <span class="anew">{{ vitrin_fa_num(number_format($vitNew)) }} <small>تومان</small></span>
-                          @else
-                            <span class="anew">{{ $product->getLowestPrice() }}</span>
+                          <img class="vms-sp-img"
+                               src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
+                               @if(!$loop->first) loading="lazy" decoding="async" @endif
+                               alt="{{ $product->image_alt ?: $product->title }}">
+                          @if($vitRate > 0)
+                            <span class="vms-sp-rate">
+                              <svg class="ic ic14 gold"><use href="#i-star"/></svg>
+                              {{ vitrin_fa_num(str_replace('.', '٫', (string) round($vitRate, 1))) }}
+                              @if($vitRateCnt > 0)<span class="vms-sp-ratecnt">({{ vitrin_fa_num($vitRateCnt) }} نفر)</span>@endif
+                            </span>
                           @endif
-                        </div>
-                      </a>
+                          <span class="vms-sp-name">{{ $product->title }}</span>
+                          @if(trim((string) $product->title_en) !== '')
+                            <span class="vms-sp-en" dir="ltr">{{ $product->title_en }}</span>
+                          @endif
+                          <span class="vms-sp-price">
+                            <b>{{ vitrin_fa_num(number_format($vitNew ?: $product->getLowestPrice())) }} <small>تومان</small></b>
+                            @if($vitOld && $vitNew && $vitOld > $vitNew)
+                              <s>{{ vitrin_fa_num(number_format($vitOld)) }}</s>
+                            @endif
+                          </span>
+                          <span class="vms-sp-buy"><svg class="ic ic16"><use href="#i-cart"/></svg> خرید محصول</span>
+                        </a>
+                      </div>
                     @endforeach
+                    <div class="hero-dots"></div>
                   </div>
-                  <div class="amz-foot">
-                    <a class="amz-all" href="/products?sort_field=special">مشاهده همهٔ شگفت‌انگیزها <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
-                  </div>
+
+                  <a class="vms-sp-all" href="/products?sort_field=special">مشاهده همهٔ شگفت‌انگیزها <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
                 </div>
               @endif
               @if(count($vitBanners))
@@ -139,12 +170,19 @@
                     </a>
                   @endforeach
                 </div>
+              @elseif(count($vitFallbackBanners))
+                {{-- فال‌بک — ستون کناری هرگز خالی نمی‌ماند تا اسلایدر تمام‌صفحه نشود --}}
+                <div class="vms-banners">
+                  @foreach($vitFallbackBanners as $vitFb)
+                    <a class="vms-banner" href="{{ $vitFb['href'] }}">
+                      <img src="{{ asset($vitFb['img']) }}" loading="lazy" decoding="async" alt="{{ $vitFb['t'] }}">
+                    </a>
+                  @endforeach
+                </div>
               @endif
             </div>
           @endif
         </div>
-      @if($vitHasSide)
       </div>
-      @endif
     </section>
 @endif

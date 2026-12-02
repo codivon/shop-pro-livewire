@@ -55,6 +55,9 @@
     $vitCartBadge = $vitCartCount > 0 ? vitrin_fa_num($vitCartCount) : '';
     $vitRouteName = request()->route() ? request()->route()->getName() : '';
 
+    /* ---- فاز ۲۲۹ — دیتای منوی کشویی موبایل (mdrawer) ---- */
+    $vitDrawerUser = $vitUser;
+
     $vitActive = match (true) {
         $vitRouteName === 'front.index' => 'home',
         str_starts_with($vitRouteName, 'front.products') || str_starts_with($vitRouteName, 'front.categories') => 'category',
@@ -101,6 +104,10 @@
     {{-- بخش اصلی هدر: لوگو + جستجو + اکشن‌ها --}}
     <div class="hmain">
         <div class="wrap-w">
+            {{-- فاز ۲۲۹ — دکمهٔ منوی کشویی موبایل (فقط ≤ ۸۲۰px دیده می‌شود) --}}
+            <button class="hburger" type="button" aria-label="باز کردن منو" aria-controls="vit-mdrawer" aria-expanded="false">
+                <svg class="ic ic20"><use href="#i-menu"/></svg>
+            </button>
             <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
                 @if($vitLogo)
                     <img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-height:44px">
@@ -156,6 +163,108 @@
         </div>
     </div>
 </header>
+
+{{-- ============================================================
+    فاز ۲۲۹ — منوی کشویی مدرن موبایل (mdrawer)
+    کارت حساب + میان‌برهای فروشگاه + دسته‌بندی‌های آکاردئونی
+    (دیتای واقعی درخت دسته‌ها) + لینک‌های بیشتر + پانوشت پشتیبانی
+    ============================================================ --}}
+<div class="mdrawer-ov" id="vit-mdrawer" aria-hidden="true">
+    <aside class="mdrawer" role="dialog" aria-modal="true" aria-label="منوی اصلی">
+        <div class="md-head">
+            <div class="row between">
+                <span class="md-brand">
+                    <span class="mark"><svg class="ic ic20"><use href="#i-basket"/></svg></span>
+                    {{ $vitSiteTitle }}
+                </span>
+                <button class="md-x" type="button" aria-label="بستن منو">
+                    <svg class="ic ic20"><use href="#i-x"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="md-body">
+            {{-- کارت حساب کاربری --}}
+            @if($vitDrawerUser)
+                <a class="md-account" href="{{ route('front.user.profile') }}">
+                    <span class="md-av">
+                        @if($vitDrawerUser->image_url)
+                            <img src="{{ $vitDrawerUser->image_url }}" alt="{{ $vitDrawerUser->full_name ?? $vitDrawerUser->username ?? 'حساب من' }}">
+                        @else
+                            <svg class="ic ic22"><use href="#i-user"/></svg>
+                        @endif
+                    </span>
+                    <span>
+                        <b>{{ $vitDrawerUser->full_name ?? $vitDrawerUser->username ?? 'حساب من' }}</b>
+                        <small>حساب کاربری من • پروفایل و سفارش‌ها</small>
+                    </span>
+                    <svg class="ic ic16 chevl"><use href="#i-chevl"/></svg>
+                </a>
+            @else
+                <a class="md-account" href="{{ route('login') }}">
+                    <span class="md-av"><svg class="ic ic22"><use href="#i-user"/></svg></span>
+                    <span>
+                        <b>ورود | ثبت‌نام</b>
+                        <small>برای خرید و پیگیری سفارش‌ها</small>
+                    </span>
+                    <svg class="ic ic16 chevl"><use href="#i-chevl"/></svg>
+                </a>
+            @endif
+
+            {{-- میان‌برهای فروشگاه --}}
+            <div class="md-title">میان‌برهای فروشگاه</div>
+            <div class="md-links">
+                <a href="{{ route('front.products.specials') }}"><svg class="ic ic16"><use href="#i-flame"/></svg> شگفت‌انگیز</a>
+                <a href="{{ route('front.products.discount') }}"><svg class="ic ic16"><use href="#i-percent"/></svg> تخفیف‌ها</a>
+                <a href="{{ route('front.products.index') }}"><svg class="ic ic16"><use href="#i-zap"/></svg> جدیدترین‌ها</a>
+                <a href="{{ route('front.products.index', ['sort_field' => 'sale']) }}"><svg class="ic ic16"><use href="#i-trend"/></svg> پرفروش‌ترین‌ها</a>
+                <a href="{{ route('front.blog.index') }}"><svg class="ic ic16"><use href="#i-news"/></svg> مجله</a>
+                <a href="{{ route('front.showStore') }}"><svg class="ic ic16"><use href="#i-store"/></svg> فروشنده شوید</a>
+            </div>
+
+            {{-- دسته‌بندی کالاها — آکاردئونی از درخت واقعی --}}
+            @if(count($vitMega))
+                <div class="md-title">دسته‌بندی کالاها</div>
+                <div class="md-cats">
+                    @foreach($vitMega as $vitM)
+                        <details>
+                            <summary>
+                                <span class="cic"><svg class="ic ic16"><use href="{{ $vitM['icon'] ?: '#i-grid' }}"/></svg></span>
+                                {{ $vitM['t'] }}
+                                <svg class="ic ic14 chev"><use href="#i-chevl"/></svg>
+                            </summary>
+                            <div class="md-sub">
+                                @foreach($vitM['cols'] as $vitCol)
+                                    <a href="{{ $vitCol['href'] ?? '#' }}">{{ $vitCol['t'] }}</a>
+                                    @foreach(array_slice($vitCol['items'] ?? [], 0, 6) as $vitItem)
+                                        <a href="{{ $vitItem['href'] ?? '#' }}" class="md-subitem">{{ $vitItem['t'] }}</a>
+                                    @endforeach
+                                @endforeach
+                            </div>
+                        </details>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- لینک‌های بیشتر --}}
+            <div class="md-title">لینک‌های بیشتر</div>
+            <div class="md-links">
+                <a href="{{ $vitUser ? route('front.orders.index') : route('front.user.profile') }}"><svg class="ic ic16"><use href="#i-package"/></svg> پیگیری سفارش</a>
+                <a href="{{ url('pages/faq') }}"><svg class="ic ic16"><use href="#i-help"/></svg> سوالات متداول</a>
+                <a href="{{ route('front.contact.index') }}"><svg class="ic ic16"><use href="#i-headset"/></svg> تماس با ما</a>
+                <a href="{{ route('front.cart') }}"><svg class="ic ic16"><use href="#i-cart"/></svg> سبد خرید</a>
+            </div>
+        </div>
+
+        {{-- پانوشت — پشتیبانی --}}
+        <div class="md-foot">
+            @if($vitSupportTel)
+                <a href="tel:{{ preg_replace('/\s+/', '', $vitSupportTel) }}"><svg class="ic ic16"><use href="#i-headset"/></svg> {{ vitrin_fa_num($vitSupportTel) }}</a>
+            @endif
+            <span style="margin-inline-start:auto">پشتیبانی ۲۴/۷</span>
+        </div>
+    </aside>
+</div>
 
 <script>
     window.VITRIN_MEGA = @js($vitMega);

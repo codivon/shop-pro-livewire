@@ -766,3 +766,50 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
   .ord-actions { grid-column: 2; }
   .ord-actions .btn { padding-inline: 11px; }
 }
+
+/* =====================================================================
+   فاز ۲۲۹ — آیتم‌های منوی پکیج‌های افزودنی (FrontModuleMenuRegistry)
+   پکیج‌ها پس از نصب، <li class="nav-item"><a class="profile-menu-url">
+   با آیکون‌های Font Awesome/Material به منوی پنل مشتری اضافه می‌کنند؛
+   استایل زیر آن‌ها را دقیقاً هم‌شکل آیتم‌های بومی (.mic حلقهٔ آیکون) می‌کند.
+   ===================================================================== */
+.pf-menu li.nav-item { list-style: none; }
+.pf-menu a.profile-menu-url {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 8px; border-radius: 14px; font-size: 12.5px; font-weight: 800;
+  color: var(--ink); text-align: start; transition: background 0.15s, color 0.15s;
+  line-height: 1.7;
+}
+.pf-menu a.profile-menu-url:hover { background: var(--soft); }
+.pf-menu a.profile-menu-url.on { background: var(--red-soft); color: var(--red); }
+.pf-menu a.profile-menu-url.on > span[class*="fa-"],
+.pf-menu a.profile-menu-url.on > span[class*="mdi-"],
+.pf-menu a.profile-menu-url.on > span[class*="material"],
+.pf-menu a.profile-menu-url.on > span[class*="ti-"],
+.pf-menu a.profile-menu-url.on > i[class*="fa-"] { color: var(--red); }
+
+/* حلقهٔ آیکون پکیج — هم‌شکل .mic آیتم‌های بومی */
+.pf-menu a.profile-menu-url > span[class*="fa-"],
+.pf-menu a.profile-menu-url > span[class*="mdi-"],
+.pf-menu a.profile-menu-url > span[class*="material"],
+.pf-menu a.profile-menu-url > span[class*="ti-"],
+.pf-menu a.profile-menu-url > i[class*="fa-"],
+.pf-menu a.profile-menu-url > i[class*="mdi-"],
+.pf-menu a.profile-menu-url > i[class*="material"],
+.pf-menu a.profile-menu-url > i[class*="ti-"] {
+  width: 34px; height: 34px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 11px; background: var(--soft); color: var(--sub);
+  font-size: 14px; line-height: 1;
+  transition: background 0.15s, color 0.15s;
+}
+.pf-menu a.profile-menu-url:hover > span[class*="fa-"],
+.pf-menu a.profile-menu-url:hover > span[class*="mdi-"],
+.pf-menu a.profile-menu-url:hover > span[class*="material"],
+.pf-menu a.profile-menu-url:hover > span[class*="ti-"],
+.pf-menu a.profile-menu-url:hover > i[class*="fa-"] { background: var(--card); color: var(--red); }
+
+/* اگر پکیج متن آیتم را داخل span مستقل گذاشته باشد، به‌عنوان برچسب رفتار شود */
+.pf-menu a.profile-menu-url > span:not([class*="fa-"]):not([class*="mdi-"]):not([class*="material"]):not([class*="ti-"]) {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}

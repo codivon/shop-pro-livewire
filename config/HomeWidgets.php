@@ -450,8 +450,11 @@ return [
         ]
     ],
 
-    /* فاز ۲۲۸ — اسلایدر تمام صفحه: همیشه چسبیده به لبهٔ راست/چپ (بدون کانتینر)؛
-       دو حالت نمایش: فقط تصاویر یا مثل اسلایدر هیرو (متن/دکمهٔ اسلایدر). */
+    /* فاز ۲۲۹ — اسلایدر تمام صفحه: همیشه چسبیده به لبهٔ راست/چپ (بدون کانتینر)؛
+       دو حالت نمایش: فقط تصاویر یا مثل اسلایدر هیرو (متن/دکمهٔ اسلایدر).
+       تنظیمات حالت هیرو (برچسب/عنوان/توضیح/متن و لینک دکمه) فقط وقتی
+       «حالت نمایش = مثل اسلایدر هیرو» انتخاب شود در فرم ظاهر می‌شوند
+       (show-if → data-show-if در فرم مدیریت). */
     'fullscreen-slider' => [
         'title' => 'اسلایدر تمام صفحه',
         'image' => 'widgets/fullscreen-slider.jpg',
@@ -467,6 +470,7 @@ return [
                 ],
                 'default' => 'images',
                 'attributes' => 'required',
+                'help' => 'با انتخاب «مثل اسلایدر هیرو»، تنظیمات هیرو (برچسب/عنوان/توضیح/دکمه) هم در ادامه ظاهر می‌شود.',
             ],
             [
                 'title' => 'گروه اسلایدر (مدیریت اسلایدها)',
@@ -531,6 +535,49 @@ return [
                 ],
                 'default' => 'yes',
             ],
+
+            /* ===== فاز ۲۲۹ — تنظیمات حالت هیرو (فقط با display_mode=hero ظاهر می‌شوند) ===== */
+            [
+                'title' => 'هیرو — برچسب بالای عنوان',
+                'key' => 'hero_tag',
+                'input-type' => 'input',
+                'default' => 'پیشنهاد ویژه',
+                'class' => 'col-md-4 col-6',
+                'show-if' => ['key' => 'display_mode', 'value' => 'hero'],
+            ],
+            [
+                'title' => 'هیرو — عنوان پیش‌فرض (وقتی اسلاید عنوان ندارد)',
+                'key' => 'hero_title',
+                'input-type' => 'input',
+                'default' => 'اسلایدر تمام صفحه',
+                'class' => 'col-md-6 col-12',
+                'show-if' => ['key' => 'display_mode', 'value' => 'hero'],
+            ],
+            [
+                'title' => 'هیرو — توضیح پیش‌فرض (وقتی اسلاید توضیح ندارد)',
+                'key' => 'hero_desc',
+                'input-type' => 'input',
+                'default' => 'تخفیف‌های ویژهٔ اوپا را از دست ندهید',
+                'class' => 'col-md-6 col-12',
+                'show-if' => ['key' => 'display_mode', 'value' => 'hero'],
+            ],
+            [
+                'title' => 'هیرو — متن دکمهٔ اسلاید',
+                'key' => 'hero_btn_text',
+                'input-type' => 'input',
+                'default' => 'مشاهده کنید',
+                'class' => 'col-md-3 col-6',
+                'show-if' => ['key' => 'display_mode', 'value' => 'hero'],
+            ],
+            [
+                'title' => 'هیرو — لینک دکمه (وقتی اسلاید لینک ندارد)',
+                'key' => 'hero_btn_link',
+                'input-type' => 'input',
+                'default' => '/products',
+                'class' => 'col-md-3 col-6',
+                'show-if' => ['key' => 'display_mode', 'value' => 'hero'],
+            ],
+
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',

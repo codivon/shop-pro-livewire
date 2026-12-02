@@ -306,6 +306,8 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
 .hstrip a:hover { color: var(--red); }
 .hstrip .vsep { width: 1px; height: 14px; background: var(--line); }
 .hmain { background: var(--card); border-bottom: 1px solid var(--line); }
+/* فاز ۲۲۹ — دکمهٔ همبرگر فقط در موبایل (mobile.css نمایش می‌دهد) */
+.hburger { display: none; }
 .hmain .wrap-w { display: flex; align-items: center; gap: 24px; height: 78px; }
 .brandlogo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .brandlogo .mark {

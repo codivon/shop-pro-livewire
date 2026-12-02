@@ -288,6 +288,36 @@
 .fgroup:first-child { padding-top: 0; }
 .fgroup:last-child { border-bottom: 0; padding-bottom: 0; }
 .ftitle { font-size: 13px; font-weight: 900; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+/* فاز ۲۲۹ — آکاردئون فیلترها: فقط عنوان دیده می‌شود؛ کلیک → باز شدن بدنه
+   با ارتفاع محدود و اسکرول داخلی (مثلاً ۵۰ رنگ بدون اسکرولِ کل صفحه) */
+.fgroup[data-facc="1"] { padding-block: 12px; }
+.fgroup[data-facc="1"] > .fhead {
+  width: 100%; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+  font: inherit; color: inherit; text-align: start;
+}
+.fgroup[data-facc="1"] > .fhead .ftitle { margin-bottom: 0; }
+.fgroup[data-facc="1"] > .fhead .fh-meta {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--sub); transition: transform 0.25s ease;
+}
+.fgroup[data-facc="1"] > .fhead .fh-cnt {
+  background: var(--red); color: #fff; border-radius: 999px;
+  font-size: 10px; font-weight: 900; padding: 1px 8px;
+}
+.fgroup[data-facc="1"] > .fhead:hover .ftitle,
+.fgroup[data-facc="1"] > .fhead:hover .fh-meta { color: var(--red); }
+.fgroup[data-facc="1"] > .fbody {
+  max-height: 0; overflow: hidden; transition: max-height 0.32s ease, margin 0.32s ease;
+}
+.fgroup[data-facc="1"].open > .fbody {
+  max-height: 240px; overflow-y: auto; margin-top: 10px;
+  scrollbar-width: thin; padding-inline-end: 6px;
+  overscroll-behavior: contain;
+}
+.fgroup[data-facc="1"].open > .fbody::-webkit-scrollbar { width: 5px; }
+.fgroup[data-facc="1"].open > .fbody::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+.fgroup[data-facc="1"].open > .fhead .fh-meta { transform: rotate(180deg); }
+html[data-theme="dark"] .fgroup[data-facc="1"].open > .fbody::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
 .fitem { display: flex; align-items: center; gap: 8px; padding-block: 5px; font-size: 12.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .fitem:hover { color: var(--red); }
 .fitem .cnt { margin-inline-start: auto; font-size: 10.5px; color: var(--sub); font-weight: 600; }
@@ -1015,9 +1045,10 @@ a.pf-ticket { color: inherit; text-decoration: none; transition: border-color 0.
 a.pf-ticket:hover { border-color: var(--red); transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(23, 20, 28, 0.3); }
 a.pf-ticket:hover > .ic { color: var(--red); }
 
-/* ═══════════ فاز ۲۲۶ — اسلایدر اصلی + ستون کناری شگفت‌انگیز (main-slider) ═══════════
-   چیدمان دیجیتال‌استایلی: اسلایدری که فقط تصویر نمایش می‌دهد و کنار آن
-   ستون شگفت‌انگیز (تایمر + کارت‌های عمودی) و اختیاراً بنرهای کناری. */
+/* ═══════════ فاز ۲۲۹ — اسلایدر اصلی + ستون کناری شگفت‌انگیز (main-slider) ═══════════
+   چیدمان دیجیتال‌استایلی مثل اسکرین‌شات مدیر: اسلایدری فقط‌تصویر + ستون کناری
+   «پنل شگفت‌انگیز» (تایمر چهارخانه + کارت محصول + دات‌های چرخشی) یا بنرهای کناری.
+   این ابزارک «هرگز» تمام‌صفحه نمی‌شود — وقتی ستون کناری خالی باشد فال‌بک بنر رندر می‌شود. */
 /* RTL: ستون نخست گرید در سمت راست است — vms-side-right یعنی ستون کناری سمت راست.
    جای ستون‌ها صریح تعیین می‌شود تا ترتیب DOM اشتباه جابه‌جا نکند. */
 .vms { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: stretch; }
@@ -1026,7 +1057,6 @@ a.pf-ticket:hover > .ic { color: var(--red); }
 .vms-side-right { grid-template-columns: 320px minmax(0, 1fr); }
 .vms-side-right > .vms-hero { grid-column: 2; }
 .vms-side-right > .vms-side { grid-column: 1; }
-.vms-no-side { grid-template-columns: minmax(0, 1fr); }
 .vms .vms-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
 /* اسلایدر فقط‌تصویر */
@@ -1042,25 +1072,106 @@ a.pf-ticket:hover > .ic { color: var(--red); }
 .vms-hero .hero-dots { inset-inline-start: 24px; bottom: 16px; }
 .vms-hero .hero-arrow { background: rgba(255, 255, 255, 0.9); }
 
-/* فاز ۲۲۸ اصلاحیه — در حالت دوستونه، ارتفاع ردیف گرید را ستون کناری تعیین می‌کند
-   (دو بنر روی هم ≈ ۶۵۲px) اما اسلاید فعال با height ثابت ۴۲۰px می‌ماند و پایینِ
-   هیرو یک نوار خالیِ grad-deep دیده می‌شد. با flex ستونی، اسلایدِ فعال و
-   imgwrap کل ارتفاع هیرو را پر می‌کنند؛ حداقل ارتفاع ۴۲۰px حفظ می‌شود.
-   (فقط دوستونه — مارکر حالت تمام‌صفحه روی .vms خودش است: vms-no-side؛
-   کلاس vms-full روی section بیرونی است و با :not روی .vms مچ نمی‌شود) */
-.vms:not(.vms-no-side) > .vms-hero { display: flex; flex-direction: column; }
-.vms:not(.vms-no-side) > .vms-hero .vms-slide { flex: 1 1 auto; }
-.vms:not(.vms-no-side) > .vms-hero .vms-slide.on { display: flex; flex-direction: column; }
-.vms:not(.vms-no-side) > .vms-hero .vms-slide.on .vms-imgwrap { flex: 1 1 auto; height: auto; min-height: 420px; }
+/* فاز ۲۲۸ اصلاحیه — ارتفاع ردیف گرید را ستون کناری تعیین می‌کند
+   (پنل شگفت‌انگیز/دو بنر روی هم) اما اسلایدِ فعال با height ثابت ۴۲۰px می‌ماند و
+   پایینِ هیرو یک نوار خالیِ grad-deep دیده می‌شد. با flex ستونی، اسلایدِ فعال و
+   imgwrap کل ارتفاع هیرو را پر می‌کنند؛ حداقل ارتفاع ۴۲۰px حفظ می‌شود. */
+.vms > .vms-hero { display: flex; flex-direction: column; }
+.vms > .vms-hero .vms-slide { flex: 1 1 auto; }
+.vms > .vms-hero .vms-slide.on { display: flex; flex-direction: column; }
+.vms > .vms-hero .vms-slide.on .vms-imgwrap { flex: 1 1 auto; height: auto; min-height: 420px; }
 
-/* حالت تمام‌صفحه (بدون ستون کناری) — چسبیده به لبهٔ راست/چپ، بدون فاصله */
-.vms-full { margin-top: 0; }
-.vms-full .vms { grid-template-columns: minmax(0, 1fr); }
-/* جایگاه ستون‌های side-right/left بازنشانی شود تا هیرو در ستون ۱ (تنها ستون) بیفتد */
-.vms-full .vms > .vms-hero { grid-column: 1; grid-row: 1; }
-.vms-full .vms > .vms-side { grid-column: 1; grid-row: 2; }
-.vms-full .vms-hero { border-radius: 0; }
-.vms-full .vms-hero .vms-imgwrap { height: 480px; }
+/* ═════ پنل شگفت‌انگیز دیجیتال‌استایلی (فاز ۲۲۹ — عیناً مثل اسکرین‌شات مدیر) ═════
+   تایمر چهارخانهٔ روز/ساعت/دقیقه/ثانیه + بج درصد تخفیف + تصویر بزرگ محصول +
+   امتیاز + عنوان فارسی/انگلیسی + قیمت + دکمهٔ خرید محصول + دات‌های چرخشی. */
+.vms-special {
+  position: relative; overflow: hidden;
+  border-radius: 22px;
+  background: var(--grad-deep);
+  padding: 16px 14px 12px;
+  display: flex; flex-direction: column; gap: 10px;
+  color: #fff;
+}
+.vms-special::before {
+  content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07); top: -110px; inset-inline-end: -70px;
+}
+.vms-sp-head { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 2; }
+.vms-sp-logo { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; color: #fff; }
+.vms-sp-live {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 9.5px; font-weight: 800; color: #fff;
+  background: rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 3px 10px;
+}
+.vms-sp-live i { width: 6px; height: 6px; border-radius: 50%; background: #7bffb2; animation: vmsPulse 1.4s ease-in-out infinite; }
+@keyframes vmsPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* تایمر چهارخانه */
+.vms-cdgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; position: relative; z-index: 2; }
+.vms-cdgrid .cdbox { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.vms-cdgrid .cd {
+  width: 100%; max-width: 62px; height: 33px;
+  display: grid; place-items: center;
+  background: #fff; color: var(--ink);
+  border-radius: 10px;
+  font-size: 14px; font-weight: 900; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 10px -4px rgba(23, 20, 28, 0.4);
+}
+.vms-cdgrid .cdbox i { font-style: normal; font-size: 9.5px; font-weight: 800; color: rgba(255, 255, 255, 0.85); }
+
+/* صحنهٔ چرخش محصولات — موتور data-hero قالب (اتوپلی + سوایپ + دات) */
+.vms-sp-stage { position: relative; flex: 1; min-height: 296px; z-index: 2; }
+.vms-sp-stage .vms-sp-slide { padding: 0; min-height: 0; }
+.vms-sp-stage .vms-sp-slide.on { display: flex; align-items: flex-start; }
+.vms-sp-card {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-align: center; position: relative; padding-top: 12px;
+}
+.vms-sp-off {
+  position: absolute; top: 0; inset-inline-start: 4px;
+  display: inline-flex; align-items: baseline; gap: 3px;
+  background: var(--red); color: #fff; border-radius: 999px;
+  padding: 3px 10px; font-size: 11.5px; font-weight: 900; line-height: 1.5;
+  box-shadow: var(--shadow-red);
+}
+.vms-sp-off small { font-size: 8.5px; font-weight: 800; }
+.vms-sp-img { width: 162px; height: 162px; object-fit: contain; mix-blend-mode: multiply; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.28)); }
+.vms-sp-rate { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900; color: #ffd54d; }
+.vms-sp-rate .vms-sp-ratecnt { color: rgba(255, 255, 255, 0.75); font-weight: 700; font-size: 9.5px; }
+.vms-sp-name {
+  font-size: 12.5px; font-weight: 900; color: #fff; line-height: 1.8;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.vms-sp-en {
+  font-size: 10px; font-weight: 700; color: rgba(255, 255, 255, 0.72);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.vms-sp-price { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 2px; }
+.vms-sp-price b { font-size: 15px; font-weight: 900; color: #fff; display: flex; align-items: baseline; gap: 4px; }
+.vms-sp-price b small { font-size: 9.5px; font-weight: 700; color: rgba(255, 255, 255, 0.8); }
+.vms-sp-price s { font-size: 10.5px; font-weight: 700; color: rgba(255, 255, 255, 0.6); }
+.vms-sp-buy {
+  margin-top: 8px; width: 100%;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 42px; border-radius: 12px;
+  background: #fff; color: var(--red);
+  font-size: 13px; font-weight: 900;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.vms-sp-card:hover .vms-sp-buy { transform: translateY(-2px); box-shadow: 0 10px 20px -8px rgba(0, 0, 0, 0.45); }
+.vms-sp-stage .hero-dots {
+  position: static; inset-inline-start: auto; bottom: auto;
+  justify-content: center; margin-top: 6px;
+}
+.vms-sp-stage .hero-dots i { background: rgba(255, 255, 255, 0.35); }
+.vms-sp-stage .hero-dots i.on { background: #fff; }
+.vms-sp-all {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 12px; font-weight: 800; color: #fff; padding-top: 2px;
+}
+.vms-sp-all:hover { text-decoration: underline; }
 
 /* ═════ فاز ۲۲۸ — ابزارک «اسلایدر تمام صفحه» (fullscreen-slider) ═════
    همیشه بدون کانتینر wrap و چسبیده به لبهٔ راست/چپ صفحه رندر می‌شود؛
@@ -1079,20 +1190,6 @@ a.pf-ticket:hover > .ic { color: var(--red); }
    ارتفاع از گزینهٔ slider_height روی خود اسلاید ست می‌شود */
 .fs-hero .fs-slide.on { display: flex; }
 
-/* ستون شگفت‌انگیز عمودی */
-.vms-amz { padding: 16px; display: flex; flex-direction: column; }
-.vms-amz .amz-head { margin-bottom: 10px; }
-.vms-amz .amz-head .timer .cd { min-width: 30px; height: 28px; font-size: 13px; }
-.vms-amz-list { flex: 1; overflow-y: auto; max-height: 560px; scrollbar-width: thin; display: flex; flex-direction: column; gap: 8px; padding: 2px; }
-.vms-amz-list::-webkit-scrollbar { width: 5px; }
-.vms-amz-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 999px; }
-.vms-amz .amz-item { width: 100%; margin: 0; flex-direction: row; align-items: center; text-align: start; gap: 10px; padding: 10px 12px; }
-.vms-amz .amz-item img { width: 74px; height: 74px; flex-shrink: 0; object-fit: contain; }
-.vms-amz .amz-item .an { height: auto; max-height: 39px; flex: 1; }
-.vms-amz .amz-item .aprice { width: auto; align-items: flex-start; padding-top: 0; }
-.vms-amz .amz-item .aoff { top: 6px; inset-inline-start: 6px; }
-.vms-amz .amz-foot { margin-top: 10px; }
-
 /* بنرهای کناری */
 .vms-banners { display: flex; flex-direction: column; gap: 12px; }
 .vms-banner { display: block; border-radius: 18px; overflow: hidden; background: var(--card); }
@@ -1104,5 +1201,9 @@ a.pf-ticket:hover > .ic { color: var(--red); }
   .vms-side-right > .vms-hero, .vms-side-right > .vms-side { grid-column: auto; grid-row: auto; }
   .vms .vms-side { flex-direction: column; }
   .vms-hero .vms-imgwrap { height: 240px; }
-  .vms-amz-list { max-height: 420px; }
+  .vms-special { max-width: 420px; margin-inline: auto; width: 100%; }
 }
+
+/* فاز ۲۲۹ — دارک‌مود پنل شگفت‌انگیز (پنل خودش تیره است؛ فقط کنتراست داخلی) */
+html[data-theme="dark"] .vms-cdgrid .cd { background: #1c1727; color: var(--ink); }
+html[data-theme="dark"] .vms-banner { background: var(--night-card, var(--card)); }

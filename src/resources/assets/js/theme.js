@@ -396,11 +396,16 @@
     var els = document.querySelectorAll("[data-countdown]");
     els.forEach(function (el) {
       var left = parseInt(el.getAttribute("data-countdown"), 10) || 3600;
-      var H = el.querySelector(".cd-h"), M = el.querySelector(".cd-m"), S = el.querySelector(".cd-s");
+      var D = el.querySelector(".cd-d"), H = el.querySelector(".cd-h"), M = el.querySelector(".cd-m"), S = el.querySelector(".cd-s");
       if (!H || !M || !S) return;
       function render() {
         if (left < 0) left = parseInt(el.getAttribute("data-countdown"), 10) || 3600;
-        var h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+        /* فاز ۲۲۹ — وقتی خانهٔ روز (.cd-d) وجود دارد، ساعت باقی‌ماندهٔ همان
+           روز نمایش داده می‌شود (کمتر از ۲۴)؛ در حالت قدیمی ساعتِ کل. */
+        var d = Math.floor(left / 86400);
+        var h = D ? Math.floor((left % 86400) / 3600) : Math.floor(left / 3600);
+        var m = Math.floor((left % 3600) / 60), s = left % 60;
+        if (D) D.textContent = fa(d);
         H.textContent = fa(h < 10 ? "0" + h : h);
         M.textContent = fa(m < 10 ? "0" + m : m);
         S.textContent = fa(s < 10 ? "0" + s : s);
@@ -1451,8 +1456,8 @@
   }
 
   /* =====================================================================
-     MOBILE APP SHELL — bottom nav + in-header search + category dock +
-     filter bottom sheet. Skip on checkout/auth/product: focused bars there.
+     MOBILE APP SHELL — bottom nav + in-header search + side menu drawer +
+     floating filter FAB + filter bottom sheet. Skip on checkout/auth/product.
      ===================================================================== */
   function initMobileUI() {
     if (
@@ -1460,7 +1465,6 @@
       document.querySelector("[data-nomnav]") ||
       document.querySelector(".sticky-buy")
     ) return;
-    var path = location.pathname.split("/").pop() || "index.html";
     /* VITRIN theme patch: real nav injected from Blade (window.VITRIN_NAV.items) */
     var items = (window.VITRIN_NAV && Array.isArray(window.VITRIN_NAV.items) && window.VITRIN_NAV.items.length) ? window.VITRIN_NAV.items : [
       { id: "home", href: "index.html", icon: "home", label: "خانه" },
@@ -1501,26 +1505,109 @@
       if (logo) logo.insertAdjacentElement("afterend", bar); else wrap.appendChild(bar);
     }
 
-    /* category page extras: floating dock + filter bottom sheet (VITRIN patch: presence-based) */
+    /* category page: floating filter FAB + filter bottom sheet (presence-based) */
     if (document.querySelector(".cat-layout")) {
-      buildCategoryDock();
       buildFilterSheet();
     }
   }
 
-  /* floating vertical category dock on the start edge (mockup-2) */
-  function buildCategoryDock() {
-    if (document.querySelector(".m-dock")) return;
-    var shorts = ["دیجیتال", "موبایل", "لپ‌تاپ", "آرایشی", "خانه", "پوشاک", "مارکت", "کتاب", "کودک"];
-    var dock = document.createElement("nav");
-    dock.className = "m-dock";
-    dock.setAttribute("aria-label", "دسته‌های پرطرفدار");
-    dock.innerHTML = MEGA.slice(0, shorts.length).map(function (c, i) {
-      return '<a href="' + (c.href || "category.html") + '">' +
-        '<span class="dt">' + ico(c.icon, "ic16") + "</span><span>" + (c.short || c.t) + "</span></a>";
-    }).join("");
-    document.body.appendChild(dock);
-    document.body.classList.add("has-m-dock");
+  /* =====================================================================
+     فاز ۲۲۹ — منوی کناری مدرن موبایل (mdrawer)
+     هدر یک دکمهٔ همبرگر دارد (hburger)؛ کلیک روی آن کشویی از سمت راست با
+     کارت حساب، میان‌برها، دسته‌بندی‌های آکاردئونی و لینک‌های بیشتر باز می‌شود.
+     بستن: بک‌دراپ، دکمهٔ ضربدر، Esc.
+     ===================================================================== */
+  function initMobileMenu() {
+    var drawer = document.querySelector(".mdrawer-ov");
+    var burger = document.querySelector(".hburger");
+    if (!drawer || !burger) return;
+
+    function open() {
+      drawer.classList.add("on");
+      drawer.setAttribute("aria-hidden", "false");
+      burger.setAttribute("aria-expanded", "true");
+      document.body.style.overflow = "hidden";
+      var x = drawer.querySelector(".md-x");
+      if (x) x.focus();
+    }
+    function close() {
+      drawer.classList.remove("on");
+      drawer.setAttribute("aria-hidden", "true");
+      burger.setAttribute("aria-expanded", "false");
+      document.body.style.overflow = "";
+    }
+
+    burger.addEventListener("click", open);
+    drawer.addEventListener("click", function (e) { if (e.target === drawer) close(); });
+    var xb = drawer.querySelector(".md-x");
+    if (xb) xb.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    /* کلیک روی هر لینک داخل منو → بستن کشویی تا صفحهٔ مقصد دیده شود */
+    drawer.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { close(); });
+    });
+  }
+
+  /* =====================================================================
+     فاز ۲۲۹ — آکاردئون فیلترها (دسکتاپ + شیت موبایل)
+     هر .fgroup که عنوان (.ftitle) و گزینه دارد به آکاردئون تبدیل می‌شود:
+     • فقط عنوان دیده می‌شود؛ کلیک → باز شدن بدنه با ارتفاع محدود و اسکرول داخلی
+     • گروهی که فیلتر تیک‌خورده دارد، پیش‌فرض باز می‌شود
+     • تعداد گزینه‌های انتخاب‌شده روی سرگروه نمایش داده می‌شود
+     «جستجو در این دسته» و «محدوده قیمت» استاتیک می‌مانند.
+     ===================================================================== */
+  function initFilterAccordions() {
+    document.querySelectorAll(".filters .fgroup").forEach(function (grp) {
+      if (grp.getAttribute("data-facc") === "1" || grp.getAttribute("data-facc") === "0") return;
+      var title = grp.querySelector(":scope > .ftitle");
+      var items = grp.querySelectorAll(":scope > .fitem, :scope > .price-range, :scope > .row");
+      var isSearch = grp.querySelector(":scope > input.inp");
+      if (!title || !items.length || isSearch) return;
+      grp.setAttribute("data-facc", "1");
+
+      /* بدنه: همهٔ فرزندان بعد از عنوان */
+      var body = document.createElement("div");
+      body.className = "fbody";
+      Array.prototype.slice.call(grp.children).forEach(function (ch) {
+        if (ch === title) return;
+        body.appendChild(ch);
+      });
+      grp.appendChild(body);
+
+      /* دکمهٔ سرگروه */
+      var head = document.createElement("button");
+      head.type = "button";
+      head.className = "fhead";
+      head.setAttribute("aria-expanded", "false");
+      var tClone = title.cloneNode(true);
+      tClone.classList.add("ftitle");
+      tClone.style.marginBottom = "0";
+      head.appendChild(tClone);
+      var hmeta = document.createElement("span");
+      hmeta.className = "fh-meta";
+      head.appendChild(hmeta);
+      title.replaceWith(head);
+
+      function countChecked() {
+        return body.querySelectorAll("input[type=checkbox]:checked").length;
+      }
+      function paintMeta() {
+        var n = countChecked();
+        hmeta.innerHTML = n > 0 ? '<b class="fh-cnt">' + fa(n) + "</b>" + ico("chevd", "ic14") : ico("chevd", "ic14");
+      }
+      function setOpen(openState) {
+        grp.classList.toggle("open", openState);
+        head.setAttribute("aria-expanded", openState ? "true" : "false");
+      }
+      head.addEventListener("click", function () { setOpen(!grp.classList.contains("open")); });
+
+      /* گروه دارای فیلتر فعال → پیش‌فرض باز */
+      setOpen(countChecked() > 0);
+      paintMeta();
+
+      /* به‌روزرسانی شمارنده روی هر تغییر داخل گروه */
+      body.addEventListener("change", paintMeta);
+    });
   }
 
   /* filter bottom sheet — clones the desktop .filters content */
@@ -1556,16 +1643,16 @@
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 
-    /* trigger inside the sticky sort bar */
-    var sortbar = document.querySelector(".sortbar");
-    if (sortbar && !sortbar.querySelector(".mfilter-btn")) {
-      var fb = document.createElement("button");
-      fb.type = "button";
-      fb.className = "mfilter-btn";
-      fb.innerHTML = ico("sliders", "ic16") + "<span>فیلترها</span>";
-      fb.addEventListener("click", open);
-      sortbar.appendChild(fb);
-    }
+    /* فاز ۲۲۹ — دکمهٔ شناور فیلتر (پایین صفحه، سمت راست) به‌جای دکمهٔ
+       داخل نوار مرتب‌سازی؛ فقط وقتی صفحه فیلتر دارد نمایش داده می‌شود
+       و با کلیک، شیت فیلترها باز می‌شود. */
+    var fab = document.createElement("button");
+    fab.type = "button";
+    fab.className = "m-filter-fab";
+    fab.setAttribute("aria-label", "نمایش فیلترها");
+    fab.innerHTML = ico("sliders", "ic20") + "<span>فیلتر</span>";
+    fab.addEventListener("click", open);
+    document.body.appendChild(fab);
   }
 
   /* =====================================================================
@@ -1947,6 +2034,10 @@
     initCheckout();
     initProfile();
     initMobileUI();
+    /* فاز ۲۲۹ — منوی کشویی موبایل + آکاردئون فیلترها (بعد از ساخت شیت موبایل،
+       تا کلون شیت هم آکاردئون شود) */
+    initMobileMenu();
+    initFilterAccordions();
     initSearchOverlay();
     initCartUX();
     initRecentProducts();

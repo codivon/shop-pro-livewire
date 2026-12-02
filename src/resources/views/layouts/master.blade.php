@@ -150,6 +150,13 @@
     {{-- بازسازی کنتراست حالت تاریک ویجت‌ها — بعد از همهٔ CSSهای قالب تا ترتیب کاسکید حفظ شود --}}
     <link rel="stylesheet" href="{{ theme_asset('css/widgets-dark.css') }}?v={{ config('front.version') }}">
 
+    {{-- فاز ۲۲۹ — خودمیزبانی Font Awesome: منوهای پکیج‌های افزودنی پنل مشتری
+         (مثل «اقساط من») با آیکون‌های .fas/.far/.fab می‌آیند؛ بدون این فایل
+         آیکون‌هایشان مربع خالی می‌شود. async تا رندر بلاک نشود. --}}
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}"
+          media="print" onload="this.media='all'; this.onload=null;">
+    <noscript><link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}"></noscript>
+
     {{-- پوستهٔ رنگی پنل — بعد از همهٔ CSSها تا override کند --}}
     <style data-vitrin-appearance>
         :root {

@@ -8,6 +8,10 @@
                     فقط‌تصویر، با دات/فلش/سوایپ موتور data-hero)
           hero   → مثل اسلایدر هیرو (W-01): بک‌گراند گرادیان + بلاب
                     رنگی + عنوان/توضیحات/دکمه از فیلدهای اسلایدر
+      • فاز ۲۲۹ — تنظیمات حالت هیرو (برچسب/عنوان/توضیح/متن و لینک
+        دکمه) در فرم ابزارک فقط با انتخاب حالت هیرو ظاهر می‌شوند
+        (show-if) و اینجا به‌عنوان مقدار پیش‌فرضِ اسلایدهایی که
+        فیلد متن ندارند استفاده می‌شوند.
       • گروه اسلایدر: پیش‌فرض fullscreen_slider (گروه «اسلایدر تمام
         صفحه» در مدیریت اسلایدها) + تعداد/ترتیب/ارتفاع/دات/فلش.
     داده:     vitrin_widget_sliders($widget, group, count)
@@ -20,6 +24,13 @@
 
     $vitSliders = vitrin_widget_sliders($widget, $vitGroup, $vitCount);
 
+    /* فاز ۲۲۹ — تنظیمات هیرو (فقط در حالت hero مصرف می‌شود) */
+    $vitHeroTag      = trim((string) $widget->option('hero_tag', '')) ?: 'پیشنهاد ویژه';
+    $vitHeroTitle    = trim((string) $widget->option('hero_title', '')) ?: 'اسلایدر تمام صفحه';
+    $vitHeroDesc     = trim((string) $widget->option('hero_desc', ''));
+    $vitHeroBtnText  = trim((string) $widget->option('hero_btn_text', '')) ?: 'مشاهده کنید';
+    $vitHeroBtnLink  = trim((string) $widget->option('hero_btn_link', '')) ?: '/products';
+
     $vitHeight = (int) $widget->option('slider_height', 520);
     $vitDots   = $widget->option('show_bullets', 'yes') === 'yes';
     $vitArrows = $widget->option('show_arrows', 'yes') === 'yes';
@@ -28,8 +39,8 @@
     /* فال‌بک تصویری — گروه خالی، اسلاید نمونهٔ قالب */
     $vitFallback = $vitSliders->isEmpty();
     $vitFallbackImgs = [
-        ['img' => 'themes/VitrinTheme/img/blog/hero1.jpg', 'title' => 'اسلایدر تمام صفحه', 'desc' => 'تخفیف‌های ویژهٔ اوپا را از دست ندهید', 'link' => '/products'],
-        ['img' => 'themes/VitrinTheme/img/blog/home.jpg',  'title' => 'جشنوارهٔ فروش ویژه',   'desc' => 'هزاران کالا با قیمت باورنکردنی',           'link' => '/products'],
+        ['img' => 'themes/VitrinTheme/img/blog/hero1.jpg', 'title' => $vitHeroTitle, 'desc' => $vitHeroDesc ?: 'تخفیف‌های ویژهٔ اوپا را از دست ندهید', 'link' => $vitHeroBtnLink],
+        ['img' => 'themes/VitrinTheme/img/blog/home.jpg',  'title' => 'جشنوارهٔ فروش ویژه',  'desc' => $vitHeroDesc ?: 'هزاران کالا با قیمت باورنکردنی',        'link' => $vitHeroBtnLink],
     ];
     $vitBlobs = ['var(--orange)', 'var(--green)', 'var(--violet)', 'var(--gold)'];
 @endphp
@@ -41,16 +52,16 @@
             @if($vitMode === 'hero')
               <span class="hero-blob" style="background:{{ $vitBlobs[$loop->index % count($vitBlobs)] }};top:-80px;inset-inline-start:{{ 10 + ($loop->index * 18) }}%"></span>
               <div class="htxt">
-                <span class="htag"><svg class="ic ic14 gold"><use href="#i-sparkles"/></svg> پیشنهاد ویژه</span>
-                <h2 class="htitle">{{ $slider->title ?: 'اسلایدر تمام صفحه' }}</h2>
-                @if(trim((string) $slider->description) !== '')
-                  <p class="hdesc">{{ \Illuminate\Support\Str::limit($slider->description, 160) }}</p>
+                <span class="htag"><svg class="ic ic14 gold"><use href="#i-sparkles"/></svg> {{ $vitHeroTag }}</span>
+                <h2 class="htitle">{{ $slider->title ?: $vitHeroTitle }}</h2>
+                @if(trim((string) $slider->description) !== '' || $vitHeroDesc !== '')
+                  <p class="hdesc">{{ $slider->description ?: $vitHeroDesc }}</p>
                 @endif
-                <a class="btn btn-white mt16" href="{{ $slider->link ?: '#' }}">مشاهده کنید</a>
+                <a class="btn btn-white mt16" href="{{ $slider->link ?: $vitHeroBtnLink }}">{{ $vitHeroBtnText }}</a>
               </div>
               <img class="himg" src="{{ $slider->image ? asset($slider->image) : asset('/no-image-product.svg') }}"
                    @if(!$loop->first) loading="lazy" @endif decoding="async"
-                   alt="{{ $slider->title ?: 'اسلایدر تمام صفحه' }}">
+                   alt="{{ $slider->title ?: $vitHeroTitle }}">
             @else
               <a class="fs-imgwrap" href="{{ $slider->link ?: '#' }}"
                  aria-label="{{ $slider->title ?: 'اسلایدر تمام صفحه' }}">
@@ -67,10 +78,10 @@
               @if($vitMode === 'hero')
                 <span class="hero-blob" style="background:{{ $vitBlobs[$loop->index % count($vitBlobs)] }};top:-80px;inset-inline-start:{{ 10 + ($loop->index * 18) }}%"></span>
                 <div class="htxt">
-                  <span class="htag"><svg class="ic ic14 gold"><use href="#i-sparkles"/></svg> پیشنهاد ویژه</span>
+                  <span class="htag"><svg class="ic ic14 gold"><use href="#i-sparkles"/></svg> {{ $vitHeroTag }}</span>
                   <h2 class="htitle">{{ $vitFb['title'] }}</h2>
                   <p class="hdesc">{{ $vitFb['desc'] }}</p>
-                  <a class="btn btn-white mt16" href="{{ $vitFb['link'] }}">مشاهده کنید</a>
+                  <a class="btn btn-white mt16" href="{{ $vitFb['link'] }}">{{ $vitHeroBtnText }}</a>
                 </div>
                 <img class="himg" src="{{ asset($vitFb['img']) }}" decoding="async" alt="{{ $vitFb['title'] }}">
               @else

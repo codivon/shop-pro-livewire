@@ -15,6 +15,15 @@ img, svg, video, canvas, iframe { max-width: 100%; }
 @media (max-width: 820px) {
   .hmain { position: sticky; top: 0; z-index: 80; }
   .hmain .wrap-w { height: 58px; gap: 10px; }
+  /* فاز ۲۲۹ — دکمهٔ همبرگر منوی کشویی (فقط موبایل) */
+  .hburger {
+    width: 42px; height: 42px; flex-shrink: 0;
+    border: 0; border-radius: 13px; cursor: pointer;
+    background: var(--soft); color: var(--ink);
+    display: grid; place-items: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .hburger:hover { background: var(--red-soft); color: var(--red); }
   .brandlogo { gap: 0; }
   .brandlogo .mark { width: 40px; height: 40px; border-radius: 32%; }
   .brandlogo .t1, .brandlogo .t2 { display: none; } /* mark-only logo, like the app */
@@ -65,38 +74,38 @@ img, svg, video, canvas, iframe { max-width: 100%; }
   .sortbar .sl, .sortbar .viewtoggle { display: none; }
   .sortbar .sopt { flex-shrink: 0; background: var(--soft); color: var(--sub); font-weight: 800; padding: 7px 14px; }
   .sortbar .sopt.on { background: var(--red-soft); color: var(--red); }
-  .sortbar .mfilter-btn {
-    flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
-    height: 34px; padding-inline: 14px; border-radius: 999px;
-    background: var(--red); color: #fff; font-size: 12px; font-weight: 900;
-    box-shadow: 0 8px 16px -6px rgba(230, 46, 77, 0.6);
-  }
   .subcat-chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 2px; -webkit-overflow-scrolling: touch; }
   .subcat-chips::-webkit-scrollbar { display: none; }
   .subcat-chips .chip { flex-shrink: 0; }
 }
 
-/* ---------------- floating category dock (right-edge rail) ---------------- */
-.m-dock {
-  display: none; position: fixed; z-index: 70;
-  inset-inline-start: 0; top: 106px; bottom: 84px; width: 54px;
-  flex-direction: column; gap: 4px; padding: 6px 4px; overflow-y: auto;
-  scrollbar-width: none;
+/* فاز ۲۲۹ — dock عمودی حذف شد (با کارت‌ها همپوشانی داشت)؛
+   جایش دکمهٔ شناور فیلتر (m-filter-fab) پایین صفحه می‌نشیند. */
+
+/* =====================================================
+   FLOATING FILTER FAB — bottom of the page, start edge (right in RTL)
+   Only rendered when the page actually has filters.
+   ===================================================== */
+.m-filter-fab {
+  display: none; position: fixed; z-index: 120;
+  inset-inline-start: 14px;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  height: 48px; padding-inline: 16px 18px;
+  border-radius: 999px;
+  background: var(--grad-red); color: #fff;
+  font-size: 12.5px; font-weight: 900;
+  align-items: center; gap: 8px;
+  box-shadow: 0 14px 28px -10px rgba(230, 46, 77, 0.65);
+  border: 0; cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.m-dock::-webkit-scrollbar { display: none; }
-.m-dock a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; }
-.m-dock a .dt {
-  width: 34px; height: 34px; border-radius: 11px; background: var(--card);
-  border: 1px solid var(--line); display: grid; place-items: center; color: var(--sub);
-  box-shadow: 0 4px 10px -4px rgba(23, 20, 28, 0.16); transition: all 0.15s;
-}
-.m-dock a .dt .ic { width: 16px; height: 16px; }
-.m-dock a span:last-child { font-size: 8px; font-weight: 800; color: var(--sub); }
-.m-dock a.on .dt, .m-dock a:hover .dt { background: var(--red-soft); border-color: var(--red); color: var(--red); }
-.m-dock a.on span:last-child, .m-dock a:hover span:last-child { color: var(--red); }
+.m-filter-fab:active { transform: scale(0.94); }
+.m-filter-fab .ic { width: 18px; height: 18px; }
 @media (max-width: 820px) {
-  .m-dock { display: flex; }
-  body.has-m-dock main .wrap { padding-inline-start: 62px; }
+  .m-filter-fab { display: inline-flex; }
+}
+@media (min-width: 821px) {
+  .m-filter-fab { display: none !important; }
 }
 
 /* =====================================================
@@ -270,8 +279,148 @@ html[data-theme="dark"] .vtoast { background: #241e30; border: 1px solid rgba(25
 }
 
 /* dark-theme touches for the new app surfaces */
-html[data-theme="dark"] .m-dock a .dt { box-shadow: none; }
-html[data-theme="dark"] .m-dock a.on .dt { background: rgba(230, 46, 77, 0.2); }
+html[data-theme="dark"] .m-filter-fab { background: var(--grad-red); }
+
+/* =====================================================
+   فاز ۲۲۹ — MOBILE SIDE MENU DRAWER (mdrawer)
+   کشویی از سمت شروع (راست در RTL) با کارت حساب، میان‌برها،
+   دسته‌بندی‌های آکاردئونی و لینک‌های بیشتر — درک‌مود کامل.
+   ===================================================== */
+.mdrawer-ov {
+  position: fixed; inset: 0; z-index: 210;
+  background: rgba(10, 8, 14, 0.55); backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+.mdrawer-ov.on { opacity: 1; pointer-events: auto; }
+.mdrawer {
+  position: absolute; top: 0; bottom: 0; inset-inline-start: 0;
+  width: min(86vw, 332px);
+  background: var(--card);
+  display: flex; flex-direction: column;
+  transform: translateX(105%);
+  transition: transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1);
+  box-shadow: 30px 0 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+/* RTL: inset-inline-start = راست؛ برای بسته‌شدن به سمت راست خارج شود */
+[dir="rtl"] .mdrawer { transform: translateX(105%); }
+[dir="ltr"] .mdrawer { transform: translateX(-105%); }
+.mdrawer-ov.on .mdrawer { transform: none; }
+
+/* نوار گرادیان بالای منو + سربرگ */
+.md-head {
+  position: relative; flex-shrink: 0;
+  padding: 16px 16px 14px;
+  background: var(--grad-red);
+  color: #fff;
+}
+.md-head::before {
+  content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09); top: -100px; inset-inline-end: -60px;
+}
+.md-head .row { position: relative; z-index: 1; }
+.md-brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 900; color: #fff; }
+.md-brand .mark { width: 36px; height: 36px; border-radius: 11px; background: rgba(255, 255, 255, 0.18); display: grid; place-items: center; }
+.md-brand .mark .ic { color: #fff; }
+.md-x {
+  width: 36px; height: 36px; border-radius: 11px; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.16); color: #fff;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.md-x:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* بدنهٔ منو */
+.md-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 12px 18px; scrollbar-width: thin; }
+
+/* کارت حساب کاربری */
+.md-account {
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--line); border-radius: 18px;
+  background: var(--soft); padding: 12px 14px;
+  transition: border-color 0.15s;
+}
+.md-account:hover { border-color: var(--red); }
+.md-av {
+  width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+  background: var(--grad-red); color: #fff;
+  display: grid; place-items: center;
+}
+.md-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+.md-account b { display: block; font-size: 12.5px; font-weight: 900; color: var(--ink); }
+.md-account small { display: block; font-size: 10px; font-weight: 700; color: var(--sub); margin-top: 2px; }
+.md-account .chevl { margin-inline-start: auto; color: var(--sub); }
+
+/* بخش‌بندی + لینک‌ها */
+.md-title {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 900; letter-spacing: 0.2px;
+  color: var(--sub); margin: 16px 6px 8px;
+}
+.md-title::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.md-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.md-links a {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: var(--card); padding: 11px 12px;
+  font-size: 11.5px; font-weight: 800; color: var(--ink);
+  transition: all 0.15s ease;
+}
+.md-links a .ic { color: var(--sub); transition: color 0.15s; }
+.md-links a:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+.md-links a:hover .ic { color: var(--red); }
+
+/* دسته‌بندی‌ها — آکاردئونی با details (بدون JS) */
+.md-cats details { border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin-bottom: 8px; overflow: hidden; }
+.md-cats summary {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; font-size: 12.5px; font-weight: 800; color: var(--ink);
+  transition: background 0.15s, color 0.15s;
+}
+.md-cats summary::-webkit-details-marker { display: none; }
+.md-cats summary .cic {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  background: var(--soft); color: var(--sub);
+  display: grid; place-items: center;
+  transition: background 0.15s, color 0.15s;
+}
+.md-cats summary .chev { margin-inline-start: auto; color: var(--sub); transition: transform 0.2s; }
+.md-cats details[open] summary { color: var(--red); background: var(--red-soft); }
+.md-cats details[open] summary .cic { background: var(--card); color: var(--red); }
+.md-cats details[open] summary .chev { transform: rotate(90deg); color: var(--red); }
+.md-cats .md-sub { padding: 4px 10px 10px 10px; }
+.md-cats .md-sub a {
+  display: block; padding: 8px 12px 8px 8px;
+  font-size: 11.5px; font-weight: 700; color: var(--sub);
+  border-radius: 10px; transition: all 0.15s;
+}
+.md-cats .md-sub a:hover { color: var(--red); background: var(--red-soft); padding-inline-start: 14px; }
+/* زیرمجموعه‌ها — تورفتگی ملایم برای تمایز از لینک خودِ دسته */
+.md-cats .md-sub a.md-subitem {
+  font-size: 11px; font-weight: 600; color: var(--sub);
+  padding-inline-start: 34px; position: relative;
+}
+.md-cats .md-sub a.md-subitem::before {
+  content: ""; position: absolute; inset-inline-start: 22px; top: 50%;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--line); transform: translateY(-50%);
+}
+.md-cats .md-sub a.md-subitem:hover { padding-inline-start: 40px; }
+.md-cats .md-sub a.md-subitem:hover::before { background: var(--red); }
+
+/* پانوشت منو */
+.md-foot {
+  flex-shrink: 0; border-top: 1px solid var(--line);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 800; color: var(--sub);
+  background: var(--soft);
+}
+.md-foot a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 900; }
+.md-foot a .ic { color: var(--green); }
+@media (min-width: 821px) {
+  .mdrawer-ov { display: none !important; }
+}
 
 /* =====================================================
    V1.6 — PHONE: ALL MODALS OPEN FROM THE BOTTOM

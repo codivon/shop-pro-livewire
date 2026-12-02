@@ -76,7 +76,51 @@
                 el.style.display = (q !== '' && visible === 0) ? '' : 'none';
             });
         };
+
+        /* فاز ۲۲۹ — نمایش شرطی فیلدهای تنظیمات ابزارک (show-if قالب تم).
+           هر [data-show-if] به شکل {"key":"display_mode","value":"hero"} فقط وقتی
+           مقدار فعلی فیلد کنترل‌کننده (select/input با id «option-select-{key}» /
+           «option-input-{key}» یا wire:model همان کلید) برابر value باشد دیده می‌شود.
+           مخفیت با کلاس ap-cond-hidden (display:none !important) انجام می‌شود تا با
+           فیلتر جستجوی apWidgetSearch (که style.display را دستکاری می‌کند) تداخل نکند. */
+        window.apSyncConditionalFields = window.apSyncConditionalFields || function (root) {
+            root = root && root.querySelectorAll ? root : document;
+            root.querySelectorAll('[data-show-if]').forEach(function (el) {
+                var raw = el.getAttribute('data-show-if');
+                if (!raw) return;
+                var cond;
+                try { cond = JSON.parse(raw); } catch (e) { return; }
+                if (!cond || !cond.key) return;
+                var ctrl = document.getElementById('option-select-' + cond.key)
+                        || document.getElementById('option-input-' + cond.key)
+                        || root.querySelector('[wire\\:model="optionValues.' + cond.key + '"]')
+                        || document.querySelector('[wire\\:model="optionValues.' + cond.key + '"]');
+                if (!ctrl) return;
+                var val = (ctrl.value || '').trim();
+                var show = String(val) === String(cond.value);
+                el.classList.toggle('ap-cond-hidden', !show);
+            });
+        };
+
+        /* پس از هر مورف لایووایر (باز شدن مودال‌ها، تغییر حالت نمایش و ...) دوباره همگام شود */
+        window.addEventListener('livewire:morphed', function (e) {
+            if (window.apSyncConditionalFields) window.apSyncConditionalFields(e.detail && e.detail.el ? e.detail.el : document);
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.apSyncConditionalFields) window.apSyncConditionalFields(document);
+        });
+        /* بازخورد فوری روی تغییر ورودی‌ها (قبل از رفت‌وبرگشت سرور) */
+        document.addEventListener('change', function (e) {
+            if (e.target && (e.target.id || '').indexOf('option-') === 0) {
+                if (window.apSyncConditionalFields) window.apSyncConditionalFields(document);
+            }
+        }, true);
     </script>
+
+    {{-- فاز ۲۲۹ — کلاس مخفیت‌کنندهٔ فیلدهای شرطی (بعد از استایل‌های اصلی) --}}
+    <style>
+        .ap-cond-hidden { display: none !important; }
+    </style>
 
     {{-- Font Awesome برای آیکون‌های منوی پکیج‌ها (همان منبعی که پنل قدیمی/پل استفاده می‌کند) --}}
     {{-- خودمیزبانی FA: cdnjs روی IPهای ایران کند/مسدود است و رندر همهٔ صفحات پنل را بلاک می‌کرد --}}

@@ -23,14 +23,28 @@
     );
 @endphp
 @foreach ($options as $option)
-    @php $optionKey = $option['key']; $errorKey = 'optionValues.' . $optionKey; @endphp
+    @php $optionKey = $option['key']; $errorKey = 'optionValues.' . $optionKey;
+
+    /* فاز ۲۲۹ — نمایش شرطی فیلد بر اساس مقدار گزینهٔ دیگر (show-if).
+       قالب تم مثال: 'show-if' => ['key' => 'display_mode', 'value' => 'hero']
+       خروجی: data-show-if='{"key":"display_mode","value":"hero"}'
+       نشان/مخفیت با window.apSyncConditionalFields در لایوت پنل انجام می‌شود
+       (روی تغییر select/input + بعد از هر مورف لایووایر). */
+    $apShowIf = $option['show-if'] ?? ($option['show_if'] ?? null);
+    $apShowIfAttr = (is_array($apShowIf) && isset($apShowIf['key'], $apShowIf['value']))
+        ? ' data-show-if="' . e(json_encode([
+            'key'   => (string) $apShowIf['key'],
+            'value' => (string) $apShowIf['value'],
+        ], JSON_UNESCAPED_UNICODE)) . '"'
+        : '';
+    @endphp
 
     @switch($option['input-type'])
 
         @case('input')
             {{-- پورت back/widgets/partials/input.blade.php — عرض از کلاس کانفیگ قالب (فاز ۲۰۳)
                 فاز ۲۲۸ — data-ap-search: فیلتر جستجوی فیلدهای تنظیمات (عنوان/کلید) --}}
-            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}">
+            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}"{!! $apShowIfAttr !!}>
                 <label class="mb-1.5 block text-xs font-semibold" for="option-input-{{ $optionKey }}">
                     {{ $apOptString($option['title'] ?? $optionKey) }}
                 </label>
@@ -49,7 +63,7 @@
 
         @case('select')
             {{-- پورت back/widgets/partials/select.blade.php — عرض از کلاس کانفیگ قالب (فاز ۲۰۳) --}}
-            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}">
+            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}"{!! $apShowIfAttr !!}>
                 <label class="mb-1.5 block text-xs font-semibold" for="option-select-{{ $optionKey }}">
                     {{ $apOptString($option['title'] ?? $optionKey) }}
                 </label>
@@ -75,7 +89,7 @@
 
         @case('file')
             {{-- پورت back/widgets/partials/file.blade.php + آپلود WithFileUploads — عرض از کلاس کانفیگ قالب (فاز ۲۰۳) --}}
-            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}">
+            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}"{!! $apShowIfAttr !!}>
                 <label class="mb-1.5 block text-xs font-semibold" for="option-file-{{ $optionKey }}">
                     {{ $option['title'] }}
                 </label>
@@ -120,7 +134,7 @@
                 $selectedIds = is_array($this->optionValues[$optionKey] ?? null) ? $this->optionValues[$optionKey] : [];
             @endphp
             {{-- : col-span-full (سازگار با گرید تک‌ستونه مودال و گرید دوستونه فرم) --}}
-            <div class="col-span-full" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}">
+            <div class="col-span-full" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}"{!! $apShowIfAttr !!}>
                 <label class="mb-1.5 block text-xs font-semibold">{{ $apOptString($option['title'] ?? $optionKey) }}</label>
                 {{-- : انتخابگر کارتی به‌جای چک‌باکس خام --}}
                 <div class="max-h-72 overflow-y-auto rounded-xl border border-line p-3 dark:border-night-line">

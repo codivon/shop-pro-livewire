@@ -55,7 +55,43 @@
                 el.style.display = (q !== '' && visible === 0) ? '' : 'none';
             });
         };
+
+        /* فاز ۲۲۹ — نمایش شرطی فیلدهای تنظیمات ابزارک (show-if قالب تم) —
+           همان منطق لایوت اصلی؛ در صفحه‌ساز هم مودال افزودن/ویرایش دارد. */
+        window.apSyncConditionalFields = window.apSyncConditionalFields || function (root) {
+            root = root && root.querySelectorAll ? root : document;
+            root.querySelectorAll('[data-show-if]').forEach(function (el) {
+                var raw = el.getAttribute('data-show-if');
+                if (!raw) return;
+                var cond;
+                try { cond = JSON.parse(raw); } catch (e) { return; }
+                if (!cond || !cond.key) return;
+                var ctrl = document.getElementById('option-select-' + cond.key)
+                        || document.getElementById('option-input-' + cond.key)
+                        || root.querySelector('[wire\\:model="optionValues.' + cond.key + '"]')
+                        || document.querySelector('[wire\\:model="optionValues.' + cond.key + '"]');
+                if (!ctrl) return;
+                var val = (ctrl.value || '').trim();
+                var show = String(val) === String(cond.value);
+                el.classList.toggle('ap-cond-hidden', !show);
+            });
+        };
+        window.addEventListener('livewire:morphed', function (e) {
+            if (window.apSyncConditionalFields) window.apSyncConditionalFields(e.detail && e.detail.el ? e.detail.el : document);
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.apSyncConditionalFields) window.apSyncConditionalFields(document);
+        });
+        document.addEventListener('change', function (e) {
+            if (e.target && (e.target.id || '').indexOf('option-') === 0) {
+                if (window.apSyncConditionalFields) window.apSyncConditionalFields(document);
+            }
+        }, true);
     </script>
+
+    <style>
+        .ap-cond-hidden { display: none !important; }
+    </style>
 
     <style id="admin-appearance-extra">
         .cat-row.ap-drop-before {

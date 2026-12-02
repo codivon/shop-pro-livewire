@@ -74,7 +74,7 @@
             </ul>
         </div>
 
-        <div id="product-comment-list">
+        <div id="product-comment-list" class="vit-clamp vit-clamped">
             @include('front::components.question-answer-data')
         </div>
     </div>

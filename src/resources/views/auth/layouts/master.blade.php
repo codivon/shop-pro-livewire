@@ -111,8 +111,9 @@
     {{-- Title --}}
     <title>{{ isset($title) ? $title . ' | ' : '' }}{{ option('info_site_title', 'اوپاشاپ') }}</title>
 
-    {{-- Styles — همان ست auth.html قالب ویترین --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    {{-- Styles — همان ست auth.html قالب ویترین —
+        فاز ۲۳۲: فونت وزیرمتن از فایل محلی قالب لود می‌شود (CDN در ایران مسدود است) --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/vazirmatn.css') }}?v={{ config('front.version') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/shop.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/blog.css') }}">

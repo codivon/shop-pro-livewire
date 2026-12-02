@@ -338,16 +338,19 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
 .hnav a.link { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); }
 .hnav a.link:hover { color: var(--red); }
 
-/* فاز ۲۳۱ — هدر static است (درخواست کاربر): با اسکرول به پایین خودش از دید خارج
-   می‌شود و با اسکرول به بالا به‌صورت شناور نمایش داده می‌شود (موتور در theme.js) */
+/* فاز ۲۳۲ — هدر همیشه static است (خواستهٔ کاربر). فقط «نوار منوها» (.hnav)
+   رفتار هوشمند دارد: با اسکرول به پایین مخفی و با اسکرول به بالا شناور در
+   بالای صفحه نمایش داده می‌شود؛ نزدیک بالای صفحه دوباره به جریان طبیعی هدر
+   برمی‌گردد (موتور در theme.js → initScrollFX) */
 header { position: static; }
-header.vit-hdr-fixed {
+.hnav.vit-nav-fixed {
   position: fixed; top: 0; inset-inline: 0; z-index: 95;
   background: var(--card);
   box-shadow: 0 14px 34px -20px rgba(23, 20, 28, 0.35);
-  animation: vitHdrIn 0.28s ease;
+  transform: translateY(-100%);
+  transition: transform 0.28s ease;
 }
-@keyframes vitHdrIn { from { transform: translateY(-100%); } to { transform: none; } }
+.hnav.vit-nav-fixed.vit-nav-show { transform: translateY(0); }
 
 /* mega menu — original design, restored · height capped at 410px */
 .cat-menu { position: relative; }

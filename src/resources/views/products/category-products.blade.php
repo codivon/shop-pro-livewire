@@ -267,7 +267,7 @@
 
             {{-- توضیح سئوی دسته — همان {!! $category->description !!} قدیمی با قالب seo-block --}}
             @if ($category->description)
-                <div class="seo-block clamped mt30" id="cat-seo-block">
+                <div class="seo-block vit-clamp vit-clamped mt30" id="cat-seo-block">
                     <h2>راهنمای خرید {{ $category->title }}</h2>
                     {!! $category->description !!}
                     <button class="btn btn-ghost btn-sm mt8" data-moreless="#cat-seo-block">نمایش بیشتر</button>

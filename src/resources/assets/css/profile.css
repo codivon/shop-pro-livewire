@@ -782,6 +782,16 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
 }
 .pf-menu a.profile-menu-url:hover { background: var(--soft); }
 .pf-menu a.profile-menu-url.on { background: var(--red-soft); color: var(--red); }
+
+/* فاز ۲۳۲ — استایل درخواستی کاربر برای آیتم فعال منو (active / active-profile) */
+.pf-menu a.active-profile,.pf-menu a.active{
+    background: var(--red-soft);
+    color: var(--red);
+}
+.pf-menu a.active-profile span,.pf-menu a.active span{
+ color: var(--red);
+}
+
 .pf-menu a.profile-menu-url.on > span[class*="fa-"],
 .pf-menu a.profile-menu-url.on > span[class*="mdi-"],
 .pf-menu a.profile-menu-url.on > span[class*="material"],

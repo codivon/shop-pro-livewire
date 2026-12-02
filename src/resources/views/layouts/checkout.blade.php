@@ -120,7 +120,7 @@
     <link rel="apple-touch-icon" sizes="144x144" href="{{ option('info_icon', theme_asset('img/logo.png')) }}">
 
     {{-- Styles — ترتیب دقیق قالب ویترین (+ pages برای pay-failbox و profile برای مودال نقشه/آدرس) --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+    <link rel="stylesheet" href="{{ theme_asset('css/vazirmatn.css') }}?v={{ config('front.version') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/shop.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/blog.css') }}">

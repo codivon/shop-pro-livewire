@@ -304,7 +304,7 @@
 
                         {{-- معرفی کوتاه کالا — همان short_description قدیمی با seo-block --}}
                         @if ($product->short_description)
-                            <div class="seo-block clamped mt14" id="vit-dl-short-desc">
+                            <div class="seo-block vit-clamp vit-clamped mt14" id="vit-dl-short-desc">
                                 <h2>معرفی {{ $product->title }}</h2>
                                 {!! nl2br($product->short_description) !!}
                                 <button class="btn btn-ghost btn-sm mt8" data-moreless="#vit-dl-short-desc">نمایش بیشتر</button>
@@ -428,7 +428,7 @@
             <div class="wrap">
                 <div class="card r18 p20">
                     <h2 class="fs15 fw9">نقد و بررسی اجمالی <span class="sub">{{ $product->title }}</span></h2>
-                    <div class="seo-block clamped mt14" id="vit-dl-desc">
+                    <div class="seo-block vit-clamp vit-clamped mt14" id="vit-dl-desc">
                         {!! $product->description !!}
                         <button class="btn btn-ghost btn-sm mt8" data-moreless="#vit-dl-desc">نمایش بیشتر</button>
                     </div>
@@ -572,6 +572,9 @@
                     'route_link' => route('front.product.comments', ['product' => $product]),
                     'message' => 'هیچ دیدگاهی برای این محصول ثبت نشده است.'
                 ])
+
+                {{-- فاز ۲۳۲ — دکمهٔ نمایش بیشتر/کمتر فهرست پرسش‌ها --}}
+                <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="#product-comment-list">نمایش بیشتر</button>
             </div>
         </div>
     </section>

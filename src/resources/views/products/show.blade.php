@@ -558,7 +558,7 @@
                         {{-- معرفی کوتاه محصول --}}
                         @if ($product->short_description)
                             <div class="mt20">
-                                <div class="seo-block clamped" data-vit-seoblock>
+                                <div class="seo-block vit-clamp vit-clamped" data-vit-seoblock>
                                     <div class="a-body">{!! nl2br($product->short_description) !!}</div>
                                 </div>
                                 <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="[data-vit-seoblock]">نمایش بیشتر</button>
@@ -869,7 +869,7 @@
                                 <div class="row between g10">
                                     <h2 class="fs15 fw9">معرفی {{ $product->title }}</h2>
                                 </div>
-                                <div class="seo-block clamped mt12" data-vit-introblock>
+                                <div class="seo-block vit-clamp vit-clamped mt12" data-vit-introblock>
                                     <div class="a-body">{!! $product->description !!}</div>
                                 </div>
                                 <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="[data-vit-introblock]">نمایش بیشتر</button>
@@ -918,19 +918,23 @@
                                     // FIX مقیاس قدیمی: مشخصات یک‌بار لود می‌شوند (بدون N+1)
                                     $product_specifications = $product->specifications;
                                 @endphp
-                                @foreach ($product->specificationGroups->unique() as $vitSpecGroup)
-                                    <div class="spec-group-title mt16"><svg class="ic ic16 red"><use href="#i-package"/></svg> {{ $vitSpecGroup->name }}</div>
-                                    <table class="spec-table">
-                                        <tbody>
-                                            @foreach ($product_specifications->where('pivot.specification_group_id', $vitSpecGroup->id) as $vitSpecification)
-                                                <tr>
-                                                    <th>{{ $vitSpecification->name }}</th>
-                                                    <td>{!! nl2br(htmlentities($vitSpecification->pivot->value)) !!}</td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                @endforeach
+                                {{-- فاز ۲۳۲ — مشخصات در حالت اول جمع است؛ با «نمایش بیشتر» باز می‌شود --}}
+                                <div class="vit-clamp vit-clamped mt12" data-vit-specblock>
+                                    @foreach ($product->specificationGroups->unique() as $vitSpecGroup)
+                                        <div class="spec-group-title mt16"><svg class="ic ic16 red"><use href="#i-package"/></svg> {{ $vitSpecGroup->name }}</div>
+                                        <table class="spec-table">
+                                            <tbody>
+                                                @foreach ($product_specifications->where('pivot.specification_group_id', $vitSpecGroup->id) as $vitSpecification)
+                                                    <tr>
+                                                        <th>{{ $vitSpecification->name }}</th>
+                                                        <td>{!! nl2br(htmlentities($vitSpecification->pivot->value)) !!}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    @endforeach
+                                </div>
+                                <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="[data-vit-specblock]">نمایش بیشتر</button>
                                 <div class="disclaimer mt16"><svg class="ic ic14"><use href="#i-info"/></svg> هشدار: مشخصات فوق بر اساس اطلاعات ثبت‌شدهٔ فروشنده است؛ جهت اطلاع از آخرین تغییرات با فروشنده یا پشتیبانی تماس بگیرید.</div>
                             </div>
                         </section>
@@ -997,7 +1001,8 @@
                                         </div>
                                     @endif
 
-                                    <div id="product-reviews-list">
+                                    {{-- فاز ۲۳۲ — فهرست دیدگاه‌ها در حالت اول جمع است --}}
+                                    <div id="product-reviews-list" class="vit-clamp vit-clamped">
                                         <div class="col g12 mt16 js-vit-review-list">
                                             @php
                                                 /* یکسان‌سازی دو شاخهٔ تکراری (reviews-comments قدیمی):
@@ -1088,6 +1093,9 @@
                                         </div>
                                     </div>
 
+                                    {{-- فاز ۲۳۲ — دکمهٔ نمایش بیشتر/کمتر فهرست دیدگاه‌ها --}}
+                                    <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="#product-reviews-list">نمایش بیشتر</button>
+
                                     @include('front::partials.vitrin-pagination', ['paginator' => $reviews])
 
                                     <div class="rv-cta mt20">
@@ -1125,6 +1133,9 @@
                                 'route_link' => route('front.product.comments', ['product' => $product]),
                                 'message' => 'هیچ پرسشی برای این محصول ثبت نشده است. اولین نفر باشید!'
                             ])
+
+                            {{-- فاز ۲۳۲ — دکمهٔ نمایش بیشتر/کمتر فهرست پرسش‌ها --}}
+                            <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="#product-comment-list">نمایش بیشتر</button>
                         </div>
                     </section>
 

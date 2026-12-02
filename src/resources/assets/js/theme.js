@@ -253,28 +253,43 @@
       });
     }
 
-    /* --- drag (mouse + touch) --- */
-    var drag = null, suppress = false;
+    /* --- drag (mouse + touch) ---
+       فاز ۲۳۲ — کلیک روی کارت‌های داخل ریل دوباره کار می‌کند:
+       • preventDefault روی pointerdown حذف شد؛ این فراخوانی رویدادهای
+         سازگاری موس (mousedown/mouseup/click) را نمی‌کشت و کلیک روی لینکِ
+         تصویر و عنوان کارت‌ها را مسدود می‌کرد (گزارش کاربر).
+       • کلاس dragging و setPointerCapture فقط بعد از عبور از آستانهٔ کشیدن
+         (۸px) فعال می‌شوند؛ در نتیجه کلیک ساده بدون کشیدن به مقصد درست
+         (لینک کارت) می‌رسد و صفحهٔ محصول باز می‌شود.
+       • اگر «کشیدن» واقعی رخ دهد (بیش از آستانه)، کلیکِ همان ژست سرکوب
+         می‌شود تا هنگام اسلایدکردن ریل، کاربر ناخواسته وارد تک‌صفحهٔ محصول
+         نشود؛ پرچم سرکوب پس از پایان سیکل رویداد خودبه‌خود پاک می‌شود. */
+    var drag = null, suppress = false, suppressT = null;
+    var DRAG_T = 8;
 
     track.addEventListener("click", function (e) {
       if (suppress) {
         e.preventDefault(); e.stopPropagation();
         suppress = false;
+        clearTimeout(suppressT);
       }
     }, { capture: true, passive: false });
 
     track.addEventListener("pointerdown", function (e) {
       if (e.button !== undefined && e.button !== 0) return;
-      drag = { sx: e.clientX, startPos: pos, moved: 0, samples: [], id: e.pointerId };
-      track.classList.add("dragging");
-      try { track.setPointerCapture(e.pointerId); } catch (err) {}
-      e.preventDefault();
-    }, { passive: false });
+      drag = { sx: e.clientX, startPos: pos, moved: 0, samples: [], id: e.pointerId, captured: false };
+    });
 
     track.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var dx = e.clientX - drag.sx;
       drag.moved = Math.max(drag.moved, Math.abs(dx));
+      if (drag.moved < DRAG_T) return; /* زیر آستانه = کلیک، نه کشیدن */
+      if (!drag.captured) {
+        drag.captured = true;
+        track.classList.add("dragging");
+        try { track.setPointerCapture(e.pointerId); } catch (err) {}
+      }
       var p = drag.startPos + (rtl ? dx : -dx);
       /* rubber band at edges */
       if (p < 0) p *= 0.3;
@@ -291,7 +306,12 @@
       if (!drag || (e && e.pointerId !== drag.id)) return;
       var d = drag; drag = null;
       track.classList.remove("dragging");
-      if (d.moved > 8) suppress = true;
+      if (d.moved > DRAG_T) {
+        /* فقط پس از اسلاید واقعی، کلیک بعدی سرکوب می‌شود */
+        suppress = true;
+        clearTimeout(suppressT);
+        suppressT = setTimeout(function () { suppress = false; }, 300);
+      }
       /* momentum */
       var v = 0;
       if (d.samples.length >= 2) {
@@ -709,14 +729,21 @@
 
   /* =====================================================================
      PRODUCT CARDS — wrap card images into links (open product page)
+     فاز ۲۳۲ — تصویر و عنوان کارت محصول لینک واقعی می‌گیرند: به‌جای
+     «product.html» قالبی، آدرس محصول از لینک‌های خود کارت خوانده می‌شود
+     (لینک عنوان یا دکمهٔ مشاهده) تا کلیک روی تصویر هم به تک‌صفحهٔ محصول برود
      ===================================================================== */
   function linkifyCards() {
     document.querySelectorAll(".pcard .pimg img").forEach(function (img) {
       var parent = img.parentElement;
       if (parent.tagName === "A" || parent.querySelector(":scope > a.pimg-link")) return;
+      var card = img.closest(".pcard");
+      var src = card ? (card.querySelector("a.pname") || card.querySelector("a.padd")) : null;
+      var href = src ? src.getAttribute("href") : "";
+      if (!href || href === "product.html") return;
       var a = document.createElement("a");
       a.className = "pimg-link";
-      a.href = "product.html";
+      a.href = href;
       a.setAttribute("aria-label", img.alt || "مشاهده محصول");
       parent.insertBefore(a, img);
       a.appendChild(img);
@@ -1305,31 +1332,67 @@
   }
 
   /* ---------------- Reading progress + scrollspy + sticky buy + to-top ----------------
-     فاز ۲۳۱ — هدر static: با اسکرول به پایین مخفی می‌شود و با اسکرول به بالا
-     به‌صورت شناور (fixed) نمایش داده می‌شود؛ در بالای صفحه دوباره static می‌ماند */
+     فاز ۲۳۲ — هدر همیشه static است (خواستهٔ کاربر)؛ فقط «نوار منوها» (.hnav)
+     رفتار هوشمند دارد: با اسکرول به پایین مخفی و با اسکرول به بالا شناور در
+     بالای صفحه نمایش داده می‌شود؛ نزدیک بالای صفحه دوباره به جریان طبیعی هدر
+     (static) برمی‌گردد */
   function initScrollFX() {
     var bar = document.querySelector(".read-progress i");
     var toTop = document.querySelector(".to-top");
     var stickyBuy = document.querySelector(".sticky-buy");
     var buybox = document.querySelector("[data-buybox]");
 
-    /* --- موتور هدر هوشمند (static + hide/show) --- */
-    var hdr = document.querySelector("body > header");
-    if (hdr && !document.querySelector("[data-checkout]")) {
-      var hdrH = hdr.offsetHeight || 140;
+    /* --- موتور نوار منوها (static + hide/show جهت‌دار) --- */
+    var nav = document.querySelector("body > header > .hnav");
+    if (nav && !document.querySelector("[data-checkout]")) {
+      var navHdr = nav.closest("header") || document.querySelector("body > header");
+      var navH = 0;
+      var navTrigger = 0;
+      var navFixed = false;
       var lastY = window.scrollY || 0;
-      var hdrFixed = false;
+
+      var navMeasure = function () {
+        navH = nav.offsetHeight || 0;
+        if (!navFixed) {
+          navTrigger = nav.getBoundingClientRect().top + (window.scrollY || 0);
+        }
+      };
+      var navClear = function () {
+        if (!navFixed) return;
+        nav.classList.remove("vit-nav-fixed", "vit-nav-show");
+        if (navHdr) navHdr.style.paddingBottom = "";
+        navFixed = false;
+        navMeasure();
+      };
+      navMeasure();
+
+      var rT = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(rT);
+        rT = setTimeout(function () { navClear(); navMeasure(); }, 120);
+      });
+
       window.addEventListener("scroll", function () {
+        /* موبایل/تبلت (≤820px): نوار منو مخفی است — هدر static می‌ماند (فاز ۲۳۱) */
+        if (window.innerWidth <= 820) { navClear(); lastY = window.scrollY || 0; return; }
         var y = window.scrollY || document.documentElement.scrollTop;
-        if (y <= hdrH + 8) {
-          /* بالای صفحه — هدر در جریان صفحه (static) می‌ماند */
-          if (hdrFixed) { hdr.classList.remove("vit-hdr-fixed"); hdrFixed = false; }
-        } else if (y > lastY + 4) {
-          /* اسکرول به پایین — مخفی */
-          if (hdrFixed) { hdr.classList.remove("vit-hdr-fixed"); hdrFixed = false; }
-        } else if (y < lastY - 4) {
-          /* اسکرول به بالا — نمایش شناور */
-          if (!hdrFixed) { hdr.classList.add("vit-hdr-fixed"); hdrFixed = true; }
+        if (y <= navTrigger + 2) {
+          /* بالای صفحه — نوار منو در جریان طبیعی هدر (static) */
+          navClear();
+        } else {
+          if (!navFixed) {
+            navH = nav.offsetHeight || 52;
+            nav.classList.add("vit-nav-fixed");
+            if (navHdr) navHdr.style.paddingBottom = navH + "px";
+            navFixed = true;
+          }
+          if (y > lastY + 4) {
+            /* اسکرول به پایین — فقط منو مخفی می‌شود */
+            nav.classList.remove("vit-nav-show");
+          } else if (y < lastY - 4) {
+            /* اسکرول به بالا — منو شناور نمایش داده می‌شود */
+            nav.classList.add("vit-nav-show");
+          }
         }
         lastY = y;
       }, { passive: true });
@@ -1426,13 +1489,23 @@
     });
   }
 
-  /* ---------------- More/less (SEO block) ---------------- */
+  /* ---------------- More/less (SEO block + بخش‌های تک‌صفحهٔ محصول) ----------------
+     فاز ۲۳۲ — سازوکار عمومی «نمایش بیشتر/کمتر»:
+     • بلوک‌های دارای پایهٔ .vit-clamp کلمپ بلوکی می‌گیرند (معرفی/مشخصات/
+       دیدگاه‌ها/پرسش‌ها در تک‌صفحهٔ محصول)
+     • بلوک‌های قدیمی (.seo-block.clamped با کلمپ p) سر جای خود می‌مانند
+     • اگر محتوای بلوک کوتاه‌تر از ارتفاع کلمپ باشد، دکمه مخفی می‌شود */
   function initMoreLess() {
     document.querySelectorAll("[data-moreless]").forEach(function (btn) {
+      var block = document.querySelector(btn.getAttribute("data-moreless"));
+      if (!block) { btn.hidden = true; return; }
+      /* اگر محتوا کوتاه‌تر از ارتفاع کلمپ است، دکمه اصلاً نمایش داده نمی‌شود */
+      requestAnimationFrame(function () {
+        var mh = parseInt(getComputedStyle(block).maxHeight, 10);
+        if (isFinite(mh) && block.scrollHeight <= mh + 24) { btn.hidden = true; }
+      });
       btn.addEventListener("click", function () {
-        var block = document.querySelector(btn.getAttribute("data-moreless"));
-        if (!block) return;
-        var clamped = block.classList.toggle("clamped");
+        var clamped = block.classList.toggle("vit-clamped");
         btn.textContent = clamped ? "نمایش بیشتر" : "نمایش کمتر";
       });
     });

@@ -55,6 +55,29 @@
     @vite(['resources/admin-panel/css/admin.css', 'resources/admin-panel/js/admin.js'])
     @livewireStyles
 
+    {{-- فاز ۲۲۸ اصلاحیه ۲ — فیلتر جستجوی کلاینت‌ساید ابزارک‌ها (انتخاب نوع + فیلدهای تنظیمات)
+         تعریف تابع در «لایوت» (خارج از مورف لایووایر) انجام می‌شود؛ چون @assets در
+         کامپوننت‌های full-page لایووایر ۴ به head تزریق نمی‌شود و تگ اسکریپتِ معمولی
+         داخل کامپوننت هم با مورف حذف می‌شود (هر دو در آزمایش مرورگر شکست خوردند).
+         گارد window.X = window.X || تضمین می‌کند در مسیرهای دیگر دوباره تعریف نشود. --}}
+    <script>
+        window.apWidgetSearch = window.apWidgetSearch || function (input) {
+            var root = input.closest('[data-ap-search-root]');
+            if (!root) return;
+            var q = (input.value || '').trim().toLowerCase();
+            var visible = 0;
+            root.querySelectorAll('[data-ap-search]').forEach(function (el) {
+                var hay = el.getAttribute('data-ap-search') || '';
+                var show = q === '' || hay.indexOf(q) !== -1;
+                el.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            root.querySelectorAll('[data-ap-search-empty]').forEach(function (el) {
+                el.style.display = (q !== '' && visible === 0) ? '' : 'none';
+            });
+        };
+    </script>
+
     {{-- Font Awesome برای آیکون‌های منوی پکیج‌ها (همان منبعی که پنل قدیمی/پل استفاده می‌کند) --}}
     {{-- خودمیزبانی FA: cdnjs روی IPهای ایران کند/مسدود است و رندر همهٔ صفحات پنل را بلاک می‌کرد --}}
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}" referrerpolicy="no-referrer" />

@@ -1,25 +1,8 @@
 {{-- ویجت‌ساز تمام‌صفحه — پنل ابزارک‌ها + درگ‌انددراپ + پیش‌نمایش زنده iframe --}}
 {{-- : افزودن دو مرحله‌ای (انتخاب نوع → مشخصات → ایجاد) + ویرایش با مودال --}}
-{{-- فیلتر جستجوی کلاینت‌ساید (انتخاب نوع + فیلدهای تنظیمات) — تابع سراسری یک‌بار تعریف می‌شود --}}
-@once
-    <script>
-        window.apWidgetSearch = window.apWidgetSearch || function (input) {
-            var root = input.closest('[data-ap-search-root]');
-            if (!root) return;
-            var q = (input.value || '').trim().toLowerCase();
-            var visible = 0;
-            root.querySelectorAll('[data-ap-search]').forEach(function (el) {
-                var hay = el.getAttribute('data-ap-search') || '';
-                var show = q === '' || hay.indexOf(q) !== -1;
-                el.style.display = show ? '' : 'none';
-                if (show) visible++;
-            });
-            root.querySelectorAll('[data-ap-search-empty]').forEach(function (el) {
-                el.style.display = (q !== '' && visible === 0) ? '' : 'none';
-            });
-        };
-    </script>
-@endonce
+{{-- فیلتر جستجوی کلاینت‌ساید (انتخاب نوع + فیلدهای تنظیمات) — تابع سراسری «apWidgetSearch»
+     در لایوت ویجت‌ساز تعریف می‌شود (فاز ۲۲۸ اصلاحیه ۲)؛ @assets در full-page لایووایر ۴
+     تزریق نمی‌شود و اسکریپت داخل کامپوننت با مورف حذف می‌شود. --}}
 <div x-data="{
         device: 'desktop',
         guides: false,

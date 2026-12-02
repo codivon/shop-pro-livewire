@@ -35,6 +35,28 @@
     {{-- فاز ۲۱۲ — پوستهٔ رنگی پنل: بازنویسی کامل توکن‌ها با پارشیال مشترک --}}
     @include('admin-panel::partials.appearance-vars')
 
+    {{-- فاز ۲۲۸ اصلاحیه ۲ — فیلتر جستجوی کلاینت‌ساید ابزارک‌ها (افزودن/ویرایش در ویجت‌ساز)
+         تعریف تابع در «لایوت» (خارج از مورف لایووایر) انجام می‌شود؛ @assets در
+         کامپوننت‌های full-page به head تزریق نمی‌شود و اسکریپت داخل کامپوننت با مورف حذف
+         می‌شود. گارد window.X = window.X || تضمین می‌کند دوباره تعریف نشود. --}}
+    <script>
+        window.apWidgetSearch = window.apWidgetSearch || function (input) {
+            var root = input.closest('[data-ap-search-root]');
+            if (!root) return;
+            var q = (input.value || '').trim().toLowerCase();
+            var visible = 0;
+            root.querySelectorAll('[data-ap-search]').forEach(function (el) {
+                var hay = el.getAttribute('data-ap-search') || '';
+                var show = q === '' || hay.indexOf(q) !== -1;
+                el.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            root.querySelectorAll('[data-ap-search-empty]').forEach(function (el) {
+                el.style.display = (q !== '' && visible === 0) ? '' : 'none';
+            });
+        };
+    </script>
+
     <style id="admin-appearance-extra">
         .cat-row.ap-drop-before {
             box-shadow: inset 0 3px 0 0 var(--color-brand-500), 0 6px 16px -8px {{ $ap_base_extra }}59;

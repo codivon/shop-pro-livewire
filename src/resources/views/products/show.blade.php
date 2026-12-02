@@ -10,12 +10,12 @@
        • AJAX: front.products.prices (تعویض تنوع)، front.products.get_stores
          (فروشندگان)، front.products.getComments (مرتب‌سازی دیدگاه‌ها)،
          front.products.getQuestions (مرتب‌سازی پرسش‌ها)، front.products.priceChart
-         (نمودار قیمت)، front.cart.store (سبد)، front.favorites.store (فال‌بک علاقه‌مندی)،
+         (نمودار قیمت)، front.cart.store (سبد)، front.favorites.store
+         (علاقه‌مندی — فاز ۲۳۱: دکمهٔ static با یک قلب و موتور AJAX خود تم)،
          stock-notify (اطلاع از موجودی)، front.reviews.show/store/like/dislike،
          front.product.comments (ثبت پرسش)
        • جزیرهٔ تنوع‌ها: vitrin_variants_payload + id=js-product-variants-data
-       • کامپوننت علاقه‌مندی لایووایر: <livewire:vitrin-favorites-button .../>
-     ===================================================================== --}}
+      ===================================================================== --}}
 @extends('front::layouts.master', ['title' => $product->meta_title ?: $product->title])
 
 @push('meta')
@@ -23,27 +23,25 @@
 @endpush
 
 @push('styles')
-    {{-- استایل‌های مختص همین صفحه: بازطراحی دکمهٔ لایووایر علاقه‌مندی
-         با کلاس‌های قالب ویترین (کامپوننت لایووایر دست‌نخورده می‌ماند) + قالب فرم دیدگاه --}}
+    {{-- استایل‌های مختص همین صفحه: دکمهٔ علاقه‌مندی با یک قلب (موتور AJAX خود تم)
+         + قالب فرم دیدگاه --}}
     <style>
-        /* دکمهٔ علاقه‌مندی لایووایر — هم‌شکل btn btn-ghost قالب ویترین */
-        .vit-fav-row > [data-wire-favorites] {
+        /* دکمهٔ علاقه‌مندی تک‌محصول — فاز ۲۳۱: یک قلب، بدون لایووایر،
+           با موتور AJAX مطمئن (front.favorites.store)؛ مهمان → لینک ورود */
+        .vit-fav-row > .js-vit-fav {
             flex: 1; min-width: 0; height: 38px; padding-inline: 16px;
             border: 1.5px solid var(--line); border-radius: 12px; background: var(--card);
             color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 800;
             display: flex; align-items: center; justify-content: center; gap: 7px;
             cursor: pointer; transition: border-color .2s, color .2s;
         }
-        .vit-fav-row > [data-wire-favorites]:hover { border-color: var(--red); color: var(--red); }
-        .vit-fav-row > [data-wire-favorites] i.bi { display: none; }
-        .vit-fav-row > [data-wire-favorites] .tooltip-short { display: inline; position: static; font-size: 12px; }
-        .vit-fav-row > [data-wire-favorites]::before {
-            content: ""; width: 16px; height: 16px; flex-shrink: 0; background: currentColor;
-            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21C7 16.9 3 13.2 3 9.4 3 6.6 5.2 4.5 7.9 4.5c1.6 0 3.1.8 4.1 2 1-1.2 2.5-2 4.1-2C18.8 4.5 21 6.6 21 9.4c0 3.8-4 7.5-9 11.6z'/%3E%3C/svg%3E") center / contain no-repeat;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21C7 16.9 3 13.2 3 9.4 3 6.6 5.2 4.5 7.9 4.5c1.6 0 3.1.8 4.1 2 1-1.2 2.5-2 4.1-2C18.8 4.5 21 6.6 21 9.4c0 3.8-4 7.5-9 11.6z'/%3E%3C/svg%3E") center / contain no-repeat;
-        }
-        .vit-fav-row > [data-wire-favorites].btn-option-favorites { color: var(--red); border-color: var(--red); }
-        .vit-fav-row > [data-wire-favorites].btn-option-favorites::before { fill: var(--red); }
+        .vit-fav-row > .js-vit-fav:hover { border-color: var(--red); color: var(--red); }
+        .vit-fav-row > .js-vit-fav.on { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+        .vit-fav-row > .js-vit-fav.on svg { fill: var(--red); }
+        .vit-fav-row > .js-vit-fav.busy { opacity: .55; pointer-events: none; }
+
+        /* دکمهٔ علاقه‌مندی کارت شناور (p3-float) — هم‌خانوادهٔ دکمهٔ باکس خرید */
+        .p3-float .vit-fav-row { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
 
         /* امتیاز ستاره‌ای فرم ثبت دیدگاه (rv-modal قالب) */
         .vit-stars { display: flex; gap: 4px; direction: ltr; }
@@ -650,18 +648,26 @@
                         @endif
 
                         <div class="row g8 vit-fav-row">
-                            {{-- فاز ۱۸۵/۱۸۶ — کامپوننت لایووایر علاقه‌مندی تم + فال‌بک AJAX کلاسیک --}}
-                            @if (class_exists(\Livewire\Livewire::class))
-                                <livewire:vitrin-favorites-button :product="$product" variant="page" :key="'vitrin-favorites-'.$product->id" />
-                            @else
-                                <button id="add-to-favorites" type="button"
-                                        class="btn-option btn-option-wishes {{ !empty($favorite) ? 'btn-option-favorites' : '' }}"
-                                        data-product="{{ $product->id }}"
+                            {{-- فاز ۲۳۱ — علاقه‌مندی با یک قلب و موتور AJAX مطمئن تم
+                                 (رفع دو قلب بودن و کارنکردن دکمهٔ لایووایر) --}}
+                            @auth('web')
+                                <button type="button" id="add-to-favorites"
+                                        class="btn btn-ghost js-vit-fav {{ !empty($favorite) ? 'on' : '' }}"
+                                        data-vit-fav="{{ $product->id }}"
                                         data-action="{{ route('front.favorites.store') }}"
+                                        aria-pressed="{{ !empty($favorite) ? 'true' : 'false' }}"
                                         aria-label="افزودن به علاقه‌مندی">
-                                    <span class="vit-fallback-label">علاقه‌مندی</span>
+                                    <svg class="ic ic16"><use href="#i-heart"/></svg>
+                                    <span class="js-vit-fav-label">{{ !empty($favorite) ? 'علاقه‌مندی فعال' : 'علاقه‌مندی' }}</span>
                                 </button>
-                            @endif
+                            @else
+                                <a class="btn btn-ghost js-vit-fav"
+                                   href="{{ route('login', ['redirect' => route('front.products.show', ['product' => $product])]) }}"
+                                   aria-label="افزودن به علاقه‌مندی">
+                                    <svg class="ic ic16"><use href="#i-heart"/></svg>
+                                    <span class="js-vit-fav-label">علاقه‌مندی</span>
+                                </a>
+                            @endauth
                             @if ($similar_products_count)
                                 <a href="{{ route('front.products.compare', ['product1' => $product->id]) }}"
                                    class="btn btn-ghost" style="width:52px" aria-label="مقایسه محصول" title="مقایسه محصول">
@@ -1194,11 +1200,27 @@
                             <div class="ff-row"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $selected_price && $selected_price->seller ? 'ارسال توسط فروشنده' : 'ارسال از انبار فروشگاه' }}</div>
                             <div class="ff-row"><svg class="ic ic14 green"><use href="#i-checkc"/></svg> ۷ روز ضمانت بازگشت بدون قید و شرط</div>
                         </div>
-                        @if (class_exists(\Livewire\Livewire::class))
-                            <div class="vit-fav-row">
-                                <livewire:vitrin-favorites-button :product="$product" :key="'vitrin-favorites-float-'.$product->id" />
-                            </div>
-                        @endif
+                        {{-- فاز ۲۳۱ — علاقه‌مندی کارت شناور: همان موتور AJAX تم (یک قلب) --}}
+                        <div class="vit-fav-row">
+                            @auth('web')
+                                <button type="button"
+                                        class="btn btn-ghost js-vit-fav {{ !empty($favorite) ? 'on' : '' }}"
+                                        data-vit-fav="{{ $product->id }}"
+                                        data-action="{{ route('front.favorites.store') }}"
+                                        aria-pressed="{{ !empty($favorite) ? 'true' : 'false' }}"
+                                        aria-label="افزودن به علاقه‌مندی">
+                                    <svg class="ic ic16"><use href="#i-heart"/></svg>
+                                    <span class="js-vit-fav-label">{{ !empty($favorite) ? 'علاقه‌مندی فعال' : 'علاقه‌مندی' }}</span>
+                                </button>
+                            @else
+                                <a class="btn btn-ghost js-vit-fav"
+                                   href="{{ route('login', ['redirect' => route('front.products.show', ['product' => $product])]) }}"
+                                   aria-label="افزودن به علاقه‌مندی">
+                                    <svg class="ic ic16"><use href="#i-heart"/></svg>
+                                    <span class="js-vit-fav-label">علاقه‌مندی</span>
+                                </a>
+                            @endauth
+                        </div>
                     </div>
                 </aside>
             </div><!-- /p3-grid -->
@@ -1452,6 +1474,48 @@
             function toast(msg) {
                 if (window.vitrinToast) { window.vitrinToast(msg, null); }
             }
+
+            /* ---------- علاقه‌مندی (فاز ۲۳۱) — یک قلب، یک موتور AJAX مطمئن ----------
+               همهٔ دکمه‌های [data-vit-fav] صفحه (باکس خرید + کارت شناور) هم‌زمان
+               با هم sync می‌شوند؛ پاسخ سرور مرجع واقعی state است. */
+            document.querySelectorAll('[data-vit-fav]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var pid = btn.getAttribute('data-vit-fav');
+                    var action = btn.getAttribute('data-action');
+                    if (!action || btn.classList.contains('busy')) return;
+
+                    var all = document.querySelectorAll('[data-vit-fav="' + pid + '"]');
+                    btn.classList.add('busy');
+
+                    fetch(action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrf(),
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: new URLSearchParams({ product_id: pid })
+                    })
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) {
+                            btn.classList.remove('busy');
+                            if (!d || !d.action) { toast('خطا در ثبت علاقه‌مندی'); return; }
+                            var on = d.action === 'create';
+                            all.forEach(function (x) {
+                                x.classList.toggle('on', on);
+                                x.setAttribute('aria-pressed', on ? 'true' : 'false');
+                                var lb = x.querySelector('.js-vit-fav-label');
+                                if (lb) lb.textContent = on ? 'علاقه‌مندی فعال' : 'علاقه‌مندی';
+                                var sv = x.querySelector('svg');
+                                if (sv) sv.style.fill = on ? 'var(--red)' : '';
+                            });
+                        })
+                        .catch(function () {
+                            btn.classList.remove('busy');
+                            toast('خطا در ثبت علاقه‌مندی');
+                        });
+                });
+            });
 
             /* ---------- گالری: دکمهٔ «گالری کامل» + لایت‌باکس عکس‌ها ---------- */
             var galBtn = document.querySelector('[data-gal-all]');

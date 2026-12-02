@@ -667,6 +667,9 @@
   /* ---------------- Favorite toggles ---------------- */
   function initFavs() {
     document.querySelectorAll(".pfav").forEach(function (b) {
+      /* دکمه‌های لایووایر (wire:id) و موتور علاقه‌مندی تک‌محصول (data-vit-fav)
+         مدیریت خودشان را دارند — فقط فال‌بک‌های ساده تغییر ظاهر می‌دهند */
+      if (b.hasAttribute("wire:id") || b.hasAttribute("data-vit-fav")) return;
       b.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -1301,12 +1304,37 @@
     }
   }
 
-  /* ---------------- Reading progress + scrollspy + sticky buy + to-top ---------------- */
+  /* ---------------- Reading progress + scrollspy + sticky buy + to-top ----------------
+     فاز ۲۳۱ — هدر static: با اسکرول به پایین مخفی می‌شود و با اسکرول به بالا
+     به‌صورت شناور (fixed) نمایش داده می‌شود؛ در بالای صفحه دوباره static می‌ماند */
   function initScrollFX() {
     var bar = document.querySelector(".read-progress i");
     var toTop = document.querySelector(".to-top");
     var stickyBuy = document.querySelector(".sticky-buy");
     var buybox = document.querySelector("[data-buybox]");
+
+    /* --- موتور هدر هوشمند (static + hide/show) --- */
+    var hdr = document.querySelector("body > header");
+    if (hdr && !document.querySelector("[data-checkout]")) {
+      var hdrH = hdr.offsetHeight || 140;
+      var lastY = window.scrollY || 0;
+      var hdrFixed = false;
+      window.addEventListener("scroll", function () {
+        var y = window.scrollY || document.documentElement.scrollTop;
+        if (y <= hdrH + 8) {
+          /* بالای صفحه — هدر در جریان صفحه (static) می‌ماند */
+          if (hdrFixed) { hdr.classList.remove("vit-hdr-fixed"); hdrFixed = false; }
+        } else if (y > lastY + 4) {
+          /* اسکرول به پایین — مخفی */
+          if (hdrFixed) { hdr.classList.remove("vit-hdr-fixed"); hdrFixed = false; }
+        } else if (y < lastY - 4) {
+          /* اسکرول به بالا — نمایش شناور */
+          if (!hdrFixed) { hdr.classList.add("vit-hdr-fixed"); hdrFixed = true; }
+        }
+        lastY = y;
+      }, { passive: true });
+    }
+
     function onScroll() {
       var st = window.scrollY || document.documentElement.scrollTop;
       var h = document.documentElement.scrollHeight - window.innerHeight;
@@ -2107,9 +2135,9 @@
         if (history.length > 1) {
           history.back();
         } else {
-          var cat = document.querySelector(".prod-layout .ptitle");
-          var fallback = document.querySelector('[data-gallery] a[href]');
-          window.location.href = (fallback && fallback.getAttribute("href")) ? fallback.getAttribute("href") : "/";
+          /* فال‌بک: اولین لینک مسیر راهنما (دستهٔ محصول)؛ وگرنه خانه */
+          var crumbLink = document.querySelector(".crumb a");
+          window.location.href = crumbLink ? crumbLink.getAttribute("href") : "/";
         }
       });
     }

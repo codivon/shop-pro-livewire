@@ -39,15 +39,15 @@
 @push('styles')
     {{-- استایل‌های مختص همین صفحه — کلاس‌های قالب ویترین + پوشش‌های صفحه --}}
     <style>
-        .vit-fav-row > [data-wire-favorites] {
+        .vit-fav-row > #add-to-favorites {
             flex: 1; min-width: 0; height: 38px; padding-inline: 16px;
             border: 1.5px solid var(--line); border-radius: 12px; background: var(--card);
             color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 800;
             display: flex; align-items: center; justify-content: center; gap: 7px;
             cursor: pointer; transition: border-color .2s, color .2s;
         }
-        .vit-fav-row > [data-wire-favorites]:hover { border-color: var(--red); color: var(--red); }
-        .vit-fav-row > [data-wire-favorites].btn-option-favorites { color: var(--red); border-color: var(--red); }
+        .vit-fav-row > #add-to-favorites:hover { border-color: var(--red); color: var(--red); }
+        .vit-fav-row > #add-to-favorites.btn-option-favorites { color: var(--red); border-color: var(--red); }
 
         /* امتیاز ستاره‌ای فرم ثبت دیدگاه (mودال add-review قدیمی با شناسه‌های قدیمی) */
         .vit-stars { display: flex; gap: 4px; direction: ltr; }
@@ -207,19 +207,16 @@
                         </div>
 
                         {{-- گزینه‌های گالری — همان دکمه‌های قدیمی (علاقه‌مندی/مقایسه/نمودار/اشتراک) --}}
+                        {{-- فاز ۲۳۱ — علاقه‌مندی static با موتور AJAX خودِ صفحه (بدون لایووایر) --}}
                         <div class="row g8 vit-fav-row mt12">
-                            @if (class_exists(\Livewire\Livewire::class))
-                                <livewire:vitrin-favorites-button :product="$product" variant="page" :key="'vitrin-favorites-'.$product->id" />
-                            @else
-                                <button id="add-to-favorites" type="button"
-                                        class="btn btn-ghost {{ !empty($favorite) ? 'btn-option-favorites' : '' }}"
-                                        data-product="{{ $product->id }}"
-                                        data-action="{{ route('front.favorites.store') }}"
-                                        aria-label="افزودن به علاقه‌مندی">
-                                    <svg class="ic ic16"><use href="#i-heart"/></svg>
-                                    {{ !empty($favorite) ? 'علاقه‌مندی فعال' : 'علاقه‌مندی' }}
-                                </button>
-                            @endif
+                            <button id="add-to-favorites" type="button"
+                                    class="btn btn-ghost {{ !empty($favorite) ? 'btn-option-favorites' : '' }}"
+                                    data-product="{{ $product->id }}"
+                                    data-action="{{ route('front.favorites.store') }}"
+                                    aria-label="افزودن به علاقه‌مندی">
+                                <svg class="ic ic16"><use href="#i-heart"/></svg>
+                                {{ !empty($favorite) ? 'علاقه‌مندی فعال' : 'علاقه‌مندی' }}
+                            </button>
 
                             @if ($similar_products_count)
                                 <a href="{{ route('front.products.compare', ['product1' => $product->id]) }}"

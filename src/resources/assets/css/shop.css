@@ -222,6 +222,9 @@
 .variant-label b { color: var(--ink); }
 .variant-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .vchip { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 14px; font-size: 12px; font-weight: 800; color: var(--ink); background: var(--card); display: flex; align-items: center; gap: 7px; }
+/* فاز ۲۳۱ — رادیوپیش‌فرض داخل چیپ‌های تنوع مخفی می‌شود؛ ظاهر چیپ تم کافی است */
+.vchip input[type="radio"], .vchip input[type="checkbox"] { display: none; }
+.product-variants-constant { display: none; } /* گروه‌های تک‌گزینه‌ای فقط داده‌اند، نمایش ندارند */
 .vchip.on { border-color: var(--red); color: var(--red); background: var(--red-soft); }
 .vchip .sw { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
 .qty { display: flex; align-items: center; gap: 0; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
@@ -241,9 +244,26 @@
 .tab-panel { display: none; padding-top: 20px; }
 .tab-panel.on { display: block; }
 
-.spec-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.spec-table th { text-align: start; padding: 11px 14px; background: var(--soft); font-weight: 800; color: var(--ink); border-radius: 10px; }
+/* فاز ۲۳۱ — جدول مشخصات طبق درخواست کاربر */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.spec-table th {
+  text-align: start; padding: 11px 14px;
+  background: var(--soft); font-weight: 800; color: var(--ink);
+  border-radius: unset;
+}
 .spec-table td { padding: 11px 14px; color: var(--sub); font-weight: 500; border-bottom: 1px solid var(--line); }
+
+/* فاز ۲۳۱ — برچسب‌های نمودار قیمت (طبق درخواست کاربر) */
+.vit-chart-labels label.on {
+  display: block;
+  margin-bottom: 5px;
+}
 .spec-group-title { font-size: 13.5px; font-weight: 900; margin: 22px 0 10px; display: flex; align-items: center; gap: 8px; }
 .spec-group-title:first-child { margin-top: 0; }
 

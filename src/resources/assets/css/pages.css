@@ -80,13 +80,19 @@
 .p3-float .ff-row .ic.ic14 { flex-shrink: 0; }
 .p3-float .ff-wish { border-top: 1px dashed var(--line); padding-top: 10px; }
 
-/* ---------- reviews / questions: side rail with sticky CTA ---------- */
+/* ---------- reviews / questions: side rail ---------- */
 .rev-layout, .qa-layout {
   display: grid; grid-template-columns: 252px minmax(0, 1fr);
   gap: 22px; align-items: start;
 }
-.rev-side-in, .qa-side-in {
+.qa-side-in {
   position: sticky; top: 76px;
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--soft); border-radius: 18px; padding: 18px;
+}
+/* فاز ۲۳۱ — کارد «ثبت دیدگاه» در بخش امتیاز و دیدگاه‌ها static است (خواستهٔ کاربر) */
+.rev-side-in {
+  position: static;
   display: flex; flex-direction: column; gap: 14px;
   background: var(--soft); border-radius: 18px; padding: 18px;
 }
@@ -175,7 +181,7 @@
   .rev-side-in .rs-split { width: 1px; height: 44px; }
   .rev-side-in .rs-note, .qa-side-in .qs-ico, .qa-side-in .qs-s { display: none; }
   .rev-side-in .btn, .qa-side-in .btn { margin-inline-start: auto; }
-  .ptabs-bar { top: 62px; border-radius: 12px; margin-block: 12px 10px; }
+  .ptabs-bar { top: 8px; border-radius: 12px; margin-block: 12px 10px; }
 }
 
 /* =====================================================================

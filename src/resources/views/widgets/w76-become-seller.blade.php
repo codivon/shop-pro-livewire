@@ -28,7 +28,13 @@
     $vitHeight = (int) $widget->option('banner_height', 0);
     $vitFit    = $widget->option('banner_fit', 'cover') === 'contain' ? 'contain' : 'cover';
     $vitTarget = $widget->option('banner_new_tab', 'no') === 'yes' ? ' target="_blank" rel="noopener"' : '';
-    $vitBoxStyle = 'border-radius:' . $vitRadius . 'px;' . ($vitHeight > 0 ? 'height:' . $vitHeight . 'px;' : '');
+    /* فاز ۲۲۸ اصلاحیه — بنر تصویری باید «عریض و کوتاه» بماند (عین قالب): وقتی ارتفاع
+       تنظیم نشده، aspect-ratio پیش‌فرض 1140/220 + کف ۱۵۰px (موبایل) تا تصویرِ مربعی/
+       پرترهٔ آپلودی، صفحه را به یک مربع غول‌پیکر تبدیل نکند؛ object-fit:cover برش می‌زند.
+       padding هم صفر می‌شود تا تصویر کل کادرِ گرد را پر کند (padding مربوط به CTA متنی است). */
+    $vitBoxStyle = 'border-radius:' . $vitRadius . 'px;padding:0;' . ($vitHeight > 0
+        ? 'height:' . $vitHeight . 'px;'
+        : 'aspect-ratio:1140/220;min-height:150px;');
 @endphp
 @if(count($banners))
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

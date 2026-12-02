@@ -28,8 +28,9 @@
     @switch($option['input-type'])
 
         @case('input')
-            {{-- پورت back/widgets/partials/input.blade.php — عرض از کلاس کانفیگ قالب (فاز ۲۰۳) --}}
-            <div class="{{ $apFieldClass($option) }}">
+            {{-- پورت back/widgets/partials/input.blade.php — عرض از کلاس کانفیگ قالب (فاز ۲۰۳)
+                فاز ۲۲۸ — data-ap-search: فیلتر جستجوی فیلدهای تنظیمات (عنوان/کلید) --}}
+            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}">
                 <label class="mb-1.5 block text-xs font-semibold" for="option-input-{{ $optionKey }}">
                     {{ $apOptString($option['title'] ?? $optionKey) }}
                 </label>
@@ -48,7 +49,7 @@
 
         @case('select')
             {{-- پورت back/widgets/partials/select.blade.php — عرض از کلاس کانفیگ قالب (فاز ۲۰۳) --}}
-            <div class="{{ $apFieldClass($option) }}">
+            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}">
                 <label class="mb-1.5 block text-xs font-semibold" for="option-select-{{ $optionKey }}">
                     {{ $apOptString($option['title'] ?? $optionKey) }}
                 </label>
@@ -74,7 +75,7 @@
 
         @case('file')
             {{-- پورت back/widgets/partials/file.blade.php + آپلود WithFileUploads — عرض از کلاس کانفیگ قالب (فاز ۲۰۳) --}}
-            <div class="{{ $apFieldClass($option) }}">
+            <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}">
                 <label class="mb-1.5 block text-xs font-semibold" for="option-file-{{ $optionKey }}">
                     {{ $option['title'] }}
                 </label>
@@ -119,7 +120,7 @@
                 $selectedIds = is_array($this->optionValues[$optionKey] ?? null) ? $this->optionValues[$optionKey] : [];
             @endphp
             {{-- : col-span-full (سازگار با گرید تک‌ستونه مودال و گرید دوستونه فرم) --}}
-            <div class="col-span-full">
+            <div class="col-span-full" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}">
                 <label class="mb-1.5 block text-xs font-semibold">{{ $apOptString($option['title'] ?? $optionKey) }}</label>
                 {{-- : انتخابگر کارتی به‌جای چک‌باکس خام --}}
                 <div class="max-h-72 overflow-y-auto rounded-xl border border-line p-3 dark:border-night-line">

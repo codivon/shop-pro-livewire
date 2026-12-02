@@ -2,6 +2,26 @@
 @php
     $errors = $errors ?? (new \Illuminate\Support\ViewErrorBag())->put('default', new \Illuminate\Support\MessageBag());
 @endphp
+{{-- فاز ۲۲۸ — فیلتر جستجوی کلاینت‌ساید (انتخاب نوع + فیلدهای تنظیمات) — تابع سراسری یک‌بار تعریف می‌شود --}}
+@once
+    <script>
+        window.apWidgetSearch = window.apWidgetSearch || function (input) {
+            var root = input.closest('[data-ap-search-root]');
+            if (!root) return;
+            var q = (input.value || '').trim().toLowerCase();
+            var visible = 0;
+            root.querySelectorAll('[data-ap-search]').forEach(function (el) {
+                var hay = el.getAttribute('data-ap-search') || '';
+                var show = q === '' || hay.indexOf(q) !== -1;
+                el.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            root.querySelectorAll('[data-ap-search-empty]').forEach(function (el) {
+                el.style.display = (q !== '' && visible === 0) ? '' : 'none';
+            });
+        };
+    </script>
+@endonce
 <div class="mx-auto max-w-7xl space-y-5">
 
     {{-- سربرگ --}}
@@ -47,14 +67,23 @@
 
                     {{-- انتخاب نوع ابزارک --}}
                     {{-- : انتخاب نوع به‌صورت کارت‌های کلیک‌شدنی (به‌جای select) --}}
-                    <div class="mb-5">
+                    <div class="mb-5" data-ap-search-root>
                         <label class="mb-1.5 block text-xs font-semibold" for="widget-key">نوع ابزارک <span class="text-red-500">*</span></label>
+                        {{-- فیلد جستجو — فیلتر کلاینت‌ساید کارت‌های نوع ابزارک --}}
+                        <div class="mb-2.5">
+                            <input type="search" autocomplete="off"
+                                   placeholder="جستجوی نوع ابزارک (عنوان یا کلید)…"
+                                   aria-label="جستجوی نوع ابزارک"
+                                   oninput="apWidgetSearch(this)"
+                                   class="ap-input !bg-surface-2 dark:!bg-night-3">
+                        </div>
                         <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                             @foreach ($this->templates as $templateKey => $templateWidget)
                                 @php
                                     $tImg = $templateWidget['image_url'] ?? (isset($templateWidget['image']) ? theme_asset($templateWidget['image']) : null);
+                                    $tSearch = mb_strtolower(($templateWidget['title'] ?? $templateKey) . ' ' . $templateKey);
                                 @endphp
-                                <button type="button"
+                                <button type="button" data-ap-search="{{ $tSearch }}"
                                         wire:click="$set('key', {{ \Illuminate\Support\Js::from($templateKey)->toHtml() }})"
                                         class="group relative flex items-center gap-2.5 rounded-2xl border p-2.5 text-start transition-all duration-200 {{ $key === $templateKey
                                             ? 'border-brand-500 bg-brand-50/60 shadow-[0_2px_10px_-4px_rgb(5_150_105/.35)] dark:bg-brand-500/12'
@@ -80,6 +109,9 @@
                                     </span>
                                 </button>
                             @endforeach
+                            <p class="col-span-full py-6 text-center text-xs text-ink-3 dark:text-night-ink-2" data-ap-search-empty hidden>
+                                ابزارکی با این عنوان یا کلید یافت نشد.
+                            </p>
                         </div>
                         @error('key') <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
                     </div>
@@ -111,11 +143,22 @@
                         فاز ۲۰۳ — گرید ۱۲ ستونه: عرض هر فیلد از کلاس کانفیگ قالب (col-md-4 col-6 و…)
                         با ap_widget_grid_class نگاشت می‌شود؛ فیلد بدون class → نصف‌عرض از sm به بالا --}}
                     @if ($this->template && ! empty($this->template['options']))
-                        <div class="grid grid-cols-12 gap-4">
+                        <div class="grid grid-cols-12 gap-4" data-ap-search-root>
+                            {{-- فیلد جستجو — فیلتر کلاینت‌ساید فیلدهای تنظیمات (عنوان یا کلید گزینه) --}}
+                            <div class="col-span-full">
+                                <input type="search" autocomplete="off"
+                                       placeholder="جستجو بین تنظیمات (عنوان یا کلید)…"
+                                       aria-label="جستجو بین تنظیمات ابزارک"
+                                       oninput="apWidgetSearch(this)"
+                                       class="ap-input !bg-surface-2 dark:!bg-night-3">
+                            </div>
                             @include('admin-panel::livewire.admin.widgets.partials.template-options', [
                                 'options' => $this->template['options'],
                                 'widget'  => $this->widget,
                             ])
+                            <p class="col-span-full py-6 text-center text-xs text-ink-3 dark:text-night-ink-2" data-ap-search-empty hidden>
+                                تنظیمی با این عنوان یا کلید یافت نشد.
+                            </p>
                         </div>
                     @elseif ($this->template)
                         <p class="rounded-xl border border-line bg-surface-2 p-3 text-xs text-ink-3 dark:border-night-line dark:bg-night-3 dark:text-night-ink-2">

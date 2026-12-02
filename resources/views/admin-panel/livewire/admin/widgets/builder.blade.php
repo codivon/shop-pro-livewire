@@ -1,5 +1,25 @@
 {{-- ویجت‌ساز تمام‌صفحه — پنل ابزارک‌ها + درگ‌انددراپ + پیش‌نمایش زنده iframe --}}
 {{-- : افزودن دو مرحله‌ای (انتخاب نوع → مشخصات → ایجاد) + ویرایش با مودال --}}
+{{-- فیلتر جستجوی کلاینت‌ساید (انتخاب نوع + فیلدهای تنظیمات) — تابع سراسری یک‌بار تعریف می‌شود --}}
+@once
+    <script>
+        window.apWidgetSearch = window.apWidgetSearch || function (input) {
+            var root = input.closest('[data-ap-search-root]');
+            if (!root) return;
+            var q = (input.value || '').trim().toLowerCase();
+            var visible = 0;
+            root.querySelectorAll('[data-ap-search]').forEach(function (el) {
+                var hay = el.getAttribute('data-ap-search') || '';
+                var show = q === '' || hay.indexOf(q) !== -1;
+                el.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            root.querySelectorAll('[data-ap-search-empty]').forEach(function (el) {
+                el.style.display = (q !== '' && visible === 0) ? '' : 'none';
+            });
+        };
+    </script>
+@endonce
 <div x-data="{
         device: 'desktop',
         guides: false,
@@ -328,12 +348,22 @@
                 </button>
             </div>
 
-            <div class="ap-builder-scroll grid flex-1 grid-cols-2 gap-3 overflow-y-auto p-4 sm:grid-cols-3 md:grid-cols-4">
+            <div class="ap-builder-scroll grid flex-1 grid-cols-2 gap-3 overflow-y-auto p-4 sm:grid-cols-3 md:grid-cols-4"
+                 data-ap-search-root>
+                {{-- فیلد جستجو — فیلتر کلاینت‌ساید روی عنوان/کلید ابزارک‌ها (بدون درخواست سرور) --}}
+                <div class="col-span-full">
+                    <input type="search" autocomplete="off"
+                           placeholder="جستجوی نوع ابزارک (عنوان یا کلید)…"
+                           aria-label="جستجوی نوع ابزارک"
+                           oninput="apWidgetSearch(this)"
+                           class="ap-input !bg-surface-2 dark:!bg-night-3">
+                </div>
                 @forelse ($this->templates as $templateKey => $templateConfig)
                     @php
                         $cardImg = $templateConfig['image_url'] ?? (isset($templateConfig['image']) ? theme_asset($templateConfig['image']) : null);
+                        $cardSearch = mb_strtolower(($templateConfig['title'] ?? $templateKey) . ' ' . $templateKey);
                     @endphp
-                    <button type="button"
+                    <button type="button" data-ap-search="{{ $cardSearch }}"
                             wire:click="createFromTemplate({{ \Illuminate\Support\Js::from($templateKey)->toHtml() }})"
                             wire:loading.attr="disabled" wire:target="createFromTemplate"
                             class="group flex flex-col gap-2 rounded-2xl border border-line bg-surface p-2.5 text-start transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-500/60 hover:shadow-lg hover:shadow-brand-500/10 dark:border-night-line dark:bg-night-3/60"
@@ -363,6 +393,9 @@
                         هیچ نوع ابزارکی ثبت نشده است؛ انواع ابزارک‌ها از config قالب یا ماژول‌های نصب‌شده خوانده می‌شوند.
                     </p>
                 @endforelse
+                <p class="col-span-full py-8 text-center text-xs text-ink-3 dark:text-night-ink-2" data-ap-search-empty hidden>
+                    ابزارکی با این عنوان یا کلید یافت نشد.
+                </p>
             </div>
         </div>
     </div>
@@ -479,17 +512,28 @@
 
                 {{-- options داینامیک نوع انتخاب‌شده --}}
                 @if ($modalTemplate && ! empty($modalTemplate['options']))
-                    <div class="border-t border-line pt-4 dark:border-night-line">
+                    <div class="border-t border-line pt-4 dark:border-night-line" data-ap-search-root>
                         <p class="mb-3 flex items-center gap-1.5 text-xs font-bold text-ink-2 dark:text-night-ink">
                             <x-admin-panel::icon name="settings-2" class="size-3.5 text-brand-600 dark:text-brand-400" />
                             تنظیمات تخصصی این ابزارک
                         </p>
+                        {{-- فیلد جستجو — فیلتر کلاینت‌ساید فیلدهای تنظیمات (عنوان یا کلید گزینه) --}}
+                        <div class="mb-3">
+                            <input type="search" autocomplete="off"
+                                   placeholder="جستجو بین تنظیمات (عنوان یا کلید)…"
+                                   aria-label="جستجو بین تنظیمات ابزارک"
+                                   oninput="apWidgetSearch(this)"
+                                   class="ap-input !bg-surface-2 dark:!bg-night-3">
+                        </div>
                         <div class="grid grid-cols-12 gap-4">
                             @include('admin-panel::livewire.admin.widgets.partials.template-options', [
                                 'options' => $modalTemplate['options'],
                                 'widget'  => $this->modalWidget,
                             ])
                         </div>
+                        <p class="py-6 text-center text-xs text-ink-3 dark:text-night-ink-2" data-ap-search-empty hidden>
+                            تنظیمی با این عنوان یا کلید یافت نشد.
+                        </p>
                     </div>
                 @elseif ($modalTemplate)
                     <p class="rounded-xl border border-line bg-surface-2 p-3 text-xs text-ink-3 dark:border-night-line dark:bg-night-3 dark:text-night-ink-2">

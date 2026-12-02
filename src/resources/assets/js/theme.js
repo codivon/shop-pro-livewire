@@ -1634,9 +1634,17 @@
     function close() { ov.classList.remove("on"); sheet.classList.remove("on"); document.body.style.overflow = ""; }
     ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
     ov.querySelector(".fsh-x").addEventListener("click", close);
+    /* فاز ۲۳۰ — دکمهٔ اعمال فیلترها واقعاً فرم فیلتر شیت را submit می‌کند
+       (listener سراسری submit فرم را می‌گیرد و ایجکس ریلود می‌کند)؛
+       دکمهٔ submit داخلی فرم کلون‌شده در CSS مخفی می‌شود تا تکراری نباشد */
     ov.querySelector(".fsh-apply").addEventListener("click", function () {
-      close();
-      vitrinToast("فیلترها اعمال شد", null);
+      var form = body.querySelector(".products-filter-form");
+      if (form) {
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      } else {
+        close();
+        vitrinToast("فیلترها اعمال شد", null);
+      }
     });
     ov.querySelector(".fsh-clear").addEventListener("click", function () {
       body.querySelectorAll("input[type=checkbox]").forEach(function (c) { c.checked = false; });

@@ -538,3 +538,7 @@ html[data-theme="dark"] .m-filter-fab { background: var(--grad-red); }
 @media (min-width: 821px) {
   .pdp-appbar { display: none !important; }
 }
+
+/* فاز ۲۳۰ — دکمهٔ submit داخل فرم کلون‌شدهٔ شیت مخفی می‌شود؛
+   دکمهٔ «اعمال فیلترها» فوتر شیت خودش فرم را submit می‌کند */
+.fsheet .fsh-body button[type="submit"] { display: none; }

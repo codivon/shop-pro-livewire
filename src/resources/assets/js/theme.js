@@ -1371,6 +1371,9 @@
         clearTimeout(rT);
         rT = setTimeout(function () { navClear(); navMeasure(); }, 120);
       });
+      /* بارگذاری دیرهنگام فونت/تصاویر می‌تواند ارتفاع بالای هدر را عوض کند */
+      window.addEventListener("load", navMeasure);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(navMeasure);
 
       window.addEventListener("scroll", function () {
         /* موبایل/تبلت (≤820px): نوار منو مخفی است — هدر static می‌ماند (فاز ۲۳۱) */

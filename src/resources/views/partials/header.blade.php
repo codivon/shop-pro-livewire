@@ -1,6 +1,8 @@
 {{-- ============================================================
      VITRIN Theme — هدر فروشگاه (hstrip + hmain + hnav + مگامنو)
      مگامنو با دیتای واقعی دسته‌ها (window.VITRIN_MEGA) در theme.js ساخته می‌شود
+     فاز ۲۳۵ — نوار بالای هدر (.hstrip) بیرون از <header> رندر می‌شود تا
+     position:sticky آن در کل طول صفحه کار کند (ثابت‌ماندن در دکستاپ و موبایل)
      ============================================================ --}}
 
 @php
@@ -22,6 +24,27 @@
     $vitSiteTitle = option('info_site_title', 'اوپاشاپ');
     $vitSupportTel = trim((string) option('info_support_phone', '')) ?: trim((string) option('info_tel', ''));
     $vitLogo = trim((string) option('info_logo', ''));
+
+    /* فاز ۲۳۵ — نوار بالای هدر (.hstrip) کاملاً داینامیک از تنظیمات قالب.
+       مدیر در «تنظیمات قالب ← نوار بالای هدر» عنوان/لینک هر آیتم، شمارهٔ تماس
+       و متن پیام ارسال را ثبت می‌کند؛ خالی بودن هر فیلد یعنی همان مقدار
+       پیش‌فرض هوشمند (مسیرهای واقعی فروشگاه). کل نوار هم با
+       «vitrin_hstrip_status» خاموش/روشن می‌شود. */
+    $vitHstripOn = option('vitrin_hstrip_status', 'yes') !== 'no';
+    $vitHstripOpt = function (string $key, string $fallback) {
+        $val = trim((string) option($key, ''));
+        return $val !== '' ? $val : $fallback;
+    };
+    $vitHstripLinks = [
+        ['t' => $vitHstripOpt('vitrin_hstrip_link1_title', 'فروشنده شوید'),    'u' => $vitHstripOpt('vitrin_hstrip_link1_url', (string) route('front.showStore'))],
+        ['t' => $vitHstripOpt('vitrin_hstrip_link2_title', 'پیگیری سفارش'),    'u' => $vitHstripOpt('vitrin_hstrip_link2_url', (string) ($vitUser ? route('front.orders.index') : route('front.user.profile')))],
+        ['t' => $vitHstripOpt('vitrin_hstrip_link3_title', 'سوالات متداول'),   'u' => $vitHstripOpt('vitrin_hstrip_link3_url', (string) url('pages/faq'))],
+        ['t' => $vitHstripOpt('vitrin_hstrip_link4_title', 'مجله ' . $vitSiteTitle), 'u' => $vitHstripOpt('vitrin_hstrip_link4_url', (string) route('front.blog.index'))],
+    ];
+    $vitHstripPhone  = $vitHstripOpt('vitrin_hstrip_phone', $vitSupportTel);
+    $vitHstripNoteT  = $vitHstripOpt('vitrin_hstrip_note_title', 'ارسال به سراسر ایران');
+    $vitHstripNoteU  = $vitHstripOpt('vitrin_hstrip_note_url', (string) route('front.contact.index'));
+    $vitHstripNoteOn = option('vitrin_hstrip_note_status', 'yes') !== 'no';
 
     /* ---- دیتای مگامنو از درخت دسته‌های واقعی فروشگاه ---- */
     $vitMega = [];
@@ -85,26 +108,32 @@
     ];
 @endphp
 
-<header>
-    {{-- نوار بالای هدر --}}
-    <div class="hstrip">
-        <div class="wrap-w">
-            <div class="row g14">
-                <a href="{{ route('front.showStore') }}">فروشنده شوید</a><span class="vsep"></span>
-                <a href="{{ $vitUser ? route('front.orders.index') : route('front.user.profile') }}">پیگیری سفارش</a><span class="vsep"></span>
-                <a href="{{ url('pages/faq') }}">سوالات متداول</a><span class="vsep"></span>
-                <a href="{{ route('front.blog.index') }}" class="blog-link">مجله {{ $vitSiteTitle }}</a>
-            </div>
-            <div class="row g14">
-                @if($vitSupportTel)
-                    <a href="tel:{{ preg_replace('/\s+/', '', $vitSupportTel) }}" dir="ltr"><svg class="ic ic14 green"><use href="#i-headset"/></svg> {{ vitrin_fa_num($vitSupportTel) }}</a>
-                    <span class="vsep"></span>
-                @endif
-                <a href="{{ route('front.contact.index') }}"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> ارسال به سراسر ایران</a>
-            </div>
+{{-- ============================================================
+     فاز ۲۳۵ — نوار بالای هدر (sticky؛ محتوای داینامیک از تنظیمات قالب)
+     ============================================================ --}}
+@if($vitHstripOn)
+<div class="hstrip">
+    <div class="wrap-w">
+        <div class="row g14">
+            @foreach($vitHstripLinks as $vitIndex => $vitLink)
+                @if($vitIndex > 0)<span class="vsep"></span>@endif
+                <a href="{{ $vitLink['u'] }}" @if($vitIndex === 3) class="blog-link" @endif>{{ $vitLink['t'] }}</a>
+            @endforeach
+        </div>
+        <div class="row g14">
+            @if($vitHstripPhone)
+                <a href="tel:{{ preg_replace('/\s+/', '', $vitHstripPhone) }}" dir="ltr"><svg class="ic ic14 green"><use href="#i-headset"/></svg> {{ vitrin_fa_num($vitHstripPhone) }}</a>
+                @if($vitHstripNoteOn)<span class="vsep"></span>@endif
+            @endif
+            @if($vitHstripNoteOn)
+                <a href="{{ $vitHstripNoteU }}"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $vitHstripNoteT }}</a>
+            @endif
         </div>
     </div>
+</div>
+@endif
 
+<header>
     {{-- بخش اصلی هدر: لوگو + جستجو + اکشن‌ها --}}
     <div class="hmain">
         <div class="wrap-w">
@@ -123,13 +152,11 @@
                 @endif
             </a>
             <div class="hsearch">
-                {{-- فرم واقعی جستجو؛ theme.js با کلیک اورلی جستجوی زنده را باز می‌کند --}}
+                {{-- فرم واقعی جستجو؛ theme.js با کلیک اورلی جستجوی زنده را باز می‌کند
+                     فاز ۲۳۵ — آیکون‌های صدا (mic) و دوربین (camera) حذف شدند --}}
                 <form class="box" action="{{ route('front.products.index') }}" method="GET" role="search">
                     <svg class="ic ic20 sub"><use href="#i-search"/></svg>
                     <input type="text" name="q" placeholder="جستجو در محصولات..." autocomplete="off" aria-label="جستجو در فروشگاه">
-                    <svg class="ic ic18 sub"><use href="#i-mic"/></svg>
-                    <span class="vsep"></span>
-                    <svg class="ic ic18 red"><use href="#i-camera"/></svg>
                 </form>
             </div>
             <div class="hacts">

@@ -221,6 +221,8 @@
     <script src="{{ theme_asset('js/floating-widget.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/popup-notifications.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/profile.js') }}?v={{ config('front.version') }}"></script>
+    {{-- فاز ۲۳۵ — SPA پنل مشتری (ناوبری بدون رفرش) --}}
+    <script src="{{ theme_asset('js/profile-spa.js') }}?v={{ config('front.version') }}"></script>
 
     @stack('scripts-top-js')
     @stack('scripts')

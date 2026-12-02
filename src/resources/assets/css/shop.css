@@ -259,7 +259,12 @@
 }
 .spec-table td { padding: 11px 14px; color: var(--sub); font-weight: 500; border-bottom: 1px solid var(--line); }
 
-/* فاز ۲۳۱ — برچسب‌های نمودار قیمت (طبق درخواست کاربر) */
+/* فاز ۲۳۱ — برچسب‌های نمودار قیمت (طبق درخواست کاربر)
+   فاز ۲۳۵ — همهٔ labelها بلوکی با پدینگ یکنواخت (درخواست کاربر) */
+.vit-chart-labels label {
+  display: block;
+  padding: 7px 10px;
+}
 .vit-chart-labels label.on {
   display: block;
   margin-bottom: 5px;
@@ -818,13 +823,16 @@ html[data-theme="dark"] .ch-top {
 
 /* ---------- profile page (pf-*) ---------- */
 .pf-layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
-.pf-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 20px; }
+/* فاز ۲۳۵ — سایدبار چسبان زیر نوار sticky بالای هدر می‌نشیند */
+.pf-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: calc(var(--vit-strip-h, 0px) + 16px); }
 
-/* فاز ۲۳۳ — منوی بلند پنل مشتری: سایدبار چسبان در دسکتاپ اسکرول داخلی می‌گیرد
-   تا «آیتم فعال منو» (منوهای بومی و منوهای پکیج‌ها) همیشه در دید باشد؛
-   theme.js با initProfileMenuScroll کانتینر را روی آیتم فعال می‌برد */
-@media (min-width: 1101px) {
-  .pf-side { max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+/* فاز ۲۳۳/۲۳۵ — منوی بلند پنل مشتری: سایدبار چسبان در دسکتاپ اسکرول داخلی
+   می‌گیرد تا «آیتم فعال منو» (منوهای بومی و منوهای پکیج‌ها) همیشه در دید باشد؛
+   theme.js با initProfileMenuScroll کانتینر را روی آیتم فعال می‌برد.
+   فاز ۲۳۵ — این قاعده از ۸۲۱px اعمال می‌شود (قبلاً فقط ≥۱۱۰۱px بود و در
+   لپ‌تاپ‌های ۸۲۱..۱۱۰۰ منو بدون اسکرول بریده می‌شد). */
+@media (min-width: 821px) {
+  .pf-side { max-height: calc(100vh - var(--vit-strip-h, 0px) - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .pf-side::-webkit-scrollbar { width: 5px; }
   .pf-side::-webkit-scrollbar-track { background: transparent; }
   .pf-side::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }

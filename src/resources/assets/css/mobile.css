@@ -13,6 +13,25 @@ img, svg, video, canvas, iframe { max-width: 100%; }
    APP HEADER — mark + search pill, sticky like an app bar
    ===================================================== */
 @media (max-width: 820px) {
+  /* فاز ۲۳۵ — نوار بالای هدر در موبایل هم نمایش داده می‌شود: نوار باریک
+     sticky با اسکرول افقی برای لینک‌ها (درخواست: hstrip در موبایل هم ثابت بماند) */
+  :root { --vit-strip-h: 32px; }
+  .hstrip {
+    display: block;
+    height: 32px;
+    overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .hstrip::-webkit-scrollbar { display: none; }
+  .hstrip .wrap-w {
+    justify-content: flex-start; gap: 16px;
+    font-size: 10px; white-space: nowrap; width: max-content; min-width: 100%;
+    padding-inline: 14px;
+  }
+  .hstrip .row { flex-shrink: 0; gap: 10px; }
+  .hstrip .vsep { height: 12px; }
+
   /* فاز ۲۳۱ — کل هدر در موبایل static است (درخواست کاربر)؛
      نمایش/مخفی‌شدن هنگام اسکرول با موتور initScrollFX در theme.js انجام می‌شود */
   .hmain { position: static; }
@@ -291,7 +310,8 @@ html[data-theme="dark"] .vtoast.vtoast-err { border-color: rgba(255, 90, 114, 0.
   .btn-lg { height: 48px; }
   .sec-title { font-size: 15px; }
   .sec-ico { width: 30px; height: 30px; }
-  .hnav, .hstrip { display: none !important; }
+  /* فاز ۲۳۵ — نوار بالای هدر (hstrip) در موبایل نمایش داده می‌شود؛ فقط نوار منوها مخفی است */
+  .hnav { display: none !important; }
   .newsletter { border-radius: 18px; }
 }
 

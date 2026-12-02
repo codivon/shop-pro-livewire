@@ -219,6 +219,8 @@ class CartController extends Controller
         return [
             'status'    => 'success',
             'cart_count' => $hasItems ? $cart->products->count() : 0,
+            /* فاز ۲۳۵ — مبلغ نهایی لحظه‌ای برای نوار خرید موبایل (.m-cartbar) */
+            'final_total' => $hasItems ? (int) $cart->finalPrice() : 0,
             /* ناحیهٔ اصلی صفحهٔ سبد — یا لیست یا حالت خالی */
             'area'      => $hasItems
                 ? view('front::carts.partials.cart-page-area', ['cart' => $cart])->render()

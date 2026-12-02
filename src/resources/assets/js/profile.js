@@ -35,6 +35,15 @@
   }
 
   /* =====================================================================
+     فاز ۲۳۵ — همهٔ اتصال‌های پنل داخل initPanel() انجام می‌شود تا
+     profile-spa.js بعد از هر ناوبری SPA (جایگزینی محتوای main[data-profile])
+     بتواند دوباره صدايش بزند (window.vitrinProfileReinit).
+     همهٔ اتصال‌ها روی عناصر داخل پنل هستند که در SPA جایگزین می‌شوند —
+     پس اتصال دوباره امن است؛ فقط اتصال اپ‌بار (خارج از main) گارد دارد.
+     ===================================================================== */
+  function initPanel() {
+
+  /* =====================================================================
      1) ORDER HISTORY — status tabs
      ===================================================================== */
   var tabsWrap = document.querySelector(".pf-tabs");
@@ -53,7 +62,8 @@
   /* ---------------- live search (app bar) ---------------- */
   var searchToggle = document.querySelector("[data-appbar-search]");
   var searchRow = document.querySelector(".pf-searchrow");
-  if (searchToggle && searchRow) {
+  if (searchToggle && searchRow && !searchToggle.__vitPfSearch) {
+    searchToggle.__vitPfSearch = true; /* گارد دوباره‌اتصالی — اپ‌بار در SPA جایگزین نمی‌شود */
     searchToggle.addEventListener("click", function () {
       searchRow.classList.toggle("on");
       if (searchRow.classList.contains("on")) {
@@ -651,4 +661,10 @@
       if (e.target.matches("[data-nt-req]")) e.target.style.borderColor = "";
     });
   }
+
+  } /* پایان initPanel */
+
+  initPanel();
+  /* فاز ۲۳۵ — دستگیرهٔ re-init برای SPA پنل مشتری */
+  window.vitrinProfileReinit = initPanel;
 })();

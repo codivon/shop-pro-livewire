@@ -7,6 +7,12 @@
    - wallet charge & withdraw modals, 2-step address wizard (Neshan map)
    ===================================================================== */
 
+/* =====================================================================
+   SPA پنل مشتری (فاز ۲۳۵) — حالت بارگذاری هنگام جابه‌جایی بدون رفرش
+   ===================================================================== */
+main[data-profile].pf-spa-busy { opacity: 0.55; pointer-events: none; transition: opacity 0.15s ease; }
+main[data-profile] { transition: opacity 0.15s ease; }
+
 /* ---------------- sidebar anchor support (menu links instead of tab buttons) ---------------- */
 .pf-menu a {
   display: flex; align-items: center; gap: 10px; width: 100%;
@@ -23,7 +29,7 @@
    MOBILE APP BAR (sub pages) — native header with back button
    ===================================================================== */
 .pf-appbar {
-  display: none; position: sticky; top: 0; z-index: 60;
+  display: none; position: sticky; top: var(--vit-strip-h, 0px); z-index: 60;
   align-items: center; gap: 10px;
   background: var(--card); border-bottom: 1px solid var(--line);
   padding: 9px 14px;

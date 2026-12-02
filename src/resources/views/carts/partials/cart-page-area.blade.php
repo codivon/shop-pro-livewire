@@ -125,10 +125,11 @@
                                         </div>
                                     </div>
                                     <div class="cprice col g8">
+                                        @php $vitUnit = (float) $price_to_stock->discountPrice(); @endphp
                                         @if($price_to_stock->hasDiscount())
                                             <span class="fs11 sub lt">{{ vitrin_fa_num(number_format($price_to_stock->regularPrice() * $product->pivot->quantity)) }}</span>
                                         @endif
-                                        <span class="fs15 fw9">{{ vitrin_fa_num(number_format($price_to_stock->discountPrice() * $product->pivot->quantity)) }} <small class="fs10 sub fw7">تومان</small></span>
+                                        <span class="fs15 fw9" data-line-total data-unit="{{ $vitUnit }}">{{ vitrin_fa_num(number_format($vitUnit * $product->pivot->quantity)) }} <small class="fs10 sub fw7">تومان</small></span>
                                         @if ($product->isPhysical())
                                             <div class="qty">
                                                 <input type="number" hidden aria-hidden="true" tabindex="-1"
@@ -150,43 +151,8 @@
                 @endforeach
             </form>
 
-            {{-- کد تخفیف واقعی (POST front.discount.store) — در صورت داشتن تخفیف، حذف واقعی (DELETE) --}}
-            @php $vitCartDiscount = $cart->discount; @endphp
-            <div class="card r20 ov-h">
-                <div class="co-disc">
-                    <span class="dico"><svg class="ic ic20"><use href="#i-percent"/></svg></span>
-                    <div class="grow">
-                        <b>کد تخفیف یا گیفت‌کارت</b>
-                        <p>اگر کد تخفیف دارید، برای اعمال تخفیف وارد کنید</p>
-                    </div>
-                    @if($vitCartDiscount)
-                        <form action="{{ route('front.discount.destroy') }}" method="POST" class="row g8">
-                            @method('delete')
-                            @csrf
-                            <span class="badge b-soft-green"><svg class="ic ic12"><use href="#i-check"/></svg> {{ $vitCartDiscount->code }}</span>
-                            <button type="submit" class="btn btn-ghost btn-sm">حذف کد تخفیف</button>
-                        </form>
-                    @else
-                        <form action="{{ route('front.discount.store') }}" method="POST" class="co-disc-form" id="cart-discount-form">
-                            @csrf
-                            <input class="inp" type="text" name="code" placeholder="مثلاً OPASHOP14" autocomplete="off">
-                            <button class="btn btn-red btn-sm" type="submit">اعمال کد</button>
-                        </form>
-                    @endif
-                </div>
-                @if($errors->any())
-                    <div class="co-disc-msg err" style="border-top:1px solid var(--line)">
-                        <svg class="ic ic16"><use href="#i-info"/></svg>
-                        <span>{{ $errors->first() }}</span>
-                    </div>
-                @else
-                    {{-- پیام خطای ای‌جکسی اعمال کد تخفیف --}}
-                    <div id="cart-discount-msg" class="co-disc-msg" hidden style="border-top:1px solid var(--line)">
-                        <svg class="ic ic16"><use href="#i-info"/></svg>
-                        <span></span>
-                    </div>
-                @endif
-            </div>
+            {{-- فاز ۲۳۵ — کد تخفیف از صفحهٔ سبد خرید حذف شد (درخواست کاربر)؛
+                 ثبت کد تخفیف در مرحلهٔ پرداخت (checkout) انجام می‌شود --}}
         </div>
 
         {{-- خلاصهٔ سفارش — منطق قدیمی checkout-sidebar --}}

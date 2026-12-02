@@ -44,10 +44,10 @@
 
     {{-- نوار خرید موبایل (sticky cart bar) — فقط وقتی سبد کالا دارد --}}
     @if($cart && $cart->products()->count())
-        <div class="m-cartbar">
+        <div class="m-cartbar" data-cartbar>
             <div class="mc">
                 <div class="k">مبلغ قابل پرداخت</div>
-                <div class="v">{{ vitrin_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="fs10 fw7 sub">تومان</small></div>
+                <div class="v" data-cartbar-total>{{ vitrin_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="fs10 fw7 sub">تومان</small></div>
             </div>
             <a href="{{ route('front.checkout') }}" class="btn btn-red"><svg class="ic ic16"><use href="#i-check"/></svg> ادامه فرایند خرید</a>
         </div>
@@ -107,7 +107,7 @@
         });
     }
 
-    /* ---- اعمال پاسخ مشترک ای‌جکسی سبد (area / sidebar / cart_count) ---- */
+    /* ---- اعمال پاسخ مشترک ای‌جکسی سبد (area / sidebar / cart_count / final_total) ---- */
     function applyPayload(payload) {
         if (typeof payload.cart_count !== 'undefined') syncCounters(parseInt(payload.cart_count, 10) || 0);
         if (payload.area) {
@@ -117,6 +117,12 @@
         if (payload.sidebar) {
             var sb = document.getElementById('checkout-sidebar');
             if (sb) sb.outerHTML = payload.sidebar;
+        }
+        /* فاز ۲۳۵ — مبلغ نهایی نوار خرید موبایل هم لحظه‌ای به‌روز می‌شود */
+        if (typeof payload.final_total !== 'undefined') {
+            document.querySelectorAll('[data-cartbar-total]').forEach(function (el) {
+                el.innerHTML = fa(String(parseInt(payload.final_total, 10) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' <small class="fs10 fw7 sub">تومان</small>';
+            });
         }
         /* نوار موبایل: بعد از خالی شدن سبد حذف شود */
         var bar = document.querySelector('.m-cartbar');
@@ -160,7 +166,9 @@
         request('PUT', form.getAttribute('action') || '{{ route('front.cart') }}', body);
     }
 
-    /* ---- استپر واقعی تعداد: مین/ماکس واقعی قیمت + PUT خودکار با تاخیر ---- */
+    /* ---- استپر واقعی تعداد: مین/ماکس واقعی قیمت + PUT خودکار با تاخیر ----
+       فاز ۲۳۵ — تغییرات لحظه‌ای: قیمت خط و جمع کل «همان لحظه» به‌صورت
+       optimistic به‌روز می‌شود و درخواست واقعی با تاخیر کوتاه می‌رود. */
     var qtyTimer = null;
     function bindSteppers() {
         document.querySelectorAll('.cartline[data-pivot-id] .qty').forEach(function (q) {
@@ -170,9 +178,18 @@
             var min = parseInt(input.getAttribute('min') || '1', 10) || 1;
             var max = parseInt(input.getAttribute('max') || '99', 10) || 99;
             var v = q.querySelector('.qv');
+            var lineTotal = line.querySelector('[data-line-total]');
 
             function render() {
                 if (v) v.textContent = fa(parseInt(input.value, 10) || min);
+            }
+
+            /* به‌روزرسانی optimistic قیمت خط — قبل از رسیدن پاسخ سرور */
+            function optimistic() {
+                if (!lineTotal) return;
+                var unit = parseFloat(lineTotal.getAttribute('data-unit')) || 0;
+                var qty = parseInt(input.value, 10) || min;
+                lineTotal.innerHTML = fa(String(Math.round(unit * qty)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' <small class="fs10 sub fw7">تومان</small>';
             }
 
             q.querySelectorAll('[data-d]').forEach(function (btn) {
@@ -182,11 +199,12 @@
                     setTimeout(function () {
                         var cur = parseInt(input.value, 10) || min;
                         var next = Math.min(max, Math.max(min, cur + (parseInt(btn.getAttribute('data-d'), 10) || 0)));
-                        if (next === cur) return;
+                        if (next === cur) { render(); return; }
                         input.value = next;
                         render();
+                        optimistic();
                         clearTimeout(qtyTimer);
-                        qtyTimer = setTimeout(function () { updateCart(); }, 650);
+                        qtyTimer = setTimeout(function () { updateCart(); }, 400);
                     }, 0);
                 });
             });
@@ -250,33 +268,7 @@
         }
     });
 
-    /* ---- کد تخفیف سبد: ای‌جکسی (کنترلر پاسخ متنی می‌دهد؛ رفرش بعد از موفقیت) ---- */
-    document.addEventListener('submit', function (e) {
-        var df = e.target.closest('#cart-discount-form');
-        if (!df) return;
-        e.preventDefault();
-        var msg = document.getElementById('cart-discount-msg');
-        fetch(df.getAttribute('action'), {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': CSRF, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
-            body: new FormData(df)
-        }).then(function (r) {
-            return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, data: j }; });
-        }).then(function (res) {
-            if (res.ok) { window.location.reload(); return; }
-            var text = (res.data && res.data.errors && res.data.errors.code) ? res.data.errors.code[0] : 'کد تخفیف معتبر نیست.';
-            if (msg) {
-                msg.hidden = false;
-                msg.classList.add('err');
-                var sp = msg.querySelector('span');
-                if (sp) sp.textContent = text;
-            } else {
-                toast(text);
-            }
-        }).catch(function () {
-            toast('ارتباط با سرور برقرار نشد.');
-        });
-    });
+    /* ---- فاز ۲۳۵ — کد تخفیف از صفحهٔ سبد حذف شد؛ فرم و هندلر آن لازم نیست ---- */
 
     bindSteppers();
 })();

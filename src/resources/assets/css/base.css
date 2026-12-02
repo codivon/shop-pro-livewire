@@ -300,7 +300,16 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
 .crumb .here { color: var(--ink); font-weight: 800; }
 
 /* ---------------- Desktop header ---------------- */
-.hstrip { height: 38px; border-bottom: 1px solid var(--line); background: var(--card); }
+/* فاز ۲۳۵ — نوار بالای هدر (hstrip) sticky است و در کل طول صفحه ثابت می‌ماند
+   (دکستاپ و موبایل). ارتفاعش با متغیر --vit-strip-h در اختیار دیگر بخش‌های
+   چسبان (نوار منو، اپ‌بار پنل، سایدبار پروفایل) است تا زیرش گیر نکنند.
+   اگر مدیر نوار را از تنظیمات خاموش کند، متغیر صفر می‌شود. */
+:root { --vit-strip-h: 38px; }
+body:not(:has(.hstrip)) { --vit-strip-h: 0px; }
+.hstrip {
+  position: sticky; top: 0; z-index: 97;
+  height: 38px; border-bottom: 1px solid var(--line); background: var(--card);
+}
 .hstrip .wrap-w { display: flex; align-items: center; justify-content: space-between; height: 100%; font-size: 11px; font-weight: 700; color: var(--sub); }
 .hstrip a { display: inline-flex; align-items: center; gap: 6px; }
 .hstrip a:hover { color: var(--red); }
@@ -410,10 +419,11 @@ html[data-theme="dark"] .vit-form-error { border-color: rgba(255, 90, 114, 0.4);
 /* فاز ۲۳۲ — هدر همیشه static است (خواستهٔ کاربر). فقط «نوار منوها» (.hnav)
    رفتار هوشمند دارد: با اسکرول به پایین مخفی و با اسکرول به بالا شناور در
    بالای صفحه نمایش داده می‌شود؛ نزدیک بالای صفحه دوباره به جریان طبیعی هدر
-   برمی‌گردد (موتور در theme.js → initScrollFX) */
+   برمی‌گردد (موتور در theme.js → initScrollFX)
+   فاز ۲۳۵ — وقتی منو شناور می‌شود، زیر نوار sticky بالای هدر می‌نشیند. */
 header { position: static; }
 .hnav.vit-nav-fixed {
-  position: fixed; top: 0; inset-inline: 0; z-index: 95;
+  position: fixed; top: var(--vit-strip-h, 0px); inset-inline: 0; z-index: 95;
   background: var(--card);
   box-shadow: 0 14px 34px -20px rgba(23, 20, 28, 0.35);
   transform: translateY(-100%);
@@ -585,7 +595,8 @@ header { position: static; }
   .mdk-subgrid { grid-template-columns: 1fr; }
 }
 @media (max-width: 820px) {
-  .hstrip { display: none; }
+  /* فاز ۲۳۵ — .hstrip دیگر در موبایل مخفی نمی‌شود؛ نوار sticky باریک در
+     mobile.css تعریف شده است */
   .hnav { display: none; }
   .hsearch { display: none; }
   .wrap, .wrap-w { padding-inline: 16px; }

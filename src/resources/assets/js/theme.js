@@ -414,8 +414,8 @@
   }
 
   /* ---------------- Countdowns ---------------- */
-  function initCountdowns() {
-    var els = document.querySelectorAll("[data-countdown]");
+  function initCountdowns(scope) {
+    var els = (scope || document).querySelectorAll("[data-countdown]");
     els.forEach(function (el) {
       var left = parseInt(el.getAttribute("data-countdown"), 10) || 3600;
       var D = el.querySelector(".cd-d"), H = el.querySelector(".cd-h"), M = el.querySelector(".cd-m"), S = el.querySelector(".cd-s");
@@ -439,8 +439,9 @@
   }
 
   /* ---------------- Tabs ---------------- */
-  function initTabs() {
-    document.querySelectorAll("[data-tabs]").forEach(function (box) {
+  function initTabs(scope) {
+    var root = scope || document;
+    root.querySelectorAll("[data-tabs]").forEach(function (box) {
       var btns = box.querySelectorAll("[data-tab]");
       var panels = box.querySelectorAll(":scope [data-panel]");
       btns.forEach(function (btn) {
@@ -451,7 +452,7 @@
         });
       });
     });
-    document.querySelectorAll(".minitabs").forEach(function (mt) {
+    root.querySelectorAll(".minitabs").forEach(function (mt) {
       mt.querySelectorAll("button").forEach(function (b) {
         b.addEventListener("click", function () {
           mt.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
@@ -461,8 +462,8 @@
   }
 
   /* ---------------- Accordions (FAQ) ---------------- */
-  function initAcc() {
-    document.querySelectorAll(".acc-head").forEach(function (h) {
+  function initAcc(scope) {
+    (scope || document).querySelectorAll(".acc-head").forEach(function (h) {
       h.addEventListener("click", function () {
         h.parentElement.classList.toggle("open");
       });
@@ -470,8 +471,8 @@
   }
 
   /* ---------------- Inline gallery (thumbs) ---------------- */
-  function initGallery() {
-    document.querySelectorAll("[data-gallery]").forEach(function (g) {
+  function initGallery(scope) {
+    (scope || document).querySelectorAll("[data-gallery]").forEach(function (g) {
       var main = g.querySelector(".gal-main img");
       g.querySelectorAll(".gal-thumbs button").forEach(function (b) {
         b.addEventListener("click", function (e) {
@@ -675,8 +676,11 @@
   }
 
   /* ---------------- Qty steppers ---------------- */
-  function initQty() {
-    document.querySelectorAll(".qty").forEach(function (q) {
+  function initQty(scope) {
+    (scope || document).querySelectorAll(".qty").forEach(function (q) {
+      /* فاز ۲۳۵ — استپرهای سبد خرید (.cartline) اسکریپت خودشان را دارند
+         (مین/ماکس واقعی + PUT)؛ هندلر نمایشی اینجا با آنها تداخل نمی‌کند */
+      if (q.closest(".cartline")) return;
       var v = q.querySelector(".qv");
       var dec = q.querySelector("[data-d='-1']"), inc = q.querySelector("[data-d='1']");
       var val = parseInt((v.textContent || "1").replace(/[۰-۹]/g, function (c) { return FA.indexOf(c); }), 10) || 1;
@@ -687,8 +691,8 @@
   }
 
   /* ---------------- Favorite toggles ---------------- */
-  function initFavs() {
-    document.querySelectorAll(".pfav").forEach(function (b) {
+  function initFavs(scope) {
+    (scope || document).querySelectorAll(".pfav").forEach(function (b) {
       /* دکمه‌های لایووایر (wire:id) و موتور علاقه‌مندی تک‌محصول (data-vit-fav)
          مدیریت خودشان را دارند — فقط فال‌بک‌های ساده تغییر ظاهر می‌دهند */
       if (b.hasAttribute("wire:id") || b.hasAttribute("data-vit-fav")) return;
@@ -698,7 +702,7 @@
         b.classList.toggle("on");
       });
     });
-    document.querySelectorAll("[data-toggle]").forEach(function (b) {
+    (scope || document).querySelectorAll("[data-toggle]").forEach(function (b) {
       b.addEventListener("click", function (e) {
         e.preventDefault();
         b.classList.toggle("on");
@@ -707,8 +711,8 @@
   }
 
   /* ---------------- Comment likes ---------------- */
-  function initComments() {
-    document.querySelectorAll("[data-like]").forEach(function (b) {
+  function initComments(scope) {
+    (scope || document).querySelectorAll("[data-like]").forEach(function (b) {
       b.addEventListener("click", function () {
         b.classList.toggle("liked");
         var n = b.querySelector("span");
@@ -718,7 +722,7 @@
         n.textContent = fa(Math.max(0, cur));
       });
     });
-    document.querySelectorAll("[data-replyto]").forEach(function (b) {
+    (scope || document).querySelectorAll("[data-replyto]").forEach(function (b) {
       b.addEventListener("click", function () {
         var form = document.querySelector("#comment-form");
         if (!form) return;
@@ -1183,11 +1187,11 @@
     });
   }
 
-  function initReviewModals() {
-    document.querySelectorAll("[data-modal-review]").forEach(function (b) {
+  function initReviewModals(scope) {
+    (scope || document).querySelectorAll("[data-modal-review]").forEach(function (b) {
       b.addEventListener("click", function () { guestModal(window.VITRIN_PRODUCT || null); });
     });
-    document.querySelectorAll("[data-modal-review-buyer]").forEach(function (b) {
+    (scope || document).querySelectorAll("[data-modal-review-buyer]").forEach(function (b) {
       b.addEventListener("click", function () { buyerModal(window.VITRIN_PRODUCT || null); });
     });
   }
@@ -1437,8 +1441,8 @@
   }
 
   /* ---------------- Counters ---------------- */
-  function initCounters() {
-    var els = document.querySelectorAll("[data-count]");
+  function initCounters(scope) {
+    var els = (scope || document).querySelectorAll("[data-count]");
     if (!els.length) return;
     var obs = new IntersectionObserver(function (ents) {
       ents.forEach(function (en) {
@@ -1462,8 +1466,8 @@
   }
 
   /* ---------------- Reveal ---------------- */
-  function initReveal() {
-    var els = document.querySelectorAll(".reveal");
+  function initReveal(scope) {
+    var els = (scope || document).querySelectorAll(".reveal");
     if (!els.length) return;
     var obs = new IntersectionObserver(function (ents) {
       ents.forEach(function (en) {
@@ -1474,8 +1478,8 @@
   }
 
   /* ---------------- Fake forms ---------------- */
-  function initForms() {
-    document.querySelectorAll("[data-fakeform]").forEach(function (f) {
+  function initForms(scope) {
+    (scope || document).querySelectorAll("[data-fakeform]").forEach(function (f) {
       f.addEventListener("submit", function (e) {
         e.preventDefault();
         var btn = f.querySelector("button[type='submit']");
@@ -1484,7 +1488,7 @@
         btn.disabled = true;
       });
     });
-    document.querySelectorAll(".otp-row input").forEach(function (inp, i, arr) {
+    (scope || document).querySelectorAll(".otp-row input").forEach(function (inp, i, arr) {
       inp.addEventListener("input", function () {
         if (inp.value && arr[i + 1]) arr[i + 1].focus();
       });
@@ -1500,8 +1504,8 @@
        دیدگاه‌ها/پرسش‌ها در تک‌صفحهٔ محصول)
      • بلوک‌های قدیمی (.seo-block.clamped با کلمپ p) سر جای خود می‌مانند
      • اگر محتوای بلوک کوتاه‌تر از ارتفاع کلمپ باشد، دکمه مخفی می‌شود */
-  function initMoreLess() {
-    document.querySelectorAll("[data-moreless]").forEach(function (btn) {
+  function initMoreLess(scope) {
+    (scope || document).querySelectorAll("[data-moreless]").forEach(function (btn) {
       var block = document.querySelector(btn.getAttribute("data-moreless"));
       if (!block) { btn.hidden = true; return; }
       /* اگر محتوا کوتاه‌تر از ارتفاع کلمپ است، دکمه اصلاً نمایش داده نمی‌شود */
@@ -1517,8 +1521,8 @@
   }
 
   /* ---------------- Poll ---------------- */
-  function initPolls() {
-    document.querySelectorAll(".pollrow").forEach(function (b) {
+  function initPolls(scope) {
+    (scope || document).querySelectorAll(".pollrow").forEach(function (b) {
       b.addEventListener("click", function () {
         var wrap = b.closest("[data-poll]");
         if (!wrap || wrap.dataset.done) return;
@@ -1534,7 +1538,7 @@
   /* =====================================================================
      PROFILE — sidebar tabs + switches + mobile quick chips
      ===================================================================== */
-  function initProfile() {
+  function initProfile(scope) {
     var root = document.querySelector("[data-profile]");
     if (root) {
       var btns = Array.prototype.slice.call(root.querySelectorAll("[data-pf-tab]"));
@@ -1556,7 +1560,7 @@
       });
     }
     /* toggles */
-    document.querySelectorAll(".switch").forEach(function (sw) {
+    (scope || document).querySelectorAll(".switch").forEach(function (sw) {
       sw.addEventListener("click", function () { sw.classList.toggle("on"); });
     });
   }
@@ -1605,7 +1609,6 @@
         '<form class="box" data-fakeform onsubmit="return false;">' +
           '<svg class="ic ic18 sub"><use href="#i-search"/></svg>' +
           '<input type="text" placeholder="جستجوی محصولات...">' +
-          '<svg class="ic ic18 sub"><use href="#i-mic"/></svg>' +
         "</form>";
       var logo = wrap.querySelector(".brandlogo");
       if (logo) logo.insertAdjacentElement("afterend", bar); else wrap.appendChild(bar);
@@ -1825,8 +1828,8 @@
   }
 
   var DOT_PALETTE = ["#17141c", "#e62e4d", "#f2b420", "#d8d4e0", "#0e9f6e"];
-  function decorateCards() {
-    document.querySelectorAll(".pcard").forEach(function (card) {
+  function decorateCards(scope) {
+    (scope || document).querySelectorAll(".pcard").forEach(function (card) {
       if (card.querySelector(".colorrow.mini")) return;
       var rate = card.querySelector(".prate");
       if (!rate) return;
@@ -1868,11 +1871,6 @@
 
   function initSearchOverlay() {
     if (document.querySelector(".srch-ov")) return;
-    var POPULAR = [
-      "گوشی سامسونگ گلکسی", "هدفون بلوتوثی", "لپ‌تاپ ایسوس", "ساعت هوشمند",
-      "پاوربانک انکر", "کفش ورزشی مردانه", "لوازم آرایشی", "جاروبرقی رومبا",
-      "یخچال ساید بای ساید", "پلی‌استیشن ۵"
-    ];
     var SLIDES = [
       { cls: "g-red", tag: "شگفت‌انگیز اوپا", title: "تا ۴۵٪ تخفیف گوشی‌های پرچمدار", sub: "آیفون ۱۸ پرو ماکس و گلکسی S اورجینال — فقط تا امشب", img: "themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg", cta: "خرید کنید" },
       { cls: "g-violet", tag: "هفته دیجیتال", title: "لپ‌تاپ و صوتی با قیمت باورنکردنی", sub: "ارسال فوری در تهران؛ اقساط بدون ضامن اوپا", img: "themes/VitrinTheme/img/products/products-6b04b15dcdb1d.jpg", cta: "مشاهده" },
@@ -1899,12 +1897,9 @@
                 '<button type="button" class="srch-clear" data-srch-clear>حذف همه</button></header>' +
               '<div class="srch-recent" data-srch-recent></div>' +
             "</section>" +
-            '<section class="srch-sec">' +
+            '<section class="srch-sec" data-srch-popsec>' +
               '<header><span class="sst">' + ico("flame", "ic15") + " جستجوهای پرطرفدار</span></header>" +
-              '<div class="srch-pop">' + POPULAR.map(function (t, i) {
-                return '<button type="button" class="schip' + (i < 3 ? " hot" : "") + '" data-q="' + t + '">' +
-                  '<span class="rk">' + fa(i + 1) + "</span>" + t + (i < 3 ? ' <svg class="ic ic12 red"><use href="#i-flame"/></svg>' : "") + "</button>";
-              }).join("") + "</div>" +
+              '<div class="srch-pop" data-srch-pop></div>' +
             "</section>" +
           "</div>" +
           '<section class="srch-sec">' +
@@ -1940,9 +1935,34 @@
       }
       ov.querySelector(".srch-clear").style.display = "";
       recentBox.innerHTML = list.map(function (q) {
-        return '<button type="button" class="srecent" data-q="' + q + '">' + ico("clock", "ic15") +
-          "<span>" + q + '</span><span class="srx" data-rm="' + q + '" aria-label="حذف">' + ico("x", "ic13") + "</span></button>";
+        return '<button type="button" class="srecent" data-q="' + esc(q) + '">' + ico("clock", "ic15") +
+          "<span>" + esc(q) + '</span><span class="srx" data-rm="' + esc(q) + '" aria-label="حذف">' + ico("x", "ic13") + "</span></button>";
       }).join("");
+    }
+
+    /* فاز ۲۳۵ — جستجوهای پرطرفدار «فقط داینامیک» از endpoint suggest
+       (جدول searches — پرجستجوترین عبارت‌های واقعی کاربران).
+       مورد استاتیک حذف شد؛ اگر پاسخ خالی بود سکشن کلاً مخفی می‌شود. */
+    var popSec = ov.querySelector("[data-srch-popsec]");
+    var popBox = ov.querySelector("[data-srch-pop]");
+    function renderPopular(list) {
+      list = Array.isArray(list) ? list : [];
+      if (!list.length) { popSec.style.display = "none"; popBox.innerHTML = ""; return; }
+      popSec.style.display = "";
+      popBox.innerHTML = list.slice(0, 8).map(function (t, i) {
+        return '<button type="button" class="schip' + (i < 3 ? " hot" : "") + '" data-q="' + esc(t) + '">' +
+          '<span class="rk">' + fa(i + 1) + "</span>" + esc(t) + (i < 3 ? ' <svg class="ic ic12 red"><use href="#i-flame"/></svg>' : "") + "</button>";
+      }).join("");
+    }
+    function loadPopular() {
+      if (!CFG || !CFG.suggest) { popSec.style.display = "none"; return; }
+      popBox.innerHTML = '<div class="srch-empty">در حال دریافت جستجوهای پرطرفدار…</div>';
+      fetch(CFG.suggest, { headers: { "Accept": "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          renderPopular(data && data.popular);
+        })
+        .catch(function () { popSec.style.display = "none"; });
     }
 
     function go(i) {
@@ -1966,6 +1986,7 @@
       ov.classList.add("on");
       document.documentElement.style.overflow = "hidden";
       setTimeout(function () { inp.focus(); }, 180);
+      loadPopular();
       play();
     }
     function close() {
@@ -2128,6 +2149,36 @@
 
   /* VITRIN theme patch: expose toast for server-side toasts */
   window.vitrinToast = vitrinToast;
+
+  /* =====================================================================
+     فاز ۲۳۵ — دستگیرهٔ re-init پنل مشتری برای SPA (بدون رفرش صفحه)
+     profile-spa.js بعد از جایگزینی محتوای main[data-profile] این تابع را
+     با root همان main صدا می‌زند تا همهٔ رفتارهای تم روی محتوای تازه
+     دوباره بسته شوند. همهٔ توابع scopable هستند (بوقتی به header چیزی
+     بسته نمی‌شود) و عناصر قدیمی هم حذف شده‌اند — پس اتصال دوباره امن است.
+     ===================================================================== */
+  window.vitrinPanelReinit = function (root) {
+    var scope = root || document.querySelector("main[data-profile]") || document;
+    faIconFallback();
+    initCountdowns(scope);
+    initTabs(scope);
+    initAcc(scope);
+    initGallery(scope);
+    initQty(scope);
+    initFavs(scope);
+    initComments(scope);
+    initForms(scope);
+    initMoreLess(scope);
+    initPolls(scope);
+    initReviewModals(scope);
+    initCounters(scope);
+    initReveal(scope);
+    initProfile(scope);
+    decorateCards(scope);
+    initProfileMenuScroll();
+    initLucideIcons();
+    try { if (window.Livewire && window.Livewire.start) window.Livewire.start(); } catch (e) { /* noop */ }
+  };
 
   /* =====================================================================
      فاز ۲۳۰ — فال‌بک آیکون‌های پکیج‌ها (Font Awesome / Material → اسپرایت تم)

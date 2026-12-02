@@ -1899,3 +1899,247 @@ if (!function_exists('vitrin_fa_num')) {
         );
     }
 }
+
+/* ============================================================
+   فاز ۲۳۳ — منوی داینامیک هدر + پشتیبانی آیکون‌های چندکتابخانه‌ای
+   (Lucide / Material Icons / Font Awesome / MDI / اسپرایت تم)
+   ============================================================ */
+
+if (!function_exists('vitrin_menu_published')) {
+    /**
+     * فیلتر دفاعی «منتشرشده بودن» آیتم منو — اگر ستون published در مدل
+     * هسته وجود نداشته باشد (null)، آیتم همیشه پذیرفته می‌شود.
+     */
+    function vitrin_menu_published($menu): bool
+    {
+        try {
+            $vitPub = $menu->published;
+        } catch (\Throwable $vitError) {
+            return true;
+        }
+
+        return $vitPub === null || $vitPub === '' || $vitPub === true || $vitPub === 1 || $vitPub === '1';
+    }
+}
+
+if (!function_exists('vitrin_menu_top')) {
+    /**
+     * منوهای ریشه (سطح اول) آمادهٔ رندر در هدر — فقط منتشرشده‌ها، مرتب با ordering.
+     */
+    function vitrin_menu_top($menus): \Illuminate\Support\Collection
+    {
+        return collect($menus ?? [])
+            ->filter(fn ($vitMenu) => vitrin_menu_published($vitMenu))
+            ->sortBy('ordering')
+            ->values();
+    }
+}
+
+if (!function_exists('vitrin_menu_children')) {
+    /**
+     * فرزندان یک آیتم منو (درخت App\Models\Menu) به‌صورت دفاعی.
+     * بسته به نسخهٔ هسته، رابطهٔ فرزندان «childrenmenus» یا «menus» نام دارد؛
+     * هر دو بررسی می‌شوند و اولین درختِ غیرخالی برمی‌گردد.
+     */
+    function vitrin_menu_children($menu): \Illuminate\Support\Collection
+    {
+        foreach (['childrenmenus', 'menus', 'children'] as $vitRel) {
+            try {
+                $vitKids = $menu->{$vitRel} ?? null;
+            } catch (\Throwable $vitError) {
+                $vitKids = null;
+            }
+
+            if (! $vitKids instanceof \Illuminate\Support\Collection || $vitKids->isEmpty()) {
+                continue;
+            }
+
+            $vitKids = $vitKids
+                ->filter(fn ($vitKid) => vitrin_menu_published($vitKid))
+                ->sortBy('ordering')
+                ->values();
+
+            if ($vitKids->isNotEmpty()) {
+                return $vitKids;
+            }
+        }
+
+        return collect();
+    }
+}
+
+if (!function_exists('vitrin_menu_url')) {
+    /**
+     * نشانی نهایی آیتم منو — اولویت با لینک دستهٔ متصل (category_id) و سپس
+     * لینک دلخواه مدیر؛ در نبود هر دو، «#».
+     */
+    function vitrin_menu_url($menu): string
+    {
+        try {
+            $vitCat = $menu->category ?? null;
+            if (is_object($vitCat) && trim((string) ($vitCat->link ?? '')) !== '') {
+                return $vitCat->link;
+            }
+        } catch (\Throwable $vitError) {
+            /* رابطهٔ category در این نسخه هسته موجود نیست */
+        }
+
+        $vitLink = trim((string) ($menu->link ?? ''));
+
+        return $vitLink !== '' ? $vitLink : '#';
+    }
+}
+
+if (!function_exists('vitrin_menu_target')) {
+    /**
+     * ویژگی target آیتم منو (اگر ستون target در هسته باشد) — خروجی آمادهٔ HTML.
+     */
+    function vitrin_menu_target($menu): string
+    {
+        try {
+            $vitTarget = trim((string) ($menu->target ?? ''));
+        } catch (\Throwable $vitError) {
+            return '';
+        }
+
+        return $vitTarget !== '' ? ' target="' . e($vitTarget) . '" rel="noopener"' : '';
+    }
+}
+
+if (!function_exists('vitrin_menu_icon_html')) {
+    /**
+     * رندر همه‌کارهٔ آیکون آیتم‌های منو — «سایت باید Lucide و Material و
+     * Font Awesome را ساپورت کند» (فاز ۲۳۳). ترتیب تشخیص:
+     *
+     *   ۱) اسپرایت خود تم            →  #i-name
+     *   ۲) Lucide                    →  lucide:home | lu:home   →  <i data-lucide>
+     *      (theme.js فایل خودمیزبانی lucide.min.js را لِزی لود و createIcons می‌کند)
+     *   ۳) Material Icons (لینگچر)   →  material:home | material-icons:home |
+     *      material-icons-outlined:home | mi:home | ms:dashboard و نیز
+     *      رشتهٔ خام «material-icons home»
+     *   ۴) Font Awesome با پیشوند    →  fa:house | fas:home | far:heart |
+     *      fab:telegram | fa-solid:house
+     *   ۵) رشتهٔ خام کلاس FA          →  «fas fa-home» / «fa-solid fa-house» / «fa-home»
+     *   ۶) MDI                        →  mdi-home | mdi:home (گلیف در زیرمجموعهٔ
+     *      داینامیک snr_mdi_subset_style ثبت می‌شود)
+     *   ۷) مقدار آیکون‌پیکر هسته      →  IconRegistry::render (اگر کلاس هسته بود)
+     *   ۸) نام سادهٔ لاتین            →  نزدیک‌ترین آیکون اسپرایت تم (vitrin_cat_icon)
+     *
+     * خروجی: HTML آماده یا رشتهٔ خالی (بدون آیکون).
+     */
+    function vitrin_menu_icon_html(?string $value, string $cls = 'ic16'): string
+    {
+        global $snr_mdi_glyphs;
+
+        $vitIcon = trim((string) $value);
+        if ($vitIcon === '') {
+            return '';
+        }
+
+        /* ۱) اسپرایت خود تم */
+        if (str_starts_with($vitIcon, '#i-')) {
+            return '<svg class="ic ' . e($cls) . '"><use href="' . e($vitIcon) . '"/></svg>';
+        }
+
+        /* ۲) Lucide — با پیشوند صریح */
+        if (preg_match('/^(lucide|lu)\s*[:|]\s*([a-z0-9-]+)$/i', $vitIcon, $vitM)) {
+            return '<i data-lucide="' . e($vitM[2]) . '" class="ic ' . e($cls) . ' vit-ic-lucide" aria-hidden="true"></i>';
+        }
+
+        /* ۳) Material Icons با پیشوند صریح (لینگچر فونت خودمیزبانی) */
+        if (preg_match('/^(material|mi|ms|material-icons|material-icons-outlined|material-icons-round|material-icons-sharp|material-symbols-outlined|material-symbols-rounded|material-symbols-sharp)\s*[:|]\s*([a-z0-9_]+)$/i', $vitIcon, $vitM)) {
+            $vitFamilyMap = [
+                'material'                   => 'material-icons',
+                'mi'                         => 'material-icons',
+                'ms'                         => 'material-symbols-outlined',
+                'material-icons'             => 'material-icons',
+                'material-icons-outlined'    => 'material-icons-outlined',
+                'material-icons-round'       => 'material-icons-round',
+                'material-icons-sharp'       => 'material-icons-sharp',
+                'material-symbols-outlined'  => 'material-symbols-outlined',
+                'material-symbols-rounded'   => 'material-symbols-rounded',
+                'material-symbols-sharp'     => 'material-symbols-sharp',
+            ];
+            $vitFamily = $vitFamilyMap[strtolower($vitM[1])] ?? 'material-icons';
+
+            return '<span class="' . e($vitFamily) . ' vit-ic-material ' . e($cls) . '" aria-hidden="true">' . e($vitM[2]) . '</span>';
+        }
+
+        /* ۳-ب) رشتهٔ خام «material-icons home» (کلاس + لینگچر) */
+        if (preg_match('/^(material-icons|material-icons-outlined|material-icons-round|material-icons-sharp|material-symbols-outlined|material-symbols-rounded|material-symbols-sharp)\s+([a-z0-9_]+)$/i', $vitIcon, $vitM)) {
+            return '<span class="' . e($vitM[1]) . ' vit-ic-material ' . e($cls) . '" aria-hidden="true">' . e($vitM[2]) . '</span>';
+        }
+
+        /* ۴) Font Awesome با پیشوند صریح */
+        if (preg_match('/^(fa|fas|far|fab|fad|fal|fat|fa-solid|fa-regular|fa-brands|fa-light|fa-thin|fa-duotone)\s*[:|]\s*([a-z0-9-]+)$/i', $vitIcon, $vitM)) {
+            $vitStyleMap = [
+                'fa'         => 'fa-solid',
+                'fas'        => 'fas',
+                'far'        => 'far',
+                'fab'        => 'fab',
+                'fad'        => 'fad',
+                'fal'        => 'fal',
+                'fat'        => 'fat',
+                'fa-solid'   => 'fa-solid',
+                'fa-regular' => 'fa-regular',
+                'fa-brands'  => 'fa-brands',
+                'fa-light'   => 'fal',
+                'fa-thin'    => 'fat',
+                'fa-duotone' => 'fad',
+            ];
+            $vitStyle = $vitStyleMap[strtolower($vitM[1])] ?? 'fa-solid';
+
+            return '<i class="' . e($vitStyle) . ' fa-' . e($vitM[2]) . ' vit-ic-fa ' . e($cls) . '" aria-hidden="true"></i>';
+        }
+
+        /* ۵) رشتهٔ خام کلاس Font Awesome */
+        if (preg_match('/^fa-[a-z0-9-]+$/', $vitIcon)) {
+            /* نام قدیمی FA4 مثل «fa-home» — نسخهٔ ۶ شِم دارد */
+            return '<i class="fa-solid ' . e($vitIcon) . ' vit-ic-fa ' . e($cls) . '" aria-hidden="true"></i>';
+        }
+        if (preg_match('/^(fa[brsdlwt]|fa-(?:solid|regular|brands|light|thin|duotone))\s+fa-[a-z0-9-]+$/i', $vitIcon)) {
+            return '<i class="' . e($vitIcon) . ' vit-ic-fa ' . e($cls) . '" aria-hidden="true"></i>';
+        }
+
+        /* ۶) MDI — کلاس خام یا با پیشوند */
+        if (preg_match('/^mdi-[a-z0-9-]+$/i', $vitIcon) || preg_match('/^mdi\s*[:|]\s*([a-z0-9-]+)$/i', $vitIcon, $vitMdiM)) {
+            if (! isset($vitMdiM)) {
+                preg_match('/^mdi-([a-z0-9-]+)$/i', $vitIcon, $vitMdiM);
+            }
+            $snr_mdi_glyphs = is_array($snr_mdi_glyphs) ? $snr_mdi_glyphs : [];
+            if (isset($vitMdiM[1]) && ! in_array(strtolower($vitMdiM[1]), $snr_mdi_glyphs, true)) {
+                $snr_mdi_glyphs[] = strtolower($vitMdiM[1]);
+            }
+
+            return '<span class="mdi mdi-' . e($vitMdiM[1] ?? '') . ' vit-ic-mdi ' . e($cls) . '" aria-hidden="true"></span>';
+        }
+
+        /* ۷) مقدار آیکون‌پیکر هسته — رفتار همان منوهای قدیمی هسته */
+        if (function_exists('snr_menu_icon')) {
+            try {
+                $vitHtml = trim((string) snr_menu_icon($vitIcon));
+                if ($vitHtml !== '') {
+                    return $vitHtml;
+                }
+            } catch (\Throwable $vitError) {
+                /* helper هسته در دسترس نیست */
+            }
+        } elseif (class_exists(\App\Support\IconRegistry::class)) {
+            try {
+                $vitHtml = trim((string) \App\Support\IconRegistry::render($vitIcon));
+                if ($vitHtml !== '') {
+                    return $vitHtml;
+                }
+            } catch (\Throwable $vitError) {
+                /* کلاس هسته در دسترس نیست */
+            }
+        }
+
+        /* ۸) نام سادهٔ لاتین → نزدیک‌ترین آیکون اسپرایت تم؛ هر چیز دیگر → بدون آیکون */
+        if (preg_match('/^[a-z0-9-]+$/i', $vitIcon)) {
+            return '<svg class="ic ' . e($cls) . '"><use href="#i-' . e(vitrin_cat_icon($vitIcon)) . '"/></svg>';
+        }
+
+        return '';
+    }
+}

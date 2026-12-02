@@ -55,6 +55,10 @@
     $vitCartBadge = $vitCartCount > 0 ? vitrin_fa_num($vitCartCount) : '';
     $vitRouteName = request()->route() ? request()->route()->getName() : '';
 
+    /* فاز ۲۳۳ — منوی داینامیک هدر از مدیریت منوها (جدول menus)
+       با فیلتر دفاعی published و مرتب‌سازی ordering */
+    $vitNavMenus = vitrin_menu_top($menus ?? []);
+
     /* ---- فاز ۲۲۹ — دیتای منوی کشویی موبایل (mdrawer) ---- */
     $vitDrawerUser = $vitUser;
 
@@ -155,10 +159,43 @@
                 <div class="mega"></div>
             </div>
             <span class="vsep"></span>
-            <a class="link orange" href="{{ route('front.products.specials') }}"><svg class="ic ic16"><use href="#i-flame"/></svg> شگفت‌انگیز</a>
-            <a class="link" href="{{ route('front.products.discount') }}"><svg class="ic ic16 gold"><use href="#i-percent"/></svg> تخفیف‌ها و پیشنهادها</a>
-            <a class="link" href="{{ route('front.products.index') }}">جدیدترین‌ها</a>
-            <a class="link" href="{{ route('front.products.index', ['sort_field' => 'sale']) }}">پرفروش‌ترین‌ها</a>
+
+            {{-- فاز ۲۳۳ — منوی داینامیک هدر از مدیریت منوهای پنل (جدول menus)؛
+                 آیکون‌ها از Lucide / Material Icons / Font Awesome / MDI پشتیبانی می‌کنند --}}
+            @forelse($vitNavMenus as $vitNavItem)
+                @php $vitNavKids = vitrin_menu_children($vitNavItem); @endphp
+                <div class="vit-item{{ $vitNavKids->isNotEmpty() ? ' has-sub' : '' }}">
+                    <a class="link" href="{{ vitrin_menu_url($vitNavItem) }}"{!! vitrin_menu_target($vitNavItem) !!}>
+                        {!! vitrin_menu_icon_html($vitNavItem->icon ?? null, 'ic16') !!}
+                        {{ $vitNavItem->title }}
+                        @if($vitNavKids->isNotEmpty())<svg class="ic ic12 vit-chev"><use href="#i-chevd"/></svg>@endif
+                    </a>
+                    @if($vitNavKids->isNotEmpty())
+                        <div class="vit-sub">
+                            @foreach($vitNavKids as $vitKid)
+                                <a href="{{ vitrin_menu_url($vitKid) }}"{!! vitrin_menu_target($vitKid) !!}>
+                                    {!! vitrin_menu_icon_html($vitKid->icon ?? null, 'ic16') !!}
+                                    <span>{{ $vitKid->title }}</span>
+                                </a>
+                                @php $vitGrandKids = vitrin_menu_children($vitKid); @endphp
+                                @foreach($vitGrandKids as $vitGrand)
+                                    <a class="is-deep" href="{{ vitrin_menu_url($vitGrand) }}"{!! vitrin_menu_target($vitGrand) !!}>
+                                        {!! vitrin_menu_icon_html($vitGrand->icon ?? null, 'ic14') !!}
+                                        <span>{{ $vitGrand->title }}</span>
+                                    </a>
+                                @endforeach
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @empty
+                {{-- فال‌بک — اگر هنوز منویی در پنل ثبت نشده باشد، همان لینک‌های پیش‌فرض قبلی --}}
+                <a class="link orange" href="{{ route('front.products.specials') }}"><svg class="ic ic16"><use href="#i-flame"/></svg> شگفت‌انگیز</a>
+                <a class="link" href="{{ route('front.products.discount') }}"><svg class="ic ic16 gold"><use href="#i-percent"/></svg> تخفیف‌ها و پیشنهادها</a>
+                <a class="link" href="{{ route('front.products.index') }}">جدیدترین‌ها</a>
+                <a class="link" href="{{ route('front.products.index', ['sort_field' => 'sale']) }}">پرفروش‌ترین‌ها</a>
+            @endforelse
+
             <a class="link ms-auto green" href="{{ route('front.contact.index') }}"><svg class="ic ic16"><use href="#i-headset"/></svg> پشتیبانی ۲۴/۷</a>
         </div>
     </div>
@@ -211,15 +248,23 @@
                 </a>
             @endif
 
-            {{-- میان‌برهای فروشگاه --}}
+            {{-- میان‌برهای فروشگاه — فاز ۲۳۳: منوی داینامیک از مدیریت منوها
+                 (همان آیتم‌های نوار هدر) با فال‌بک به لینک‌های پیش‌فرض --}}
             <div class="md-title">میان‌برهای فروشگاه</div>
             <div class="md-links">
-                <a href="{{ route('front.products.specials') }}"><svg class="ic ic16"><use href="#i-flame"/></svg> شگفت‌انگیز</a>
-                <a href="{{ route('front.products.discount') }}"><svg class="ic ic16"><use href="#i-percent"/></svg> تخفیف‌ها</a>
-                <a href="{{ route('front.products.index') }}"><svg class="ic ic16"><use href="#i-zap"/></svg> جدیدترین‌ها</a>
-                <a href="{{ route('front.products.index', ['sort_field' => 'sale']) }}"><svg class="ic ic16"><use href="#i-trend"/></svg> پرفروش‌ترین‌ها</a>
-                <a href="{{ route('front.blog.index') }}"><svg class="ic ic16"><use href="#i-news"/></svg> مجله</a>
-                <a href="{{ route('front.showStore') }}"><svg class="ic ic16"><use href="#i-store"/></svg> فروشنده شوید</a>
+                @forelse($vitNavMenus as $vitNavItem)
+                    <a href="{{ vitrin_menu_url($vitNavItem) }}"{!! vitrin_menu_target($vitNavItem) !!}>
+                        {!! vitrin_menu_icon_html($vitNavItem->icon ?? null, 'ic16') !!}
+                        {{ $vitNavItem->title }}
+                    </a>
+                @empty
+                    <a href="{{ route('front.products.specials') }}"><svg class="ic ic16"><use href="#i-flame"/></svg> شگفت‌انگیز</a>
+                    <a href="{{ route('front.products.discount') }}"><svg class="ic ic16"><use href="#i-percent"/></svg> تخفیف‌ها</a>
+                    <a href="{{ route('front.products.index') }}"><svg class="ic ic16"><use href="#i-zap"/></svg> جدیدترین‌ها</a>
+                    <a href="{{ route('front.products.index', ['sort_field' => 'sale']) }}"><svg class="ic ic16"><use href="#i-trend"/></svg> پرفروش‌ترین‌ها</a>
+                    <a href="{{ route('front.blog.index') }}"><svg class="ic ic16"><use href="#i-news"/></svg> مجله</a>
+                    <a href="{{ route('front.showStore') }}"><svg class="ic ic16"><use href="#i-store"/></svg> فروشنده شوید</a>
+                @endforelse
             </div>
 
             {{-- دسته‌بندی کالاها — آکاردئونی از درخت واقعی --}}

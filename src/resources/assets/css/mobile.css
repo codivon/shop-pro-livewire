@@ -373,8 +373,11 @@ html[data-theme="dark"] .m-filter-fab { background: var(--grad-red); }
   transition: all 0.15s ease;
 }
 .md-links a .ic { color: var(--sub); transition: color 0.15s; }
+/* فاز ۲۳۳ — آیکون‌های فونتی منوی داینامیک (FA/Material/MDI) هم‌رنگ اسپرایت تم */
+.md-links a .vit-ic-fa, .md-links a .vit-ic-material, .md-links a .vit-ic-mdi { color: var(--sub); transition: color 0.15s; }
 .md-links a:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
 .md-links a:hover .ic { color: var(--red); }
+.md-links a:hover .vit-ic-fa, .md-links a:hover .vit-ic-material, .md-links a:hover .vit-ic-mdi { color: var(--red); }
 
 /* دسته‌بندی‌ها — آکاردئونی با details (بدون JS) */
 .md-cats details { border: 1px solid var(--line); border-radius: 14px; background: var(--card); margin-bottom: 8px; overflow: hidden; }

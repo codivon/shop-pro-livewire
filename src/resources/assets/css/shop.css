@@ -820,6 +820,16 @@ html[data-theme="dark"] .ch-top {
 .pf-layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
 .pf-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 20px; }
 
+/* فاز ۲۳۳ — منوی بلند پنل مشتری: سایدبار چسبان در دسکتاپ اسکرول داخلی می‌گیرد
+   تا «آیتم فعال منو» (منوهای بومی و منوهای پکیج‌ها) همیشه در دید باشد؛
+   theme.js با initProfileMenuScroll کانتینر را روی آیتم فعال می‌برد */
+@media (min-width: 1101px) {
+  .pf-side { max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .pf-side::-webkit-scrollbar { width: 5px; }
+  .pf-side::-webkit-scrollbar-track { background: transparent; }
+  .pf-side::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+}
+
 .pf-id {
   position: relative; border-radius: 24px; overflow: hidden; padding: 24px 20px 20px;
   background: linear-gradient(140deg, #ff5a72 0%, #d91f42 55%, #9e1330 100%);

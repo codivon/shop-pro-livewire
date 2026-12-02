@@ -1,0 +1,70 @@
+/* =====================================================================
+   VITRIN فاز ۲۳۳ — Material Icons خودمیزبانی (پشتیبانی «آیکون‌های Material»)
+   ---------------------------------------------------------------------
+   چهار استایل رسمی گوگل + مستعارهای Material Symbols به نزدیک‌ترین
+   فونت موجود نگاشت می‌شوند. فونت‌ها فقط وقتی دانلود می‌شوند که صفحه
+   واقعاً کلاس مربوطه را استفاده کند (font-display: swap).
+   ===================================================================== */
+
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('MaterialIcons-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Material Icons Outlined';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('MaterialIconsOutlined-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Material Icons Round';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('MaterialIconsRound-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Material Icons Sharp';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('MaterialIconsSharp-Regular.woff2') format('woff2');
+}
+
+.material-icons,
+.material-icons-outlined,
+.material-icons-round,
+.material-icons-sharp,
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp {
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.material-icons            { font-family: 'Material Icons'; }
+.material-icons-outlined   { font-family: 'Material Icons Outlined'; }
+.material-icons-round      { font-family: 'Material Icons Round'; }
+.material-icons-sharp      { font-family: 'Material Icons Sharp'; }
+
+/* مستعارهای Material Symbols — به نزدیک‌ترین فونت میزبانی‌شده نگاشت می‌شوند
+   (نام لینگچرها بین Symbols و Icons هم‌پوشانی دارند) */
+.material-symbols-outlined,
+.material-symbols-rounded  { font-family: 'Material Icons Outlined'; }
+.material-symbols-sharp    { font-family: 'Material Icons Sharp'; }

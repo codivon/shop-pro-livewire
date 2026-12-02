@@ -338,6 +338,48 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
 .hnav a.link { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); }
 .hnav a.link:hover { color: var(--red); }
 
+/* =====================================================================
+   فاز ۲۳۳ — آیتم‌های منوی داینامیک هدر (از مدیریت منوهای پنل، جدول menus)
+   + زیرمنوی شناور + هم‌اندازه‌سازی آیکون‌های فونتی
+   ===================================================================== */
+.hnav .vit-item { position: relative; display: inline-flex; align-items: center; height: 100%; }
+.hnav .vit-item > .link { height: 100%; white-space: nowrap; }
+.hnav .vit-item .vit-chev { opacity: 0.7; transition: transform 0.2s ease; }
+.hnav .vit-item:hover .vit-chev,
+.hnav .vit-item:focus-within .vit-chev { transform: rotate(180deg); }
+.hnav .vit-sub {
+  position: absolute; top: 100%; inset-inline-start: -12px; z-index: 80;
+  min-width: 230px; max-width: 340px; max-height: 72vh; overflow-y: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 20px 45px -20px rgba(23, 20, 28, 0.35);
+  padding: 8px;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+}
+.hnav .vit-item:hover > .vit-sub,
+.hnav .vit-item:focus-within > .vit-sub { opacity: 1; visibility: visible; transform: translateY(0); }
+.hnav .vit-sub > a {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 8px 10px; border-radius: 10px; color: var(--ink);
+  font-size: 12.5px; font-weight: 800; line-height: 1.6;
+}
+.hnav .vit-sub > a:hover { background: var(--soft); color: var(--red); }
+.hnav .vit-sub > a.is-deep { padding-inline-start: 26px; font-size: 12px; font-weight: 700; color: var(--sub); }
+.hnav .vit-sub > a.is-deep:hover { color: var(--red); }
+
+/* هم‌اندازه‌سازی آیکون‌های فونتی (Font Awesome / Material / MDI) با اسپرایت تم */
+.vit-ic-fa, .vit-ic-material, .vit-ic-mdi, i.vit-ic-lucide {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; line-height: 1; text-align: center;
+}
+.vit-ic-fa.ic12, .vit-ic-material.ic12, .vit-ic-mdi.ic12 { font-size: 12px; }
+.vit-ic-fa.ic14, .vit-ic-material.ic14, .vit-ic-mdi.ic14 { font-size: 14px; }
+.vit-ic-fa.ic16, .vit-ic-material.ic16, .vit-ic-mdi.ic16 { font-size: 16px; }
+.vit-ic-fa.ic18, .vit-ic-material.ic18, .vit-ic-mdi.ic18 { font-size: 18px; }
+.vit-ic-fa.ic20, .vit-ic-material.ic20, .vit-ic-mdi.ic20 { font-size: 20px; }
+.vit-ic-fa.ic22, .vit-ic-material.ic22, .vit-ic-mdi.ic22 { font-size: 22px; }
+.vit-ic-fa.ic24, .vit-ic-material.ic24, .vit-ic-mdi.ic24 { font-size: 24px; }
+
 /* فاز ۲۳۲ — هدر همیشه static است (خواستهٔ کاربر). فقط «نوار منوها» (.hnav)
    رفتار هوشمند دارد: با اسکرول به پایین مخفی و با اسکرول به بالا شناور در
    بالای صفحه نمایش داده می‌شود؛ نزدیک بالای صفحه دوباره به جریان طبیعی هدر

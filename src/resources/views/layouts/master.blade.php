@@ -150,12 +150,16 @@
     {{-- بازسازی کنتراست حالت تاریک ویجت‌ها — بعد از همهٔ CSSهای قالب تا ترتیب کاسکید حفظ شود --}}
     <link rel="stylesheet" href="{{ theme_asset('css/widgets-dark.css') }}?v={{ config('front.version') }}">
 
-    {{-- فاز ۲۲۹ — خودمیزبانی Font Awesome: منوهای پکیج‌های افزودنی پنل مشتری
-         (مثل «اقساط من») با آیکون‌های .fas/.far/.fab می‌آیند؛ بدون این فایل
-         آیکون‌هایشان مربع خالی می‌شود. async تا رندر بلاک نشود. --}}
+    {{-- فاز ۲۳۳ — پشتیبانی آیکون‌های چندکتابخانه‌ای:
+         • Font Awesome (خودمیزبانی) — منوهای پکیج‌های افزودنی پنل مشتری
+         • Material Icons (لینگچر، خودمیزبانی) — کلاس‌های .material-icons/.material-icons-outlined/...
+         هر دو async تا رندر بلاک نشود. --}}
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}"
           media="print" onload="this.media='all'; this.onload=null;">
     <noscript><link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}"></noscript>
+    <link rel="stylesheet" href="{{ theme_asset('vendor/material-icons/material-icons.css') }}"
+          media="print" onload="this.media='all'; this.onload=null;">
+    <noscript><link rel="stylesheet" href="{{ theme_asset('vendor/material-icons/material-icons.css') }}"></noscript>
 
     {{-- پوستهٔ رنگی پنل — بعد از همهٔ CSSها تا override کند --}}
     <style data-vitrin-appearance>
@@ -206,6 +210,10 @@
         var BASE_URL = "{{ route('front.index') }}";
         var IS_RTL = 1;
         var site_title = "{{ option('info_site_title', 'اوپاشاپ') }}";
+        /* فاز ۲۳۳ — نشانی کتابخانهٔ آیکون‌ها برای theme.js (لود لِزی Lucide) */
+        window.VITRIN_ICONS = {
+            lucide: "{{ theme_asset('vendor/lucide/lucide.min.js') }}"
+        };
     </script>
 
     {{-- اسکریپت‌های قالب ویترین + زیرساخت اعلان‌ها/ویجت شناور --}}
@@ -237,6 +245,10 @@
     @endif
 
     @include('front::partials.popup-message')
+
+    {{-- فاز ۲۳۳ — زیرمجموعهٔ داینامیک گلیف‌های MDI استفاده‌شده در صفحه
+         (آیکون‌های منوها/پکیج‌ها برای همهٔ کاربران، مهمان هم) --}}
+    @if (function_exists('snr_mdi_subset_style')){!! snr_mdi_subset_style() !!}@endif
 </body>
 
 </html>

@@ -2183,7 +2183,7 @@
     if (faLoaded) return;
 
     document.querySelectorAll(
-      '.profile-menu-url > span, .profile-menu-url > i, .pf-main span[class*="fa-"], .pf-main i[class*="fa-"]'
+      '.profile-menu-url > span, .profile-menu-url > i, .pf-main span[class*="fa-"], .pf-main i[class*="fa-"], .hnav i[class*="fa-"], .md-links i[class*="fa-"], .vit-sub i[class*="fa-"]'
     ).forEach(function (el) {
       var faCls = "";
       (el.className.match(/fa-[a-z0-9-]+/g) || []).forEach(function (c) {
@@ -2233,6 +2233,119 @@
     }
   }
 
+  /* =====================================================================
+     فاز ۲۳۳ — اسکرول منوی پنل مشتری روی آیتم فعال
+     «هر منویی که فعال شده، باید اسکرول بشه رو منو، حتی برای منوهایی که
+     با پکیج اضافه شده» — آیتم‌های فعال با کلاس‌های .on / .active-profile /
+     .active پیدا می‌شوند و کانتینر اسکرول‌شدنیِ پدرشان (یا خود صفحه در
+     موبایلِ هاب) نرم به سمت آن آیتم اسکرول می‌شود.
+     ===================================================================== */
+  function initProfileMenuScroll() {
+    var menus = document.querySelectorAll(".pf-menu");
+    if (!menus.length) return;
+
+    var smooth = "smooth";
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) smooth = "auto";
+    } catch (e) { /* مرورگر قدیمی */ }
+
+    function run() {
+      menus.forEach(function (menu) {
+        /* آیتم فعال: اولویت با کلاس‌های پکیج‌ها، سپس کلاس بومی تم */
+        var active = menu.querySelector("a.active-profile, a.active, a.on");
+        if (!active) return;
+
+        /* اگر منو در این صفحه اصلاً نمایش داده نمی‌شود (display:none) دست نمی‌زنیم */
+        if (!active.getClientRects().length) return;
+
+        var rect = active.getBoundingClientRect();
+
+        /* نزدیک‌ترین پدرِ اسکرول‌شدنی (مثل .pf-side با overflow) */
+        var scroller = null;
+        var el = active.parentElement;
+        while (el && el !== document.body) {
+          var st = window.getComputedStyle(el);
+          if ((st.overflowY === "auto" || st.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 2) {
+            scroller = el;
+            break;
+          }
+          el = el.parentElement;
+        }
+
+        if (scroller) {
+          var sr = scroller.getBoundingClientRect();
+          var target = scroller.scrollTop + (rect.top + rect.height / 2) - (sr.top + sr.height / 2);
+          scroller.scrollTo({ top: Math.max(0, target), behavior: smooth });
+        } else {
+          /* صفحهٔ هاب موبایل: خود صفحه اسکرول می‌شود */
+          var vh = window.innerHeight || document.documentElement.clientHeight;
+          if (rect.top < 120 || rect.bottom > vh - 40) {
+            window.scrollTo({
+              top: Math.max(0, (window.scrollY || 0) + rect.top - vh / 2 + rect.height / 2),
+              behavior: smooth
+            });
+          }
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+    /* بعد از جا‌افتادن فونت‌ها و تصویرها اندازه‌ها عوض می‌شوند — دوباره نرم‌سازی می‌کنیم */
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    window.addEventListener("load", run);
+    setTimeout(run, 350);
+  }
+
+  /* =====================================================================
+     فاز ۲۳۳ — پشتیبانی Lucide: لود لِزی lucide.min.js خودمیزبانی
+     آیکون‌های <i data-lucide="…"> (منوهای داینامیک هدر و آیکون‌های دلخواه
+     مدیر) فقط وقتی فایل جاوااسکریپت دانلود می‌شود که صفحه واقعاً داشته باشد.
+     window.vitrinLucideRefresh برای پکیج‌ها/ری‌رندرها در دسترس است.
+     ===================================================================== */
+  var vitLucideApplied = false;
+  function vitLucideApply() {
+    if (!window.lucide) return;
+    if (!document.querySelector("i[data-lucide]")) return;
+    try {
+      window.lucide.createIcons();
+      vitLucideApplied = true;
+    } catch (e) { /* نسخهٔ قدیمی lucide */ }
+  }
+  function initLucideIcons() {
+    if (!document.querySelector("i[data-lucide]")) return;
+
+    if (window.lucide) { vitLucideApply(); return; }
+
+    var src = (window.VITRIN_ICONS && window.VITRIN_ICONS.lucide) || "";
+    if (!src) return;
+    if (document.getElementById("vit-lucide-src")) return;
+
+    var s = document.createElement("script");
+    s.id = "vit-lucide-src";
+    s.src = src;
+    s.defer = true;
+    s.onload = vitLucideApply;
+    document.head.appendChild(s);
+
+    /* رندرهای دیرتر (Livewire/پکیج‌ها) هم پوشش داده شوند */
+    if (window.MutationObserver) {
+      var pending = null;
+      var mo = new MutationObserver(function () {
+        if (pending) return;
+        pending = setTimeout(function () {
+          pending = null;
+          vitLucideApply();
+        }, 160);
+      });
+      try { mo.observe(document.body, { childList: true, subtree: true }); } catch (e) { /* ignore */ }
+    }
+  }
+  window.vitrinLucideRefresh = vitLucideApply;
+
   /* ---------------- Boot ---------------- */
   function boot() {
     injectSprite();
@@ -2268,6 +2381,9 @@
     initCartUX();
     initRecentProducts();
     decorateCards();
+    /* فاز ۲۳۳ — اسکرول منوی پنل روی آیتم فعال + آیکون‌های Lucide */
+    initProfileMenuScroll();
+    initLucideIcons();
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);

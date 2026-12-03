@@ -243,7 +243,14 @@
     <script src="{{ theme_asset('js/jquery.countdown.min.js') }}" data-navigate-once></script>
 
     {{-- اسکریپت قالب ویترین (توست‌ها، تم روشن/تیره و…) --}}
-    <script src="{{ theme_asset('js/theme.js') }}"></script>
+    <script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+
+    {{-- فاز ۲۳۹ — لایووایر + موتور SPA: «بازگشت به فروشگاه» و لینک‌های خروج از
+         جریان لاگین هم بدون رفرش ناوبری می‌شوند (با گارد نصب نبودن پکیج) --}}
+    @if (class_exists(\Livewire\Livewire::class))
+        <livewire:scripts />
+        <script src="{{ theme_asset('js/vit-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+    @endif
 
     {{-- توست‌های سرور با موتور توست قالب ویترین --}}
     @if(session('toast-success'))

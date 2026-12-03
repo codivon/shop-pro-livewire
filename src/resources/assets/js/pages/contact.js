@@ -125,6 +125,53 @@ $(document).ready(function() {
                     if (typeof reloadCaptcha === 'function') { reloadCaptcha(); }
 
                     $('#contact-form').trigger('reset');
+                    $('#contact-form').find('.vit-form-errors').remove();
+                    unblock('#contact-form');
+                    unblock('.form-ui');
+                },
+
+                /* فاز ۲۳۷ — نمایش خطاهای اعتبارسنجی (۴۲۲) شامل کد ربات گیر:
+                   قبلاً هندلر error وجود نداشت و خطاها کاملاً بی‌صدا حذف می‌شدند */
+                error: function (xhr) {
+                    var msgs = [];
+
+                    if (xhr && xhr.responseJSON) {
+                        if (xhr.responseJSON.errors) {
+                            Object.keys(xhr.responseJSON.errors).forEach(function (k) {
+                                (xhr.responseJSON.errors[k] || []).forEach(function (m) {
+                                    if (msgs.indexOf(m) === -1) { msgs.push(m); }
+                                });
+                            });
+                        } else if (xhr.responseJSON.message) {
+                            msgs.push(String(xhr.responseJSON.message));
+                        }
+                    }
+                    if (!msgs.length) {
+                        msgs.push('ارسال پیام ناموفق بود؛ لطفاً دوباره تلاش کنید.');
+                    }
+
+                    /* جعبهٔ خطای درون‌فرمی (بالا دکمهٔ ثبت) */
+                    var $form = $('#contact-form');
+                    $form.find('.vit-form-errors').remove();
+                    var $box = $('<div class="vit-form-errors" role="alert"></div>');
+                    msgs.forEach(function (m) {
+                        $box.append('<div class="vit-form-err"><svg class="ic ic12"><use href="#i-alert"/></svg> ' + $('<i>').text(m).html() + '</div>');
+                    });
+                    $form.find('button[type="submit"]').before($box);
+
+                    /* پیام شناور هم نمایش داده شود */
+                    if (window.Swal) {
+                        Swal.fire({
+                            text: msgs[0],
+                            type: 'error',
+                            showCancelButton: false,
+                            confirmButtonText: 'باشه',
+                        });
+                    }
+
+                    /* کد ربات گیر احتمالاً مصرف شده — تازه شود */
+                    if (typeof reloadCaptcha === 'function') { reloadCaptcha(); }
+
                     unblock('#contact-form');
                     unblock('.form-ui');
                 },

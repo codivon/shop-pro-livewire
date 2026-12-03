@@ -309,3 +309,48 @@
             height: 48px;
         }
     }
+
+    /* ============================================================
+       فاز ۲۳۷ — پشتیبانی آنلاین در موبایل: پنل «تمام‌صفحه» باز می‌شود
+       (درخواست مدیر). دکمهٔ بستن داخل هدر پنل (.fw-close) فقط در
+       موبایل دیده می‌شود؛ در دسکتاپ همان پنل کوچک قبلی است.
+       ============================================================ */
+    .fw-close { display: none; }
+
+    @media (max-width: 820px) {
+        .fw-panel.fw-panel-open {
+            position: fixed;
+            top: 0; bottom: 0; left: 0; right: 0;
+            width: 100vw;
+            height: 100dvh;
+            max-height: none;
+            border-radius: 0;
+            transform: none;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        .fw-panel.fw-panel-open .fw-body { flex: 1 1 auto; overflow-y: auto; }
+        .fw-panel.fw-panel-open .fw-footer { margin-top: auto; }
+
+        .fw-close {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 3;
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            cursor: pointer;
+        }
+        .fw-close svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+        .fw-close:active { transform: scale(0.94); }
+    }

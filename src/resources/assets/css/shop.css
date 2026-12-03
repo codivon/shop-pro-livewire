@@ -758,6 +758,20 @@ html[data-theme="dark"] .fgroup[data-facc="1"].open > .fbody::-webkit-scrollbar-
    VITRIN v1.3 — checkout standalone, discount code, profile page
    ═══════════════════════════════════════════════════════════════ */
 
+/* فاز ۲۳۷ — جعبهٔ خطاهای اعتبارسنجی فرم تماس (AJAX؛ شامل خطای کد ربات گیر) */
+.vit-form-errors {
+  background: var(--red-soft);
+  border: 1.5px solid rgba(230, 46, 77, 0.3);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vit-form-err { display: flex; align-items: flex-start; gap: 6px; color: var(--red); font-size: 12px; font-weight: 800; line-height: 1.9; }
+.vit-form-err .ic { flex-shrink: 0; margin-top: 4px; color: var(--red); }
+
 /* ---------- standalone checkout shell (no site header/footer) ---------- */
 .co-page { min-height: 100vh; display: flex; flex-direction: column; }
 .co-page main { flex: 1; width: 100%; max-width: 1200px; margin-inline: auto; padding: 0 20px 90px; }

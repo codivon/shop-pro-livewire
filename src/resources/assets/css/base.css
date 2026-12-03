@@ -314,6 +314,7 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
   --vit-top-h: calc(var(--vit-strip-h) + var(--vit-head-h) + var(--vit-nav-h));
 }
 body:not(:has(.hstrip)) { --vit-strip-h: 0px; }
+.vit-nav-space { height: var(--vit-nav-h, 0px); }
 .hstrip {
   position: sticky; top: 0; z-index: 97;
   height: 38px; border-bottom: 1px solid var(--line); background: var(--card);
@@ -424,19 +425,24 @@ html[data-theme="dark"] .vit-form-error { border-color: rgba(255, 90, 114, 0.4);
 .vit-ic-fa.ic22, .vit-ic-material.ic22, .vit-ic-mdi.ic22 { font-size: 22px; }
 .vit-ic-fa.ic24, .vit-ic-material.ic24, .vit-ic-mdi.ic24 { font-size: 24px; }
 
-/* فاز ۲۳۶ — کل هدر (ردیف لوگو/جستجو + نوار منوها) sticky است و هیچ‌وقت از
-   بالای صفحه خارج نمی‌شود؛ در هر دو جهت اسکرول ثابت می‌ماند (دکستاپ + موبایل).
-   فقط «نوار منوها» (.hnav) با اسکرول به پایین داخل همان هدر جمع می‌شود
-   (ارتفاعش صفر می‌شود) و با اسکرول به بالا دوباره باز می‌شود؛ نزدیک بالای
-   صفحه هم منو در حالت طبیعی نمایش داده می‌شود (موتور در theme.js → initScrollFX). */
+/* فاز ۲۳۶/۲۳۷ — کل هدر (نوار بالا + ردیف لوگو/جستجو) sticky است و در همهٔ
+   حالت‌ها (اسکرول بالا/پایین، موبایل/دسکتاپ) ثابت می‌ماند. فقط «نوار منوها»
+   (.hnav) با اسکرول به پایین مخفی و با اسکرول به بالا به‌صورت لایهٔ شناور زیر
+   هدر نمایش داده می‌شود (موتور در theme.js → initScrollFX). */
 header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
+/* فاز ۲۳۷ — منو (hnav) «لایهٔ شناور» زیر هدر است و هرگز ارتفاع سند را تغییر
+   نمی‌دهد؛ چون تغییر ارتفاعِ داخل هدرِ sticky باعث پرش اسکرول (scroll anchoring
+   کروم) و چشمک‌زدن مداوم مخفی/نمایش می‌شد. منو با transform زیر .hmain سُر
+   می‌خورد و پنهان/نمایان می‌شود (بدون reflow، بدون فلیکر). */
+.hmain { position: relative; z-index: 2; }
 .hnav {
-  transition: max-height 0.3s ease, opacity 0.16s linear;
-  max-height: 60px;
+  position: absolute; top: 100%; inset-inline: 0; z-index: 1;
+  transform: translateY(-108%); opacity: 0; visibility: hidden; pointer-events: none;
+  box-shadow: 0 16px 34px -22px rgba(23, 20, 28, 0.4);
+  transition: transform 0.28s ease, opacity 0.18s linear, visibility 0.28s;
 }
-header.vit-hnav-hidden .hnav {
-  max-height: 0; overflow: hidden; opacity: 0;
-  border-top-width: 0; pointer-events: none;
+.hnav.vit-nav-show {
+  transform: none; opacity: 1; visibility: visible; pointer-events: auto;
 }
 
 /* mega menu — original design, restored · height capped at 410px */
@@ -543,6 +549,8 @@ header.vit-hnav-hidden .hnav {
 
 /* ---------------- Desktop footer ---------------- */
 .trust-strip { background: var(--card); border-top: 1px solid var(--line); }
+/* فاز ۲۳۷ — نسخهٔ ابزارکی نوار اعتماد: مارجین .sec خنثی می‌شود */
+section.trust-strip.sec { margin-top: 0; }
 .trust-strip .wrap-w { display: flex; align-items: center; justify-content: space-between; padding-block: 22px; gap: 12px; flex-wrap: wrap; }
 .trust { display: flex; align-items: center; gap: 12px; }
 .trust .ico { width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; }
@@ -561,7 +569,10 @@ header.vit-hnav-hidden .hnav {
 .fbadge { display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .fbadge .zb { width: 100%; height: 64px; border-radius: 14px; background: var(--soft); border: 1px dashed #d8d4e0; display: grid; place-items: center; font-size: 10px; font-weight: 800; color: var(--sub); text-align: center; padding: 8px; }
 .fcopy { border-top: 1px solid var(--line); }
-.fcopy .wrap-w { display: flex; align-items: center; justify-content: space-between; padding-block: 16px; font-size: 11px; font-weight: 600; color: var(--sub); flex-wrap: wrap; gap: 8px; }
+/* فاز ۲۳۷ — کپی‌رایت فقط یک خط وسط‌چین با لینک weblak.ir */
+.fcopy .wrap-w { display: flex; align-items: center; justify-content: center; padding-block: 16px; font-size: 11px; font-weight: 600; color: var(--sub); flex-wrap: wrap; gap: 8px; }
+.fcopy .fcopy-link { color: var(--red); font-weight: 900; }
+.fcopy .fcopy-link:hover { text-decoration: underline; }
 
 /* ---------------- Floating helpers ---------------- */
 .to-top {

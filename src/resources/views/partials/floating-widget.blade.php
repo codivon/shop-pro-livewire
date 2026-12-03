@@ -44,6 +44,10 @@
     <div class="fw-panel" id="fw-panel">
         <!-- Header -->
         <div class="fw-header">
+            {{-- فاز ۲۳۷ — دکمهٔ بستن (فقط در موبایل/تمام‌صفحه دیده می‌شود) --}}
+            <button type="button" class="fw-close" aria-label="بستن پشتیبانی آنلاین">
+                <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
             <p class="fw-header-title">
                 <span class="fw-status-dot"></span>
                 {{ option('fw_greeting', 'سلام، چطور می‌تونم کمکتون کنم؟') }}

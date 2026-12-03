@@ -37,7 +37,14 @@
     try { $vitBadges = front_trust_badges(); } catch (\Throwable $e) { $vitBadges = []; }
 @endphp
 
+@php
+    /* فاز ۲۳۷ — نوار اعتماد فوتر با کلید «تنظیمات قالب ← فوتر» خاموش/روشن می‌شود؛
+       نسخهٔ ابزارکی آن (W-89) برای قرارگیری در هر صفحه در ابزارک‌ها موجود است. */
+    $vitFooterTrust = option('vitrin_footer_trust_status', 'yes') !== 'no';
+@endphp
+
 <footer>
+    @if($vitFooterTrust)
     {{-- نوار اعتماد --}}
     <div class="trust-strip">
         <div class="wrap-w">
@@ -48,6 +55,7 @@
             <div class="trust"><span class="ico soft-teal"><svg class="ic ic20"><use href="#i-headset"/></svg></span><div><div class="t1">پشتیبانی ۲۴/۷</div><div class="t2">همه‌روزه کنار شما</div></div></div>
         </div>
     </div>
+    @endif
 
     <div class="footer-main">
         <div class="wrap-w">
@@ -124,10 +132,9 @@
             </div>
         </div>
 
-        {{-- نوار کپی‌رایت --}}
+        {{-- نوار کپی‌رایت — فاز ۲۳۷: فقط یک خط وسط‌چین با لینک weblak.ir --}}
         <div class="fcopy"><div class="wrap-w">
-            <span>© {{ vitrin_fa_num(jdate(now())->format('Y')) }} {{ $vitSiteTitle }} — تمامی حقوق محفوظ است.</span>
-            <span>ساخته شده با قالب <b class="red">VITRIN</b></span>
+            <span>© {{ vitrin_fa_num(jdate(now())->format('Y')) }} <a class="fcopy-link" href="https://weblak.ir" target="_blank" rel="noopener">weblak</a> — تمامی حقوق محفوظ است.</span>
         </div></div>
     </div>
 </footer>

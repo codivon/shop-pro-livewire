@@ -7,7 +7,7 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.11.0',
+    'version' => '1.12.0',
 
     'sliderGroups' => [
         'home' => [
@@ -663,10 +663,9 @@ return [
             ],
             /* پایان بخش اختصاصی — با linebreak بعدی، فیلدهای عمومی بخش خودشان را می‌گیرند */
 
-            /* فاز ۲۳۵ — نوار بالای هدر (.hstrip) داینامیک:
-               عنوان/لینک چهار آیتم سمت راست، شمارهٔ تماس، متن و لینک پیام
-               سمت چپ + کلید خاموش/روشن کل نوار. خالی بودن هر فیلد یعنی
-               مقدار پیش‌فرض هوشمند قالب (همان لینک‌های واقعی فروشگاه). */
+            /* فاز ۲۳۷ — نوار بالای هدر کاملاً داینامیک شد: به‌جای فیلدهای ثابت،
+               سازندهٔ ردیف‌ها (عنوان + آیکون + لینک + سمت) با پیکر آیکون؛
+               ذخیره در option «vitrin_hstrip_items» توسط کامپوننت مستقل. */
             [
                 'input-type' => 'linebreak',
                 'title'      => 'نوار بالای هدر (Hstrip)',
@@ -683,71 +682,21 @@ return [
                 'attributes' => 'required'
             ],
             [
-                'title' => 'لینک ۱ — عنوان',
-                'key' => 'vitrin_hstrip_link1_title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
+                'title'      => 'سازندهٔ ردیف‌های نوار',
+                'key'        => 'vitrin_hstrip_builder_ui',
+                'input-type' => 'custom',
+                'view'       => 'front::admin.hstrip',
+            ],
+
+            /* فاز ۲۳۷ — فوتر: نوار اعتماد (trust-strip) به ابزارک مستقل (W-89)
+               تبدیل شد؛ کلید زیر فقط «نمایش آن در خود فوتر» را کنترل می‌کند. */
+            [
+                'input-type' => 'linebreak',
+                'title'      => 'فوتر',
             ],
             [
-                'title' => 'لینک ۱ — آدرس',
-                'key' => 'vitrin_hstrip_link1_url',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'لینک ۲ — عنوان',
-                'key' => 'vitrin_hstrip_link2_title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'لینک ۲ — آدرس',
-                'key' => 'vitrin_hstrip_link2_url',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'لینک ۳ — عنوان',
-                'key' => 'vitrin_hstrip_link3_title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'لینک ۳ — آدرس',
-                'key' => 'vitrin_hstrip_link3_url',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'لینک ۴ — عنوان',
-                'key' => 'vitrin_hstrip_link4_title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'لینک ۴ — آدرس',
-                'key' => 'vitrin_hstrip_link4_url',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'شماره تماس پشتیبانی (خالی = شمارهٔ اطلاعات تماس سایت)',
-                'key' => 'vitrin_hstrip_phone',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'نمایش پیام ارسال (سمت چپ نوار)',
-                'key' => 'vitrin_hstrip_note_status',
+                'title' => 'نمایش نوار اعتماد در فوتر',
+                'key' => 'vitrin_footer_trust_status',
                 'input-type' => 'select',
                 'class' => 'col-md-3 col-6',
                 'options' => [
@@ -756,19 +705,10 @@ return [
                 ],
                 'attributes' => 'required'
             ],
+
             [
-                'title' => 'متن پیام ارسال',
-                'key' => 'vitrin_hstrip_note_title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'لینک پیام ارسال',
-                'key' => 'vitrin_hstrip_note_url',
-                'input-type' => 'input',
-                'type' => 'text',
-                'class' => 'col-md-3 col-6',
+                'input-type' => 'linebreak',
+                'html' => '<hr>'
             ],
             [
                 'input-type' => 'linebreak',

@@ -588,3 +588,64 @@ html[data-theme="dark"] .m-filter-fab { background: var(--grad-red); }
 /* فاز ۲۳۰ — دکمهٔ submit داخل فرم کلون‌شدهٔ شیت مخفی می‌شود؛
    دکمهٔ «اعمال فیلترها» فوتر شیت خودش فرم را submit می‌کند */
 .fsheet .fsh-body button[type="submit"] { display: none; }
+
+/* =====================================================================
+   فاز ۲۳۷ — ویجت‌های خانه در موبایل: اسلایدرها، ریل‌ها و گریدها
+   درخواست مدیر: همهٔ ویجت‌ها باید در گوشی کامل و واضح نمایش داده شوند
+   (اسلایدرها نباید نصفه/بریده دیده شوند).
+   ===================================================================== */
+@media (max-width: 820px) {
+  /* ---- ابزارک اسلایدر اصلی (.vms) — نسبت واقعی تصویر ۱۷۸۰×۸۹۰ ----
+     قبلاً حداقل‌ارتفاع ۴۲۰px دسکتاپ در موبایل هم اعمال می‌شد و تصویر
+     اسلایدر به‌شدت بریده می‌شد؛ حالا ارتفاع با aspect-ratio ۲:۱ خودکار است */
+  .vms { gap: 12px; }
+  .vms-hero { border-radius: 18px; }
+  .vms-hero .vms-imgwrap,
+  .vms > .vms-hero .vms-slide.on .vms-imgwrap {
+    height: auto; min-height: 0;
+    aspect-ratio: 2 / 1;
+  }
+  .vms-hero .hero-arrow { display: none; }
+  .vms-hero .hero-dots { inset-inline-start: 16px; bottom: 10px; }
+
+  /* پنل شگفت‌انگیز — تمام‌عرض و فشرده‌تر */
+  .vms-special { max-width: none; padding: 14px; }
+  .vms-sp-stage { min-height: 235px; }
+  .vms-sp-img { width: 118px; height: 118px; }
+  .vms-sp-name { font-size: 12px; }
+  .vms-sp-en { font-size: 10px; }
+  .vms-sp-price b { font-size: 13.5px; }
+  .vms-sp-buy { font-size: 11px; }
+  .vms-cdgrid { gap: 5px; }
+  .vms-cdgrid .cd { min-width: 0; padding: 3px 4px; font-size: 13px; }
+  .vms-cdgrid .cdbox i { font-size: 8.5px; }
+  .vms-banners { gap: 10px; }
+  .vms-banner { border-radius: 14px; }
+
+  /* ---- اسلایدر تمام‌صفحه (fullscreen-slider) ----
+     ارتفاع ثابت گزینهٔ مدیر در موبایل به ۶۲vw محدود می‌شود تا بریده نشود */
+  .fs-slider .fs-slide { min-height: 0 !important; }
+  .fs-slider .fs-slide { height: 62vw; }
+  .fs-hero .hero-arrow { display: none; }
+
+  /* ---- ریل‌های محصولات (w-products و مشابه) ----
+     عرض کارت هرگز از ۷۲vw بیشتر نمی‌شود تا کارت نصفه نیفتد */
+  .rail-track { gap: 10px; }
+  .rail-track > * { width: min(var(--pw, 224px), 72vw); }
+  .rail-track > .pcard .pimg { height: auto; aspect-ratio: 1 / 1; }
+
+  /* ---- اسلایدر هیرو (W-01) ---- */
+  .hero-slide .himg { width: 118px; height: 118px; }
+
+  /* ---- گرید‌های بنر و خدمات ---- */
+  .bbox img { width: 100%; height: auto; object-fit: cover; }
+  .svc { padding: 12px 8px; gap: 8px; }
+  .svc .ico { width: 40px; height: 40px; }
+  .brandcard { min-height: 92px; padding: 12px; }
+  .brandcard img { height: 34px; }
+  .catcircle .cimg { width: 56px; height: 56px; }
+}
+@media (max-width: 400px) {
+  .vms-sp-stage { min-height: 215px; }
+  .vms-sp-img { width: 100px; height: 100px; }
+}

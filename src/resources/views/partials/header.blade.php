@@ -25,26 +25,61 @@
     $vitSupportTel = trim((string) option('info_support_phone', '')) ?: trim((string) option('info_tel', ''));
     $vitLogo = trim((string) option('info_logo', ''));
 
-    /* فاز ۲۳۵ — نوار بالای هدر (.hstrip) کاملاً داینامیک از تنظیمات قالب.
-       مدیر در «تنظیمات قالب ← نوار بالای هدر» عنوان/لینک هر آیتم، شمارهٔ تماس
-       و متن پیام ارسال را ثبت می‌کند؛ خالی بودن هر فیلد یعنی همان مقدار
-       پیش‌فرض هوشمند (مسیرهای واقعی فروشگاه). کل نوار هم با
+    /* فاز ۲۳۷ — نوار بالای هدر کاملاً داینامیک: ردیف‌های دلخواه (عنوان +
+       آیکون + لینک + سمت) از سازندهٔ پنل (option «vitrin_hstrip_items» به‌صورت
+       JSON؛ ذخیره توسط کامپوننت vitrin-hstrip-settings). خالی بودن = همان
+       پیش‌فرض هوشمند قبلی. آیکون‌ها با همان قرارداد منوها رندر می‌شوند
+       (اسپرایت تم #i-* / lucide / material / font-awesome). کل نوار هم با
        «vitrin_hstrip_status» خاموش/روشن می‌شود. */
     $vitHstripOn = option('vitrin_hstrip_status', 'yes') !== 'no';
-    $vitHstripOpt = function (string $key, string $fallback) {
-        $val = trim((string) option($key, ''));
-        return $val !== '' ? $val : $fallback;
+
+    $vitHstripDefaults = function () use ($vitSiteTitle, $vitSupportTel, $vitUser) {
+        $items = [
+            ['title' => 'فروشنده شوید',   'url' => (string) route('front.showStore'), 'icon' => '#i-store',  'side' => 'start'],
+            ['title' => 'پیگیری سفارش',   'url' => (string) ($vitUser ? route('front.orders.index') : route('front.user.profile')), 'icon' => '#i-package', 'side' => 'start'],
+            ['title' => 'سوالات متداول',  'url' => (string) url('pages/faq'), 'icon' => '#i-help', 'side' => 'start'],
+            ['title' => 'مجله ' . $vitSiteTitle, 'url' => (string) route('front.blog.index'), 'icon' => '#i-news', 'side' => 'start'],
+        ];
+        if (trim($vitSupportTel) !== '') {
+            $items[] = ['title' => vitrin_fa_num($vitSupportTel), 'url' => 'tel:' . preg_replace('/\s+/', '', $vitSupportTel), 'icon' => '#i-headset', 'side' => 'end'];
+        }
+        $items[] = ['title' => 'ارسال به سراسر ایران', 'url' => (string) route('front.contact.index'), 'icon' => '#i-truck', 'side' => 'end'];
+        return $items;
     };
-    $vitHstripLinks = [
-        ['t' => $vitHstripOpt('vitrin_hstrip_link1_title', 'فروشنده شوید'),    'u' => $vitHstripOpt('vitrin_hstrip_link1_url', (string) route('front.showStore'))],
-        ['t' => $vitHstripOpt('vitrin_hstrip_link2_title', 'پیگیری سفارش'),    'u' => $vitHstripOpt('vitrin_hstrip_link2_url', (string) ($vitUser ? route('front.orders.index') : route('front.user.profile')))],
-        ['t' => $vitHstripOpt('vitrin_hstrip_link3_title', 'سوالات متداول'),   'u' => $vitHstripOpt('vitrin_hstrip_link3_url', (string) url('pages/faq'))],
-        ['t' => $vitHstripOpt('vitrin_hstrip_link4_title', 'مجله ' . $vitSiteTitle), 'u' => $vitHstripOpt('vitrin_hstrip_link4_url', (string) route('front.blog.index'))],
-    ];
-    $vitHstripPhone  = $vitHstripOpt('vitrin_hstrip_phone', $vitSupportTel);
-    $vitHstripNoteT  = $vitHstripOpt('vitrin_hstrip_note_title', 'ارسال به سراسر ایران');
-    $vitHstripNoteU  = $vitHstripOpt('vitrin_hstrip_note_url', (string) route('front.contact.index'));
-    $vitHstripNoteOn = option('vitrin_hstrip_note_status', 'yes') !== 'no';
+
+    $vitHstripItems = [];
+    try {
+        $vitHstripRaw = trim((string) option('vitrin_hstrip_items', ''));
+        if ($vitHstripRaw !== '') {
+            $vitHstripDecoded = json_decode($vitHstripRaw, true, 512, JSON_THROW_ON_ERROR);
+            if (is_array($vitHstripDecoded)) {
+                foreach ($vitHstripDecoded as $vitRow) {
+                    if (! is_array($vitRow)) {
+                        continue;
+                    }
+                    $vitT = trim((string) ($vitRow['title'] ?? ''));
+                    $vitU = trim((string) ($vitRow['url'] ?? ''));
+                    if ($vitT === '' || $vitU === '') {
+                        continue;
+                    }
+                    $vitHstripItems[] = [
+                        'title' => $vitT,
+                        'url'   => $vitU,
+                        'icon'  => trim((string) ($vitRow['icon'] ?? '')),
+                        'side'  => (($vitRow['side'] ?? 'start') === 'end') ? 'end' : 'start',
+                    ];
+                }
+            }
+        }
+    } catch (\Throwable $vitHstripError) {
+        $vitHstripItems = [];
+    }
+    if (count($vitHstripItems) === 0) {
+        $vitHstripItems = $vitHstripDefaults();
+    }
+
+    $vitHstripStart = array_values(array_filter($vitHstripItems, fn ($vitRow) => $vitRow['side'] === 'start'));
+    $vitHstripEnd   = array_values(array_filter($vitHstripItems, fn ($vitRow) => $vitRow['side'] === 'end'));
 
     /* ---- دیتای مگامنو از درخت دسته‌های واقعی فروشگاه ---- */
     $vitMega = [];
@@ -115,19 +150,16 @@
 <div class="hstrip">
     <div class="wrap-w">
         <div class="row g14">
-            @foreach($vitHstripLinks as $vitIndex => $vitLink)
+            @foreach($vitHstripStart as $vitIndex => $vitLink)
                 @if($vitIndex > 0)<span class="vsep"></span>@endif
-                <a href="{{ $vitLink['u'] }}" @if($vitIndex === 3) class="blog-link" @endif>{{ $vitLink['t'] }}</a>
+                <a href="{{ $vitLink['url'] }}" @if(str_starts_with($vitLink['url'], 'tel:')) dir="ltr" @endif>{!! $vitLink['icon'] !== '' ? vitrin_menu_icon_html($vitLink['icon'], 'ic14') : '' !!} {{ $vitLink['title'] }}</a>
             @endforeach
         </div>
         <div class="row g14">
-            @if($vitHstripPhone)
-                <a href="tel:{{ preg_replace('/\s+/', '', $vitHstripPhone) }}" dir="ltr"><svg class="ic ic14 green"><use href="#i-headset"/></svg> {{ vitrin_fa_num($vitHstripPhone) }}</a>
-                @if($vitHstripNoteOn)<span class="vsep"></span>@endif
-            @endif
-            @if($vitHstripNoteOn)
-                <a href="{{ $vitHstripNoteU }}"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $vitHstripNoteT }}</a>
-            @endif
+            @foreach($vitHstripEnd as $vitIndex => $vitLink)
+                @if($vitIndex > 0)<span class="vsep"></span>@endif
+                <a href="{{ $vitLink['url'] }}" @if(str_starts_with($vitLink['url'], 'tel:')) dir="ltr" @endif>{!! $vitLink['icon'] !== '' ? vitrin_menu_icon_html($vitLink['icon'], 'ic14') : '' !!} {{ $vitLink['title'] }}</a>
+            @endforeach
         </div>
     </div>
 </div>

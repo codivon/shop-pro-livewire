@@ -935,7 +935,6 @@
                                     @endforeach
                                 </div>
                                 <button type="button" class="btn btn-ghost btn-sm mt12" data-moreless="[data-vit-specblock]">نمایش بیشتر</button>
-                                <div class="disclaimer mt16"><svg class="ic ic14"><use href="#i-info"/></svg> هشدار: مشخصات فوق بر اساس اطلاعات ثبت‌شدهٔ فروشنده است؛ جهت اطلاع از آخرین تغییرات با فروشنده یا پشتیبانی تماس بگیرید.</div>
                             </div>
                         </section>
                     @endif

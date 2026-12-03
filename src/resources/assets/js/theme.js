@@ -1338,44 +1338,47 @@
   }
 
   /* ---------------- Reading progress + scrollspy + sticky buy + to-top ----------------
-     فاز ۲۳۶ — کل هدر sticky است (خواستهٔ کاربر): نوار بالا + ردیف لوگو/جستجو
-     در همهٔ حالت‌ها (اسکرول بالا/پایین، موبایل/دسکتاپ) ثابت می‌مانند. فقط
-     «نوار منوها» (.hnav) هوشمند است: با اسکرول به پایین داخل همان هدر جمع
-     می‌شود و با اسکرول به بالا دوباره باز می‌شود؛ نزدیک بالای صفحه منو در
-     حالت طبیعی نمایش داده می‌شود. */
+     فاز ۲۳۶/۲۳۷ — کل هدر sticky است (خواستهٔ کاربر) و در همهٔ حالت‌ها ثابت
+     می‌ماند. فقط «نوار منوها» (.hnav) هوشمند است: با اسکرول به پایین مخفی و
+     با اسکرول به بالا به‌صورت لایهٔ شناور زیر هدر نمایش داده می‌شود.
+     مهم: منو هرگز ارتفاع سند را عوض نمی‌کند (position:absolute) — چون تغییر
+     ارتفاع داخل هدر sticky باعث پرش اسکرول (scroll anchoring کروم) و
+     چشمک‌زدن مداوم مخفی/نمایش می‌شد. فقط کلاس جابه‌جا می‌شود؛ بدون reflow. */
   function initScrollFX() {
     var bar = document.querySelector(".read-progress i");
     var toTop = document.querySelector(".to-top");
     var stickyBuy = document.querySelector(".sticky-buy");
     var buybox = document.querySelector("[data-buybox]");
 
-    /* --- موتور نوار منوها (هدر sticky + جمع‌شدن جهت‌دار منو) --- */
+    /* --- موتور نوار منوها (هدر sticky + منوی شناور جهت‌دار) --- */
     var hdr = document.querySelector("body > header");
     var nav = hdr ? hdr.querySelector(".hnav") : null;
     if (nav && !document.querySelector("[data-checkout]")) {
       var navTrigger = 0;   /* انتهای هدر در جریان طبیعی سند */
-      var navHidden = false;
+      var navShown = false;
       var lastY = window.scrollY || 0;
 
       var navMeasure = function () {
         navTrigger = (hdr.offsetTop || 0) + (hdr.offsetHeight || 0);
       };
       var navShow = function () {
-        if (!navHidden) return;
-        hdr.classList.remove("vit-hnav-hidden");
-        navHidden = false;
+        if (navShown) return;
+        nav.classList.add("vit-nav-show");
+        navShown = true;
       };
       var navHide = function () {
-        if (navHidden) return;
-        hdr.classList.add("vit-hnav-hidden");
-        navHidden = true;
+        if (!navShown) return;
+        nav.classList.remove("vit-nav-show");
+        navShown = false;
       };
       navMeasure();
+      /* وضعیت اولیه — بالای صفحه منو نمایان است */
+      if ((window.scrollY || 0) <= navTrigger + 2) navShow();
 
       var rT = null;
       window.addEventListener("resize", function () {
         clearTimeout(rT);
-        rT = setTimeout(function () { navShow(); navMeasure(); }, 120);
+        rT = setTimeout(function () { navMeasure(); }, 120);
       });
       /* بارگذاری دیرهنگام فونت/تصاویر می‌تواند ارتفاع هدر را عوض کند */
       window.addEventListener("load", navMeasure);
@@ -1386,13 +1389,13 @@
         /* موبایل/تبلت (≤820px): نوار منو اصلاً نمایش داده نمی‌شود */
         if (window.innerWidth <= 820) { lastY = y; return; }
         if (y <= navTrigger + 2) {
-          /* بالای صفحه — منو در حالت طبیعی هدر */
+          /* بالای صفحه — منو نمایان */
           navShow();
         } else if (y > lastY + 4) {
-          /* اسکرول به پایین — فقط منو جمع می‌شود (هدر ثابت می‌ماند) */
+          /* اسکرول به پایین — فقط منو مخفی می‌شود (بدون تغییر ارتفاع سند) */
           navHide();
         } else if (y < lastY - 4) {
-          /* اسکرول به بالا — منو دوباره باز می‌شود */
+          /* اسکرول به بالا — منوی شناور نمایش داده می‌شود */
           navShow();
         }
         lastY = y;

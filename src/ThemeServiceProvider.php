@@ -102,6 +102,11 @@ class ThemeServiceProvider extends ServiceProvider
                (صفحهٔ تنظیمات قالب ← بخش custom قالب فعال) — ذخیرهٔ مستقل
                پوستهٔ رنگی در option «vitrin_appearance» + تزریق CSS در فرانت. */
             \Livewire\Livewire::component('vitrin-appearance-settings', \Themes\VitrinTheme\src\Livewire\Admin\AppearanceSettings::class);
+
+            /* فاز ۲۳۷ — سازندهٔ داینامیک «نوار بالای هدر (Hstrip)»: ردیف‌های
+               دلخواه با عنوان/آیکون/لینک + پیکر آیکون؛ ذخیره در option
+               «vitrin_hstrip_items» (JSON) — خالی بودن یعنی پیش‌فرض قالب. */
+            \Livewire\Livewire::component('vitrin-hstrip-settings', \Themes\VitrinTheme\src\Livewire\Admin\HstripSettings::class);
         }
 
         /* دستور مدیریتی بازسازی مرتب ابزارک‌های تم (فقط کنسول):

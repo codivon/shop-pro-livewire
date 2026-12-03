@@ -70,7 +70,16 @@
             }
         });
 
-        /* تب‌ها — delegated روی خود wrapper تا با تعویض DOM تب‌ها هم زنده بماند */
+        /* فاز ۲۳۷ — دکمهٔ بستن پنل (موبایل تمام‌صفحه) — delegated */
+        wrapper.addEventListener('click', function (e) {
+            if (!e.target.closest('.fw-close')) { return; }
+            var f2 = getFab();
+            var p2 = getPanel();
+            if (f2) { f2.classList.remove('fw-open'); }
+            if (p2) { p2.classList.remove('fw-panel-open'); }
+        });
+
+        /* تب‌ها — delegated روی خود wrapper تا با تعویض DOM تب‌ها هم زنده بمانند */
         wrapper.addEventListener('click', function (e) {
             var btn = e.target.closest('.fw-tab-btn');
             if (!btn || !wrapper.contains(btn)) { return; }

@@ -643,4 +643,11 @@
 })();
         </script>
     @endpush
+
+    @push('styles')
+        {{-- فاز ۲۳۸ — پل Bootstrap برای مودال‌ها و فرم‌های پکیج‌های اقساطی/اعتباری.
+             این فایل بعد از CSS خود پکیج‌ها (@push داخل هوک‌ها) در استک می‌نشیند
+             تا در صورت تداخل، نسخهٔ تم برنده شود. --}}
+        <link rel="stylesheet" href="{{ theme_asset('css/checkout-bridge.css') }}?v={{ config('front.version') }}">
+    @endpush
 @endsection

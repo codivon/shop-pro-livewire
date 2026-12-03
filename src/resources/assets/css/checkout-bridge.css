@@ -1,0 +1,325 @@
+/* =====================================================================
+   VITRIN v1.13 — پل Bootstrap برای پکیج‌های پرداخت (اقساطی / اعتباری)
+   =====================================================================
+   پکیج‌های InstallmentPayment و CreditPay در چک‌اوت مارک‌آپ بوت‌استرپی
+   رندر می‌کنند (.modal / .modal-dialog / .form-control / .alert / ...) اما
+   قالب ویترین بوت‌استرپ لود نمی‌کند. نتیجه: مودالِ پکیج به‌صورت «بلوک
+   عادی» وسط صفحه رندر می‌شد، استایل نداشت و باز/بسته‌شدنش هم کار نمی‌کرد
+   (چون window.bootstrap.Modal وجود نداشت).
+
+   این فایل زیرساختِ لازم را با زبان طراحی خود تم می‌سازد:
+     • اسکلت مودال + بک‌دراپ + قفل اسکرول + دکمهٔ بستن
+     • دکمه‌ها و فرم‌های بوت‌استرپی داخل مودال (محدود به .modal)
+     • استایل مدرن سوییچ اقساط + خلاصهٔ طرح + هشدارهای صلاحیت
+     • شیمِ window.bootstrap.Modal در layouts/checkout (js) قرار دارد
+
+   ترتیب لود: این فایل با @push('styles') «بعد از» CSS خود پکیج‌ها در
+   استک می‌نشیند تا در صورت لودشدن installment.css پکیج، نسخهٔ تم برنده شود.
+   ===================================================================== */
+
+/* ---------------- اسکلت مودال ---------------- */
+.modal {
+  position: fixed; inset: 0; z-index: 400;
+  display: none; align-items: center; justify-content: center;
+  padding: 16px; overflow-y: auto; outline: 0;
+}
+.modal.show { display: flex; }
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 390;
+  background: rgba(10, 8, 14, 0.55); backdrop-filter: blur(5px);
+  animation: lbFade 0.2s ease-out;
+}
+body.modal-open { overflow: hidden; }
+
+.modal-dialog {
+  width: min(520px, 100%); margin: auto;
+  max-height: calc(100vh - 32px);
+  display: flex; flex-direction: column;
+}
+.modal-dialog.modal-lg { width: min(780px, 100%); }
+.modal-content {
+  background: var(--card); color: var(--ink);
+  border-radius: 20px; overflow: hidden;
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.35);
+  display: flex; flex-direction: column; max-height: calc(100vh - 32px);
+  animation: rvUp 0.28s cubic-bezier(.22, .61, .36, 1);
+}
+.modal-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 15px 18px; border-bottom: 1px solid var(--line); flex-shrink: 0;
+}
+.modal-title {
+  font-size: 14px; font-weight: 900; margin: 0; flex: 1;
+  display: flex; align-items: center; gap: 8px; line-height: 1.7;
+}
+.modal-body { padding: 18px; overflow-y: auto; font-size: 12.5px; line-height: 1.9; }
+.modal-footer {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 18px; border-top: 1px solid var(--line); flex-shrink: 0;
+}
+.modal-header.bg-primary, .modal-footer.bg-primary {
+  background: var(--grad-red) !important; border-color: transparent !important;
+}
+.modal .text-white { color: #fff !important; }
+
+/* دکمهٔ بستن بوت‌استرپی (بدون فونت‌آیکون) */
+.modal-header .btn-close { margin-inline-start: auto; }
+.modal .btn-close {
+  width: 34px; height: 34px; flex-shrink: 0; position: relative;
+  border: 0; border-radius: 10px; background: var(--soft);
+  cursor: pointer; opacity: 1; padding: 0;
+}
+.modal .btn-close::before, .modal .btn-close::after {
+  content: ''; position: absolute; top: 50%; inset-inline-start: 50%;
+  width: 14px; height: 2px; border-radius: 2px; background: var(--ink);
+}
+.modal .btn-close::before { transform: translate(50%, -50%) rotate(45deg); }
+.modal .btn-close::after  { transform: translate(50%, -50%) rotate(-45deg); }
+.modal .btn-close:hover { background: var(--red-soft); }
+.modal .btn-close:hover::before, .modal .btn-close:hover::after { background: var(--red); }
+.modal .btn-close.btn-close-white::before, .modal .btn-close.btn-close-white::after { background: #fff; }
+.modal .btn-close.btn-close-white:hover { background: rgba(255, 255, 255, 0.22); }
+.modal .btn-close.btn-close-white:hover::before, .modal .btn-close.btn-close-white:hover::after { background: #fff; }
+
+/* ---------------- دکمه‌های بوت‌استرپی داخل مودال ---------------- */
+.modal .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 42px; padding-inline: 20px; border-radius: 999px; border: 0;
+  font: inherit; font-size: 12.5px; font-weight: 800;
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+}
+.modal .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.modal .btn-primary {
+  background: var(--grad-red); color: #fff; box-shadow: var(--shadow-red);
+}
+.modal .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+.modal .btn-secondary { background: var(--soft); color: var(--ink); }
+.modal .btn-secondary:hover:not(:disabled) { background: var(--line); }
+.modal .btn-success { background: linear-gradient(140deg, #22c55e, #15803d); color: #fff; }
+.modal .btn-outline-secondary { background: transparent; border: 1.5px solid var(--line); color: var(--ink); }
+.modal .btn-outline-secondary:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+
+/* ---------------- فرم‌های داخل مودال (فرم «مشخصات ارسال جدید» و ...) ---------------- */
+.modal label {
+  display: block; font-size: 11.5px; font-weight: 800;
+  color: var(--ink); margin-bottom: 6px;
+}
+.modal .form-control,
+.modal input[type="text"], .modal input[type="tel"], .modal input[type="number"],
+.modal input[type="email"], .modal input[type="date"], .modal select, .modal textarea {
+  width: 100%; height: 42px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--soft); padding: 0 12px;
+  font: inherit; font-size: 12.5px; color: var(--ink);
+  outline: none; transition: border-color 0.15s, background 0.15s;
+}
+.modal textarea { height: auto; min-height: 88px; padding: 10px 12px; resize: vertical; line-height: 1.9; }
+.modal .form-control:focus,
+.modal input:focus, .modal select:focus, .modal textarea:focus {
+  border-color: var(--red); background: #fff;
+}
+html[data-theme="dark"] .modal .form-control:focus,
+html[data-theme="dark"] .modal input:focus,
+html[data-theme="dark"] .modal select:focus,
+html[data-theme="dark"] .modal textarea:focus { background: var(--soft); }
+.modal .form-group { margin-bottom: 12px; }
+.modal .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.modal .row > [class*="col-"] { min-width: 0; }
+.modal .row > .col-12 { flex: 0 0 100%; max-width: 100%; }
+.modal .row > .col-6, .modal .row > .col-md-6 { flex: 1 1 calc(50% - 5px); max-width: 100%; }
+.modal .row > .col-4, .modal .row > .col-md-4 { flex: 1 1 calc(33.333% - 7px); max-width: 100%; }
+.modal .row > .col-3, .modal .row > .col-md-3 { flex: 1 1 calc(25% - 8px); max-width: 100%; }
+.modal .text-center { text-align: center; }
+.modal .text-muted { color: var(--sub); }
+.modal .text-primary { color: var(--red); }
+.modal .mt-1 { margin-top: 6px; }
+.modal .mt-2 { margin-top: 10px; }
+.modal .mt-3 { margin-top: 14px; }
+.modal .py-3 { padding-block: 18px; }
+.modal .py-4 { padding-block: 22px; }
+.modal p { margin: 0 0 8px; }
+.modal .spinner-border {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid var(--red-soft); border-top-color: var(--red);
+  display: inline-block; animation: vitSpin 0.8s linear infinite;
+}
+.modal .spinner-border.spinner-border-sm { width: 18px; height: 18px; border-width: 2px; vertical-align: middle; }
+@keyframes vitSpin { to { transform: rotate(360deg); } }
+
+/* ---------------- هشدارهای بوت‌استرپی (داخل مودال و هوک‌ها) ---------------- */
+.installment-payment-section .alert, .installment-summary-card .alert, .modal .alert {
+  border: 1.5px solid transparent; border-radius: 12px;
+  padding: 10px 14px; font-size: 11.5px; font-weight: 700; line-height: 1.9;
+  display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px;
+}
+.installment-payment-section .alert i, .installment-summary-card .alert i, .modal .alert i { margin-top: 3px; }
+.modal .alert.alert-info, .installment-payment-section .alert.alert-info {
+  background: var(--red-soft); border-color: transparent; color: var(--red);
+}
+.modal .alert.alert-warning, .installment-payment-section .alert.alert-warning {
+  background: #fff7ed; border-color: #fed7aa; color: #9a3412;
+}
+.modal .alert.alert-danger, .installment-payment-section .alert.alert-danger {
+  background: #fef2f2; border-color: #fecaca; color: #991b1b;
+}
+html[data-theme="dark"] .modal .alert.alert-warning,
+html[data-theme="dark"] .installment-payment-section .alert.alert-warning {
+  background: rgba(251, 146, 60, 0.12); border-color: rgba(251, 146, 60, 0.35); color: #fdba74;
+}
+html[data-theme="dark"] .modal .alert.alert-danger,
+html[data-theme="dark"] .installment-payment-section .alert.alert-danger {
+  background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5;
+}
+
+/* ---------------- هاب «پرداخت اقساطی و اعتباری» ---------------- */
+.vit-inst-hub {
+  background: var(--soft); border: 1.5px dashed var(--line);
+  border-radius: 18px; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.vit-inst-hub > .vi-head { display: flex; align-items: center; gap: 10px; }
+.vit-inst-hub .vi-ico {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--red-soft); color: var(--red);
+}
+
+/* ---------------- کارت سوییچ اقساط (پکیج InstallmentPayment) ---------------- */
+.installment-payment-section { margin-top: 0 !important; }
+.installment-toggle-card {
+  background: var(--card); border: 1.5px solid var(--line);
+  border-radius: 16px; padding: 13px 15px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.installment-toggle-card.is-active {
+  border-color: var(--red);
+  box-shadow: 0 10px 26px -14px rgba(230, 46, 77, 0.45);
+}
+.installment-toggle-label {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0; cursor: pointer;
+}
+.installment-toggle-checkbox-wrap { flex-shrink: 0; line-height: 0; }
+.installment-toggle-checkbox { position: absolute; opacity: 0; pointer-events: none; }
+.installment-toggle-switch {
+  width: 52px; height: 30px; border-radius: 999px;
+  background: var(--line); position: relative; flex-shrink: 0;
+  display: inline-block; cursor: pointer; transition: background 0.2s;
+}
+.installment-toggle-switch::after {
+  content: ''; position: absolute; top: 3px; inset-inline-start: 3px;
+  width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: inset-inline-start 0.2s;
+}
+.installment-toggle-checkbox:checked + .installment-toggle-switch { background: var(--grad-red); }
+.installment-toggle-checkbox:checked + .installment-toggle-switch::after { inset-inline-start: calc(100% - 27px); }
+.installment-toggle-content { flex: 1; min-width: 0; }
+.installment-toggle-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 900; color: var(--ink);
+}
+.installment-toggle-title i { color: var(--red); font-style: normal; font-size: 15px; }
+.installment-toggle-desc {
+  font-size: 11px; font-weight: 600; color: var(--sub); margin-top: 4px;
+}
+.installment-settings-btn {
+  margin-inline-start: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding-inline: 14px; border-radius: 999px; border: 0;
+  background: var(--red-soft); color: var(--red);
+  font: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+}
+.installment-settings-btn:hover { filter: brightness(0.97); }
+
+/* ---------------- خلاصهٔ طرح اقساطی فعال ---------------- */
+.installment-summary-card {
+  margin-top: 10px !important;
+  background: var(--green-soft, #e8f7ef); border-radius: 14px; overflow: hidden;
+}
+.installment-summary-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; font-size: 11.5px; font-weight: 800;
+  color: var(--green, #16a34a);
+}
+.installment-summary-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px; padding: 0 14px 12px;
+}
+.installment-summary-grid > * {
+  background: #fff; border-radius: 10px; padding: 8px 10px;
+  font-size: 11px; font-weight: 700; color: var(--ink); line-height: 1.8;
+}
+
+/* ---------------- هشدار صلاحیت خرید اقساطی ---------------- */
+.eligibility-alert { margin-top: 10px; }
+.eligibility-alert-inner {
+  display: flex; align-items: center; gap: 10px;
+  border: 1.5px solid; border-radius: 14px; padding: 10px 12px;
+  background: #fff;
+}
+.eligibility-alert-icon { font-size: 20px; flex-shrink: 0; }
+.eligibility-alert-content { flex: 1; min-width: 0; }
+.eligibility-alert-title { font-size: 12px; font-weight: 900; line-height: 1.8; }
+.eligibility-alert-desc { font-size: 10.5px; font-weight: 600; color: var(--sub); margin-top: 3px; }
+.eligibility-alert-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  height: 36px; padding-inline: 14px; border-radius: 999px;
+  color: #fff; font-size: 11px; font-weight: 800; text-decoration: none;
+}
+.eligibility-approved-badge { margin-top: 10px; }
+.eligibility-approved-inner {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--green-soft, #e8f7ef); border-radius: 12px;
+  padding: 8px 12px; font-size: 11.5px; font-weight: 800;
+  color: var(--green, #16a34a);
+}
+.eligibility-approved-icon { flex-shrink: 0; }
+.eligibility-approved-text small {
+  display: block; font-size: 10px; font-weight: 600;
+  color: var(--sub); margin-top: 2px;
+}
+
+/* ---------------- محتوای مودال تنظیمات اقساط (رندر JS پکیج) ---------------- */
+.installment-modal-content { display: flex; flex-direction: column; gap: 4px; }
+.installment-modal-content .form-group { margin-bottom: 6px; }
+.installment-options-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+.installment-option-card {
+  position: relative; cursor: pointer; margin: 0 !important;
+  border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--soft); padding: 10px 8px; text-align: center;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.installment-option-card input { position: absolute; opacity: 0; pointer-events: none; }
+.installment-option-card-content strong { display: block; font-size: 14px; font-weight: 900; color: var(--ink); }
+.installment-option-card-content small { display: block; font-size: 10px; font-weight: 700; color: var(--sub); margin-top: 3px; }
+.installment-option-card:has(input:checked) {
+  border-color: var(--red); background: var(--red-soft);
+  box-shadow: 0 6px 16px -10px rgba(230, 46, 77, 0.5);
+}
+.installment-option-card:has(input:checked) .installment-option-card-content strong,
+.installment-option-card:has(input:checked) .installment-option-card-content small { color: var(--red); }
+.installment-summary { font-size: 12px; }
+.installment-due-dates h6 { font-size: 12px; font-weight: 900; margin: 0 0 8px; }
+.installment-due-dates-list { display: flex; flex-direction: column; gap: 6px; }
+.installment-due-dates-list > * {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--soft); border-radius: 10px; padding: 8px 12px;
+  font-size: 11px; font-weight: 700; color: var(--ink);
+}
+
+/* ---------------- موبایل: مودال نزدیک به تمام‌صفحه ---------------- */
+@media (max-width: 720px) {
+  .modal { padding: 10px; }
+  .modal-dialog, .modal-dialog.modal-lg { width: 100%; }
+  .modal-content { max-height: calc(100dvh - 20px); border-radius: 18px; }
+  .modal-body { padding: 14px; }
+  .modal-header { padding: 13px 14px; }
+  .modal-footer { padding: 11px 14px; }
+  .modal-footer .btn { flex: 1; }
+  .modal .row > .col-md-6, .modal .row > .col-md-4, .modal .row > .col-md-3 { flex: 0 0 100%; }
+  .eligibility-alert-btn { margin-inline-start: 0; }
+  .eligibility-alert-inner { flex-wrap: wrap; }
+}

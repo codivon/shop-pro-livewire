@@ -20,13 +20,15 @@
       (--c1/--c2/--soft) همچنان توسط JS روی #npop ست می‌شود.
 ====================================================================== --}}
 @if(auth('web')->check())
-    {{-- خودمیزبانی pusher.min.js: js.pusher.com روی IPهای ایران کند است --}}
-    {{-- فاز ۱۸۵ (SPA) — کتابخانه‌های سراسری با data-navigate-once: یک‌بار لود می‌شوند --}}
-    <script src="{{ asset('vendor/pusher/pusher.min.js') }}" data-navigate-once></script>
+    {{-- فاز ۲۳۸ — pusher از دارایی‌های خود تم سرو می‌شود (theme_asset): دیگر
+         وابسته به وجود public/vendor/pusher در هسته نیست و اگر فایل هسته
+         حذف/جابه‌جا شده باشد دیگر ۴۰۴ نمی‌دهد. data-navigate-once مثل قبل. --}}
+    <script src="{{ theme_asset('vendor/pusher/pusher.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     <audio id="alert-sound" src="{{ asset('back/app-assets/sounds/notification.ogg') }}" preload="auto"></audio>
 
-    {{-- خودمیزبانی jquery.qrcode: cdnjs کند روی IP ایران --}}
-    <script src="{{ asset('vendor/jquery-qrcode/jquery.qrcode.min.js') }}" data-navigate-once></script>
+    {{-- فاز ۲۳۸ — jquery.qrcode حذف شد: هیچ اسکریپتی در تم از آن استفاده
+         نمی‌کند و لود آن بدون jQuery خطای «jQuery is not defined» در کنسول
+         همهٔ صفحات کاربرِ لاگین‌شده (از جمله سبد خرید) می‌ساخت. --}}
 
     {{-- استایل و منطق پاپ‌آپ در فایل‌های جدا (بدون inline) — CSS در <head> و
         popup-notifications.js در انتهای body لایهٔ layouts/master لود می‌شوند --}}

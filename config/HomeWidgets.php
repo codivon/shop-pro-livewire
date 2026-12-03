@@ -17957,6 +17957,13 @@ return [
     /* ═══════════ فاز ۲۳۷ — نوار اعتماد (trust-strip فوتر → ابزارک مستقل) ═══════════
        ۵ اسلات آیکون/عنوان/توضیح با تُن رنگ خودکار؛ خود فوتر هم با کلید
        «vitrin_footer_trust_status» در تنظیمات قالب خاموش/روشن می‌شود. */
+    /* فاز ۲۳۸ — فرم تنظیمات مرتب شد: به‌جای فهرست طولانیِ درهم‌ریخته،
+       هر «مورد» چهار فیلد هم‌عرض دارد (آیکون + تُن رنگ + عنوان + توضیح)
+       که در گرید تنظیمات پنل دوبه‌دو و چهاربه‌چهار می‌نشیند؛ فیلدهای
+       مخفیِ «نمایش» حذف شدند (اسلاتِ بدون عنوان اصلاً رندر نمی‌شود).
+       فاز ۲۳۷ — نوار اعتماد (trust-strip) به ابزارک مستقل تبدیل شد تا در
+       هر صفحه‌ای قابل استفاده باشد؛ خود فوتر هم با کلید
+       «vitrin_footer_trust_status» (تنظیمات قالب ← فوتر) خاموش/روشن می‌شود. */
     'w89-trust-strip' => [
         'title' => 'نوار اعتماد',
         'image' => 'widgets/w89-trust-strip.jpg',
@@ -17965,12 +17972,12 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
                 ],
                 'default' => 'wrap',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
@@ -17981,18 +17988,9 @@ return [
                 'class' => 'col-md-3 col-6',
             ],
             [
-                'title' => 'مورد 1 — نمایش',
-                'key' => 'slot1_show',
-                'input-type' => 'input',
-                'type' => 'hidden',
-                'default' => 'yes',
-                'class' => 'col-md-4 col-6',
-            ],
-            [
                 'title' => 'مورد 1 — آیکون',
                 'key' => 'slot1_icon',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'truck', 'title' => 'کامیون (ارسال)'],
                     ['value' => 'shield', 'title' => 'سپر (ضمانت)'],
@@ -18017,12 +18015,12 @@ return [
                     ['value' => 'checkc', 'title' => 'تیک'],
                 ],
                 'default' => 'truck',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 1 — تُن رنگ آیکون',
                 'key' => 'slot1_tone',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => '', 'title' => 'خودکار (چرخشی)'],
                     ['value' => 'soft-green', 'title' => 'سبز ملایم'],
@@ -18034,6 +18032,7 @@ return [
                     ['value' => 'soft-pink', 'title' => 'صورتی ملایم'],
                 ],
                 'default' => 'soft-green',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 1 — عنوان',
@@ -18041,7 +18040,7 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'ارسال سریع',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 1 — توضیح',
@@ -18049,21 +18048,12 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'به سراسر ایران',
-                'class' => 'col-md-8 col-6',
-            ],
-            [
-                'title' => 'مورد 2 — نمایش',
-                'key' => 'slot2_show',
-                'input-type' => 'input',
-                'type' => 'hidden',
-                'default' => 'yes',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 2 — آیکون',
                 'key' => 'slot2_icon',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'truck', 'title' => 'کامیون (ارسال)'],
                     ['value' => 'shield', 'title' => 'سپر (ضمانت)'],
@@ -18088,12 +18078,12 @@ return [
                     ['value' => 'checkc', 'title' => 'تیک'],
                 ],
                 'default' => 'shield',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 2 — تُن رنگ آیکون',
                 'key' => 'slot2_tone',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => '', 'title' => 'خودکار (چرخشی)'],
                     ['value' => 'soft-green', 'title' => 'سبز ملایم'],
@@ -18105,6 +18095,7 @@ return [
                     ['value' => 'soft-pink', 'title' => 'صورتی ملایم'],
                 ],
                 'default' => 'soft-red',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 2 — عنوان',
@@ -18112,7 +18103,7 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'ضمانت اصالت',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 2 — توضیح',
@@ -18120,21 +18111,12 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'کالای اصل و اورجینال',
-                'class' => 'col-md-8 col-6',
-            ],
-            [
-                'title' => 'مورد 3 — نمایش',
-                'key' => 'slot3_show',
-                'input-type' => 'input',
-                'type' => 'hidden',
-                'default' => 'yes',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 3 — آیکون',
                 'key' => 'slot3_icon',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'truck', 'title' => 'کامیون (ارسال)'],
                     ['value' => 'shield', 'title' => 'سپر (ضمانت)'],
@@ -18159,12 +18141,12 @@ return [
                     ['value' => 'checkc', 'title' => 'تیک'],
                 ],
                 'default' => 'refresh',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 3 — تُن رنگ آیکون',
                 'key' => 'slot3_tone',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => '', 'title' => 'خودکار (چرخشی)'],
                     ['value' => 'soft-green', 'title' => 'سبز ملایم'],
@@ -18176,6 +18158,7 @@ return [
                     ['value' => 'soft-pink', 'title' => 'صورتی ملایم'],
                 ],
                 'default' => 'soft-orange',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 3 — عنوان',
@@ -18183,7 +18166,7 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => '۷ روز بازگشت',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 3 — توضیح',
@@ -18191,21 +18174,12 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'بدون قید و شرط',
-                'class' => 'col-md-8 col-6',
-            ],
-            [
-                'title' => 'مورد 4 — نمایش',
-                'key' => 'slot4_show',
-                'input-type' => 'input',
-                'type' => 'hidden',
-                'default' => 'yes',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 4 — آیکون',
                 'key' => 'slot4_icon',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'truck', 'title' => 'کامیون (ارسال)'],
                     ['value' => 'shield', 'title' => 'سپر (ضمانت)'],
@@ -18230,12 +18204,12 @@ return [
                     ['value' => 'checkc', 'title' => 'تیک'],
                 ],
                 'default' => 'wallet',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 4 — تُن رنگ آیکون',
                 'key' => 'slot4_tone',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => '', 'title' => 'خودکار (چرخشی)'],
                     ['value' => 'soft-green', 'title' => 'سبز ملایم'],
@@ -18247,6 +18221,7 @@ return [
                     ['value' => 'soft-pink', 'title' => 'صورتی ملایم'],
                 ],
                 'default' => 'soft-violet',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 4 — عنوان',
@@ -18254,7 +18229,7 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'پرداخت امن',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 4 — توضیح',
@@ -18262,21 +18237,12 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'درگاه بانکی معتبر',
-                'class' => 'col-md-8 col-6',
-            ],
-            [
-                'title' => 'مورد 5 — نمایش',
-                'key' => 'slot5_show',
-                'input-type' => 'input',
-                'type' => 'hidden',
-                'default' => 'yes',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 5 — آیکون',
                 'key' => 'slot5_icon',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'truck', 'title' => 'کامیون (ارسال)'],
                     ['value' => 'shield', 'title' => 'سپر (ضمانت)'],
@@ -18301,12 +18267,12 @@ return [
                     ['value' => 'checkc', 'title' => 'تیک'],
                 ],
                 'default' => 'headset',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 5 — تُن رنگ آیکون',
                 'key' => 'slot5_tone',
                 'input-type' => 'select',
-                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => '', 'title' => 'خودکار (چرخشی)'],
                     ['value' => 'soft-green', 'title' => 'سبز ملایم'],
@@ -18318,6 +18284,7 @@ return [
                     ['value' => 'soft-pink', 'title' => 'صورتی ملایم'],
                 ],
                 'default' => 'soft-teal',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 5 — عنوان',
@@ -18325,7 +18292,7 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'پشتیبانی ۲۴/۷',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-3 col-6',
             ],
             [
                 'title' => 'مورد 5 — توضیح',
@@ -18333,7 +18300,7 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => 'همه‌روزه کنار شما',
-                'class' => 'col-md-8 col-6',
+                'class' => 'col-md-3 col-6',
             ],
         ],
     ],

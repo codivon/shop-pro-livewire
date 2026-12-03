@@ -22,12 +22,19 @@
 
         {{-- پرداخت اقساطی/اعتباری (پکیج CreditPay): طبق درخواست صریح کاربر
              حتماً باید در «بالای» انتخاب شیوه پرداخت باشد؛ درست زیر تیتر اصلی و
-             پیش از درگاه‌های آنلاین و کیف پول رندر می‌شود. --}}
+             پیش از درگاه‌های آنلاین و کیف پول رندر می‌شود.
+             فاز ۲۳۸ — ظاهر مدرن (vit-inst-hub) + پل Bootstrap در checkout-bridge.css:
+             مودال پکیج‌ها با کلیک روی سوییچ اقساط باز می‌شود. --}}
         @if(module_is_ready('CreditPay', ['installment_excluded_products'])
             || module_is_ready('CreditPay', ['credit_product_markups']))
-            <div class="col g10 mb10">
-                <div class="row g8 fs13 fw9"><svg class="ic ic16"><use href="#i-calendar"/></svg> پرداخت اقساطی و اعتباری</div>
-                <div class="fs11 sub">خرید در قالب اقساط یا طرح‌های اعتباری</div>
+            <div class="vit-inst-hub">
+                <div class="vi-head">
+                    <span class="vi-ico"><svg class="ic ic20"><use href="#i-calendar"/></svg></span>
+                    <div class="grow">
+                        <div class="fs13 fw9">پرداخت اقساطی و اعتباری</div>
+                        <div class="fs11 sub mt4">خرید در قالب اقساط یا طرح‌های اعتباری؛ برای تنظیم اقساط، سوییچ را روشن کنید</div>
+                    </div>
+                </div>
 
                 @if(module_is_ready('CreditPay', ['installment_excluded_products']))
                     <div>

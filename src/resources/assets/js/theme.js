@@ -313,6 +313,12 @@
         suppress = true;
         clearTimeout(suppressT);
         suppressT = setTimeout(function () { suppress = false; }, 300);
+        /* فاز ۲۳۹ — لایهٔ دوم سرکوب در سطح سند (vit-spa.js): با هر اسلاید واقعی،
+           mouseup/clickِ ژستِ در جریان و بلافاصله بعدش بلعیده می‌شود تا حتی اگر
+           هندلر track به هر دلیلی نرسیده باشد، «سوایپ ← پرش به تک‌صفحه» رخ ندهد */
+        if (typeof window.vitrinSuppressAfterSwipe === "function") {
+          try { window.vitrinSuppressAfterSwipe(); } catch (err) { /* بی‌اثر */ }
+        }
       }
       /* momentum */
       var v = 0;
@@ -403,6 +409,10 @@
           play();
         } else if (moved > 8) {
           suppress = true;
+        }
+        /* فاز ۲۳۹ — سرکوب سند (vit-spa.js) بعد از ژست‌های دارای حرکت افقی hero */
+        if (suppress && typeof window.vitrinSuppressAfterSwipe === "function") {
+          try { window.vitrinSuppressAfterSwipe(); } catch (err) { /* بی‌اثر */ }
         }
       }, { passive: true });
       hero.addEventListener("pointercancel", function () { start = null; });

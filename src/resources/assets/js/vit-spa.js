@@ -359,7 +359,12 @@
             }
         }, true);
 
-        /* pointerup — قبل از touchend می‌آید؛ مهار قطعی در همین لحظه */
+        /* pointerup — قبل از touchend می‌آید؛ مهار قطعی در همین لحظه.
+           فاز ۲۳۹ اصلاحیه — فقط preventDefault، بدون stopImmediatePropagation:
+           اسلایدرهای تم (rail/hero) روی pointerup گوش می‌دهند و endDragشان باید
+           اجرا شود تا ریل بعد از سوایپ روی موبایل به‌جا بنشیند. سرکوب ناوبری با
+           touchend-preventDefault (حذف رخدادهای ماوسِ ترکیبی) + لایهٔ click
+           تضمین می‌شود؛ قطعِ propagation اینجا ریل را می‌شکست. */
         document.addEventListener('pointerup', function (e) {
             if (e.pointerType !== 'touch') { return; }
 
@@ -367,7 +372,6 @@
 
             if (shouldSuppressGesture()) {
                 try { e.preventDefault(); } catch (err) { /* بی‌اثر */ }
-                e.stopImmediatePropagation();
             }
         }, true);
 
@@ -393,7 +397,7 @@
 
             if (shouldSuppressGesture()) {
                 if (!dragState.isTouch) {
-                    var el = e.target && e.target.closest ? e.target.closest('.vms, .vit-rail, .hero, .swiper, .owl-carousel, .amazing-slider, .product-slider, .swiper-container') : null;
+                    var el = e.target && e.target.closest ? e.target.closest('.vms, .rail-track, .amz-track, .hero, .fslider, .swiper, .owl-carousel, .amazing-slider, .product-slider, .swiper-container') : null;
                     if (!el) { return; }
                 }
                 try { e.preventDefault(); } catch (err) { /* بی‌اثر */ }
@@ -426,7 +430,7 @@
                روی ماوس فقط داخل اسلایدرها) */
             if (shouldSuppressGesture()) {
                 if (!dragState.isTouch && e.pointerType !== 'touch') {
-                    var sliderBox = a.closest('.vms, .vit-rail, .hero, .swiper, .owl-carousel, .amazing-slider, .product-slider, .swiper-container');
+                    var sliderBox = a.closest('.vms, .rail-track, .amz-track, .hero, .fslider, .swiper, .owl-carousel, .amazing-slider, .product-slider, .swiper-container');
                     if (!sliderBox) { return; }
                 }
                 e.preventDefault();

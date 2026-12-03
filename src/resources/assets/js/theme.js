@@ -2401,7 +2401,23 @@
   window.vitrinLucideRefresh = vitLucideApply;
 
   /* ---------------- Boot ---------------- */
+  /* فاز ۲۳۹ — boot فقط یک‌بار به‌ازای هر «بدنه» اجرا می‌شود:
+     • لود کامل: چه theme.js خودش boot را روی DOMContentLoaded صدا بزند و چه
+       vit-spa.js روی livewire:navigated (لود کامل هم این رخداد را می‌دهد)،
+       اجرای دوم بی‌اثر است.
+     • SPA: هر ناوبری بدنهٔ تازه می‌آورد ⇒ WeakSet خالی ⇒ boot از نو اجرا و
+       همهٔ initها به DOM تازه بسته می‌شوند (window.vitrinReinit). */
+  var bootedBodies = typeof WeakSet === "function" ? new WeakSet() : null;
+
   function boot() {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+      return;
+    }
+    if (bootedBodies) {
+      if (bootedBodies.has(document.body)) return;
+      bootedBodies.add(document.body);
+    }
     injectSprite();
     faIconFallback();
     initTheme();
@@ -2444,4 +2460,7 @@
   } else {
     boot();
   }
+
+  /* فاز ۲۳۹ — دستگیرهٔ re-init کل تم برای SPA (vit-spa.js بعد از هر ناوبری) */
+  window.vitrinReinit = boot;
 })();

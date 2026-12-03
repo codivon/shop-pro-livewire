@@ -222,12 +222,15 @@
     </script>
 
     {{-- اسکریپت‌های قالب ویترین + زیرساخت اعلان‌ها/ویجت شناور --}}
-    <script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}"></script>
+    {{-- فاز ۲۳۹ — اسکریپت‌های سراسری data-navigate-once دارند تا با هر ناوبری
+         SPA دوباره اجرا نشوند؛ اتصال مجدد اجزا با window.vitrinReinit انجام می‌شود --}}
+    <script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     <script src="{{ theme_asset('js/floating-widget.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/popup-notifications.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/profile.js') }}?v={{ config('front.version') }}"></script>
-    {{-- فاز ۲۳۵ — SPA پنل مشتری (ناوبری بدون رفرش) --}}
-    <script src="{{ theme_asset('js/profile-spa.js') }}?v={{ config('front.version') }}"></script>
+    {{-- فاز ۲۳۵ — SPA پنل مشتری (ناوبری بدون رفرش) — data-navigate-once:
+         interceptorهای document آن ماندگارند و ورود به پنل همیشه لود کامل است --}}
+    <script src="{{ theme_asset('js/profile-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 
     @stack('scripts-top-js')
     @stack('scripts')
@@ -238,6 +241,12 @@
     {{-- فاز ۱۸۶ — گارد: اگر پکیج Livewire هنوز نصب نشده باشد، تگ خام در خروجی نمی‌آید --}}
     @if (class_exists(\Livewire\Livewire::class))
         <livewire:scripts />
+    @endif
+
+    {{-- فاز ۲۳۹ — موتور SPA کل فروشگاه (intercept کلیک + Livewire.navigate)
+         باید بعد از livewire:scripts باشد تا window.Livewire در دسترس باشد --}}
+    @if (class_exists(\Livewire\Livewire::class))
+        <script src="{{ theme_asset('js/vit-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     @endif
 
     {{-- توست‌های سرور با موتور توست قالب ویترین --}}

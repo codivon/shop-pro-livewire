@@ -330,13 +330,18 @@
         }
     }
     document.addEventListener('change', function (e) {
-        var cb = e.target && e.target.id === 'installment_enabled_checkbox' ? e.target : null;
-        if (!cb || !cb.checked) { return; }
+        var t = e.target;
+        if (!t || t.type !== 'checkbox' || !t.checked) { return; }
+        /* فاز ۲۳۹ — فقط چک‌باکس‌های داخل بخش پرداخت اقساطی/اعتباری */
+        if (!(t.closest && t.closest('.vit-inst-hub, .co-pay-list'))) { return; }
         setTimeout(function () {
             if (document.querySelector('.modal.show')) { return; }
-            if (document.getElementById('eligibility-alert') || document.getElementById('eligibility-approved-badge')) { return; }
+            /* فقط هشدارِ عدم صلاحیت جلوی بازشدن را می‌گیرد؛ badge تأییدِ صلاحیت
+               یعنی کاربر واجد شرط است و باید مودال تنظیمات دیده شود */
+            if (document.getElementById('eligibility-alert')) { return; }
             var m = document.getElementById('installment-modal');
-            if (m && !m.classList.contains('show')) { Modal.getOrCreateInstance(m).show(); }
+            if (m && !m.classList.contains('show')) { Modal.getOrCreateInstance(m).show(); return; }
+            vitOpenFallbackModal();
         }, 450);
     });
     document.addEventListener('click', function (e) {

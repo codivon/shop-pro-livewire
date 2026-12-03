@@ -148,7 +148,16 @@
                 if (res.data) applyPayload(res.data);
                 return;
             }
-            if (res.data) applyPayload(res.data);
+            if (res.data) {
+                applyPayload(res.data);
+                /* فاز ۲۳۹ — سرور برای clamp موجودی (مثلاً درخواست بیشتر از انبار)
+                   پاسخ success با errors می‌فرستد؛ بدون این، پیام هرگز دیده نمی‌شد */
+                var okErrs = res.data.errors;
+                if (okErrs) {
+                    var okMsg = Array.isArray(okErrs) ? okErrs.join(' ') : String(okErrs);
+                    if (okMsg.trim()) toast(okMsg);
+                }
+            }
             if (onDone) onDone(res.data);
         }).catch(function () {
             toast('ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی کنید.');
@@ -198,8 +207,19 @@
                     /* اجرای واقعی بعد از هندلر نمایشی theme.js (setTimeout آخر اجرا می‌شود) */
                     setTimeout(function () {
                         var cur = parseInt(input.value, 10) || min;
-                        var next = Math.min(max, Math.max(min, cur + (parseInt(btn.getAttribute('data-d'), 10) || 0)));
-                        if (next === cur) { render(); return; }
+                        var delta = parseInt(btn.getAttribute('data-d'), 10) || 0;
+                        var next = Math.min(max, Math.max(min, cur + delta));
+                        if (next === cur) {
+                            render();
+                            /* فاز ۲۳۹ — clamp بدون پیام = «دکمه کار نمی‌کند»؛
+                               الان کاربر می‌فهمد چرا تعداد عوض نشد */
+                            if (delta > 0) {
+                                toast('موجودی این کالا تنها ' + fa(String(max)) + ' عدد است؛ بیشتر از این نمی‌توانید سفارش دهید.');
+                            } else {
+                                toast('کمترین تعداد سفارش ' + fa(String(min)) + ' عدد است؛ برای حذف کالا از دکمهٔ «حذف» استفاده کنید.');
+                            }
+                            return;
+                        }
                         input.value = next;
                         render();
                         optimistic();

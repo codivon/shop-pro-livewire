@@ -228,14 +228,170 @@
     var site_title = @js($vitSiteTitle);
 </script>
 
-{{-- اسکریپت قالب ویترین (اسپرایت آیکون‌ها + vitrinToast + toggle تم نوار چک‌اوت) --}}
-<script src="{{ theme_asset('js/theme.js') }}"></script>
+{{-- اسکریپت قالب ویترین (اسپرایت آیکون‌ها + vitrinToast + toggle تم نوار چک‌اوت)
+     فاز ۲۳۹ — data-navigate-once + نسخه‌دار مثل master تا اجرای مجدد/کش درست باشد --}}
+<script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+
+{{-- ═══ فاز ۲۳۹ — شیمِ Bootstrap-Modal برای پکیج‌های پرداخت اقساطی/اعتباری ═══
+     علت: پکیج‌های InstallmentPayment/CreditPay مارک‌آپ بوت‌استرپی دارند و
+     «window.bootstrap.Modal» را صدا می‌زنند؛ قبلاً این شیم فقط در carts/layout
+     بود (صفحهٔ نتیجهٔ پرداخت) و خود صفحهٔ چک‌اوت آن را نداشت ⇒ سوییچ اقساط
+     هیچ مودالی باز نمی‌کرد. API سازگار بوت‌استرپ (show/hide/dispose/
+     getOrCreateInstance + data-bs-dismiss/toggle + بک‌دراپ + ESC) فقط وقتی
+     بوت‌استرپ واقعی موجود نباشد تعریف می‌شود. اسکلت CSS در checkout-bridge.css. --}}
+<script>
+(function () {
+    'use strict';
+    if (window.bootstrap && window.bootstrap.Modal) { return; } /* بوت‌استرپ واقعی موجود است */
+
+    var instances = new WeakMap();
+
+    function emit(el, type) {
+        try { el.dispatchEvent(new CustomEvent(type, { bubbles: true, cancelable: true })); } catch (e) { /*noop*/ }
+    }
+
+    function Modal(el, config) {
+        this._el = el || null;
+        this._backdrop = null;
+        this._config = Object.assign({ backdrop: true, keyboard: true }, config || {});
+        if (el && el.getAttribute && el.getAttribute('data-bs-backdrop') === 'static') {
+            this._config.backdrop = 'static';
+        }
+        if (el) { instances.set(el, this); }
+    }
+
+    Modal.prototype.show = function () {
+        var el = this._el;
+        if (!el) { return; }
+        window.__vitModalStack = window.__vitModalStack || [];
+        var stack = window.__vitModalStack;
+        if (stack.indexOf(this) === -1) { stack.push(this); }
+
+        emit(el, 'show.bs.modal');
+        if (!this._backdrop && this._config.backdrop) {
+            var bd = document.createElement('div');
+            bd.className = 'modal-backdrop';
+            document.body.appendChild(bd);
+            var self = this;
+            bd.addEventListener('click', function () {
+                if (self._config.backdrop !== 'static') { self.hide(); }
+            });
+            this._backdrop = bd;
+        }
+        el.classList.add('show');
+        el.style.display = 'flex';
+        document.body.classList.add('modal-open');
+        emit(el, 'shown.bs.modal');
+    };
+
+    Modal.prototype.hide = function () {
+        var el = this._el;
+        if (!el) { return; }
+        emit(el, 'hide.bs.modal');
+        el.classList.remove('show');
+        el.style.display = 'none';
+        if (this._backdrop && this._backdrop.parentNode) {
+            this._backdrop.parentNode.removeChild(this._backdrop);
+        }
+        this._backdrop = null;
+        var stack = window.__vitModalStack || [];
+        var idx = stack.indexOf(this);
+        if (idx !== -1) { stack.splice(idx, 1); }
+        if (stack.length === 0) { document.body.classList.remove('modal-open'); }
+        emit(el, 'hidden.bs.modal');
+    };
+
+    Modal.prototype.dispose = function () {
+        this.hide();
+        if (this._el) { instances.delete(this._el); }
+    };
+
+    Modal.getInstance = function (el) {
+        return (el && instances.get(el)) || null;
+    };
+    Modal.getOrCreateInstance = function (el, config) {
+        return Modal.getInstance(el) || new Modal(el, config);
+    };
+
+    window.bootstrap = window.bootstrap || {};
+    window.bootstrap.Modal = Modal;
+
+    /* بستن با [data-bs-dismiss="modal"] و بازکردن با [data-bs-toggle="modal"] */
+    document.addEventListener('click', function (e) {
+        var dis = e.target.closest ? e.target.closest('[data-bs-dismiss="modal"]') : null;
+        if (dis) {
+            var m = dis.closest('.modal');
+            if (m) { Modal.getOrCreateInstance(m).hide(); }
+            return;
+        }
+        var tog = e.target.closest ? e.target.closest('[data-bs-toggle="modal"]') : null;
+        if (tog) {
+            var target = tog.getAttribute('data-bs-target') || tog.getAttribute('href') || '';
+            if (target) {
+                var t = document.querySelector(target);
+                if (t) { Modal.getOrCreateInstance(t).show(); }
+            }
+        }
+    });
+
+    /* ESC — فقط بالاترین مودالِ باز */
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') { return; }
+        var stack = window.__vitModalStack || [];
+        var top = stack[stack.length - 1];
+        if (top && top._config.keyboard !== false) { top.hide(); }
+    });
+
+    /* ─── پشتیبانِ تم: بازکردن مودالِ اقساط با سوییچ حتی اگر JS خود پکیج
+           نابجار بود ───
+       ۱) چک‌باکس استاندارد InstallmentPayment: اگر ۴۵۰ms بعد از کلیک نه مودالی
+          باز شده نه هشدار صلاحیت رندر شده، مودال #installment-modal باز می‌شود.
+       ۲) هر المان toggle اقساط (سوییچ/چک‌باکس/دکمهٔ کلاس یا id شامل
+          installment-toggle): اولین مودال مخفیِ بخش پرداخت باز می‌شود —
+          مگر اینکه JS پکیج خودش مودالی باز کرده باشد. */
+    function vitOpenFallbackModal() {
+        if (document.querySelector('.modal.show')) { return; }
+        var modals = document.querySelectorAll('.co-pay-list .modal, .vit-inst-hub .modal, #checkout-form .modal');
+        for (var i = 0; i < modals.length; i++) {
+            if (!modals[i].classList.contains('show')) {
+                Modal.getOrCreateInstance(modals[i]).show();
+                return;
+            }
+        }
+    }
+    document.addEventListener('change', function (e) {
+        var t = e.target;
+        if (!t || t.type !== 'checkbox' || !t.checked) { return; }
+        /* فقط چک‌باکس‌های داخل بخش پرداخت اقساطی/اعتباری */
+        if (!(t.closest && t.closest('.vit-inst-hub, .co-pay-list'))) { return; }
+        setTimeout(function () {
+            if (document.querySelector('.modal.show')) { return; }
+            /* فقط هشدارِ عدم صلاحیت جلوی بازشدن را می‌گیرد؛ badge تأییدِ صلاحیت
+               یعنی کاربر واجد شرط است و باید مودال تنظیمات دیده شود */
+            if (document.getElementById('eligibility-alert')) { return; }
+            var m = document.getElementById('installment-modal');
+            if (m && !m.classList.contains('show')) { Modal.getOrCreateInstance(m).show(); return; }
+            vitOpenFallbackModal();
+        }, 450);
+    });
+    document.addEventListener('click', function (e) {
+        var t = e.target.closest ? e.target.closest('[class*="installment-toggle"], [id*="installment-toggle"]') : null;
+        if (!t || t.closest('#installment-toggle-card')) { return; }
+        setTimeout(vitOpenFallbackModal, 350);
+    });
+})();
+</script>
 
 @stack('scripts-top-js')
 
 {{-- فاز ۱۸۸ — اسکریپت‌های لایووایر تا ویجت‌های لایووایر صفحه کار کنند (با گارد نصب نبودن پکیج) --}}
 @if (class_exists(\Livewire\Livewire::class))
     <livewire:scripts />
+@endif
+
+{{-- فاز ۲۳۹ — موتور SPA (بعد از livewire:scripts؛ برگشت «بازگشت به سبد خرید» هم نرم می‌شود) --}}
+@if (class_exists(\Livewire\Livewire::class))
+    <script src="{{ theme_asset('js/vit-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 @endif
 
 @stack('scripts')

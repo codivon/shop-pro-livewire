@@ -110,5 +110,7 @@
     document.addEventListener('livewire:navigated', function () {
         initFloatingWidget();
     });
-    (window.vitrinReinit = window.vitrinReinit || []).push(initFloatingWidget);
+    /* فاز ۲۳۹ — ثبت در initهای ثانویهٔ تم (vitrinReinit خودش boot است،
+       آرایهٔ ثانویه‌ها vitrinReinitExtra است — در vit-spa.js صدا زده می‌شوند) */
+    (window.vitrinReinitExtra = window.vitrinReinitExtra || []).push(initFloatingWidget);
 })();

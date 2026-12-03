@@ -171,8 +171,15 @@
     navigate(a.href, true);
   }
 
-  window.addEventListener("popstate", function () {
+  /* فاز ۲۳۹ — فقط حالت‌های pushState خود پنل (state.vitPfSpa) مدیریت می‌شوند.
+     با موتور SPA سراسری (vit-spa.js)، Livewire هم stateهای خودش را push می‌کند؛
+     اگر بدون گارد reload می‌کردیم، دکمهٔ Back در همهٔ صفحات عادی به رفرش کامل
+     تبدیل می‌شد و ناوبری نرم لایووایر را می‌کشت. */
+  window.addEventListener("popstate", function (e) {
+    var st = e && e.state;
+    if (!st || !st.vitPfSpa) return; /* state لایووایر/مرورگر — دست نمی‌زنیم */
     if (!isPanelPath(location.href)) { window.location.reload(); return; }
+    if (!document.querySelector("main[data-profile]")) { window.location.reload(); return; }
     navigate(location.href, false);
   });
 

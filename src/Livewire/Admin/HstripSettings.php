@@ -61,6 +61,19 @@ class HstripSettings extends Component
         $this->savedLabel = 'پیش‌فرض قالب (هنوز ذخیرهٔ سفارشی ثبت نشده)';
     }
 
+    /** route() امن — با کش قدیمی روت‌ها (route:cache کهنه) یا نام جاافتاده،
+        به‌جای RouteNotFoundException که رندر کامپوننت را می‌شکند، آدرس جایگزین
+        برمی‌گرداند؛ فاز ۲۴۰ — علت «دیده‌نشدن سازندهٔ Hstrip در پنل» همین خطای
+        خاموشِ mount بود. */
+    private function safeRoute(string $name, string $fallback): string
+    {
+        try {
+            return (string) route($name);
+        } catch (\Throwable $e) {
+            return $fallback;
+        }
+    }
+
     /** پیش‌فرض‌های هوشمند — دقیقاً رفتار فعلی فروشگاه */
     private function defaultItems(): array
     {
@@ -69,16 +82,16 @@ class HstripSettings extends Component
         $user = auth('web')->user();
 
         $items = [
-            ['title' => 'فروشنده شوید',   'url' => (string) route('front.showStore'), 'icon' => '#i-store',  'side' => 'start'],
-            ['title' => 'پیگیری سفارش',   'url' => (string) ($user ? route('front.orders.index') : route('front.user.profile')), 'icon' => '#i-package', 'side' => 'start'],
+            ['title' => 'فروشنده شوید',   'url' => $this->safeRoute('front.showStore', '/stores'), 'icon' => '#i-store',  'side' => 'start'],
+            ['title' => 'پیگیری سفارش',   'url' => $user ? $this->safeRoute('front.orders.index', '/profile/orders') : $this->safeRoute('front.user.profile', '/profile'), 'icon' => '#i-package', 'side' => 'start'],
             ['title' => 'سوالات متداول',  'url' => (string) url('pages/faq'), 'icon' => '#i-help', 'side' => 'start'],
-            ['title' => 'مجله ' . $siteTitle, 'url' => (string) route('front.blog.index'), 'icon' => '#i-news', 'side' => 'start'],
+            ['title' => 'مجله ' . $siteTitle, 'url' => $this->safeRoute('front.blog.index', '/blog'), 'icon' => '#i-news', 'side' => 'start'],
         ];
 
         if ($tel !== '') {
             $items[] = ['title' => $tel, 'url' => 'tel:' . preg_replace('/\s+/', '', $tel), 'icon' => '#i-headset', 'side' => 'end'];
         }
-        $items[] = ['title' => 'ارسال به سراسر ایران', 'url' => (string) route('front.contact.index'), 'icon' => '#i-truck', 'side' => 'end'];
+        $items[] = ['title' => 'ارسال به سراسر ایران', 'url' => $this->safeRoute('front.contact.index', '/contact'), 'icon' => '#i-truck', 'side' => 'end'];
 
         return $items;
     }

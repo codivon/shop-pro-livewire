@@ -119,11 +119,109 @@
                 </div>
             </div>
 
-            <div class="relative order-1 min-h-56 lg:order-2 lg:min-h-full">
-                <img src="{{ asset($hero['image'] ?: 'images/seller-landing/hero.png') }}"
-                     alt="فروشنده در حال بسته‌بندی سفارش‌ها"
-                     class="absolute inset-0 size-full object-cover">
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-surface/90 dark:to-night-1/90"></div>
+            {{-- فاز ۲۴۵ — تصویر هیرو: اگر اسلایدر «صفحه اصلی فروشندگان» در پنل منتشر شده باشد
+                 اسلایدر لمسی (سوایپ/درگ + پخش خودکار + فلش و دات) همین‌جا رندر می‌شود؛
+                 در غیر این صورت تصویر پیش‌فرض لندینگ نمایش داده می‌شود.
+                 ⚠️ هندلرهای Alpine به‌صورت متد (نه عبارت var-دار) — هم‌الگوی فرم هیرو --}}
+            <div class="relative order-1 min-h-56 lg:order-2 lg:min-h-full"
+                 @if (count($sellersSliders))
+                 x-data="{
+                        active: 0,
+                        count: {{ count($sellersSliders) }},
+                        timer: null,
+                        dragging: false,
+                        startX: 0,
+                        dragX: 0,
+                        lastDx: 0,
+                        start() { this.stop(); this.timer = setInterval(() => { this.next() }, 5000) },
+                        stop() { if (this.timer) { clearInterval(this.timer); this.timer = null } },
+                        next() { this.active = (this.active + 1) % this.count },
+                        prev() { this.active = (this.active - 1 + this.count) % this.count },
+                        go(i) { this.active = i },
+                        down(e) { this.dragging = true; this.startX = e.clientX; this.dragX = 0; this.stop() },
+                        move(e) { if (this.dragging) { this.dragX = e.clientX - this.startX } },
+                        up(e) {
+                            if (! this.dragging) return;
+                            const dx = e.clientX - this.startX;
+                            this.lastDx = dx;
+                            const w = this.$viewport ? this.$viewport.clientWidth : 320;
+                            if (Math.abs(dx) > Math.min(60, w * 0.15)) { dx < 0 ? this.next() : this.prev() }
+                            this.dragging = false; this.dragX = 0; this.start();
+                        },
+                        guard(e) {
+                            if (Math.abs(this.lastDx) > 8) { e.preventDefault(); e.stopPropagation(); }
+                            this.lastDx = 0;
+                        }
+                    }"
+                 x-init="start()"
+                 x-on:mouseenter="stop()"
+                 x-on:mouseleave="start()"
+                 @endif>
+                @if (count($sellersSliders))
+                    {{-- رد اسلایدها — جهت LTR برای رفتار استاندارد translateX --}}
+                    <div dir="ltr" class="absolute inset-0 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing"
+                         x-ref="viewport"
+                         x-on:pointerdown="down($event)"
+                         x-on:pointermove="move($event)"
+                         x-on:pointerup="up($event)"
+                         x-on:pointercancel="up($event)"
+                         x-on:pointerleave="up($event)"
+                         x-on:click.capture="guard($event)">
+                        <div class="flex h-full"
+                             :style="`transform: translateX(calc(${(-100 * active)}% + ${dragX}px)); transition: ${dragging ? 'none' : 'transform 500ms cubic-bezier(0.33, 1, 0.68, 1)'};`">
+                            @foreach ($sellersSliders as $sSlide)
+                                <div class="h-full min-w-full">
+                                    @if (!empty(trim((string) $sSlide->link)))
+                                        <a href="{{ $sSlide->link }}" class="block h-full w-full" draggable="false">
+                                            <img src="{{ asset($sSlide->image) }}"
+                                                 alt="{{ $sSlide->title ?: 'اسلایدر صفحه فروشندگان' }}"
+                                                 loading="lazy" draggable="false"
+                                                 class="pointer-events-none size-full object-cover">
+                                        </a>
+                                    @else
+                                        <img src="{{ asset($sSlide->image) }}"
+                                             alt="{{ $sSlide->title ?: 'اسلایدر صفحه فروشندگان' }}"
+                                             loading="lazy" draggable="false"
+                                             class="pointer-events-none size-full object-cover">
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    {{-- فلت گرادیانی مثل حالت تصویر ثابت --}}
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-surface/90 dark:to-night-1/90"></div>
+
+                    {{-- فلش قبلی (سمت راست در RTL) --}}
+                    @if (count($sellersSliders) > 1)
+                        <button type="button" x-on:click="prev()" x-on:pointerdown.stop
+                                class="absolute start-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/85 text-ink-2 shadow-md backdrop-blur transition-colors hover:bg-surface hover:text-brand-600 dark:bg-night-2/85 dark:text-night-ink-2 dark:hover:bg-night-2 dark:hover:text-brand-300"
+                                aria-label="اسلاید قبلی">
+                            <x-admin-panel::icon name="chevron-right" class="size-4.5" />
+                        </button>
+
+                        {{-- فلش بعدی (سمت چپ در RTL) --}}
+                        <button type="button" x-on:click="next()" x-on:pointerdown.stop
+                                class="absolute end-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-surface/85 text-ink-2 shadow-md backdrop-blur transition-colors hover:bg-surface hover:text-brand-600 dark:bg-night-2/85 dark:text-night-ink-2 dark:hover:bg-night-2 dark:hover:text-brand-300"
+                                aria-label="اسلاید بعدی">
+                            <x-admin-panel::icon name="chevron-left" class="size-4.5" />
+                        </button>
+
+                        {{-- دات‌های وضعیت --}}
+                        <div class="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-1.5" dir="ltr">
+                            @foreach ($sellersSliders as $i => $sSlide)
+                                <button type="button" x-on:click="go({{ $i }})" x-on:pointerdown.stop
+                                        class="h-1.5 rounded-full transition-all duration-300 {{ $loop->first ? 'w-6 bg-white shadow' : 'w-1.5 bg-white/55 hover:bg-white/80' }}"
+                                        aria-label="اسلاید {{ $i + 1 }}"></button>
+                            @endforeach
+                        </div>
+                    @endif
+                @else
+                    <img src="{{ asset($hero['image'] ?: 'images/seller-landing/hero.png') }}"
+                         alt="فروشنده در حال بسته‌بندی سفارش‌ها"
+                         class="absolute inset-0 size-full object-cover">
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-surface/90 dark:to-night-1/90"></div>
+                @endif
             </div>
         </div>
     </section>

@@ -100,6 +100,9 @@
                         <h2 class="flex items-center gap-2 text-sm font-bold">
                             <x-admin-panel::icon name="layers" class="size-4.5 text-brand-600 dark:text-brand-400" />
                             گروه‌های نمایش
+                            @if (! empty($pages) && empty(array_diff($pages, ['sellers'])))
+                                <span class="ap-badge bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">اختیاری</span>
+                            @endif
                         </h2>
                         <div class="flex items-center gap-2">
                             <span class="ap-badge bg-surface-2 text-ink-2 dark:bg-night-3 dark:text-night-ink-2">
@@ -115,6 +118,14 @@
                             </button>
                         </div>
                     </div>
+
+                    {{-- فاز ۲۴۵ — وقتی تنها صفحهٔ انتخابی «صفحه اصلی فروشندگان» است، گروه اختیاری است --}}
+                    @if (! empty($pages) && empty(array_diff($pages, ['sellers'])))
+                        <p class="mb-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-[11px] leading-5 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
+                            <x-admin-panel::icon name="info" class="mt-0.5 size-3.5 shrink-0" />
+                            برای صفحهٔ «صفحه اصلی فروشندگان» انتخاب گروه الزامی نیست؛ اسلایدر مستقیماً در صفحهٔ فروشنده نمایش داده می‌شود. اگر صفحهٔ دیگری هم انتخاب شود، انتخاب گروه الزامی خواهد بود.
+                        </p>
+                    @endif
 
                     <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         @foreach ($groupOptions as $groupKey => $group)

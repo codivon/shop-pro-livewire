@@ -9,6 +9,7 @@ class WidgetWrapper
 {
     protected array $data;
     protected Collection $options;
+    protected ?Widget $widgetModel = null;
 
     public function __construct(array $data)
     {
@@ -25,6 +26,17 @@ class WidgetWrapper
         $this->options = collect($data['options'] ?? [])->map(function ($option) {
             return new OptionWrapper($option);
         });
+
+        // فاز ۲۴۴ — مدل ویجتِ هم‌کلید یک‌بار و «برای همین نمونه» کش می‌شود؛
+        // قبلاً static بود و دو ویجتِ شورت‌کدی در یک صفحه، گزینه‌های ویجتِ
+        // اول را به بقیه هم تحمیل می‌کرد.
+        if (isset($data['key'])) {
+            try {
+                $this->widgetModel = Widget::where('key', $data['key'])->first();
+            } catch (\Throwable $e) {
+                $this->widgetModel = null;
+            }
+        }
     }
 
     public function __get($name)
@@ -64,12 +76,17 @@ class WidgetWrapper
 
     public function option($key, $default = null)
     {
-        // کش کردن مدل ویجت برای جلوگیری از کوئری‌های تکراری
-        static $widgetModel = null;
+        // کش کردن مدل ویجت برای جلوگیری از کوئری‌های تکراری (فاز ۲۴۴ — per-instance، نه static)
 
-        if ($widgetModel === null && isset($this->data['key'])) {
-            $widgetModel = \App\Models\Widget::where('key', $this->data['key'])->first();
+        if ($this->widgetModel === null && isset($this->data['key'])) {
+            try {
+                $this->widgetModel = Widget::where('key', $this->data['key'])->first();
+            } catch (\Throwable $e) {
+                $this->widgetModel = null;
+            }
         }
+
+        $widgetModel = $this->widgetModel;
 
         // اگر ویجت در دیتابیس وجود داشت، گزینه را از آن بگیر
         if ($widgetModel) {

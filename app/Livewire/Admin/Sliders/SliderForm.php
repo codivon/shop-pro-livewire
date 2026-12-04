@@ -110,12 +110,18 @@ class SliderForm extends Component
 
     protected function rules(): array
     {
+        // فاز ۲۴۵ — اسلایدر «صفحه اصلی فروشندگان» مستقل از گروه رندر می‌شود؛
+        // وقتی تنها صفحهٔ انتخابی sellers است، «گروه‌های نمایش» اختیاری می‌شود.
+        // اگر صفحه‌ای مثل home/posts هم انتخاب شده باشد، گروه همچنان الزامی است
+        // چون جایگاه رندر آن صفحات با گروه مشخص می‌شود.
+        $needsGroup = ! empty(array_diff($this->pages ?: [], ['sellers']));
+
         return [
             // قدیمی: 'image' => 'required|max:2048' (رشته‌ای از File Manager)
             'image'       => $this->isEditing ? 'nullable|string|max:2048' : 'required|string|max:2048',
             'pages'       => 'required|array|min:1',
             'pages.*'     => 'required|string|in:' . implode(',', array_keys(Slider::availablePages())),
-            'groups'      => 'required|array|min:1',
+            'groups'      => $needsGroup ? 'required|array|min:1' : 'nullable|array',
             'groups.*'    => 'required|string|in:' . implode(',', array_keys(Slider::availableGroups())),
             'title'       => 'nullable|string|max:255',
             'motionTitle' => 'nullable|string|max:255',

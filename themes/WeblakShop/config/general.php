@@ -337,7 +337,10 @@ return [
     'asset_path' => 'themes/WeblakShop/',
     'mainfest_path' => 'themes/WeblakShop',
     'demo' => [
-        'image' => 'demo/weblakshop-demo.png',
+        // تصویر شاخص تم — پیش‌نمایش ۱۲۰۰×۶۷۵ (نسبت 16:9 هم‌نسبت با قاب aspect-video
+        // کارت «قالب‌ها»ی پنل)؛ پس از انتشار دارایی‌ها:
+        // public/themes/WeblakShop/img/theme-preview.jpg
+        'image' => 'img/theme-preview.jpg',
         'name' => 'اوپی شاپ',
         'description' => 'قالب فروشگاه اوپی شاپ'
     ],

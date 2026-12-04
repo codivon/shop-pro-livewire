@@ -5,6 +5,7 @@ namespace App\Livewire\Seller\Auth;
 use App\Models\SellerCommission;
 use App\Models\SellerHero;
 use App\Models\SellerQuestion;
+use App\Models\Slider;
 use App\Support\MultiVendorSettings;
 use App\Support\SellerLandingContent;
 use Livewire\Attributes\Layout;
@@ -68,6 +69,15 @@ class Landing extends Component
 
         return view('sellers.auth.landing', [
             'stats' => SellerLandingContent::resolvedStats($this->landingContent),
+            // فاز ۲۴۵ — اسلایدرهای «صفحه اصلی فروشندگان»: هر اسلایدری که در پنل
+            // (نمایش در صفحه = sellers) منتشر شده باشد در هیروی لندینگ به‌صورت
+            // اسلایدر لمسی نمایش داده می‌شود؛ بدون اسلایدر، تصویر پیش‌فرض می‌ماند.
+            // هم‌الگوی تم: detectLang برای رعایت زبان + ترتیب ordering
+            'sellersSliders' => Slider::detectLang()
+                ->where('published', true)
+                ->whereJsonContains('pages', 'sellers')
+                ->orderBy('ordering')
+                ->get(),
         ]);
     }
 }

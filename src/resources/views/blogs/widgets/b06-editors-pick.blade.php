@@ -17,11 +17,9 @@
     <div class="grad-dark r24 p24">
       <div class="row between mb16 wrap-f g10">
         <span class="badge b-gold"><svg class="ic ic12"><use href="#i-crown"/></svg> انتخاب سردبیر</span>
-        @try
-          <a class="sec-more" href="{{ route('front.articles.index', ['sort' => 'editor_pick']) }}" style="color:#fff">آرشیو انتخاب‌ها <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
-        @catch (\Throwable $vitE)
-          <a class="sec-more" href="#" style="color:#fff">آرشیو انتخاب‌ها <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
-        @endtry
+        {{-- فاز ۲۴۲ — @try/@catch در بلِید وجود ندارد و به‌صورت متن خام در
+             خروجی لو می‌رفت؛ مسیر front.articles.index در routes تم ثبت شده است. --}}
+        <a class="sec-more" href="{{ route('front.articles.index', ['sort' => 'editor_pick']) }}" style="color:#fff">آرشیو انتخاب‌ها <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
       </div>
       <div class="grid gc3">
         @foreach($vitPosts as $vitP)

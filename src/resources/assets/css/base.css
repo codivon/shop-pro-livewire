@@ -539,6 +539,14 @@ body > header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
 /* ---------------- Slide engine ---------------- */
 .rail { position: relative; overflow: hidden; }
 .rail-track, .amz-track { touch-action: pan-y; }
+/* فاز ۲۴۲ — همهٔ اسلایدرها باید با تاچ کار کنند:
+   بدون touch-action، مرورگر موبایل با کوچک‌ترین مؤلفهٔ عمودی در سوایپ،
+   ژست را برای اسکرول صفحه می‌گیرد و pointercancel می‌فرستد؛ در نتیجه
+   سوایپ موتور data-hero (اسلایدر هیرو، اسلایدر تصاویر main-slider،
+   اسلایدر تمام‌صفحه و صحنهٔ چرخش محصولات) در گوشی مرده بود.
+   pan-y یعنی اسکرول عمودی با مرورگر، سوایپ افقی با JS خودِ اسلایدر. */
+[data-hero] { touch-action: pan-y; }
+[data-hero] img { -webkit-user-drag: none; user-drag: none; }
 .vit-engine {
   overflow: visible !important; will-change: transform; cursor: grab;
   -webkit-user-select: none; user-select: none;
@@ -660,6 +668,8 @@ body > header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
 .lb-stage {
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 18px;
   position: relative; min-height: 0; padding: 10px 24px;
+  /* فاز ۲۴۲ — سوایپ لمسی تصاویر لایت‌باکس: مرورگر ژست را برای اسکرول برندارد */
+  touch-action: none;
 }
 .lb-frame {
   position: relative; width: min(680px, 56vw); height: min(560px, 62vh);

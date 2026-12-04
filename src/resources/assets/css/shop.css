@@ -34,8 +34,15 @@
 .amazing .amz-logo { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 18px; font-weight: 900; }
 .amazing .amz-track { display: flex; gap: 1px; margin-top: 18px; overflow-x: auto; scrollbar-width: none; background: rgba(255,255,255,0.06); border-radius: 18px; }
 .amazing .amz-track::-webkit-scrollbar { display: none; }
-.amz-item { width: 168px; background: #fff; margin: 8px; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
-.amz-item img { height: 110px; object-fit: contain; mix-blend-mode: multiply; }
+/* فاز ۲۴۲ — تعداد کارت نمایان ریل شگفت‌انگیز: در دسکتاپ (۱۳۵۰) حداقل ۶ کارتِ
+   کامل و در موبایل دقیقاً ۲ کارت. عرض هر کارت درصدی از عرض ریل محاسبه می‌شود؛
+   ۱۷n−۱ = ۱۶px مارجین دوطرف هر کارت + ۱px گپ بین کارت‌ها (n = تعداد کارت نمایان)
+   تا هیچ‌وقت کارتِ نیمه‌بریده در لبهٔ ریل نماند. */
+.amz-item { flex: 0 0 auto; width: calc((100% - 101px) / 6); background: #fff; margin: 8px; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+@media (max-width: 1199px) { .amazing .amz-item { width: calc((100% - 84px) / 5); } }
+@media (max-width: 991px) { .amazing .amz-item { width: calc((100% - 67px) / 4); } }
+@media (max-width: 767px) { .amazing .amz-item { width: calc((100% - 33px) / 2); } }
+.amz-item img { height: 110px; max-width: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .amz-item .an { font-size: 11.5px; font-weight: 700; line-height: 1.7; height: 39px; overflow: hidden; margin-top: 8px; }
 .amz-item .aprice { margin-top: auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 8px; }
 .amz-item .aold { font-size: 10.5px; color: var(--sub); text-decoration: line-through; }
@@ -837,42 +844,80 @@ html[data-theme="dark"] .ch-top {
 
 /* ---------- profile page (pf-*) ---------- */
 .pf-layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
-/* فاز ۲۳۵ — سایدبار چسبان زیر نوار sticky بالای هدر می‌نشیند */
+
+/* =====================================================================
+   فاز ۲۴۲ — بازطراحی سایدبار پنل مشتری (دسکتاپ، اپ‌مانند)
+   --------------------------------------------------------------
+   ریشهٔ باگ «منو اسکرول نمی‌خورد»: .pf-side ستون flex با max-height
+   بود و flex-shrink پیش‌فرضِ فرزندان، بلندترین فرزند (.pf-menu با ۱۳+
+   آیتم) را له می‌کرد؛ overflow:hidden منو هم آیتم‌های پایانی را کامل
+   می‌برید (scrollHeight منو ~۱۰۰۰px اما ارتفاع رندر ~۴۶۵px).
+   معماری جدید:
+   • .pf-side چسبان با سقف ارتفاع دید؛ کارت شناسنامه و کیف پول با
+     flex-shrink:0 همیشه کامل دیده می‌شوند.
+   • خودِ منو (.pf-menu) با flex:0 1 auto + min-height:0 ناحیهٔ اسکرول
+     داخلی می‌شود (initProfileMenuScroll آیتم فعال را وسط دید می‌آورد).
+   • زبان بصری مدرن: آیتم فعال با گرادیان برند و سایهٔ رنگی، کاشی
+     آیکون ۴۰px، بج قرصی، اسکرول‌بار نازک، حالت فشرده برای لپ‌تاپ.
+   ===================================================================== */
 .pf-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: calc(var(--vit-top-h, 0px) + 16px); }
 
-/* فاز ۲۳۳/۲۳۵ — منوی بلند پنل مشتری: سایدبار چسبان در دسکتاپ اسکرول داخلی
-   می‌گیرد تا «آیتم فعال منو» (منوهای بومی و منوهای پکیج‌ها) همیشه در دید باشد؛
-   theme.js با initProfileMenuScroll کانتینر را روی آیتم فعال می‌برد.
-   فاز ۲۳۵ — این قاعده از ۸۲۱px اعمال می‌شود (قبلاً فقط ≥۱۱۰۱px بود و در
-   لپ‌تاپ‌های ۸۲۱..۱۱۰۰ منو بدون اسکرول بریده می‌شد). */
 @media (min-width: 821px) {
-  .pf-side { max-height: calc(100vh - var(--vit-top-h, 0px) - 32px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-  .pf-side::-webkit-scrollbar { width: 5px; }
-  .pf-side::-webkit-scrollbar-track { background: transparent; }
-  .pf-side::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+  .pf-side { max-height: calc(100vh - var(--vit-top-h, 0px) - 32px); }
+  .pf-side > * { flex-shrink: 0; }
+  .pf-side > .pf-menu {
+    flex: 0 1 auto; min-height: 0;
+    overflow-x: hidden; overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+    scroll-behavior: smooth;
+  }
+  .pf-side > .pf-menu::-webkit-scrollbar { width: 5px; }
+  .pf-side > .pf-menu::-webkit-scrollbar-track { background: transparent; }
+  .pf-side > .pf-menu::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+  .pf-side > .pf-menu::-webkit-scrollbar-thumb:hover { background: var(--sub); }
 }
 
-.pf-id {
-  position: relative; border-radius: 24px; overflow: hidden; padding: 24px 20px 20px;
-  background: linear-gradient(140deg, #ff5a72 0%, #d91f42 55%, #9e1330 100%);
-  color: #fff; text-align: center;
+/* حالت فشرده برای لپ‌تاپ‌ها و نمایشگرهای کوتاه — کارت شناسنامه جمع‌وجورتر */
+@media (min-width: 821px) and (max-height: 800px) {
+  .pf-id { padding: 20px 18px 16px; }
+  .pf-avwrap { width: 72px; }
+  .pf-avatar { width: 72px; height: 72px; }
+  .pf-avatar svg { width: 34px; height: 34px; }
+  .pf-name { font-size: 14.5px; margin-top: 10px; }
+  .pf-level { padding: 5px 12px; margin-top: 9px; }
+  .pf-wallet { padding: 12px 14px; }
 }
-.pf-id::before { content: ""; position: absolute; width: 200px; height: 200px; border-radius: 50%; background: rgba(255, 255, 255, 0.09); top: -90px; inset-inline-end: -70px; }
-.pf-id::after { content: ""; position: absolute; width: 130px; height: 130px; border-radius: 50%; background: rgba(255, 255, 255, 0.07); bottom: -60px; inset-inline-start: -40px; }
+
+/* کارت شناسنامه — گرادیان برند + آواتار سایه‌دار */
+.pf-id {
+  position: relative; border-radius: 26px; overflow: hidden; padding: 26px 20px 20px;
+  background: var(--grad-red);
+  color: #fff; text-align: center;
+  box-shadow: 0 20px 40px -22px rgba(0, 0, 0, 0.35);
+}
+.pf-id::before { content: ""; position: absolute; width: 210px; height: 210px; border-radius: 50%; background: rgba(255, 255, 255, 0.09); top: -95px; inset-inline-end: -75px; }
+.pf-id::after { content: ""; position: absolute; width: 140px; height: 140px; border-radius: 50%; background: rgba(255, 255, 255, 0.07); bottom: -65px; inset-inline-start: -45px; }
 .pf-avwrap { position: relative; width: 92px; margin: 0 auto; z-index: 2; }
 .pf-avatar {
   width: 92px; height: 92px; border-radius: 50%; background: rgba(255, 255, 255, 0.18);
-  border: 3px solid rgba(255, 255, 255, 0.65); display: grid; place-items: center; overflow: hidden;
-  backdrop-filter: blur(4px);
+  border: 3px solid rgba(255, 255, 255, 0.7); display: grid; place-items: center; overflow: hidden;
+  backdrop-filter: blur(4px); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.45);
 }
 .pf-avatar svg { width: 44px; height: 44px; color: rgba(255, 255, 255, 0.92); }
 .pf-avedit {
   position: absolute; bottom: 0; inset-inline-start: 0; width: 30px; height: 30px; border-radius: 50%;
   background: #fff; color: var(--red); border: 0; display: grid; place-items: center; cursor: pointer;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25); transition: transform 0.18s;
 }
-.pf-name { font-size: 15.5px; font-weight: 900; margin-top: 14px; position: relative; z-index: 2; }
-.pf-phone { font-size: 11.5px; font-weight: 700; opacity: 0.82; margin-top: 5px; position: relative; z-index: 2; }
+.pf-avedit:hover { transform: scale(1.08); }
+.pf-name { font-size: 16px; font-weight: 900; margin-top: 14px; position: relative; z-index: 2; }
+.pf-phone {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px; padding: 4px 14px; font-size: 11px; font-weight: 700; opacity: 0.95;
+  position: relative; z-index: 2; backdrop-filter: blur(4px); max-width: 100%;
+}
 .pf-level {
   display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 999px; padding: 6px 16px;
@@ -880,27 +925,39 @@ html[data-theme="dark"] .ch-top {
 }
 .pf-level .ic { color: var(--gold); fill: var(--gold); }
 
-.pf-wallet { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
-.pf-wallet .wico { width: 44px; height: 44px; border-radius: 14px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; flex-shrink: 0; }
-.pf-wallet .wk { font-size: 11px; font-weight: 700; color: var(--sub); }
-.pf-wallet .wv { font-size: 15px; font-weight: 900; margin-top: 3px; }
+/* کارت کیف پول — ته‌رنگ سبز ملایم، هم‌تراز و بدون فشردگی */
+.pf-wallet {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px;
+  background: linear-gradient(135deg, var(--green-soft), var(--card) 72%);
+  border: 1px solid rgba(14, 159, 110, 0.22);
+}
+.pf-wallet .wico {
+  width: 44px; height: 44px; border-radius: 14px; background: var(--card); color: var(--green);
+  display: grid; place-items: center; flex-shrink: 0;
+  border: 1px solid rgba(14, 159, 110, 0.18); box-shadow: 0 6px 14px -8px rgba(14, 159, 110, 0.5);
+}
+.pf-wallet .wk { font-size: 11px; font-weight: 700; color: var(--sub); white-space: nowrap; }
+.pf-wallet .wv { font-size: 15px; font-weight: 900; margin-top: 3px; white-space: nowrap; }
 .pf-wallet .wv small { font-size: 10px; color: var(--sub); font-weight: 700; }
-.pf-wallet .btn { margin-inline-start: auto; }
+.pf-wallet .btn { margin-inline-start: auto; flex-shrink: 0; }
 
+/* منوی پنل — کارت با آیتم‌های قرصی و کاشی آیکون */
 .pf-menu { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
-.pf-menu .mtitle { font-size: 11.5px; font-weight: 900; color: var(--sub); padding: 16px 18px 8px; }
+.pf-menu .mtitle { font-size: 11px; font-weight: 900; color: var(--sub); padding: 16px 18px 8px; letter-spacing: 0.2px; }
 .pf-menu ul { list-style: none; padding: 6px 10px 12px; }
 .pf-menu button {
-  width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 14px;
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 15px;
   border: 0; background: none; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--ink);
-  cursor: pointer; text-align: start; transition: background 0.15s, color 0.15s;
+  cursor: pointer; text-align: start; transition: background 0.18s, color 0.18s, box-shadow 0.18s;
 }
 .pf-menu button:hover { background: var(--soft); }
-.pf-menu button.on { background: var(--red-soft); color: var(--red); }
-.pf-menu .mic { width: 38px; height: 38px; border-radius: 12px; background: var(--soft); display: grid; place-items: center; flex-shrink: 0; transition: background 0.15s, color 0.15s; }
-.pf-menu button.on .mic, .pf-menu button:hover .mic { background: var(--card); color: var(--red); }
+.pf-menu button.on { background: var(--grad-red); color: #fff; box-shadow: var(--shadow-red); }
+.pf-menu .mic { width: 40px; height: 40px; border-radius: 13px; background: var(--soft); display: grid; place-items: center; flex-shrink: 0; transition: background 0.18s, color 0.18s, transform 0.18s; }
+.pf-menu button:hover .mic { background: var(--card); color: var(--red); transform: scale(1.05); }
+.pf-menu button.on .mic { background: rgba(255, 255, 255, 0.18); color: #fff; transform: none; }
 .pf-menu button .chev { margin-inline-start: auto; color: var(--sub); opacity: 0.6; }
 .pf-menu button .cnt { margin-inline-start: auto; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; border-radius: 99px; min-width: 22px; height: 22px; padding-inline: 6px; display: grid; place-items: center; }
+.pf-menu button.on .cnt { background: rgba(255, 255, 255, 0.25); color: #fff; }
 .pf-menu button.danger { color: var(--red); }
 .pf-menu hr { border: 0; border-top: 1px solid var(--line); margin: 8px 8px; }
 

@@ -1532,6 +1532,16 @@ return [
                 'attributes' => 'min="0" max="100"',
                 'class' => 'col-md-3 col-6',
             ],
+            [
+                'title' => 'گردی گوشه‌های دایره / border-radius (درصد — از ۰ تا ۱۰۰)',
+                'key' => 'circle_radius_pct',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '100',
+                'help' => '۰٪ = مربع کامل، ۵۰٪ = نیمه‌گرد، ۱۰۰٪ = دایرهٔ کامل (پیش‌فرض)',
+                'attributes' => 'min="0" max="100"',
+                'class' => 'col-md-3 col-6',
+            ],
         ],
     ],
 

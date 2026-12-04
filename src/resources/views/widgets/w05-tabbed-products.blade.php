@@ -2,7 +2,7 @@
     VITRIN Theme — W-05 اسلایدر محصول با تب
     ------------------------------------------------------------
     مارک‌آپ:  عیناً index.html قالب (W-05) — sec-head (با .minitabs و
-              دات/فلش‌های ریل) + .rail.pw-5[data-rail] و کارت‌های .pcard.
+              دات/فلش‌های ریل) + .rail.pw-6[data-rail] و کارت‌های .pcard.
               تب‌ها با قرارداد theme.js → initTabs: جعبهٔ [data-tabs]،
               دکمه‌های [data-tab] و پنل‌های [data-panel] (اولین پنل .on).
               پنل‌های پنهان با position:absolute عرضشان حفظ می‌شود تا
@@ -90,7 +90,7 @@
           <div class="vit-tabpanels">
             @foreach($vitTabs as $vitTab)
               <div data-panel="{{ $vitTab['id'] }}"@if($loop->first) class="on"@endif>
-                <div class="rail pw-5" data-rail>
+                <div class="rail pw-6" data-rail>{{-- فاز ۲۴۱ — حداقل ۶ کارت در دید --}}
                   <div class="rail-track">
                     @foreach($vitTab['products'] as $product)
                       @include('front::partials.product-card', [

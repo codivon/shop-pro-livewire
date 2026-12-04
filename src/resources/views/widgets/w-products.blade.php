@@ -64,7 +64,7 @@
 
     $vitLayout = (string) ($vitOpt('layout') ?: 'rail-5');
     $vitIsRail = str_starts_with($vitLayout, 'rail');
-    $vitPerView = $vitIsRail ? (int) substr($vitLayout, 5) : 0;      // rail-5 → 5
+    $vitPerView = $vitIsRail ? (int) substr($vitLayout, 5) : 0;      // rail-5 → 5 (در خروجی حداقل ۶ اعمال می‌شود)
     $vitCols    = !$vitIsRail ? (int) substr($vitLayout, 5) : 0;     // grid-4 → 4
     $vitWide    = $vitOpt('wide') === 'yes';
 
@@ -110,7 +110,8 @@
                 <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
               </div>
             </div>
-            <div class="rail pw-{{ max(3, min(8, $vitPerView ?: 5)) }}" data-rail>
+            {{-- فاز ۲۴۱ — حداقل ۶ کارت در دید دسکتاپ (درخواست کاربر) --}}
+            <div class="rail pw-{{ max(6, min(8, $vitPerView ?: 6)) }}" data-rail>
               <div class="rail-track">
                 @foreach($products as $product)
                   @include('front::partials.product-card', [

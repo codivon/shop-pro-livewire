@@ -832,9 +832,11 @@ function vitrin_widget_stats($widget): array
         $stats['brands'] = $widget->option('stat_brands', 'yes') === 'yes'
             ? Brand::query()->count() : null;
 
+        /* فاز ۲۴۱ — اسلات‌های دلخواه: کلیدهای کانفیگ W-39 برابر custom{i}_title/value
+           هستند (قبلاً slot{i}_title خوانده می‌شد و اسلات‌ها هرگز رندر نمی‌شدند). */
         foreach ([1, 2] as $i) {
-            $t = (string) vitrin_slot($widget, $i, 'title', '');
-            $v = (string) vitrin_slot($widget, $i, 'value', '');
+            $t = trim((string) $widget->option('custom' . $i . '_title', ''));
+            $v = trim((string) $widget->option('custom' . $i . '_value', ''));
             if ($t !== '' && $v !== '') {
                 $stats['custom' . $i] = ['title' => $t, 'value' => $v];
             }

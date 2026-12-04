@@ -260,7 +260,7 @@ textarea.inp { height: auto; min-height: 120px; resize: vertical; line-height: 1
 .rail-track::-webkit-scrollbar { display: none; }
 .rail-track > * { flex: 0 0 auto; width: var(--pw, 224px); }
 .rail.snap-track { scroll-snap-type: x mandatory; }
-.pw-3 { --pw: 400px; } .pw-4 { --pw: 296px; } .pw-5 { --pw: 236px; } .pw-6 { --pw: 194px; }
+.pw-3 { --pw: 400px; } .pw-4 { --pw: 296px; } .pw-5 { --pw: 236px; } .pw-6 { --pw: 184px; }
 .rail-btn {
   width: 38px; height: 38px; border-radius: 50%; background: var(--card);
   border: 1px solid var(--line); color: var(--ink);
@@ -429,7 +429,9 @@ html[data-theme="dark"] .vit-form-error { border-color: rgba(255, 90, 114, 0.4);
    حالت‌ها (اسکرول بالا/پایین، موبایل/دسکتاپ) ثابت می‌ماند. فقط «نوار منوها»
    (.hnav) با اسکرول به پایین مخفی و با اسکرول به بالا به‌صورت لایهٔ شناور زیر
    هدر نمایش داده می‌شود (موتور در theme.js → initScrollFX). */
-header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
+/* فاز ۲۴۱ — فقط هدرِ اصلی سایت sticky است؛ قانون سراسری قبلی به همهٔ <header>های داخلی
+   (مثل سرتیترهای مودال جستجو و پنل نتیجهٔ جستجو) نشت می‌کرد و عنوان‌ها را روی محتوا می‌چسباند */
+body > header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
 /* فاز ۲۳۷ — منو (hnav) «لایهٔ شناور» زیر هدر است و هرگز ارتفاع سند را تغییر
    نمی‌دهد؛ چون تغییر ارتفاعِ داخل هدرِ sticky باعث پرش اسکرول (scroll anchoring
    کروم) و چشمک‌زدن مداوم مخفی/نمایش می‌شد. منو با transform زیر .hmain سُر
@@ -548,9 +550,9 @@ header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
 .rail-track::-webkit-scrollbar { display: none; }
 
 /* ---------------- Desktop footer ---------------- */
-.trust-strip { background: var(--card); border-top: 1px solid var(--line); }
+/* فاز ۲۴۱ — نوار اعتماد از بالا به ویجت‌های دیگر نمی‌چسبد (فاصلهٔ ۲۴px) */
+.trust-strip { background: var(--card); border-top: 1px solid var(--line); margin-top: 24px; }
 /* فاز ۲۳۷ — نسخهٔ ابزارکی نوار اعتماد: مارجین .sec خنثی می‌شود */
-section.trust-strip.sec { margin-top: 0; }
 .trust-strip .wrap-w { display: flex; align-items: center; justify-content: space-between; padding-block: 22px; gap: 12px; flex-wrap: wrap; }
 /* فاز ۲۳۸ — حالت wrap هم باید افقی باشد؛ قبلاً فقط wrap-w استایل داشت و
    با انتخاب «عرض محدود» در ابزارک، آیتم‌ها عمودی می‌شدند */
@@ -623,7 +625,6 @@ section.trust-strip.sec { margin-top: 0; }
   .hsearch { display: none; }
   .wrap, .wrap-w { padding-inline: 16px; }
   .gc3, .gc4, .gc5, .gc6 { grid-template-columns: repeat(2, 1fr); }
-  .trust-strip .wrap-w { justify-content: center; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
 }
 @media print {
@@ -1245,7 +1246,12 @@ html[data-theme="dark"] .mv-banner .mvb-btn { background: rgba(255, 255, 255, 0.
   overscroll-behavior: contain;
 }
 .srch-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.srch-sec > header { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; }
+.srch-sec > header { display: flex; align-items: center; gap: 8px; margin-bottom: 11px;
+  position: static; top: auto; z-index: auto; } /* فاز ۲۴۱ — مضاعف‌سازی ضد sticky */
+/* فاز ۲۴۱ — جداکنندهٔ عمودی میان ستون «جستجوهای اخیر» و «جستجوهای پرطرفدار» */
+@media (min-width: 821px) {
+  .srch-cols .srch-sec + .srch-sec { padding-inline-start: 22px; border-inline-start: 1px solid var(--line); }
+}
 .srch-sec .sst { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; }
 .srch-sec .sst .ic { width: 15px; height: 15px; color: var(--red); }
 .srch-clear {

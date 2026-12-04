@@ -1254,7 +1254,7 @@
                             <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
                         </div>
                     </div>
-                    <div class="rail pw-5" data-rail>
+                    <div class="rail pw-6" data-rail>{{-- فاز ۲۴۱ — حداقل ۶ کارت در دید --}}
                         <div class="rail-track">
                             @foreach ($related_products as $related_product)
                                 @include('front::partials.product-card', ['product' => $related_product, 'withTimer' => false])

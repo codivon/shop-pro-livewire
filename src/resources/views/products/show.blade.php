@@ -170,6 +170,12 @@
         if ($product->isSpecial() && $product->special_end_date) {
             $vitSpecialLeft = (int) now()->diffInSeconds($product->special_end_date, false);
         }
+        /* درصد تخفیفِ نوار — اینجا محاسبه می‌شود (قبل از بلوک گالری که
+           $vitOffPercent را می‌سازد، چون نوار بالاتر از آن رندر می‌شود) */
+        $vitSpecialOff = null;
+        if ($selected_price && $selected_price->hasDiscount()) {
+            $vitSpecialOff = (int) $selected_price->discount();
+        }
     @endphp
     @include('front::partials.vitrin-breadcrumbs')
 
@@ -182,8 +188,8 @@
                 <b>پیشنهاد شگفت‌انگیز</b>
                 <span class="pa-sep" aria-hidden="true"></span>
                 <span class="pa-desc">
-                    @if($vitOffPercent && $vitOffPercent > 0)
-                        فقط ٪{{ vitrin_fa_num($vitOffPercent) }} تخفیف ویژه؛ تا پایان زمان باقی‌مانده
+                    @if($vitSpecialOff && $vitSpecialOff > 0)
+                        فقط ٪{{ vitrin_fa_num($vitSpecialOff) }} تخفیف ویژه؛ تا پایان زمان باقی‌مانده
                     @else
                         تخفیف ویژه؛ تا پایان زمان باقی‌مانده
                     @endif

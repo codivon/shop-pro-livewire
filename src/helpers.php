@@ -2284,6 +2284,13 @@ if (!function_exists('vitrin_widget_stub')) {
                 return $this->__get($name) !== null;
             }
 
+            /* فاز ۲۴۴ — اگر ویجتِ هم‌کلید در پنل غیرفعال شده باشد، سایدبار
+               تک‌مقاله همان سیاست صفحات ویجت‌محور را رعایت می‌کند */
+            public function disabled(): bool
+            {
+                return $this->row && !((int) $this->row->is_active);
+            }
+
             public function option($key, $default = null)
             {
                 if ($this->row) {

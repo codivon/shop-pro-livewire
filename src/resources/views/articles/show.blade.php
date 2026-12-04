@@ -244,7 +244,9 @@
             @foreach($vitSideWidgets as $vitSwKey)
                 @if(view()->exists('front::blogs.widgets.' . $vitSwKey))
                     @php $vitSwWidget = vitrin_widget_stub($vitSwKey); @endphp
-                    @include('front::blogs.widgets.' . $vitSwKey, ['widget' => $vitSwWidget])
+                    @unless($vitSwWidget->disabled())
+                        @include('front::blogs.widgets.' . $vitSwKey, ['widget' => $vitSwWidget])
+                    @endunless
                 @endif
             @endforeach
         </aside>

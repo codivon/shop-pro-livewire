@@ -75,18 +75,17 @@
         };
     })();
 
-    /* ================================================================
-       مسیرهای مستثنی — با لود کامل باز می‌شوند
-       ================================================================
-       • پنل مشتری («profile»): SPA اختصاصی خودش را دارد (profile-spa.js با
-         هدر X-Vitrin-Panel) — نباید دو موتور روی همان لینک‌ها بجنگند.
-       • «logout»: روت GET خروج اکشن مخرب نشست است؛ هاور نباید prefetch کند.
-       • «seller» / «admin»: CSSهای مستقل با data-navigate-track — لود کامل.
-       • بقیه: جریان‌های احراز هویت حساس و فرم‌ساز. */
+    /* فاز ۲۴۴ — «profile» دیگر مستثنی مطلق نیست:
+       • داخل پنل مشتری (main[data-profile] موجود است) → لینک‌های profile با
+         لود کامل باز می‌شوند (SPA اختصاصی profile-spa.js با هدر X-Vitrin-Panel
+         صاحبِ این لینک‌هاست و دو موتور نباید بجنگند).
+       • بیرون پنل (صفحات فروشگاه) → کلیک روی آیکون پروفایل هدر با
+         Livewire.navigate نرم باز می‌شود و پس از ورود، profile-spa.js با
+         window.vitrinProfileSpaBoot دوباره مسلح می‌شود. */
     var SPA_EXCLUDE_SEGMENTS = [
         'verify', 'welcome', 'change-username', 'password', 'logout',
         'form', 'newsletter',
-        'admin', 'seller', 'profile', 'install', 'setup'
+        'admin', 'seller', 'install', 'setup'
     ];
 
     /* لینک‌هایی که هرگز نباید ناوبری نرم بگیرند (دفاع دوم) */
@@ -118,7 +117,13 @@
     }
 
     function isExcludedPath(pathname) {
-        if (SPA_EXCLUDE_SEGMENTS.indexOf(firstSegment(pathname)) !== -1) {
+        var seg = firstSegment(pathname);
+        if (SPA_EXCLUDE_SEGMENTS.indexOf(seg) !== -1) {
+            return true;
+        }
+        /* فاز ۲۴۴ — پنل مشتری فقط «داخل خودِ پنل» مستثنی است؛
+           ورود از فروشگاه به /profile نرم (Livewire.navigate) می‌شود */
+        if (seg === 'profile' && document.querySelector('main[data-profile]')) {
             return true;
         }
         /* لینک‌های دانلود (فایل واقعی — هرگز SPA) */
@@ -518,6 +523,13 @@
         normalizeHead();                 /* ضدتکرار متا/کنانیکال برای SEO */
         runReinits();                    /* boot تم روی DOM تازه */
         refreshJqueryDocumentHandlers(); /* احیای هندلرهای document صفحات jQuery */
+        /* فاز ۲۴۴ — ورود نرم به پنل مشتری: پس از تعویض صفحه اگر main[data-profile]
+           موجود بود، SPA اختصاصی پنل (profile-spa.js) دوباره مسلح می‌شود */
+        try {
+            if (document.querySelector('main[data-profile]') && typeof window.vitrinProfileSpaBoot === 'function') {
+                window.vitrinProfileSpaBoot();
+            }
+        } catch (e) { /* هیچ init نباید ناوبری را بشکند */ }
         dispatchVitrinNavigated();       /* پل رسمی پکیج‌ها، بعد از initهای تم */
     }
 

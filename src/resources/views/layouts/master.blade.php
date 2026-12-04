@@ -228,8 +228,10 @@
     <script src="{{ theme_asset('js/floating-widget.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/popup-notifications.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/profile.js') }}?v={{ config('front.version') }}"></script>
-    {{-- فاز ۲۳۵ — SPA پنل مشتری (ناوبری بدون رفرش) — data-navigate-once:
-         interceptorهای document آن ماندگارند و ورود به پنل همیشه لود کامل است --}}
+    {{-- فاز ۲۳۵/۲۴۴ — SPA پنل مشتری (ناوبری بدون رفرش) — data-navigate-once:
+         interceptorهای document آن ماندگارند؛ ورود به پنل از فروشگاه هم اکنون
+         نرم است (Livewire.navigate) و پس از تعویض صفحه، vit-spa.js با
+         window.vitrinProfileSpaBoot این موتور را دوباره مسلح می‌کند --}}
     <script src="{{ theme_asset('js/profile-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 
     @stack('scripts-top-js')

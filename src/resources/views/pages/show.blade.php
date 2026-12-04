@@ -15,7 +15,13 @@
          مارک‌آپ مقالهٔ قالب ویترین: crumb + sp-hero + کارت a-body
          منطق قدیمی حفظ شده: متغیر $page (title/content/image/meta)
          اگر صفحه آیتم‌های پرسش‌وپاسخ داشته باشد، آکاردئون .acc قالب رندر می‌شود
+         فاز ۲۴۴ — اگر محتوای صفحه شورت‌کد ویجت ([widget-KEY] گالری صفحه‌ساز)
+         داشته باشد، بدون کارتِ بسته رندر می‌شود تا ویجت‌ها با همان ظاهرِ تمام‌عرض
+         و زیبای صفحهٔ اصلی نمایش داده شوند.
     ============================================================ --}}
+    @php
+        $vitHasWidgetShortcode = is_string($page->content) && str_contains($page->content, '[widget-');
+    @endphp
     <main>
         <div class="wrap">
             {{-- بردکرامب (crumb قالب) --}}
@@ -56,13 +62,20 @@
                     </div>
                 </section>
             @else
-                <section class="sec">
-                    <div class="card" style="padding:28px">
-                        <div class="a-body">
-                            {!! $page->content ?? ($page->description ?? '') !!}
+                @if($vitHasWidgetShortcode)
+                    {{-- فاز ۲۴۴ — ویجت‌های شورت‌کدشده: بدون کارت، هم‌چینش صفحهٔ اصلی --}}
+                    <section class="sec page-widget-body">
+                        {!! $page->content !!}
+                    </section>
+                @else
+                    <section class="sec">
+                        <div class="card" style="padding:28px">
+                            <div class="a-body">
+                                {!! $page->content ?? ($page->description ?? '') !!}
+                            </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
+                @endif
             @endif
 
             {{-- لینک‌های مرتبط (مطابق quick links قالب) --}}

@@ -156,11 +156,17 @@
     if (a.hasAttribute("data-no-navigate") || a.getAttribute("target") === "_blank") return;
     if (a.hasAttribute("download")) return;
 
-    /* فقط لینک‌های پنل مشتری: منو، بازگشت اپ‌بار، و لینک‌های /profile داخل محتوا */
+    /* فاز ۲۴۴ — وضعیت پنل همیشه از DOM زنده خوانده می‌شود (نه از main کش‌شده)
+       چون هندلر ماندگار است و پس از خروج از پنل هم روی document می‌ماند */
+    var panelActive = !!document.querySelector("main[data-profile]");
+
+    /* لینک‌های پنل مشتری: منو، بازگشت اپ‌بار، لینک‌های /profile داخل محتوا،
+       و فاز ۲۴۴ — آیکون/کارت حساب هدر (.hlogin/.md-account) وقتی داخل پنلیم */
     var inMenu = !!a.closest(".pf-menu");
     var isBack = !!a.closest(".pf-appbar .pf-back");
     var inPanel = !!a.closest("main[data-profile]");
-    if (!inMenu && !isBack && !(inPanel && isPanelPath(a.href))) return;
+    var isPanelHref = panelActive && isPanelPath(a.href);
+    if (!inMenu && !isBack && !inPanel && !isPanelHref) return;
 
     /* مسیرهای خارج از SPA: پرینت فاکتور، درگاه پرداخت، کال‌بک، دانلود فایل */
     var path = "";
@@ -183,12 +189,29 @@
     navigate(location.href, false);
   });
 
-  function boot() {
+  function boot(skipReplace) {
     main = document.querySelector("main[data-profile]");
-    if (!main) return; /* فقط صفحات پنل مشتری */
-    document.addEventListener("click", onClick, true);
-    try { history.replaceState({ vitPfSpa: 1 }, "", location.href); } catch (e) { /* noop */ }
+    if (!main) return false; /* فقط صفحات پنل مشتری */
+    /* فاز ۲۴۴ — هندلر فقط یک‌بار روی document می‌نشیند؛ با هر ورودِ دوباره
+       به پنل (حتی با ناوبری نرم vit-spa) همان هندلر ماندگار استفاده می‌شود */
+    if (!boot.clickBound) {
+      boot.clickBound = true;
+      document.addEventListener("click", onClick, true);
+    }
+    /* فاز ۲۴۴ — فقط در لود کاملِ مستقیم وضعیتِ ورودی تاریخچه را برمی‌داریم؛
+       در ورودِ نرم (با Livewire.navigate) جای‌گذاریِ state ممنوع است تا
+       snapshot لایووایرِ همان ورودی و دکمهٔ Back نرمِ اسپا نشکند */
+    if (skipReplace !== true) {
+      try { history.replaceState({ vitPfSpa: 1 }, "", location.href); } catch (e) { /* noop */ }
+    }
+    return true;
   }
+
+  /* فاز ۲۴۴ — ورود نرم به پنل از فروشگاه (بدون رفرش):
+     vit-spa.js بعد از هر ناوبری، اگر main[data-profile] در صفحه باشد این
+     دستگیره را صدا می‌زند تا SPA اختصاصی پنل دوباره مسلح شود؛
+     با skipReplace=true تا state لایووایر حفظ شود */
+  window.vitrinProfileSpaBoot = function () { return boot(true); };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);

@@ -2180,7 +2180,6 @@
     initReveal(scope);
     initProfile(scope);
     decorateCards(scope);
-    initProfileMenuScroll();
     initLucideIcons();
     try { if (window.Livewire && window.Livewire.start) window.Livewire.start(); } catch (e) { /* noop */ }
   };
@@ -2297,72 +2296,6 @@
     }
   }
 
-  /* =====================================================================
-     فاز ۲۳۳ — اسکرول منوی پنل مشتری روی آیتم فعال
-     «هر منویی که فعال شده، باید اسکرول بشه رو منو، حتی برای منوهایی که
-     با پکیج اضافه شده» — آیتم‌های فعال با کلاس‌های .on / .active-profile /
-     .active پیدا می‌شوند و کانتینر اسکرول‌شدنیِ پدرشان (یا خود صفحه در
-     موبایلِ هاب) نرم به سمت آن آیتم اسکرول می‌شود.
-     ===================================================================== */
-  function initProfileMenuScroll() {
-    var menus = document.querySelectorAll(".pf-menu");
-    if (!menus.length) return;
-
-    var smooth = "smooth";
-    try {
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) smooth = "auto";
-    } catch (e) { /* مرورگر قدیمی */ }
-
-    function run() {
-      menus.forEach(function (menu) {
-        /* آیتم فعال: اولویت با کلاس‌های پکیج‌ها، سپس کلاس بومی تم */
-        var active = menu.querySelector("a.active-profile, a.active, a.on");
-        if (!active) return;
-
-        /* اگر منو در این صفحه اصلاً نمایش داده نمی‌شود (display:none) دست نمی‌زنیم */
-        if (!active.getClientRects().length) return;
-
-        var rect = active.getBoundingClientRect();
-
-        /* نزدیک‌ترین پدرِ اسکرول‌شدنی (مثل .pf-side با overflow) */
-        var scroller = null;
-        var el = active.parentElement;
-        while (el && el !== document.body) {
-          var st = window.getComputedStyle(el);
-          if ((st.overflowY === "auto" || st.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 2) {
-            scroller = el;
-            break;
-          }
-          el = el.parentElement;
-        }
-
-        if (scroller) {
-          var sr = scroller.getBoundingClientRect();
-          var target = scroller.scrollTop + (rect.top + rect.height / 2) - (sr.top + sr.height / 2);
-          scroller.scrollTo({ top: Math.max(0, target), behavior: smooth });
-        } else {
-          /* صفحهٔ هاب موبایل: خود صفحه اسکرول می‌شود */
-          var vh = window.innerHeight || document.documentElement.clientHeight;
-          if (rect.top < 120 || rect.bottom > vh - 40) {
-            window.scrollTo({
-              top: Math.max(0, (window.scrollY || 0) + rect.top - vh / 2 + rect.height / 2),
-              behavior: smooth
-            });
-          }
-        }
-      });
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", run);
-    } else {
-      run();
-    }
-    /* بعد از جا‌افتادن فونت‌ها و تصویرها اندازه‌ها عوض می‌شوند — دوباره نرم‌سازی می‌کنیم */
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
-    window.addEventListener("load", run);
-    setTimeout(run, 350);
-  }
 
   /* =====================================================================
      فاز ۲۳۳ — پشتیبانی Lucide: لود لِزی lucide.min.js خودمیزبانی
@@ -2461,8 +2394,6 @@
     initCartUX();
     initRecentProducts();
     decorateCards();
-    /* فاز ۲۳۳ — اسکرول منوی پنل روی آیتم فعال + آیکون‌های Lucide */
-    initProfileMenuScroll();
     initLucideIcons();
   }
   if (document.readyState === "loading") {

@@ -2145,3 +2145,166 @@ if (!function_exists('vitrin_menu_icon_html')) {
         return '';
     }
 }
+
+if (!function_exists('get_widget')) {
+    /**
+     * فاز ۲۴۴ — شیم سازگاری «get_widget» برای شورت‌کد صفحات ([widget-KEY])
+     * ----------------------------------------------------------------
+     * صفحه‌ساز پنل مدیریت (pages/create) از گالری ویجت، شورت‌کد [widget-KEY]
+     * را در محتوای صفحه می‌گذارد و هسته (ShortcodeHelper::renderWidget) برای
+     * رندر آن تابع سراسری get_widget را صدا می‌زند — تابعی که فقط در تم
+     * قدیمی WeblakShop وجود داشت و در تم ویترین تعریف نشده بود؛ نتیجه:
+     * پیغام خطای «تابع get_widget پیدا نشد» در فرانت صفحات.
+     *
+     * ویوهای تم ویترین دادهٔ خودشان را با helperهای vitrin_widget_* و
+     * $widget->option() می‌سازند (متغیر $variables را مصرف نمی‌کنند)، پس:
+     *  • اگر ویجتِ هم‌کلید توسط ماژولی در WidgetRegistry ثبت شده باشد،
+     *    خروجی همان هندلر برگردانده می‌شود (رفتار هم‌سان با تم قدیمی)؛
+     *  • در غیر این صورت آرایهٔ خالی کافی است — ویو با WidgetWrapper
+     *    (شامل option() با فال‌بک کانفیگ + خواندن گزینه‌های ویجت واقعی
+     *    دیتابیس هم‌کلید) ظاهر زیبا و مدرن همان ویجت را رندر می‌کند.
+     */
+    function get_widget($widget)
+    {
+        try {
+            $vitKey = (string) ($widget->key ?? '');
+            if ($vitKey !== '' && WidgetRegistry::has($vitKey)) {
+                return WidgetRegistry::handle($vitKey, $widget);
+            }
+        } catch (\Throwable $vitError) {
+            /* رجیستری در دسترس نیست — ادامه با آرایهٔ خالی */
+        }
+
+        return [];
+    }
+}
+
+if (!function_exists('get_widget_uncached')) {
+    /**
+     * فاز ۲۴۴ — هم‌زوجِ بدون‌کشِ get_widget (قرارداد تم قدیمی؛ برای سازگاری
+     * کامل هر فراخوانِ احتمالی هسته/تم‌های دیگر نگه داشته می‌شود)
+     */
+    function get_widget_uncached($widget)
+    {
+        return get_widget($widget);
+    }
+}
+
+if (!function_exists('vitrin_widget_stub')) {
+    /**
+     * فاز ۲۴۴ — شیء ویجتِ سبک برای رندر ویوهای ابزارک مجله (B-*) بیرون از
+     * سامانهٔ مدیریت ویجت‌ها — مثلاً سایدبار چپِ تک‌صفحهٔ مقاله.
+     * ------------------------------------------------------------
+     * قرارداد با ویوها همان Widget/Eloquent قدیمی است:
+     *   • option($key, $default): اول گزینهٔ ویجتِ واقعی هم‌کلید دیتابیس
+     *     (اگر مدیر در پنل تنظیم کرده باشد)، بعد فالبک کانفیگ تم، بعد default
+     *   • options: کالکشنِ شبیه OptionWrapper (hasCategory=false) تا
+     *     vitrin_widget_category_ids و مسیرِ فیلتر دسته بی‌خطا فالبک شود
+     *   • id/title/updated_at: از ردیف دیتابیس هم‌کلید (برای کلید کش)
+     */
+    function vitrin_widget_stub(string $key): object
+    {
+        return new class($key) {
+            public $key;
+            protected $row;
+            protected $cfg;
+            protected $optionsCol;
+
+            public function __construct(string $key)
+            {
+                $this->key = $key;
+                try {
+                    $this->row = \App\Models\Widget::where('key', $key)
+                        ->orderBy('id')->first();
+                } catch (\Throwable $vitError) {
+                    $this->row = null;
+                }
+                $this->cfg = (array) (
+                    config('front.posts-widgets.' . $key)
+                    ?: config('front.home-widgets.' . $key)
+                    ?: []
+                );
+
+                $this->optionsCol = collect(($this->cfg['options'] ?? []))->map(function ($vitOpt) {
+                    return new class(is_array($vitOpt) ? $vitOpt : []) {
+                        public $key;
+                        public $default;
+                        public function __construct(array $data)
+                        {
+                            $this->key = $data['key'] ?? null;
+                            $this->default = $data['default'] ?? null;
+                            foreach ($data as $vitK => $vitV) {
+                                if (!in_array($vitK, ['key', 'default'], true)) {
+                                    $this->{$vitK} = $vitV;
+                                }
+                            }
+                        }
+                        public function hasCategory(): bool
+                        {
+                            return false;
+                        }
+                        public function categories()
+                        {
+                            return collect();
+                        }
+                        public function categoryFilter()
+                        {
+                            return null;
+                        }
+                        public function getCategoryIds(): array
+                        {
+                            return [];
+                        }
+                    };
+                });
+            }
+
+            public function __get($name)
+            {
+                if ($name === 'options') {
+                    return $this->optionsCol;
+                }
+                if ($name === 'id') {
+                    return $this->row->id ?? null;
+                }
+                if ($name === 'updated_at') {
+                    return $this->row->updated_at ?? null;
+                }
+                if ($name === 'title') {
+                    return $this->row->title ?? ($this->cfg['title'] ?? $this->key);
+                }
+                if ($name === 'page') {
+                    return $this->row->page ?? 'posts';
+                }
+                return $this->cfg[$name] ?? null;
+            }
+
+            public function __isset($name)
+            {
+                return $this->__get($name) !== null;
+            }
+
+            public function option($key, $default = null)
+            {
+                if ($this->row) {
+                    try {
+                        $vitFound = $this->row->options()->where('key', $key)->first();
+                        if ($vitFound && $vitFound->value !== null && $vitFound->value !== '') {
+                            return $vitFound->value;
+                        }
+                    } catch (\Throwable $vitError) {
+                        /* رابطهٔ گزینه‌ها در دسترس نبود — فالبک کانفیگ */
+                    }
+                }
+
+                foreach (($this->cfg['options'] ?? []) as $vitOpt) {
+                    if (isset($vitOpt['key']) && $vitOpt['key'] === $key) {
+                        return $vitOpt['default'] ?? $default;
+                    }
+                }
+
+                return $default;
+            }
+        };
+    }
+}

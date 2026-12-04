@@ -59,6 +59,38 @@
         .vit-rv-meta { font-size: 11px; font-weight: 700; color: var(--sub); line-height: 2.1; }
         .vit-rv-meta a { color: var(--red); font-weight: 800; }
 
+        /* فاز ۲۴۴ — نوار پیشنهاد شگفت‌انگیز تک‌محصول (ساختار عکس مرجع) */
+        .pdp-amzbar {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            background: var(--red-soft); border: 1px solid rgba(230, 46, 77, .25);
+            border-radius: 16px; padding: 10px 16px; margin-top: 14px; flex-wrap: wrap;
+        }
+        .pdp-amzbar .pa-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .pdp-amzbar .pa-flame {
+            width: 34px; height: 34px; border-radius: 12px; background: var(--grad-red);
+            color: #fff; display: grid; place-items: center; flex-shrink: 0;
+        }
+        .pdp-amzbar .pa-flame .ic { width: 18px; height: 18px; }
+        .pdp-amzbar .pa-main > b { font-size: 13.5px; font-weight: 900; color: var(--red); white-space: nowrap; }
+        .pdp-amzbar .pa-sep { width: 1.5px; align-self: stretch; background: rgba(230, 46, 77, .35); border-radius: 2px; }
+        .pdp-amzbar .pa-desc { font-size: 11.5px; font-weight: 700; color: var(--ink); opacity: .85; }
+        .pdp-amzbar .pa-timer { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .pdp-amzbar .pa-timer .cd { display: flex; align-items: center; gap: 4px; direction: ltr; }
+        .pdp-amzbar .pa-timer .cd span {
+            min-width: 30px; height: 26px; padding-inline: 4px; border-radius: 8px;
+            background: var(--card); color: var(--red); font-weight: 900; font-size: 13px;
+            display: grid; place-items: center; font-feature-settings: "ss02";
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+        }
+        .pdp-amzbar .pa-timer .cd i { color: var(--red); font-style: normal; font-weight: 900; }
+        .pdp-amzbar .pa-flame-sm { color: var(--red); }
+        @media (max-width: 640px) {
+            .pdp-amzbar { padding: 9px 12px; gap: 10px; }
+            .pdp-amzbar .pa-main > b { font-size: 12.5px; }
+            .pdp-amzbar .pa-desc { font-size: 10.5px; }
+            .pdp-amzbar .pa-timer .cd span { min-width: 25px; height: 23px; font-size: 11.5px; }
+        }
+
         /* ردیف‌های پنهان/نمایش فهرست فروشندگان */
         .vit-store-hidden { display: none; }
 
@@ -130,8 +162,41 @@
             $vitCrumbs[] = ['t' => $product->category->title, 'u' => route('front.products.category', ['category' => $product->category])];
         }
         $vitCrumbs[] = ['t' => $product->title, 'u' => null];
+
+        /* فاز ۲۴۴ — فروش ویژه با تایمر: نوار «پیشنهاد شگفت‌انگیز» با شمارش معکوس
+           (همان محصولِ ویژه‌ای که در ابزارک w03-amazing صفحهٔ اصلی دیده می‌شود؛
+           سازوکار همان دو ستون special + special_end_date مدل Product است) */
+        $vitSpecialLeft = 0;
+        if ($product->isSpecial() && $product->special_end_date) {
+            $vitSpecialLeft = (int) now()->diffInSeconds($product->special_end_date, false);
+        }
     @endphp
     @include('front::partials.vitrin-breadcrumbs')
+
+    {{-- فاز ۲۴۴ — نوار پیشنهاد شگفت‌انگیز تک‌محصول (طبق تصویر مرجع دیجی‌کالایی):
+         شعله + عنوان، جداکنندهٔ عمودی، توضیح تخفیف، و شمارش معکوس روز:ساعت:دقیقه:ثانیه --}}
+    @if($vitSpecialLeft > 0)
+        <div class="pdp-amzbar reveal" role="status" aria-label="پیشنهاد شگفت‌انگیز با زمان محدود">
+            <div class="pa-main">
+                <span class="pa-flame" aria-hidden="true"><svg class="ic"><use href="#i-flame"/></svg></span>
+                <b>پیشنهاد شگفت‌انگیز</b>
+                <span class="pa-sep" aria-hidden="true"></span>
+                <span class="pa-desc">
+                    @if($vitOffPercent && $vitOffPercent > 0)
+                        فقط ٪{{ vitrin_fa_num($vitOffPercent) }} تخفیف ویژه؛ تا پایان زمان باقی‌مانده
+                    @else
+                        تخفیف ویژه؛ تا پایان زمان باقی‌مانده
+                    @endif
+                </span>
+            </div>
+            <div class="pa-timer" dir="ltr">
+                <div class="cd" data-countdown="{{ $vitSpecialLeft }}">
+                    <span class="cd-d">۰۰</span><i>:</i><span class="cd-h">۰۰</span><i>:</i><span class="cd-m">۰۰</span><i>:</i><span class="cd-s">۰۰</span>
+                </div>
+                <svg class="ic ic14 pa-flame-sm" aria-hidden="true"><use href="#i-flame"/></svg>
+            </div>
+        </div>
+    @endif
 
     {{-- فاز ۲۳۰ — نوار شناور موبایل تک‌محصول: دکمهٔ برگشت + عنوان کالا
          (فقط ≤۸۲۰px نشان داده می‌شود؛ دسکتاپ و لایهٔ قدیمی دست نمی‌خورد) --}}

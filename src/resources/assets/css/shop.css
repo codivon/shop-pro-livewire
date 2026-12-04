@@ -1305,3 +1305,10 @@ a.pf-ticket:hover > .ic { color: var(--red); }
 /* فاز ۲۲۹ — دارک‌مود پنل شگفت‌انگیز (پنل خودش تیره است؛ فقط کنتراست داخلی) */
 html[data-theme="dark"] .vms-cdgrid .cd { background: #1c1727; color: var(--ink); }
 html[data-theme="dark"] .vms-banner { background: var(--night-card, var(--card)); }
+
+/* =============== فاز ۲۴۴ — ویجت‌های شورت‌کدی صفحه‌ساز (pages) =============== */
+/* [widget-KEY] در محتوای صفحات CMS — فاصله‌گذاری یکسان با بخش‌های صفحهٔ اصلی */
+.shortcode-widget { margin-block: 24px; }
+.shortcode-widget > .alert { border-radius: 16px; padding: 14px 18px; }
+.page-widget-body .shortcode-widget:first-child { margin-top: 0; }
+.page-widget-body .shortcode-widget:last-child { margin-bottom: 0; }

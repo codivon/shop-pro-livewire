@@ -552,6 +552,9 @@ header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
 /* فاز ۲۳۷ — نسخهٔ ابزارکی نوار اعتماد: مارجین .sec خنثی می‌شود */
 section.trust-strip.sec { margin-top: 0; }
 .trust-strip .wrap-w { display: flex; align-items: center; justify-content: space-between; padding-block: 22px; gap: 12px; flex-wrap: wrap; }
+/* فاز ۲۳۸ — حالت wrap هم باید افقی باشد؛ قبلاً فقط wrap-w استایل داشت و
+   با انتخاب «عرض محدود» در ابزارک، آیتم‌ها عمودی می‌شدند */
+.trust-strip .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 22px; gap: 12px; flex-wrap: wrap; }
 .trust { display: flex; align-items: center; gap: 12px; }
 .trust .ico { width: 44px; height: 44px; border-radius: 16px; display: grid; place-items: center; }
 .trust .t1 { font-size: 13px; font-weight: 900; }

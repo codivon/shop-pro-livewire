@@ -14,13 +14,13 @@ main[data-profile].pf-spa-busy { opacity: 0.55; pointer-events: none; transition
 main[data-profile] { transition: opacity 0.15s ease; }
 
 /* =====================================================================
-   فاز ۲۴۲ — بازطراحی مدرن منوی پنل مشتری (لینک‌ها)
-   آیتم فعال: قرص گرادیان برند + سایهٔ رنگی؛ کاشی آیکون ۴۰px؛
+   فاز ۲۴۳ — منوی پنل مشتری (لینک‌ها) — فشرده و یکدست با آیتم‌های پکیج
+   آیتم فعال: قرص گرادیان برند + سایهٔ رنگی؛ کاشی آیکون ۳۴px؛
    بج شمارنده قرصی (روی آیتم فعال سفید شیشه‌ای)؛ هاور نرم.
    ===================================================================== */
 .pf-menu a {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 9px 10px; border-radius: 15px; font-size: 12.5px; font-weight: 800;
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border-radius: 12px; font-size: 12px; font-weight: 800;
   color: var(--ink); text-align: start;
   transition: background 0.18s, color 0.18s, box-shadow 0.18s;
 }
@@ -35,13 +35,14 @@ main[data-profile] { transition: opacity 0.15s ease; }
 .pf-menu a.on .chev { color: rgba(255, 255, 255, 0.85); opacity: 1; }
 .pf-menu a .cnt {
   margin-inline-start: auto; background: var(--red); color: #fff;
-  font-size: 10px; font-weight: 900; border-radius: 99px; min-width: 22px; height: 22px;
-  padding-inline: 6px; display: grid; place-items: center;
+  font-size: 9.5px; font-weight: 900; border-radius: 99px; min-width: 20px; height: 20px;
+  padding-inline: 5px; display: grid; place-items: center;
   transition: background 0.18s, color 0.18s;
 }
 .pf-menu a.on .cnt { background: rgba(255, 255, 255, 0.25); color: #fff; }
 .pf-menu a.danger { color: var(--red); }
 .pf-menu a.danger .mic { background: var(--red-soft); color: var(--red); }
+.pf-menu a .mic .ic { width: 16px; height: 16px; }
 
 /* =====================================================================
    MOBILE APP BAR (sub pages) — native header with back button
@@ -792,17 +793,17 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
 }
 
 /* =====================================================================
-   فاز ۲۲۹ — آیتم‌های منوی پکیج‌های افزودنی (FrontModuleMenuRegistry)
+   فاز ۲۲۹/۲۴۳ — آیتم‌های منوی پکیج‌های افزودنی (FrontModuleMenuRegistry)
    پکیج‌ها پس از نصب، <li class="nav-item"><a class="profile-menu-url">
    با آیکون‌های Font Awesome/Material به منوی پنل مشتری اضافه می‌کنند؛
-   استایل زیر آن‌ها را دقیقاً هم‌شکل آیتم‌های بومی (.mic حلقهٔ آیکون) می‌کند.
+   استایل زیر آن‌ها را دقیقاً هم‌شکل و هم‌اندازهٔ آیتم‌های بومی می‌کند.
    ===================================================================== */
 .pf-menu li.nav-item { list-style: none; }
 .pf-menu a.profile-menu-url {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 9px 10px; border-radius: 15px; font-size: 12.5px; font-weight: 800;
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border-radius: 12px; font-size: 12px; font-weight: 800;
   color: var(--ink); text-align: start; transition: background 0.18s, color 0.18s, box-shadow 0.18s;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .pf-menu a.profile-menu-url:hover { background: var(--soft); }
 .pf-menu a.profile-menu-url.on {
@@ -810,7 +811,7 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
   box-shadow: var(--shadow-red);
 }
 
-/* فاز ۲۳۲/۲۴۲ — آیتم فعال منو (active / active-profile): قرص گرادیان برند */
+/* فاز ۲۳۲/۲۴۳ — آیتم فعال منو (active / active-profile): قرص گرادیان برند */
 .pf-menu a.active-profile,.pf-menu a.active{
     background: var(--grad-red);
     color: #fff;
@@ -836,7 +837,7 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
   background: rgba(255, 255, 255, 0.18); color: #fff;
 }
 
-/* حلقهٔ آیکون پکیج — هم‌شکل .mic آیتم‌های بومی */
+/* حلقهٔ آیکون پکیج — هم‌شکل و هم‌اندازهٔ .mic آیتم‌های بومی (۳۴px) */
 .pf-menu a.profile-menu-url > span[class*="fa-"],
 .pf-menu a.profile-menu-url > span[class*="mdi-"],
 .pf-menu a.profile-menu-url > span[class*="material"],
@@ -845,10 +846,10 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
 .pf-menu a.profile-menu-url > i[class*="mdi-"],
 .pf-menu a.profile-menu-url > i[class*="material"],
 .pf-menu a.profile-menu-url > i[class*="ti-"] {
-  width: 40px; height: 40px; flex-shrink: 0;
+  width: 34px; height: 34px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 13px; background: var(--soft); color: var(--sub);
-  font-size: 15px; line-height: 1;
+  border-radius: 11px; background: var(--soft); color: var(--sub);
+  font-size: 13px; line-height: 1;
   transition: background 0.18s, color 0.18s;
 }
 .pf-menu a.profile-menu-url:hover > span[class*="fa-"],
@@ -861,6 +862,17 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
 .pf-menu a.profile-menu-url > span:not([class*="fa-"]):not([class*="mdi-"]):not([class*="material"]):not([class*="ti-"]) {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+
+/* بج‌های داخلی آیتم پکیج (مثل «۲۰ امتیاز» باشگاه مشتریان) — قرص کوچک هم‌خانوادهٔ .cnt */
+.pf-menu a.profile-menu-url .badge {
+  margin-inline-start: auto; flex-shrink: 0;
+  background: var(--red-soft); color: var(--red);
+  font-size: 9.5px; font-weight: 900; line-height: 1;
+  border-radius: 99px; padding: 5px 8px; letter-spacing: 0;
+}
+.pf-menu a.profile-menu-url.on .badge,
+.pf-menu a.active-profile .badge,
+.pf-menu a.active .badge { background: rgba(255, 255, 255, 0.25); color: #fff; }
 
 /* =====================================================================
    فاز ۲۳۰ — هم‌نوردسازی محتوای پکیج‌های افزودنی (FrontModulePageRegistry)

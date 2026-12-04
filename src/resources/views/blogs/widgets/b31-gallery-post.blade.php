@@ -37,15 +37,26 @@
         ];
     }
 
-    /* فال‌بک نمایشی — بدون تصویر، سه کاشی جای‌نگه‌دار رندر می‌شود؛
-       با آپلود تصویر توسط مدیر، رندر گزینه‌محور عادی برمی‌گردد. */
+    /* فال‌بک نمایشی — بدون تصویر، سه کاشی با تصاویر واقعی قالب رندر می‌شود؛
+       با آپلود تصویر توسط مدیر، رندر گزینه‌محور عادی برمی‌گردد. (فاز ۲۴۳) */
     if ($vitTiles === []) {
         $vitTiles = [
-            ['image' => '', 'link' => ''],
-            ['image' => '', 'link' => ''],
-            ['image' => '', 'link' => ''],
+            ['image' => theme_asset('img/blog/review.jpg'), 'link' => ''],
+            ['image' => theme_asset('img/blog/watch.jpg'), 'link' => ''],
+            ['image' => theme_asset('img/blog/kitchen.jpg'), 'link' => ''],
         ];
     }
+
+    /* فال‌بک تصاویر قالب، آدرس کامل است — فقط مسیرهای نسبی با asset() پیشوند می‌گیرند */
+    $vitImgSrc = function ($vitImg) {
+        if ($vitImg === '') {
+            return '';
+        }
+        if (preg_match('#^(https?:)?//#', $vitImg) || str_starts_with($vitImg, 'themes/')) {
+            return $vitImg;
+        }
+        return asset($vitImg);
+    };
 @endphp
 @if($vitTiles && ($vitHeadOk || count($vitTiles)))
     <div @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
@@ -67,11 +78,11 @@
             <div class="ugc" style="display:grid;place-items:center"><svg class="ic ic24 sub"><use href="#i-image"/></svg></div>
           @elseif($vitTile['link'] !== '')
             <a class="ugc" href="{{ $vitTile['link'] }}" aria-label="مشاهده تصویر">
-              <img src="{{ asset($vitTile['image']) }}" alt="تصویر گالری" loading="lazy" decoding="async">
+              <img src="{{ $vitImgSrc($vitTile['image']) }}" alt="تصویر گالری" loading="lazy" decoding="async">
             </a>
           @else
             <div class="ugc">
-              <img src="{{ asset($vitTile['image']) }}" alt="تصویر گالری" loading="lazy" decoding="async">
+              <img src="{{ $vitImgSrc($vitTile['image']) }}" alt="تصویر گالری" loading="lazy" decoding="async">
             </div>
           @endif
         @endforeach

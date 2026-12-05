@@ -64,9 +64,11 @@ trait InteractsWithTemplates
          * قالب رایگان همیشه «خرید عادی» است: سرور نباید اجازه دهد
          * حالت انتخاب‌شدهٔ exclusive روی قالب رایگان اعمال شود (UI هم بخش
          * انتخاب نوع خرید را برای قالب رایگان اصلاً نشان نمی‌دهد).
+         * فاز ۲۴۶ — تشخیص رایگان با «قیمت نهاییِ پس از تخفیف درصدی»:
+         * price=۰ یا discount=۱۰۰ (یا discount_price مطلقِ معتبر) همگی رایگان‌اند.
          */
         $tIsFree = ! empty($this->tDetail['is_free'])
-            || (int) ($this->tDetail['discount_price'] ?? $this->tDetail['price'] ?? 0) === 0;
+            || self::templateFinalPrice($this->tDetail) === 0;
         $purchaseType = (! $tIsFree && $this->tDetailPurchaseType === 'exclusive') ? 'exclusive' : 'normal';
 
         // در حال نصب؟
@@ -230,11 +232,28 @@ trait InteractsWithTemplates
         }
 
         // فیلدهای عددی/بولی — مقدار غیراسکالر → null تا ویو fallback خودش را بگیرد
-        foreach (['price', 'discount_price', 'exclusive_price', 'min_price', 'downloads', 'purchases_count', 'is_free', 'is_purchased', 'is_sold_exclusively'] as $key) {
+        foreach (['price', 'discount_price', 'discount', 'exclusive_price', 'exclusive_discount', 'min_price', 'downloads', 'purchases_count', 'is_free', 'is_purchased', 'is_sold_exclusively'] as $key) {
             if (array_key_exists($key, $template) && ! is_scalar($template[$key])) {
                 $template[$key] = null;
             }
         }
+
+        // فاز ۲۴۶ — قیمت‌های نهایی پس از تخفیف (هم‌قرارداد با سرور بازار):
+        // نهایی = price × (۱۰۰ − discount) ÷ ۱۰۰ تا مبلغ نمایشی = مبلغ واقعی درگاه
+        $template['old_price'] = (int) ($template['price'] ?? 0);
+        $template['final_price'] = self::templateFinalPrice($template);
+        $template['discount_percent'] = self::templateDiscountPercent($template);
+        $template['has_discount'] = $template['discount_percent'] > 0 && $template['final_price'] > 0;
+        $template['exclusive_final_price'] = self::templateExclusiveFinalPrice($template);
+        $template['exclusive_old_price'] = (int) ($template['exclusive_price'] ?? 0);
+        $exDiscount = (int) ($template['exclusive_discount'] ?? 0);
+        $template['exclusive_discount_percent'] = ($exDiscount > 0 && $exDiscount < 100) ? $exDiscount : 0;
+        $template['exclusive_has_discount'] = $template['exclusive_discount_percent'] > 0
+            && $template['exclusive_final_price'] > 0
+            && $template['exclusive_final_price'] < $template['exclusive_old_price'];
+
+        // demo_url — رشتهٔ امن (فقط http/https معتبر نگه داشته می‌شود)
+        $template['demo_url'] = self::templateDemoUrl($template);
 
         // گالری — هر فیلد ممکن + هر شکل آیتم → لیست URL رشته‌ای
         $template['gallery'] = $this->templateGalleryUrls($template);

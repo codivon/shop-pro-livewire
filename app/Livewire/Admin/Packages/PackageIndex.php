@@ -555,16 +555,110 @@ class PackageIndex extends Component
         }
     }
 
-    /** برچسب قیمت قالب برای کارت‌ها */
+    /** برچسب قیمت قالب برای کارت‌ها — با احتساب تخفیف درصدی (فاز ۲۴۶) */
     public static function templatePriceLabel(array $tpl): string
     {
-        $price = (int) ($tpl['discount_price'] ?? $tpl['price'] ?? 0);
+        $price = self::templateFinalPrice($tpl);
 
         if ($price === 0) {
             return 'رایگان';
         }
 
         return number_format($price).' تومان';
+    }
+
+    /* ===================================================================
+     * تخفیف قالب‌ها — فاز ۲۴۶
+     * قرارداد فعلی API بازار: فیلد «discount» درصدی است (نه مبلغ مطلق).
+     * قیمت نهایی = price × (۱۰۰ − discount) ÷ ۱۰۰ — دقیقاً هم‌قرارداد با
+     * اکسسور final_price مدل Template سرور بازار، تا مبلغِ نمایشیِ پنل با
+     * مبلغِ واقعیِ درگاه (خرید با مبلغ نهایی) همیشه برابر باشد.
+     * =================================================================== */
+
+    /** قیمت نهایی قالب (خرید عادی) با اعمال تخفیف درصدی */
+    public static function templateFinalPrice(array $tpl): int
+    {
+        $price = (int) ($tpl['price'] ?? 0);
+
+        // سازگاری با ساختار قدیمی discount_price مطلق (اگر روزی API برگرداند):
+        // فقط وقتی معتبر است که > ۰ و < قیمت اصلی باشد (صفر = بدون تخفیف)
+        $discountPrice = $tpl['discount_price'] ?? null;
+        if (is_numeric($discountPrice) && (int) $discountPrice > 0 && (int) $discountPrice < $price) {
+            return (int) $discountPrice;
+        }
+
+        // تخفیف درصدی — قرارداد فعلی API بازار
+        $discount = (int) ($tpl['discount'] ?? 0);
+
+        if ($discount <= 0) {
+            return $price;
+        }
+
+        // تخفیف کامل (۱۰۰٪) = رایگان — مطابق final_price <= 0 سرور بازار
+        if ($discount >= 100) {
+            return 0;
+        }
+
+        return (int) max(0, round($price * (100 - $discount) / 100));
+    }
+
+    /** درصد تخفیف فعال قالب (۰ = بدون تخفیف نمایشی) */
+    public static function templateDiscountPercent(array $tpl): int
+    {
+        $price = (int) ($tpl['price'] ?? 0);
+
+        if ($price <= 0) {
+            return 0;
+        }
+
+        $discountPrice = $tpl['discount_price'] ?? null;
+        if (is_numeric($discountPrice) && (int) $discountPrice > 0 && (int) $discountPrice < $price) {
+            return (int) round((1 - ((int) $discountPrice / $price)) * 100);
+        }
+
+        $discount = (int) ($tpl['discount'] ?? 0);
+
+        return ($discount > 0 && $discount < 100) ? $discount : 0;
+    }
+
+    /** قیمت نهایی خرید اختصاصی قالب با اعمال درصد exclusive_discount */
+    public static function templateExclusiveFinalPrice(array $tpl): int
+    {
+        $price = (int) ($tpl['exclusive_price'] ?? 0);
+
+        if ($price <= 0) {
+            return 0;
+        }
+
+        $discount = (int) ($tpl['exclusive_discount'] ?? 0);
+
+        if ($discount <= 0) {
+            return $price;
+        }
+
+        if ($discount >= 100) {
+            return 0;
+        }
+
+        return (int) max(0, round($price * (100 - $discount) / 100));
+    }
+
+    /** آدرس معتبر پیش‌نمایش قالب (demo_url) — فقط http/https، خالی → null */
+    public static function templateDemoUrl(array $tpl): ?string
+    {
+        $raw = $tpl['demo_url'] ?? null;
+
+        if (! is_string($raw)) {
+            return null;
+        }
+
+        $raw = trim($raw);
+
+        if ($raw === '' || ! preg_match('#^https?://#i', $raw)) {
+            return null;
+        }
+
+        return $raw;
     }
 
     public function loadPackages(): void
@@ -801,8 +895,7 @@ class PackageIndex extends Component
             // محاسبه قیمت نهایی هر پلن (با احتساب تخفیف)
             $planPrices = [];
             foreach ($plans as $plan) {
-                $finalPrice = $plan['discount_price'] ?? $plan['price'] ?? 0;
-                $planPrices[] = (int) $finalPrice;
+                $planPrices[] = self::planFinalPrice($plan);
             }
 
             // اگر هیچ پلنی نبود، از default_price استفاده کن
@@ -1554,7 +1647,20 @@ class PackageIndex extends Component
 
     public static function planFinalPrice(array $plan): int
     {
-        return (int) ($plan['discount_price'] ?? $plan['price'] ?? 0);
+        $price = (int) ($plan['price'] ?? 0);
+
+        /*
+         * تخفیف مطلق پلن — هم‌قرارداد با PackagePricingPlan سرور بازار:
+         * discount_price فقط وقتی معتبر است که > ۰ و < قیمت اصلی باشد
+         * (صفر = «بدون تخفیف»، نه «رایگان» — وگرنه طرحِ پولی با
+         * discount_price=۰ اشتباهی ۰ تومان/رایگان نمایش داده می‌شد).
+         */
+        $discountPrice = $plan['discount_price'] ?? null;
+        if (is_numeric($discountPrice) && (int) $discountPrice > 0 && (int) $discountPrice < $price) {
+            return (int) $discountPrice;
+        }
+
+        return $price;
     }
 
     public static function planDurationLabel(array $plan): string

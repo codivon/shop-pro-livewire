@@ -427,6 +427,12 @@
                         $tSales     = $tpl['purchases_count'] ?? null;
                         $tState     = $installedThemesMap[$tSlug] ?? null;
                         $tPending   = $templatePendingSlugs[$tSlug] ?? null;
+                        // فاز ۲۴۶ — قیمت نهایی پس از تخفیف درصدی (هم‌قرارداد با سرور بازار)
+                        $tFinalPrice  = \App\Livewire\Admin\Packages\PackageIndex::templateFinalPrice($tpl);
+                        $tOldPrice    = (int) ($tpl['price'] ?? 0);
+                        $tDiscountPct = \App\Livewire\Admin\Packages\PackageIndex::templateDiscountPercent($tpl);
+                        $tHasDiscount = $tDiscountPct > 0 && $tFinalPrice > 0;
+                        $tDemoUrl     = \App\Livewire\Admin\Packages\PackageIndex::templateDemoUrl($tpl);
                     @endphp
 
                     <article wire:key="tpl-{{ $tSlug }}"
@@ -479,6 +485,17 @@
                                 </div>
                             @endif
 
+                            {{-- دکمهٔ پیش‌نمایش زندهٔ قالب (demo_url) — فاز ۲۴۶ --}}
+                            @if ($tDemoUrl)
+                                <a href="{{ $tDemoUrl }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                                   class="absolute end-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-slate-950/40 px-3 py-1.5 text-[11px] font-bold text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-slate-950/65 hover:shadow-xl"
+                                   title="مشاهدهٔ پیش‌نمایش زندهٔ قالب {{ $tName }}">
+                                    <x-admin-panel::icon name="eye" class="size-3.5" />
+                                    پیش‌نمایش زنده
+                                    <x-admin-panel::icon name="external-link" class="size-3 opacity-80" />
+                                </a>
+                            @endif
+
                             {{-- اورلی مشاهده جزئیات --}}
                             <div class="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-slate-950/70 via-slate-950/10 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                                 <span class="rounded-xl bg-white/95 px-4 py-2 text-xs font-bold text-slate-900 shadow-lg">مشاهده جزئیات و خرید</span>
@@ -503,6 +520,30 @@
                                 @endif
                                 @if ($tState && $tState['version'])
                                     <span class="font-mono" dir="ltr">نصب‌شده: v{{ $tState['version'] }}</span>
+                                @endif
+                            </div>
+
+                            {{-- قیمت کارت — نهایی پس از تخفیف (فاز ۲۴۶) --}}
+                            <div class="flex items-center justify-between gap-2 border-t border-line pt-2.5 dark:border-night-line">
+                                @if ($tFinalPrice === 0)
+                                    <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[12px] font-extrabold text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-400">
+                                        <x-admin-panel::icon name="gift" class="size-3.5" />
+                                        رایگان
+                                    </span>
+                                    @if ($tHasDiscount)
+                                        <span class="ap-badge bg-red-50 font-extrabold text-red-600 dark:bg-red-500/12 dark:text-red-400">{{ $tDiscountPct }}٪ تخفیف</span>
+                                    @endif
+                                @else
+                                    <span class="flex items-baseline gap-1.5">
+                                        @if ($tHasDiscount)
+                                            <span class="fa-digits text-[11px] font-medium text-ink-3 line-through dark:text-night-ink-2">{{ number_format($tOldPrice) }}</span>
+                                        @endif
+                                        <span class="fa-digits text-[13px] font-extrabold text-brand-700 dark:text-brand-400">{{ number_format($tFinalPrice) }}</span>
+                                        <span class="text-[10px] text-ink-3 dark:text-night-ink-2">تومان</span>
+                                    </span>
+                                    @if ($tHasDiscount)
+                                        <span class="ap-badge bg-red-50 font-extrabold text-red-600 dark:bg-red-500/12 dark:text-red-400">{{ $tDiscountPct }}٪ تخفیف</span>
+                                    @endif
                                 @endif
                             </div>
                         </div>
@@ -1853,10 +1894,15 @@
             {{-- ============ محتوای قالب ============ --}}
             @elseif ($tDetail)
                 @php
-                    $tPrice    = (int) ($tDetail['discount_price'] ?? $tDetail['price'] ?? $tDetail['min_price'] ?? 0);
-                    $tOldPrice = ($tDetail['discount_price'] ?? null) ? (int) ($tDetail['price'] ?? 0) : 0;
-                    $tHasDiscount = $tOldPrice > 0 && $tPrice > 0 && $tPrice < $tOldPrice;
-                    $tExPrice  = (int) ($tDetail['exclusive_price'] ?? 0);
+                    // فاز ۲۴۶ — قیمت‌های نهایی پس از تخفیف درصدی (هم‌قرارداد با سرور بازار)
+                    $tPrice    = \App\Livewire\Admin\Packages\PackageIndex::templateFinalPrice($tDetail);
+                    $tOldPrice = (int) ($tDetail['price'] ?? 0);
+                    $tDiscountPct = \App\Livewire\Admin\Packages\PackageIndex::templateDiscountPercent($tDetail);
+                    $tHasDiscount = $tDiscountPct > 0 && $tPrice > 0;
+                    $tExPrice  = \App\Livewire\Admin\Packages\PackageIndex::templateExclusiveFinalPrice($tDetail);
+                    $tExOldPrice = (int) ($tDetail['exclusive_price'] ?? 0);
+                    $tExDiscountPct = (int) ($tDetail['exclusive_discount'] ?? 0);
+                    $tHasExDiscount = $tExDiscountPct > 0 && $tExDiscountPct < 100 && $tExPrice > 0 && $tExPrice < $tExOldPrice;
                     $tSold     = (bool) ($tDetail['is_sold_exclusively'] ?? false);
                     // /۶۷ — تشخیص رایگان + جزئیات HTML + تصویر شاخص thumbnail_url
                     $tIsFree   = ! empty($tDetail['is_free']) || $tPrice === 0;
@@ -1873,6 +1919,9 @@
                     $tCategory = is_scalar($tDetail['category'] ?? null) ? (string) $tDetail['category'] : '';
                     $tVersions = $tDetail['active_versions'] ?? [];
                     $tInstalled= $tDetail['installed'] ?? null;
+                    // فاز ۲۴۶ — پیش‌نمایش زنده (نرمال‌شده در trait؛ فقط http/https معتبر)
+                    $tDemoUrlRaw = $tDetail['demo_url'] ?? null;
+                    $tDemoUrl = is_string($tDemoUrlRaw) && trim($tDemoUrlRaw) !== '' ? trim($tDemoUrlRaw) : null;
                     // گالری: نرمال‌شده در trait (لیست URL) + fallback نگاشت داخل ویو
                     $tGallery  = [];
                     foreach (['gallery', 'images', 'screenshots', 'preview_images'] as $tGalleryKey) {
@@ -1913,6 +1962,17 @@
                             <span class="ap-badge bg-sky-500 text-white shadow">به‌روزرسانی موجود است</span>
                         @endif
                     </div>
+
+                    {{-- دکمهٔ پیش‌نمایش زنده (demo_url) — فاز ۲۴۶ --}}
+                    @if ($tDemoUrl)
+                        <a href="{{ $tDemoUrl }}" target="_blank" rel="noopener noreferrer"
+                           class="absolute end-4 top-4 z-10 inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white/60 hover:bg-white/25 hover:shadow-xl"
+                           title="مشاهدهٔ پیش‌نمایش زندهٔ {{ $tName }}">
+                            <x-admin-panel::icon name="eye" class="size-4" />
+                            پیش‌نمایش زنده
+                            <x-admin-panel::icon name="external-link" class="size-3.5 opacity-75" />
+                        </a>
+                    @endif
 
                     {{-- نام + مشخصات --}}
                     <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
@@ -2016,13 +2076,21 @@
                                         class="rounded-xl border p-3.5 text-start transition-all {{ $tDetailPurchaseType === 'normal' ? 'border-brand-500 bg-brand-50/60 ring-2 ring-brand-500/25 dark:bg-brand-500/10' : 'border-line bg-surface-2 hover:border-brand-400/50 dark:border-night-line dark:bg-night-3' }}">
                                     <span class="flex items-center justify-between gap-2">
                                         <span class="text-[13px] font-bold">خرید عادی</span>
-                                        <span class="text-sm font-extrabold text-brand-700 dark:text-brand-400">
-                                            {{ $tPrice === 0 ? 'رایگان' : number_format($tPrice).' تومان' }}
+                                        <span class="flex items-baseline gap-1.5">
+                                            @if ($tHasDiscount)
+                                                <span class="fa-digits text-[11px] font-medium text-ink-3 line-through dark:text-night-ink-2">{{ number_format($tOldPrice) }}</span>
+                                            @endif
+                                            <span class="text-sm font-extrabold text-brand-700 dark:text-brand-400">
+                                                {{ $tPrice === 0 ? 'رایگان' : number_format($tPrice).' تومان' }}
+                                            </span>
                                         </span>
                                     </span>
                                     <span class="mt-1 block text-[11px] text-ink-3 dark:text-night-ink-2">نصب روی این فروشگاه + دریافت آپدیت‌ها</span>
                                     @if ($tHasDiscount)
-                                        <span class="mt-1 block text-[11px] text-ink-3 line-through dark:text-night-ink-2">{{ number_format($tOldPrice) }} تومان</span>
+                                        <span class="mt-1.5 inline-flex items-center gap-1 rounded-md bg-red-50 px-1.5 py-0.5 text-[10px] font-extrabold text-red-600 dark:bg-red-500/12 dark:text-red-400">
+                                            <x-admin-panel::icon name="badge-percent" class="size-3" />
+                                            {{ $tDiscountPct }}٪ تخفیف — مبلغ نهایی قابل پرداخت
+                                        </span>
                                     @endif
                                 </button>
 
@@ -2030,11 +2098,22 @@
                                         class="rounded-xl border p-3.5 text-start transition-all {{ $tDetailPurchaseType === 'exclusive' ? 'border-brand-500 bg-brand-50/60 ring-2 ring-brand-500/25 dark:bg-brand-500/10' : 'border-line bg-surface-2 hover:border-brand-400/50 dark:border-night-line dark:bg-night-3' }}">
                                     <span class="flex items-center justify-between gap-2">
                                         <span class="text-[13px] font-bold">خرید اختصاصی</span>
-                                        <span class="text-sm font-extrabold text-brand-700 dark:text-brand-400">
-                                            {{ $tExPrice === 0 ? '—' : number_format($tExPrice).' تومان' }}
+                                        <span class="flex items-baseline gap-1.5">
+                                            @if ($tHasExDiscount)
+                                                <span class="fa-digits text-[11px] font-medium text-ink-3 line-through dark:text-night-ink-2">{{ number_format($tExOldPrice) }}</span>
+                                            @endif
+                                            <span class="text-sm font-extrabold text-brand-700 dark:text-brand-400">
+                                                {{ $tExPrice === 0 ? '—' : number_format($tExPrice).' تومان' }}
+                                            </span>
                                         </span>
                                     </span>
                                     <span class="mt-1 block text-[11px] text-ink-3 dark:text-night-ink-2">مالکیت کامل — قالب از بازار حذف می‌شود</span>
+                                    @if ($tHasExDiscount)
+                                        <span class="mt-1.5 inline-flex items-center gap-1 rounded-md bg-red-50 px-1.5 py-0.5 text-[10px] font-extrabold text-red-600 dark:bg-red-500/12 dark:text-red-400">
+                                            <x-admin-panel::icon name="badge-percent" class="size-3" />
+                                            {{ $tExDiscountPct }}٪ تخفیف — مبلغ نهایی قابل پرداخت
+                                        </span>
+                                    @endif
                                 </button>
                             </div>
 
@@ -2123,19 +2202,43 @@
                         @elseif ($tIsFree)
                             <span class="font-extrabold text-emerald-600 dark:text-emerald-400">رایگان</span>
                         @elseif ($tDetailPurchaseType === 'exclusive' && $tExPrice > 0)
-                            <span class="fa-digits font-extrabold">{{ number_format($tExPrice) }}</span>
-                            <span class="text-[11px] text-ink-3">تومان — خرید اختصاصی</span>
+                            <span class="flex items-baseline gap-1.5">
+                                @if ($tHasExDiscount)
+                                    <span class="fa-digits text-[11px] font-medium text-ink-3 line-through dark:text-night-ink-2">{{ number_format($tExOldPrice) }}</span>
+                                @endif
+                                <span class="fa-digits font-extrabold">{{ number_format($tExPrice) }}</span>
+                                <span class="text-[11px] text-ink-3">تومان — خرید اختصاصی</span>
+                            </span>
+                            @if ($tHasExDiscount)
+                                <span class="mt-0.5 flex items-center gap-1 text-[10px] font-extrabold text-red-600 dark:text-red-400">
+                                    <x-admin-panel::icon name="badge-percent" class="size-3" />
+                                    {{ $tExDiscountPct }}٪ تخفیف اختصاصی اعمال شد
+                                </span>
+                            @endif
                         @else
                             @if ($tHasDiscount)
                                 <span class="fa-digits text-ink-3 line-through dark:text-night-ink-2">{{ number_format($tOldPrice) }}</span>
                             @endif
                             <span class="fa-digits font-extrabold">{{ number_format($tPrice) }}</span>
                             <span class="text-[11px] text-ink-3">تومان</span>
+                            @if ($tHasDiscount)
+                                <span class="ms-1 inline-flex items-center gap-1 rounded-md bg-red-50 px-1.5 py-0.5 text-[10px] font-extrabold text-red-600 dark:bg-red-500/12 dark:text-red-400">
+                                    <x-admin-panel::icon name="badge-percent" class="size-3" />
+                                    {{ $tDiscountPct }}٪ تخفیف
+                                </span>
+                            @endif
                         @endif
                     </div>
 
                     {{-- عمل اصلی — نصب ناموفق هم دوباره می‌تواند بخرد/نصب کند --}}
                     <div class="flex items-center gap-2">
+                        {{-- دکمهٔ پیش‌نمایش زندهٔ قالب (demo_url) — فاز ۲۴۶ --}}
+                        @if ($tDemoUrl)
+                            <a href="{{ $tDemoUrl }}" target="_blank" rel="noopener noreferrer" class="ap-btn-outline !py-2.5" title="مشاهدهٔ پیش‌نمایش زندهٔ قالب">
+                                <x-admin-panel::icon name="eye" class="size-4" />
+                                پیش‌نمایش
+                            </a>
+                        @endif
                         @if ($tSold || ($tInstalled && ($tInstalled['status'] ?? '') === 'installed'))
                             <button type="button" wire:click="closeTemplateDetail" class="ap-btn-outline !py-2.5">بستن</button>
                         @elseif (! ($tInstalled && ($tInstalled['status'] ?? '') === 'updating') && \App\Support\MarketplaceSettings::allowInstall())

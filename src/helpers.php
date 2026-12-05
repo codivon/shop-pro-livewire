@@ -1961,3 +1961,72 @@ if (!function_exists('snr_mdi_subset_style')) {
         return '<style data-snr-mdi-subset>' . $css . '</style>';
     }
 }
+
+/* ============================================================
+ * فاز ۲۴۷ — صفحه‌ساز ابزارک‌ها: رندر ابزارک‌های «صفحهٔ فعال»
+ * ------------------------------------------------------------
+ * پنل مدیریت حالا چند «صفحهٔ ابزارک» (چیدمان) برای صفحهٔ اصلی و
+ * مقالات دارد و فقط یک صفحه فعال است؛ فرانت ابزارک‌های همان صفحه
+ * را رندر می‌کند (WidgetPage::activeIdFor سمت هسته).
+ *
+ * پارامتر wp= در حالت پیش‌نمایش ویجت‌ساز (?ap-preview=1) ابزارک‌های
+ * همان صفحهٔ در حال ویرایش را نشان می‌دهد — فقط برای ادمین دارای
+ * مجوز themes.widgets و بدون هیچ تاثیری در بازدید عادی.
+ *
+ * سازگاری کامل با هستهٔ قدیمی: اگر مدل WidgetPage یا ستون
+ * widget_page_id وجود نداشت، رفتار قدیمی (همهٔ ویجت‌های theme/page)
+ * حفظ می‌شود — بدون کرش.
+ * ============================================================ */
+if (!function_exists('saniar_page_widgets')) {
+function saniar_page_widgets(string $page): \Illuminate\Support\Collection
+{
+    $theme = current_theme_name();
+
+    /* ---------- هستهٔ قدیمی (بدون صفحه‌ساز): رفتار قبلی دست‌نخورده ---------- */
+    if (!class_exists(\App\Models\WidgetPage::class)
+        || !\Illuminate\Support\Facades\Schema::hasTable('widget_pages')
+        || !\Illuminate\Support\Facades\Schema::hasColumn('widgets', 'widget_page_id')) {
+        return \App\Models\Widget::with('options')
+            ->where('theme', $theme)
+            ->where('is_active', true)
+            ->where('page', $page)
+            ->orderBy('ordering')
+            ->get();
+    }
+
+    /* ---------- پیش‌نمایش ویجت‌ساز: صفحهٔ در حال ویرایش (wp=) ---------- */
+    $targetPageId = null;
+
+    if (request()->boolean('ap-preview') && request()->filled('wp')) {
+        $wpId = (int) request()->query('wp');
+
+        $admin = auth('adminPanel')->user();
+
+        if ($wpId > 0 && $admin && $admin->can('themes.widgets')) {
+            $targetPageId = \App\Models\WidgetPage::query()
+                ->whereKey($wpId)
+                ->where('page', $page)
+                ->where('theme', $theme)
+                ->value('id');
+        }
+    }
+
+    /* ---------- بازدید عادی: صفحهٔ فعال بخش ---------- */
+    if ($targetPageId === null) {
+        $targetPageId = \App\Models\WidgetPage::activeIdFor($page, $theme);
+    }
+
+    return \App\Models\Widget::with('options')
+        ->where('theme', $theme)
+        ->where('is_active', true)
+        ->where('page', $page)
+        ->when(
+            $targetPageId !== null,
+            fn ($q) => $q->where('widget_page_id', $targetPageId),
+            // هیچ صفحه‌ای وجود ندارد → ویجت‌های بدون صفحه (رفتار قدیمی)
+            fn ($q) => $q->whereNull('widget_page_id')
+        )
+        ->orderBy('ordering')
+        ->get();
+}
+}

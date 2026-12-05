@@ -200,8 +200,18 @@ class BackupIndex extends Component
     {
         auth('adminPanel')->user()?->can('backups.create') ?: abort(403);
 
+        /* فاز ۲۴۹ — پیام‌های سفارشی: پیام پیش‌فرض «فیلد restore file الزامی است.» کاربر را گمراه می‌کرد
+         * (وقتی آپلود ZIP هنوز تمام نشده یا ناموفق بوده، restoreFile خالی است و required می‌خورد).
+         * پیام جدید وضعیت واقعی را توضیح می‌دهد: پایان آپلود، شکست آپلود یا مسیر جایگزین incoming. */
         $this->validate([
             'restoreFile' => 'required|file|mimes:zip|max:512000',
+        ], [
+            'restoreFile.required' => 'فایل پشتیبان هنوز آپلود نشده است. اگر فایل را انتخاب کرده‌اید، تا پایان آپلود (نوار پیشرفت) صبر کنید؛ اگر آپلود ناموفق بوده، فایل را دوباره انتخاب کنید یا آن را دستی در مسیر storage/app/backups/incoming قرار دهید و از فهرست «فایل‌های آماده» بازیابی کنید.',
+            'restoreFile.file' => 'فایل انتخاب‌شده معتبر نیست؛ لطفاً فایل ZIP را دوباره انتخاب کنید.',
+            'restoreFile.mimes' => 'فقط فایل ZIP پشتیبان پذیرفته می‌شود.',
+            'restoreFile.max' => 'حجم فایل حجیم است؛ آن را در مسیر storage/app/backups/incoming قرار دهید و از همان فهرست بازیابی کنید.',
+        ], [
+            'restoreFile' => 'فایل پشتیبان',
         ]);
 
         $incomingDir = storage_path('app/backups/incoming');

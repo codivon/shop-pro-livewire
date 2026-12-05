@@ -8,12 +8,20 @@
 @endphp
 {{-- فاز ۲۴۷ — گام اول: کارت‌های «صفحه‌ها» (وقتی صفحه‌ای از URL/کلیک انتخاب نشده)
      بعد از انتخاب صفحه، همان لیست ابزارک‌های قبلی برای آن صفحه رندر می‌شود. --}}
+{{-- فاز ۲۴۹ — ریشهٔ پایدار: یک ریشهٔ ثابت برای کل صفحه (کارت‌ها یا لیست ابزارک‌ها)
+     ریشهٔ کامپوننت لایووایر هرگز بین دو ساختار سوییچ نمی‌کند؛ فقط محتوای داخل گام‌های
+     keyدار جابه‌جا می‌شود (مورف تمیز + جلوگیری از خطای Snapshot missing + اجرای دوبارهٔ
+     x-init ویجت‌ساز درگ‌انددراپ بعد از ورود به صفحه). --}}
+<div class="mx-auto max-w-6xl space-y-5">
 @if ($this->currentWidgetPage() === null)
-    @include('admin-panel::livewire.admin.widgets.pages-hub')
+    <div wire:key="widgets-step-pages-hub">
+        @include('admin-panel::livewire.admin.widgets.pages-hub')
+    </div>
 @else
-<div class="mx-auto max-w-6xl space-y-5"
+<div wire:key="widgets-step-widget-list"
      data-ap-dnd-tree data-dnd-flat data-dnd-group="widgets" data-dnd-save="reorderWidgets"
-     x-init="$el.__apDndWire = $wire; window.ApDnd && window.ApDnd.init($el)">
+     x-init="$el.__apDndWire = $wire; window.ApDnd && window.ApDnd.init($el)"
+     class="space-y-5">
 
     {{-- ===== سربرگ گرادیانی برند ===== --}}
     <div class="relative overflow-hidden rounded-3xl bg-linear-to-bl from-brand-700 via-brand-600 to-brand-500 p-5 text-white shadow-lg shadow-brand-600/20 sm:p-6">
@@ -506,3 +514,4 @@
     </div>
 </div>
 @endif
+</div>{{{{-- /ریشهٔ پایدار فاز ۲۴۹ --}}}

@@ -92,13 +92,51 @@
             </div>
 
             @can('backups.create')
-                <form wire:submit="restoreRun" class="mt-auto space-y-3">
+                {{-- فاز ۲۴۹ — نوار پیشرفت آپلود با درصد: رویدادهای livewire-upload-* ردیابی می‌شوند
+                     تا کاربر وضعیت واقعی آپلود فایل ZIP را ببیند و دکمهٔ بازیابی تا پایان آپلود قفل شود. --}}
+                <form wire:submit="restoreRun" class="mt-auto space-y-3"
+                      x-data="{ uploading: false, progress: 0, uploadFailed: false }"
+                      x-on:livewire-upload-start.window="if ($event.detail?.property === 'restoreFile') { uploading = true; progress = 0; uploadFailed = false; }"
+                      x-on:livewire-upload-progress.window="if ($event.detail?.property === 'restoreFile') { progress = $event.detail?.progress ?? 0; }"
+                      x-on:livewire-upload-finish.window="if ($event.detail?.property === 'restoreFile') { uploading = false; }"
+                      x-on:livewire-upload-error.window="if ($event.detail?.property === 'restoreFile') { uploading = false; uploadFailed = true; }">
                     <label class="block text-xs font-semibold" for="restore-file">آپلود فایل پشتیبان (ZIP)</label>
                     <input id="restore-file" type="file" accept=".zip"
                            wire:model="restoreFile"
                            class="block w-full cursor-pointer rounded-xl border border-line bg-surface-2 p-2.5 text-xs file:me-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-600 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white dark:border-night-line dark:bg-night-3">
 
                     @error('restoreFile') <p class="text-xs font-medium text-red-600">{{ $message }}</p> @enderror
+
+                    {{-- نوار پیشرفت آپلود (درصد واقعی از Livewire) --}}
+                    <div x-show="uploading" x-cloak
+                         class="rounded-xl border border-brand-200 bg-brand-50/60 p-3 dark:border-brand-500/25 dark:bg-brand-500/10"
+                         role="status" aria-label="وضعیت آپلود فایل پشتیبان">
+                        <div class="mb-1.5 flex items-center justify-between text-[11px] font-bold text-brand-700 dark:text-brand-300">
+                            <span class="flex items-center gap-1.5">
+                                <svg class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
+                                </svg>
+                                در حال آپلود فایل پشتیبان…
+                            </span>
+                            <span class="fa-digits" x-text="progress + '٪'"></span>
+                        </div>
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-surface-3 dark:bg-night-3">
+                            <div class="h-full rounded-full bg-linear-to-l from-brand-600 to-brand-400 transition-all duration-200"
+                                 :style="'width:' + progress + '%'" role="progressbar" aria-label="درصد پیشرفت آپلود"></div>
+                        </div>
+                    </div>
+
+                    {{-- پیام شکست آپلود — راهنمای عملی برای فایل حجیم --}}
+                    <div x-show="uploadFailed" x-cloak
+                         class="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-[11px] leading-5 text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300">
+                        <x-admin-panel::icon name="triangle-alert" class="mt-0.5 size-4 shrink-0" />
+                        <span>
+                            <b>آپلود فایل ناکام ماند.</b>
+                            احتمالاً حجم فایل بیشتر از حد مجاز آپلود سرور است یا ارتباط در میانهٔ راه قطع شده است.
+                            فایل را از FTP/فایل‌منیجر در مسیر <span class="ltr font-mono">storage/app/backups/incoming</span> قرار دهید
+                            تا در فهرست «فایل‌های آماده» ظاهر شود و از همان‌جا بازیابی کنید.
+                        </span>
+                    </div>
 
                     @if ($restoreFile)
                         <div class="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-xs dark:border-night-line dark:bg-night-3">
@@ -132,17 +170,24 @@
 
                     <div class="flex items-center justify-between gap-3">
                         <span class="text-[10px] leading-4 text-ink-3 dark:text-night-ink-2">فایل حجیم (بیش از ~۵۰۰ مگابایت) را از FTP/فایل‌منیجر در مسیر storage/app/backups/incoming بگذارید تا از فهرست بالا بازیابی شود.</span>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="restoreRun"
+                        <button type="submit" wire:loading.attr="disabled" wire:target="restoreRun" :disabled="uploading"
+                                :class="uploading ? 'pointer-events-none opacity-60' : ''"
                                 class="ap-btn-primary !py-2.5">
-                            <span wire:loading.remove wire:target="restoreRun" class="flex items-center gap-2">
+                            <span wire:loading.remove wire:target="restoreRun" x-show="!uploading" class="flex items-center gap-2">
                                 <x-admin-panel::icon name="upload" class="size-4" />
                                 بازیابی اطلاعات
                             </span>
-                            <span wire:loading wire:target="restoreRun" class="flex items-center gap-2">
+                            <span wire:loading wire:target="restoreRun" x-show="!uploading" x-cloak class="flex items-center gap-2">
                                 <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
                                     <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round" />
                                 </svg>
                                 در حال بازیابی…
+                            </span>
+                            <span x-show="uploading" x-cloak class="flex items-center gap-2">
+                                <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
+                                </svg>
+                                <span class="fa-digits" x-text="'در حال آپلود… ' + progress + '٪'"></span>
                             </span>
                         </button>
                     </div>

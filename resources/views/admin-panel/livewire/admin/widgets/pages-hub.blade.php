@@ -1,7 +1,8 @@
 {{-- فاز ۲۴۷ — گام اول ابزارک‌ها: کارت‌های «صفحه‌ها» (چیدمان‌های ذخیره‌شده) --}}
 {{-- هر کارت یک چیدمان کامل از ابزارک‌هاست؛ کلیک = ورود به مدیریت ابزارک‌های همان صفحه.
-     این ویو توسط WidgetIndex و PostWidgetIndex (بخش مقالات) به‌اشتراک گذاشته می‌شود. --}}
-<div class="mx-auto max-w-6xl space-y-5">
+     این ویو توسط WidgetIndex و PostWidgetIndex (بخش مقالات) به‌اشتراک گذاشته می‌شود.
+     فاز ۲۴۹ — mx-auto/max-w-6xl به ریشهٔ پایدار widgets.blade.php منتقل شد؛ اینجا فقط space-y-5. --}}
+<div class="space-y-5">
 
     {{-- ===== سربرگ گرادیانی برند (هم‌خانوادهٔ سربرگ لیست ابزارک‌ها) ===== --}}
     <div class="relative overflow-hidden rounded-3xl bg-linear-to-bl from-brand-700 via-brand-600 to-brand-500 p-5 text-white shadow-lg shadow-brand-600/20 sm:p-6">
@@ -337,7 +338,12 @@
                 </button>
             </div>
 
-            <form wire:submit="restoreBackup" enctype="multipart/form-data" class="space-y-4 p-5">
+            <form wire:submit="restoreBackup" enctype="multipart/form-data" class="space-y-4 p-5"
+                  x-data="{ uploading: false, progress: 0, uploadFailed: false }"
+                  x-on:livewire-upload-start.window="if ($event.detail?.property === 'restoreFile') { uploading = true; progress = 0; uploadFailed = false; }"
+                  x-on:livewire-upload-progress.window="if ($event.detail?.property === 'restoreFile') { progress = $event.detail?.progress ?? 0; }"
+                  x-on:livewire-upload-finish.window="if ($event.detail?.property === 'restoreFile') { uploading = false; }"
+                  x-on:livewire-upload-error.window="if ($event.detail?.property === 'restoreFile') { uploading = false; uploadFailed = true; }">
                 <div>
                     <label for="ap-restore-file" class="mb-1.5 block text-xs font-bold text-ink-2 dark:text-night-ink-2">
                         فایل بک‌آپ (JSON) <span class="text-red-500">*</span>
@@ -345,6 +351,33 @@
                     <input id="ap-restore-file" type="file" accept=".json,application/json" wire:model="restoreFile"
                            class="ap-input file:ml-2 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-[11px] file:font-bold file:text-brand-700 dark:file:bg-brand-500/10 dark:file:text-brand-400">
                     @error('restoreFile') <p class="mt-1 text-[11px] font-semibold text-red-500">{{ $message }}</p> @enderror
+
+                    {{-- فاز ۲۴۹ — نوار پیشرفت آپلود با درصد --}}
+                    <div x-show="uploading" x-cloak class="mt-2 rounded-2xl border border-brand-200 bg-brand-50/60 p-3 dark:border-brand-500/25 dark:bg-brand-500/10">
+                        <div class="mb-1.5 flex items-center justify-between text-[10.5px] font-bold text-brand-700 dark:text-brand-300">
+                            <span class="flex items-center gap-1.5">
+                                <svg class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
+                                </svg>
+                                در حال آپلود فایل…
+                            </span>
+                            <span class="fa-digits" x-text="progress + '٪'"></span>
+                        </div>
+                        <div class="h-2 w-full overflow-hidden rounded-full bg-surface-3 dark:bg-night-3">
+                            <div class="h-full rounded-full bg-linear-to-l from-brand-600 to-brand-400 transition-all duration-200"
+                                 :style="'width:' + progress + '%'" role="progressbar" aria-label="پیشرفت آپلود فایل بک‌آپ"></div>
+                        </div>
+                    </div>
+
+                    {{-- پیام شکست آپلود (مثلاً حجم بیش از حد مجاز سرور) --}}
+                    <div x-show="uploadFailed" x-cloak class="mt-2 flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-[11px] leading-5 text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-300">
+                        <x-admin-panel::icon name="triangle-alert" class="mt-0.5 size-4 shrink-0" />
+                        <span>
+                            <b>آپلود فایل ناکام ماند.</b>
+                            احتمالاً حجم فایل بیشتر از حد مجاز سرور است یا ارتباط قطع شده؛ فایل را دوباره انتخاب کنید.
+                        </span>
+                    </div>
+
                     <div wire:loading wire:target="restoreFile" class="mt-2 flex items-center gap-2 text-[11px] text-ink-3 dark:text-night-ink-2">
                         <x-admin-panel::icon name="refresh-cw" class="size-3.5 animate-spin" />
                         در حال بارگذاری فایل…
@@ -361,7 +394,7 @@
 
                 <div class="flex items-center justify-end gap-2 border-t border-line pt-4 dark:border-night-line">
                     <button type="button" x-on:click="open = false" class="ap-btn-outline !py-2 !text-xs">انصراف</button>
-                    <button type="submit" class="ap-btn-primary !py-2 !text-xs" wire:loading.attr="disabled" wire:target="restoreBackup">
+                    <button type="submit" class="ap-btn-primary !py-2 !text-xs" wire:loading.attr="disabled" wire:target="restoreBackup" :disabled="uploading">
                         <x-admin-panel::icon name="archive-restore" class="size-4" />
                         بازیابی
                     </button>

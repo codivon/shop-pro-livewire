@@ -6,6 +6,11 @@
 @php
     $errors = $errors ?? (new \Illuminate\Support\ViewErrorBag())->put('default', new \Illuminate\Support\MessageBag());
 @endphp
+{{-- فاز ۲۴۷ — گام اول: کارت‌های «صفحه‌ها» (وقتی صفحه‌ای از URL/کلیک انتخاب نشده)
+     بعد از انتخاب صفحه، همان لیست ابزارک‌های قبلی برای آن صفحه رندر می‌شود. --}}
+@if ($this->currentWidgetPage() === null)
+    @include('admin-panel::livewire.admin.widgets.pages-hub')
+@else
 <div class="mx-auto max-w-6xl space-y-5"
      data-ap-dnd-tree data-dnd-flat data-dnd-group="widgets" data-dnd-save="reorderWidgets"
      x-init="$el.__apDndWire = $wire; window.ApDnd && window.ApDnd.init($el)">
@@ -21,7 +26,20 @@
                     <x-admin-panel::icon name="layout-template" class="size-7" />
                 </span>
                 <div>
-                    <h1 class="text-lg font-bold sm:text-xl">{{ $this->pageTitle() }}</h1>
+                    {{-- فاز ۲۴۷ — عنوان صفحهٔ ابزارک باز + دکمهٔ بازگشت به کارت‌ها --}}
+                    <h1 class="flex flex-wrap items-center gap-2 text-lg font-bold sm:text-xl">
+                        <button type="button" wire:click="backToPages"
+                                class="flex size-7 items-center justify-center rounded-lg bg-white/15 text-white transition-colors hover:bg-white/25"
+                                title="بازگشت به کارت‌های صفحه‌ها" aria-label="بازگشت به کارت‌های صفحه‌ها">
+                            <x-admin-panel::icon name="chevron-right" class="size-4" />
+                        </button>
+                        {{ $this->currentWidgetPage()->title }}
+                        @if ($this->currentWidgetPage()->is_active)
+                            <span class="rounded-full bg-emerald-400/25 px-2 py-0.5 text-[10px] font-bold text-emerald-100 ring-1 ring-emerald-300/40">
+                                ● فعال روی سایت
+                            </span>
+                        @endif
+                    </h1>
                     <p class="mt-1 flex flex-wrap items-center gap-2 text-xs text-white/85">
                         <span>بلوک‌های این صفحه را بچین، فعال/غیرفعال کن و سفارشی کن.</span>
                         <span class="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold">
@@ -32,9 +50,31 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                {{-- ویجت‌ساز تعاملی (در صورت وجود روت) --}}
+                {{-- اکشن‌های صفحهٔ ابزارک (فاز ۲۴۷) --}}
+                @unless ($this->currentWidgetPage()->is_active)
+                    <button type="button" wire:click="activatePage({{ $this->currentWidgetPage()->id }})"
+                            class="flex items-center gap-1.5 rounded-2xl bg-emerald-400/20 px-3 py-2.5 text-[12px] font-bold text-emerald-50 ring-1 ring-emerald-300/40 backdrop-blur transition-all duration-200 hover:bg-emerald-400/30"
+                            title="این چیدمان در سایت نمایش داده شود">
+                        <x-admin-panel::icon name="check-circle" class="size-4" />
+                        فعال‌سازی
+                    </button>
+                @endunless
+                <button type="button" wire:click="openRenamePage({{ $this->currentWidgetPage()->id }})"
+                        class="flex items-center gap-1.5 rounded-2xl bg-slate-950/25 px-3 py-2.5 text-[12px] font-bold text-white ring-1 ring-white/30 backdrop-blur transition-all duration-200 hover:bg-slate-950/35"
+                        title="تغییر نام صفحه">
+                    <x-admin-panel::icon name="pencil" class="size-3.5" />
+                    تغییر نام
+                </button>
+                <button type="button" wire:click="backupPage({{ $this->currentWidgetPage()->id }})" wire:loading.attr="disabled" wire:target="backupPage({{ $this->currentWidgetPage()->id }})"
+                        class="flex items-center gap-1.5 rounded-2xl bg-slate-950/25 px-3 py-2.5 text-[12px] font-bold text-white ring-1 ring-white/30 backdrop-blur transition-all duration-200 hover:bg-slate-950/35"
+                        title="بک‌آپ‌گیری این صفحه (دانلود JSON)">
+                    <x-admin-panel::icon name="download" class="size-3.5" />
+                    بک‌آپ
+                </button>
+
+                {{-- ویجت‌ساز تعاملی (در صورت وجود روت) — با حفظ صفحهٔ باز --}}
                 @if ($this->builderRoute())
-                    <a href="{{ $this->builderRoute() }}" wire:navigate
+                    <a href="{{ $this->builderRouteWithPage() }}" wire:navigate
                        class="group flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-[13px] font-bold text-brand-700 shadow-lg shadow-brand-900/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0">
                         <span class="flex size-8 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-transform duration-200 group-hover:rotate-12">
                             <x-admin-panel::icon name="sparkles" class="size-4.5" />
@@ -465,3 +505,4 @@
         </div>
     </div>
 </div>
+@endif

@@ -7,6 +7,9 @@ use Livewire\Attributes\Title;
 /**
  * پورت PostWidgetController::index — همان الگوی WidgetIndex ولی page='posts'
  * (route ساده: بدون پارامتر page)
+ *
+ * فاز ۲۴۷ — گام «صفحه‌ها» (کارت‌ها) هم در این کلاس به‌ارث می‌رسد؛
+ * فقط عنوان‌ها و روت‌ها رونویسی می‌شود.
  */
 #[Title('ابزارک‌های مقالات')]
 class PostWidgetIndex extends WidgetIndex
@@ -28,12 +31,37 @@ class PostWidgetIndex extends WidgetIndex
         return 'مقالات';
     }
 
+    /** عنوان بزرگ گام کارت‌ها (فاز ۲۴۷) */
+    public function pagesTitle(): string
+    {
+        return 'صفحه‌های مقالات';
+    }
+
+    public function pagesSubtitle(): string
+    {
+        return 'هر کارت یک چیدمان کامل از ابزارک‌های مقالات است؛ روی کارت بزنید تا ابزارک‌های آن صفحه را بچینید. صفحهٔ «فعال» همانی است که در /blog نمایش داده می‌شود.';
+    }
+
     public function builderRoute(): ?string
     {
         try {
             return route('np.widgets.posts-builder');
         } catch (\Throwable) {
             return null;
+        }
+    }
+
+    /** مسیر ویجت‌ساز مقالات با حفظ صفحهٔ باز (فاز ۲۴۷) */
+    public function builderRouteWithPage(): ?string
+    {
+        if ($this->pageId === null) {
+            return $this->builderRoute();
+        }
+
+        try {
+            return route('np.widgets.posts-builder', ['pageId' => $this->pageId]);
+        } catch (\Throwable) {
+            return $this->builderRoute();
         }
     }
 

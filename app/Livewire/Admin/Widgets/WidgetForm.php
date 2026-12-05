@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Widgets;
 
 use App\Models\Category;
 use App\Models\Widget;
+use App\Models\WidgetPage;
 use App\Services\WidgetTemplateRegistry;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -273,6 +274,9 @@ class WidgetForm extends Component
             'is_active' => $this->is_active,
             'theme'     => current_theme_name(),
             'lang'      => app()->getLocale(),
+            /* فاز ۲۴۷ — ابزارک ساخته‌شده از فرم قدیمی هم به صفحهٔ فعال بخش
+             * وصل می‌شود تا در کارت «صفحه‌ها» مدیریت و در فرانت رندر شود. */
+            'widget_page_id' => WidgetPage::activeIdFor($this->page, current_theme_name(), app()->getLocale()),
         ];
     }
 

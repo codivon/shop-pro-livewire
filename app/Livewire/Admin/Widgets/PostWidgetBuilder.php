@@ -32,4 +32,18 @@ class PostWidgetBuilder extends WidgetBuilder
     {
         return route('np.posts-widgets.index');
     }
+
+    /** بازگشت به لیست ابزارک‌های همین صفحهٔ مقالات (فاز ۲۴۷) */
+    public function indexRouteWithPage(): string
+    {
+        try {
+            $id = $this->effectivePageId();
+
+            return $id !== null
+                ? route('np.posts-widgets.index', ['pageId' => $id])
+                : $this->indexRoute();
+        } catch (\Throwable) {
+            return $this->indexRoute();
+        }
+    }
 }

@@ -4,11 +4,13 @@ namespace App\Livewire\Admin\Widgets;
 
 use App\Models\Category;
 use App\Models\Widget;
+use App\Models\WidgetPage;
 use App\Livewire\Admin\Widgets\Concerns\InteractsWithWidgetTemplates;
 use App\Services\WidgetTemplateRegistry;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -20,6 +22,9 @@ use Livewire\WithFileUploads;
  *    نوع/عنوان/وضعیت/ترتیب نمایش/options) → دکمه «ایجاد»
  *  - ویرایش با مودال (به‌جای فرم inline)
  *  - پشتیبانی از صفحه «posts» (ابزارک‌های مقالات) با PostWidgetBuilder
+ *  - فاز ۲۴۷ — کار با «صفحهٔ ابزارک»: ورود از کارت‌ها با ?pageId=N؛
+ *    بدون pageId = صفحهٔ فعال بخش؛ ابزارک‌های ساخته‌شده به همان صفحه وصل می‌شوند
+ *    و پیش‌نمایش با پارامتر wp= صفحهٔ در حال ویرایش را می‌بیند.
  *
  * پورت منطق داده از:
  *   - WidgetController::store / update  → createWidget / saveOptions (با getRequestOptions + saveWidgetOptions)
@@ -34,6 +39,13 @@ class WidgetBuilder extends Component
 
     /** صفحه‌ی ابزارک‌ها: 'home' یا 'posts' (PostWidgetBuilder مقدار posts ست می‌کند) */
     public string $page = 'home';
+
+    /**
+     * فاز ۲۴۷ — صفحهٔ ابزارک در حال کار (null = صفحهٔ فعال بخش)
+     * از کارت‌های «صفحه‌ها» با ?pageId=N وارد ویجت‌ساز می‌شوند.
+     */
+    #[Url]
+    public $pageId = null;
 
     /** مودال انتخاب نوع (مرحله ۱ افزودن) */
     public bool $showAddModal = false;
@@ -70,6 +82,16 @@ class WidgetBuilder extends Component
     public function mount(): void
     {
         auth('adminPanel')->user()?->can('themes.widgets') ?: abort(403);
+
+        // نرمال‌سازی pageId از URL؛ صفحهٔ نامعتبر (بخش/قالب دیگر) → صفحهٔ فعال بخش
+        $this->pageId = is_numeric($this->pageId) && (int) $this->pageId > 0
+            ? (int) $this->pageId
+            : null;
+
+        if ($this->pageId !== null
+            && WidgetPage::query()->whereKey($this->pageId)->where('page', $this->page)->where('theme', get_current_theme()['name'] ?? '')->doesntExist()) {
+            $this->pageId = null;
+        }
     }
 
     /* ================================================================
@@ -91,10 +113,43 @@ class WidgetBuilder extends Component
         return 'صفحه اصلی';
     }
 
+    /* ================================================================
+     * فاز ۲۴۷ — صفحهٔ ابزارک مؤثر (برای اسکوپِ کوئری‌ها و ساخت ابزارک)
+     * اولویت: pageId صریح از کارت‌ها ← صفحهٔ فعال بخش ← null (رفتار قدیمی)
+     * ================================================================ */
+
+    public function effectivePageId(): ?int
+    {
+        if ($this->pageId !== null) {
+            return (int) $this->pageId;
+        }
+
+        return WidgetPage::activeIdFor($this->page, current_theme_name(), app()->getLocale());
+    }
+
+    /** عنوان صفحهٔ ابزارک در حال کار (نمایش در تولبار) */
+    #[Computed]
+    public function workingPage(): ?WidgetPage
+    {
+        $id = $this->effectivePageId();
+
+        if ($id === null) {
+            return null;
+        }
+
+        return WidgetPage::query()->whereKey($id)->where('page', $this->page)->first();
+    }
+
     /** آدرس پیش‌نمایش: خانه = / ، مقالات = /blog */
     public function previewBaseUrl(): string
     {
         return url('/');
+    }
+
+    /** id صفحهٔ ابزارک برای پارامتر wp پیش‌نمایش (تم فقط برای مدیر مجاز می‌خواند) */
+    public function previewPageId(): ?int
+    {
+        return $this->effectivePageId();
     }
 
     public function indexRoute(): string
@@ -102,11 +157,25 @@ class WidgetBuilder extends Component
         return route('np.widgets.index');
     }
 
+    /** بازگشت به لیست ابزارک‌های همین صفحه (فاز ۲۴۷) */
+    public function indexRouteWithPage(): string
+    {
+        try {
+            $id = $this->effectivePageId();
+
+            return $id !== null
+                ? route('np.widgets.index', ['pageId' => $id])
+                : $this->indexRoute();
+        } catch (\Throwable) {
+            return $this->indexRoute();
+        }
+    }
+
     /* ================================================================
      *  لیست + templates
      * ================================================================ */
 
-    /** پورت index قدیمی — فقط theme/page جاری + detectLang */
+    /** پورت index قدیمی — فقط theme/page جاری + detectLang + صفحهٔ ابزارک مؤثر (فاز ۲۴۷) */
     #[Computed]
     public function widgets()
     {
@@ -114,6 +183,11 @@ class WidgetBuilder extends Component
             ->detectLang()
             ->where('theme', get_current_theme()['name'] ?? '')
             ->where('page', $this->page)
+            ->when(
+                ($id = $this->effectivePageId()) !== null,
+                fn ($q) => $q->where('widget_page_id', $id),
+                fn ($q) => $q->whereNull('widget_page_id')
+            )
             ->orderBy('ordering')
             ->get();
     }
@@ -261,14 +335,16 @@ class WidgetBuilder extends Component
         // ذخیرهٔ صریح page (همان ریشهٔ WidgetIndex::saveModal):
         // بدون page ستون به پیش‌فرض DB یعنی 'home' می‌افتاد ⇒ ویجت‌ساز مقالات
         // ویجت را در صفحهٔ اصلی می‌ساخت؛ پورت قدیمی 'page' => 'posts' می‌گذاشت
+        // فاز ۲۴۷ — اتصال به صفحهٔ ابزارک مؤثر
         $widget = Widget::create([
-            'title'     => $this->modalTitle,
-            'key'       => $this->draftKey,
-            'is_active' => $this->modalActive,
-            'theme'     => current_theme_name(),
-            'lang'      => app()->getLocale(),
-            'ordering'  => (int) $this->modalOrdering > 0 ? (int) $this->modalOrdering : $maxOrdering + 1,
-            'page'      => $this->page,
+            'title'          => $this->modalTitle,
+            'key'            => $this->draftKey,
+            'is_active'      => $this->modalActive,
+            'theme'          => current_theme_name(),
+            'lang'           => app()->getLocale(),
+            'ordering'       => (int) $this->modalOrdering > 0 ? (int) $this->modalOrdering : $maxOrdering + 1,
+            'page'           => $this->page,
+            'widget_page_id' => $this->effectivePageId(),
         ]);
 
         $options = $this->getRequestOptions($template, $widget);
@@ -451,7 +527,14 @@ class WidgetBuilder extends Component
     {
         auth('adminPanel')->user()?->can('themes.widgets') ?: abort(403);
 
-        $widget = Widget::query()->where('id', $widgetId)->where('page', $this->page)->first();
+        $widget = Widget::query()
+            ->where('id', $widgetId)
+            ->where('page', $this->page)
+            ->when(
+                ($id = $this->effectivePageId()) !== null,
+                fn ($q) => $q->where('widget_page_id', $id)
+            )
+            ->first();
 
         if ($widget) {
             $widget->update(['is_active' => ! $widget->is_active]);
@@ -476,6 +559,7 @@ class WidgetBuilder extends Component
         }
 
         $theme = get_current_theme()['name'] ?? '';
+        $pageId = $this->effectivePageId();
         $i = 1;
 
         foreach ($widgetIds as $widgetId) {
@@ -483,6 +567,11 @@ class WidgetBuilder extends Component
                 ->where('id', (int) $widgetId)
                 ->where('theme', $theme)
                 ->where('page', $this->page)
+                ->when(
+                    $pageId !== null,
+                    fn ($q) => $q->where('widget_page_id', $pageId),
+                    fn ($q) => $q->whereNull('widget_page_id')
+                )
                 ->update(['ordering' => $i++]);
         }
 
@@ -510,6 +599,10 @@ class WidgetBuilder extends Component
         $widget = Widget::query()
             ->where('id', $this->confirmingDelete)
             ->where('page', $this->page)
+            ->when(
+                ($id = $this->effectivePageId()) !== null,
+                fn ($q) => $q->where('widget_page_id', $id)
+            )
             ->first();
 
         if ($widget) {

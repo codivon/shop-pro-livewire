@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\System;
 
 use App\Services\Backup\AutoBackupRunner;
+use App\Services\Backup\ChunkedRestoreRunner;
 use App\Services\Backup\SiteBackupService;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Title;
@@ -16,7 +17,10 @@ use Morilog\Jalali\Jalalian;
  *  - ساخت بکاپ انتخابی: مودالِ تمام موارد (جداول + گروه‌های فایل) — انتخاب در سمت کلاینت
  * (الپاین) و ارسال آرایه‌ها به create — بدون رفت‌وبرگشت برای هر تیک
  *  - ساخت همگام و بدون صف → رفع باگ «پیغام موفق ولی بکاپ ساخته نمی‌شود»
- *  - بازیابی ZIP با منطق skip-if-exists + گزارش کامل
+ *  - فاز ۲۵۰ — بازیابی پس‌زمینه‌ای چک‌پوینت‌دار با نوار درصد: اجرای تیک‌به‌تیک
+ * (بودجه‌ی ~۴ ثانیه با wire:poll) بدون تایم‌اوت + ادامه از چک‌پوینت پس از بستن صفحه؛
+ * درج داده‌محور: رکوردها با «کلید اصلی» مقایسه می‌شوند (نه رد کورکورانه‌ی کل جدول)
+ * و فایل‌ها با «نام فایل» (موجود = رد) — موتور: ChunkedRestoreRunner
  * - تنظیمات پشتیبان‌گیری خودکار فقط-دیتابیس (کرون جاب) در همین صفحه:
  *    دوره/ساعت/حذف خودکار/ایمیل — منطق موعد و اجرا در App\Services\Backup\AutoBackupRunner
  */
@@ -94,6 +98,20 @@ class BackupIndex extends Component
     public function getIncomingProperty(): array
     {
         return $this->service->incomingFiles();
+    }
+
+    /** آخرین/جاری وضعیت بازیابی پس‌زمینه‌ای (فاز ۲۵۰) */
+    public function getRestoreStateProperty(): ?array
+    {
+        return app(ChunkedRestoreRunner::class)->lastState();
+    }
+
+    /** درصد پیشرفت بازیابی جاری */
+    public function getRestorePercentProperty(): int
+    {
+        $state = $this->restoreState;
+
+        return $state === null ? 0 : app(ChunkedRestoreRunner::class)->progressOf($state);
     }
 
     /**
@@ -226,7 +244,7 @@ class BackupIndex extends Component
 
         $this->reset('restoreFile');
 
-        $this->runRestore($absolute);
+        $this->launchRestore($absolute, $original);
     }
 
     /** بازیابی فایلی که دستی در storage/app/backups/incoming گذاشته شده (فایل‌های حجیم) */
@@ -250,25 +268,115 @@ class BackupIndex extends Component
             return;
         }
 
-        $this->runRestore($absolute);
+        $this->launchRestore($absolute, $name);
     }
 
-    private function runRestore(string $absolute): void
+    /**
+     * شروع بازیابی پس‌زمینه‌ای (فاز ۲۵۰) — موتور ChunkedRestoreRunner
+     * کار در تیک‌های بودجه‌دار پیش می‌رود؛ تایم‌اوت رخ نمی‌دهد و درصد نمایش داده می‌شود.
+     */
+    private function launchRestore(string $absolute, string $displayName): void
     {
-        try {
-            $report = $this->service->restore($absolute);
-            $summary = $report['summary'];
+        $runner = app(ChunkedRestoreRunner::class);
+        $result = $runner->start($absolute, $displayName);
 
-            $message = 'بازیابی انجام شد: '.number_format($summary['rows_added']).' رکورد افزوده، '
-                .number_format($summary['rows_skipped']).' رکورد موجود (رد شد)، '
-                .number_format($summary['files_added']).' فایل افزوده، '
-                .number_format($summary['files_skipped']).' فایل موجود (رد شد).';
+        if (! ($result['ok'] ?? false)) {
+            $message = (string) ($result['message'] ?? 'شروع بازیابی ناموفق بود.');
 
-            $this->dispatch('toast', message: $message, type: 'success');
-        } catch (\Throwable $e) {
-            report($e);
-            $this->dispatch('toast', message: 'بازیابی ناموفق بود: '.$e->getMessage(), type: 'error');
+            if (! empty($result['busy'])) {
+                $message = 'یک بازیابی در حال اجراست — پیشرفت آن در همین کارت نمایش داده می‌شود؛ صبر کنید یا آن را لغو کنید.';
+            }
+
+            $this->dispatch('toast', message: $message, type: 'error');
+
+            return;
         }
+
+        $this->dispatch('toast', message: 'بازیابی در صف پس‌زمینه آغاز شد — درصد پیشرفت در همین کارت نمایش داده می‌شود؛ این صفحه را باز نگه دارید.', type: 'success');
+    }
+
+    /** ضربان بازیابی پس‌زمینه‌ای — توسط wire:poll در کارت پیشرفت */
+    public function restoreTick(): void
+    {
+        auth('adminPanel')->user()?->can('backups.create') ?: abort(403);
+
+        $runner = app(ChunkedRestoreRunner::class);
+        $state = $this->restoreState;
+
+        if ($state === null) {
+            return;
+        }
+
+        $before = (string) $state['status'];
+        $result = $runner->processTick((string) $state['token']);
+        $afterState = $result['state'] ?? null;
+        $after = $afterState === null ? $before : (string) $afterState['status'];
+
+        if ($before !== 'done' && $after === 'done') {
+            $summary = $afterState['summary'];
+
+            $this->dispatch('toast', message: 'بازیابی کامل شد: '
+                .number_format($summary['rows_added']).' رکورد افزوده، '
+                .number_format($summary['rows_skipped']).' رکورد از قبل موجود، '
+                .number_format($summary['files_added']).' فایل بازیابی شد، '
+                .number_format($summary['files_skipped']).' فایل موجود (رد شد).', type: 'success');
+        }
+
+        if ($before !== 'error' && $after === 'error') {
+            $this->dispatch('toast', message: 'بازیابی با خطا متوقف شد: '.(string) ($afterState['error'] ?? ''), type: 'error');
+        }
+    }
+
+    /** لغو بازیابی جاری — داده‌های درج‌شده باقی می‌مانند */
+    public function restoreCancel(): void
+    {
+        auth('adminPanel')->user()?->can('backups.create') ?: abort(403);
+
+        $state = $this->restoreState;
+
+        if ($state === null) {
+            return;
+        }
+
+        app(ChunkedRestoreRunner::class)->cancel((string) $state['token']);
+
+        $this->dispatch('toast', message: 'بازیابی لغو شد؛ رکوردها و فایل‌های درج‌شده باقی مانده‌اند.', type: 'info');
+    }
+
+    /** ادامه‌ی بازیابی متوقف‌شده (خطا/لغو) از آخرین چک‌پوینت */
+    public function restoreResume(): void
+    {
+        auth('adminPanel')->user()?->can('backups.create') ?: abort(403);
+
+        $state = $this->restoreState;
+
+        if ($state === null) {
+            return;
+        }
+
+        $runner = app(ChunkedRestoreRunner::class);
+
+        if (! $runner->resume((string) $state['token'])) {
+            $this->dispatch('toast', message: 'ادامه‌ی این بازیابی ممکن نیست (دامپ موقت پاک شده)؛ فایل را دوباره بازیابی کنید.', type: 'error');
+
+            return;
+        }
+
+        $this->dispatch('toast', message: 'بازیابی از آخرین چک‌پوینت ادامه می‌یابد.', type: 'info');
+    }
+
+    /** پاک‌سازی وضعیت/گزارش بازیابی از کارت پیشرفت */
+    public function restoreClear(): void
+    {
+        auth('adminPanel')->user()?->can('backups.create') ?: abort(403);
+
+        $state = $this->restoreState;
+
+        if ($state === null) {
+            return;
+        }
+
+        app(ChunkedRestoreRunner::class)->clear((string) $state['token']);
     }
 
     /* ---------------- پشتیبان‌گیری خودکار ---------------- */

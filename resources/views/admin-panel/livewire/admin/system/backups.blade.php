@@ -1,5 +1,7 @@
 {{-- پشتیبان‌گیری و بازیابی : بازطراحی کامل مثل نمونه‌ی مرجع + مودال انتخابی تمام موارد
-     منطق: SiteBackupService (بدون صف، بدون باینری خارجی) + بازیابی skip-if-exists با گزارش --}}
+     منطق: SiteBackupService (بدون صف، بدون باینری خارجی)
+     فاز ۲۵۰ — بازیابی پس‌زمینه‌ای چک‌پوینت‌دار با نوار درصد (ChunkedRestoreRunner):
+     درج داده‌محور (مقایسه‌ی رکورد با کلید اصلی، نه رد کورکورانه‌ی کل جدول) + بررسی «نام فایل» --}}
 <div class="mx-auto max-w-6xl space-y-5">
 
     {{-- سربرگ --}}
@@ -86,12 +88,109 @@
             <div class="mb-3.5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-5 text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
                 <x-admin-panel::icon name="triangle-alert" class="mt-0.5 size-4 shrink-0" />
                 <span>
-                    <b>هیچ داده‌ای حذف یا بازنویسی نمی‌شود.</b>
-                    هر رکورد و فایلی بررسی می‌شود؛ اگر از قبل وجود داشته باشد رد می‌شود و فقط موارد جدید درج می‌گردند.
+                    <b>هیچ داده‌ای حذف یا بازنویسی نمی‌شود؛ مقایسه با «داده» است نه فقط اسم جدول.</b>
+                    رکوردها ردیف‌به‌ردیف با کلید اصلی مقایسه می‌شوند: رکوردهای جدید درج و رکوردهای موجود شمرده می‌شوند. فایل‌ها هم بر اساس نام‌شان بررسی می‌شوند (موجود = رد).
                 </span>
             </div>
 
             @can('backups.create')
+                {{-- فاز ۲۵۰ — کارت بازیابی پس‌زمینه‌ای: درصد واقعی بر اساس بایت‌های پردازش‌شده،
+                     تیک با wire:poll (بودجه‌ی ~۴ ثانیه در هر تیک)، چک‌پوینت روی دیسک؛
+                     اگر صفحه بسته شد، با بازکردن دوباره از همان‌جا ادامه می‌یابد. --}}
+                @if (($restore = $this->restoreState) !== null)
+                    <div class="mb-3.5 rounded-xl border p-3.5 {{ $restore['status'] === 'running' ? 'border-brand-200 bg-brand-50/60 dark:border-brand-500/25 dark:bg-brand-500/10' : ($restore['status'] === 'done' ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-500/25 dark:bg-emerald-500/10' : ($restore['status'] === 'cancelled' ? 'border-amber-200 bg-amber-50 dark:border-amber-500/25 dark:bg-amber-500/10' : 'border-red-200 bg-red-50 dark:border-red-500/25 dark:bg-red-500/10')) }}"
+                         wire:key="restore-runner-{{ $restore['token'] }}"
+                         @if ($restore['status'] === 'running') wire:poll.2000ms="restoreTick" @endif
+                         role="status" aria-label="وضعیت بازیابی پس‌زمینه‌ای">
+
+                        @if ($restore['status'] === 'running')
+                            <div class="mb-1.5 flex items-center justify-between gap-3 text-[11px] font-bold text-brand-700 dark:text-brand-300">
+                                <span class="flex items-center gap-1.5">
+                                    <svg class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                                        <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
+                                    </svg>
+                                    {{ $restore['phase'] === 'sql' ? 'بازیابی دیتابیس در پس‌زمینه…' : ($restore['phase'] === 'files' ? 'بازیابی فایل‌ها در پس‌زمینه…' : 'در حال نتیجه‌گیری…') }}
+                                </span>
+                                <span class="fa-digits">{{ $this->restorePercent }}٪</span>
+                            </div>
+                            <div class="h-2.5 w-full overflow-hidden rounded-full bg-surface-3 dark:bg-night-3">
+                                <div class="h-full rounded-full bg-linear-to-l from-brand-600 to-brand-400 transition-all duration-300"
+                                     style="width: {{ $this->restorePercent }}%" role="progressbar"
+                                     aria-valuenow="{{ $this->restorePercent }}" aria-valuemin="0" aria-valuemax="100"
+                                     aria-label="درصد پیشرفت بازیابی"></div>
+                            </div>
+                            <div class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[10.5px] leading-5 text-ink-2 dark:text-night-ink-2 sm:grid-cols-4">
+                                <span>رکورد افزوده: <b class="fa-digits">{{ number_format($restore['summary']['rows_added']) }}</b></span>
+                                <span>رکورد موجود: <b class="fa-digits">{{ number_format($restore['summary']['rows_skipped']) }}</b></span>
+                                <span>فایل بازیابی‌شده: <b class="fa-digits">{{ number_format($restore['summary']['files_added']) }}</b></span>
+                                <span>فایل موجود: <b class="fa-digits">{{ number_format($restore['summary']['files_skipped']) }}</b></span>
+                            </div>
+                            <p class="mt-2 text-[10px] leading-4 text-ink-3 dark:text-night-ink-2">
+                                بازیابی در صف پس‌زمینه اجرا می‌شود؛ این صفحه را باز نگه دارید. اگر صفحه بسته شود، با بازکردن دوباره از همان‌جا ادامه می‌یابد —
+                                فایل: <span class="ltr font-mono">{{ $restore['filename'] }}</span>
+                            </p>
+                            <div class="mt-2.5 flex items-center gap-2">
+                                <button type="button" wire:click="restoreCancel" wire:loading.attr="disabled" wire:target="restoreCancel"
+                                        class="rounded-lg border border-red-300 bg-white px-3 py-1.5 text-[10.5px] font-bold text-red-600 transition-colors hover:bg-red-50 dark:border-red-500/30 dark:bg-transparent dark:text-red-300 dark:hover:bg-red-500/10">
+                                    لغو بازیابی
+                                </button>
+                            </div>
+                        @elseif ($restore['status'] === 'done')
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-start gap-2 text-[11px] leading-5 text-emerald-700 dark:text-emerald-300">
+                                    <x-admin-panel::icon name="circle-check" class="mt-0.5 size-4 shrink-0" />
+                                    <span>
+                                        <b>بازیابی کامل شد ({{ \App\Livewire\Admin\System\BackupIndex::jdate($restore['finished_at'] ?? $restore['created_at']) }}).</b>
+                                        {{ number_format($restore['summary']['rows_added']) }} رکورد افزوده، {{ number_format($restore['summary']['rows_skipped']) }} رکورد از قبل موجود،
+                                        {{ number_format($restore['summary']['files_added']) }} فایل بازیابی، {{ number_format($restore['summary']['files_skipped']) }} فایل موجود — گزارش کامل در پایین صفحه.
+                                    </span>
+                                </div>
+                                <button type="button" wire:click="restoreClear" wire:loading.attr="disabled" wire:target="restoreClear"
+                                        class="shrink-0 rounded-lg border border-line bg-white px-3 py-1.5 text-[10.5px] font-bold text-ink-2 transition-colors hover:bg-surface-2 dark:border-night-line dark:bg-transparent dark:text-night-ink-2 dark:hover:bg-night-3">
+                                    پاک کردن
+                                </button>
+                            </div>
+                        @elseif ($restore['status'] === 'error')
+                            <div class="flex items-start gap-2 text-[11px] leading-5 text-red-700 dark:text-red-300">
+                                <x-admin-panel::icon name="triangle-alert" class="mt-0.5 size-4 shrink-0" />
+                                <span>
+                                    <b>بازیابی متوقف شد.</b> {{ $restore['error'] ?? 'خطای ناشناخته.' }}
+                                    رکوردها و فایل‌های درج‌شده باقی‌اند؛ با ادامه، از آخرین چک‌پوینت پیش می‌رود (موارد موجود رد می‌شوند).
+                                </span>
+                            </div>
+                            <div class="mt-2.5 flex items-center gap-2">
+                                <button type="button" wire:click="restoreResume" wire:loading.attr="disabled" wire:target="restoreResume"
+                                        class="rounded-lg bg-brand-600 px-3 py-1.5 text-[10.5px] font-bold text-white transition-colors hover:bg-brand-700">
+                                    ادامه از چک‌پوینت
+                                </button>
+                                <button type="button" wire:click="restoreClear" wire:loading.attr="disabled" wire:target="restoreClear"
+                                        class="rounded-lg border border-line bg-white px-3 py-1.5 text-[10.5px] font-bold text-ink-2 transition-colors hover:bg-surface-2 dark:border-night-line dark:bg-transparent dark:text-night-ink-2 dark:hover:bg-night-3">
+                                    پاک کردن
+                                </button>
+                            </div>
+                        @else
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-start gap-2 text-[11px] leading-5 text-amber-700 dark:text-amber-300">
+                                    <x-admin-panel::icon name="circle-stop" class="mt-0.5 size-4 shrink-0" />
+                                    <span>
+                                        <b>بازیابی لغو شد.</b> رکوردها و فایل‌های درج‌شده باقی مانده‌اند؛ با ادامه، موارد جدید درج می‌شوند و موارد موجود رد می‌شوند.
+                                    </span>
+                                </div>
+                                <div class="flex shrink-0 items-center gap-2">
+                                    <button type="button" wire:click="restoreResume" wire:loading.attr="disabled" wire:target="restoreResume"
+                                            class="rounded-lg bg-brand-600 px-3 py-1.5 text-[10.5px] font-bold text-white transition-colors hover:bg-brand-700">
+                                        ادامه
+                                    </button>
+                                    <button type="button" wire:click="restoreClear" wire:loading.attr="disabled" wire:target="restoreClear"
+                                            class="rounded-lg border border-line bg-white px-3 py-1.5 text-[10.5px] font-bold text-ink-2 transition-colors hover:bg-surface-2 dark:border-night-line dark:bg-transparent dark:text-night-ink-2 dark:hover:bg-night-3">
+                                        پاک کردن
+                                    </button>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
                 {{-- فاز ۲۴۹ — نوار پیشرفت آپلود با درصد: رویدادهای livewire-upload-* ردیابی می‌شوند
                      تا کاربر وضعیت واقعی آپلود فایل ZIP را ببیند و دکمهٔ بازیابی تا پایان آپلود قفل شود. --}}
                 <form wire:submit="restoreRun" class="mt-auto space-y-3"

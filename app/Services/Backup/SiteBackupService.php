@@ -284,6 +284,10 @@ class SiteBackupService
      *  - جدول موجود → کل بلوک آن رد می‌شود (CREATE + INSERTها)
      *  - فایل موجود → رد می‌شود
      * خروجی: آرایه‌ی گزارش کامل (در last-restore.json هم ذخیره می‌شود)
+     *
+     * @deprecated فاز ۲۵۰ — بازیابی صفحه‌ی ادمین به ChunkedRestoreRunner (پس‌زمینه‌ای،
+     * داده‌محور با مقایسه‌ی کلید اصلی و نوار درصد) منتقل شد. این متد فقط برای
+     * سازگاری/فراخوانی دستی باقی است.
      */
     public function restore(string $zipPath): array
     {
@@ -790,8 +794,9 @@ class SiteBackupService
         return (bool) preg_match('/\.(jpe?g|png|gif|webp|avif|svg|bmp|ico)$/i', $path);
     }
 
-    /** نرمال‌سازی نام ورودی ZIP + گارد zip-slip (خروجی مسیر نسبی امن یا null) */
-    private function normalizeZipEntry(string $name): ?string
+    /** نرمال‌سازی نام ورودی ZIP + گارد zip-slip (خروجی مسیر نسبی امن یا null)
+     * فاز ۲۵۰ — عمومی شد تا ChunkedRestoreRunner هم از همین گارد امنیتی استفاده کند */
+    public static function normalizeZipEntry(string $name): ?string
     {
         $name = str_replace('\\', '/', $name);
 
@@ -807,8 +812,9 @@ class SiteBackupService
         return preg_replace('#/+#', '/', rtrim($name, '/'));
     }
 
-    /** گارد نهایی مسیر مقصد بازیابی — فقط داخل public و storage */
-    private function isAllowedRestorePath(string $absolute): bool
+    /** گارد نهایی مسیر مقصد بازیابی — فقط داخل public و storage
+     * فاز ۲۵۰ — عمومی شد تا ChunkedRestoreRunner هم از همین گارد امنیتی استفاده کند */
+    public static function isAllowedRestorePath(string $absolute): bool
     {
         $realBase = realpath(base_path());
 

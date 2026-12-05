@@ -116,6 +116,15 @@ class ChunkedRestoreRunner
 
             $token = now()->format('Ymd-His').'-'.substr(bin2hex(random_bytes(4)), 0, 8);
             $dir = $this->stateDir();
+
+            /* فاز ۲۵۰ رفع باگ «استخراج دامپ دیتابیس ناموفق بود.»:
+             * mkdir قبلاً فقط در writeState() — که بعد از استخراج دامپ فراخوانی می‌شود — انجام می‌شد؛
+             * در نخستین بازیابی، پوشه‌ی restore-state وجود نداشت → fopen دامپ شکست می‌خورد →
+             * خطا تکرار می‌شد (چون writeState هرگز اجرا نمی‌شد و پوشه هرگز ساخته نمی‌شد). */
+            if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
+                return ['ok' => false, 'message' => 'ساخت پوشه‌ی وضعیت بازیابی ناموفق بود: '.$dir];
+            }
+
             $sqlPath = $dir.'/'.$token.'.sql';
 
             // استخراج استریمی دامپ → دیسک (بدون بار کامل در حافظه)
@@ -130,7 +139,13 @@ class ChunkedRestoreRunner
                         fclose($stream);
                     }
 
-                    return ['ok' => false, 'message' => 'استخراج دامپ دیتابیس ناموفق بود.'];
+                    // پیام دقیق‌تر: تشخیص این‌که خواندن از ZIP شکست خورده یا نوشتن روی دیسک
+                    $lastError = (string) (error_get_last()['message'] ?? '');
+                    $detail = $stream === false
+                        ? 'استخراج دامپ دیتابیس ناموفق بود (خواندن database.sql از ZIP ممکن نشد).'
+                        : 'استخراج دامپ دیتابیس ناموفق بود (نوشتن دامپ در مسیر وضعیت ممکن نشد'.($lastError !== '' ? ': '.$lastError : '').').';
+
+                    return ['ok' => false, 'message' => $detail];
                 }
 
                 $sqlSize = (int) stream_copy_to_stream($stream, $out);

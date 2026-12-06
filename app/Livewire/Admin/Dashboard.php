@@ -17,9 +17,11 @@ use App\Models\Wallet;
 use App\Models\WalletHistory;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 use Morilog\Jalali\Jalalian;
 
+#[Lazy]
 #[Title('داشبورد')]
 class Dashboard extends Component
 {

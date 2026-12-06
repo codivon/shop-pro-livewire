@@ -137,12 +137,28 @@
                         ویرایش پروفایل
                     </a>
                     @if ($admin->id === 1)
-                        {{-- پاک‌سازی کش در پنل جدید (قبلاً به پنل قدیمی می‌رفت) --}}
+                        {{-- فاز ۲۵۲ — پاک‌سازی کش به‌صورت AJAX بدون ریدایرکت: fetch به np.cache-clear
+                             با Accept: application/json و نمایش نتیجه با ap-toast؛ بازسازی کش کانفیگ
+                             سمت سرور بعد از پاسخ انجام می‌شود (defer_config_rebuild در کنترلر). --}}
                         <a href="{{ route('np.cache-clear') }}"
+                           x-data="{ busy: false }"
+                           x-on:click.prevent="
+                               if (busy) return;
+                               busy = true;
+                               fetch('{{ route('np.cache-clear') }}', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                                   .then((r) => r.ok ? r.json() : Promise.reject())
+                                   .then((d) => window.dispatchEvent(new CustomEvent('ap-toast', { detail: { message: (d && d.message) || 'کش سیستم با موفقیت پاک و بازسازی شد.', type: (d && d.ok === false) ? 'error' : 'success' } })))
+                                   .catch(() => window.dispatchEvent(new CustomEvent('ap-toast', { detail: { message: 'پاک‌سازی کش ناموفق بود؛ چند لحظه بعد دوباره تلاش کنید.', type: 'error' } })))
+                                   .finally(() => { busy = false; });
+                           "
+                           :class="busy ? 'pointer-events-none opacity-60' : ''"
                            class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink dark:text-night-ink-2 dark:hover:bg-night-2 dark:hover:text-night-ink"
-                           role="menuitem">
-                            <x-admin-panel::icon name="refresh-cw" class="size-4" />
-                            پاک‌سازی کش
+                           role="menuitem"
+                           :aria-busy="busy.toString()">
+                            <span :class="busy ? 'animate-spin' : ''" class="inline-flex">
+                                <x-admin-panel::icon name="refresh-cw" class="size-4" />
+                            </span>
+                            <span x-text="busy ? 'در حال پاک‌سازی کش…' : 'پاک‌سازی کش'"></span>
                         </a>
                     @endif
                     <div class="my-1.5 border-t border-line dark:border-night-line"></div>

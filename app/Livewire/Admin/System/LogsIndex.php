@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\System;
 
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 
 /**
@@ -14,6 +15,7 @@ use Livewire\Component;
  * - رکوردها با «اثر انگشت» (uid) شناسایی می‌شوند تا حذف بر اساس ایندکسِ نمایش
  *   بعد از تغییر فیلترها همیشه همان رکورد واقعی را از فایل پاک کند
  */
+#[Lazy]
 #[Title('لاگ های سیستم')]
 class LogsIndex extends Component
 {

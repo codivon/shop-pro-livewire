@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Morilog\Jalali\Jalalian;
@@ -18,6 +19,7 @@ use Morilog\Jalali\Jalalian;
  * (اجازه‌ی statistics.product مثل کنترلر قدیمی؛ در اسپک «statistics.orders.products»
  *  نوشته شده بود اما این نام در درخت دسترسی وجود ندارد — انحراف مستند.)
  */
+#[Lazy]
 #[Title('آمارگیری فروش هر محصول')]
 class ProductsStats extends Component
 {

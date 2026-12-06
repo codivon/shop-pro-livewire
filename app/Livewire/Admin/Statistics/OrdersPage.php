@@ -7,6 +7,7 @@ use App\Rules\CheckeJdate;
 use App\Traits\OrderStatisticsTrait;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 
 /**
@@ -14,6 +15,7 @@ use Livewire\Component;
  * چهار تب ارزش/تعداد/کاربران/محصولات — مثل قدیمی هر تب داده‌ی خودش را جداگانه می‌گیرد.
  * تریت قدیمی مستقیماً use شده و متدها با همان مسیر کد قدیمی اجرا می‌شوند.
  */
+#[Lazy]
 #[Title('آمار سفارش‌ها')]
 class OrdersPage extends Component
 {

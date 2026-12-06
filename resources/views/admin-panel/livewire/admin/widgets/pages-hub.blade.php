@@ -59,18 +59,6 @@
 
     {{-- ===== گرید کارت‌ها ===== --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {{-- کارت ایجاد سریع (همیشه اول) --}}
-        <button type="button" wire:click="openCreatePageModal"
-                class="group flex min-h-[190px] flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-line bg-surface-2/50 p-5 text-center transition-all duration-200 hover:border-brand-400 hover:bg-brand-50/40 dark:border-night-line dark:bg-night-2/40 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/5">
-            <span class="flex size-12 items-center justify-center rounded-2xl border border-brand-200 bg-white text-brand-500 shadow-sm transition-all duration-200 group-hover:scale-110 group-hover:shadow-md dark:border-brand-500/30 dark:bg-night-3 dark:text-brand-400">
-                <x-admin-panel::icon name="plus" class="size-6" />
-            </span>
-            <span class="text-[13.5px] font-bold text-ink-2 dark:text-night-ink">ایجاد صفحهٔ جدید</span>
-            <span class="max-w-[220px] text-[11px] leading-5 text-ink-3 dark:text-night-ink-2">
-                مثلاً «صفحه اصلی 1» یا «صفحه اصلی 2» — بعد از ساخت، مستقیم وارد ابزارک‌هایش می‌شوید
-            </span>
-        </button>
-
         @forelse ($this->widgetPages as $wp)
             <div wire:key="widget-page-card-{{ $wp->id }}"
                  class="group relative flex min-h-[190px] flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl dark:border-night-line dark:bg-night-2 dark:hover:border-brand-500/40">
@@ -164,6 +152,18 @@
                 </p>
             </div>
         @endforelse
+
+        {{-- فاز ۲۵۲ — کارت ایجاد سریع به «انتهای» لیست منتقل شد (درخواست کاربر) --}}
+        <button type="button" wire:click="openCreatePageModal" wire:key="widget-page-create-card"
+                class="group flex min-h-[190px] flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-line bg-surface-2/50 p-5 text-center transition-all duration-200 hover:border-brand-400 hover:bg-brand-50/40 dark:border-night-line dark:bg-night-2/40 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/5">
+            <span class="flex size-12 items-center justify-center rounded-2xl border border-brand-200 bg-white text-brand-500 shadow-sm transition-all duration-200 group-hover:scale-110 group-hover:shadow-md dark:border-brand-500/30 dark:bg-night-3 dark:text-brand-400">
+                <x-admin-panel::icon name="plus" class="size-6" />
+            </span>
+            <span class="text-[13.5px] font-bold text-ink-2 dark:text-night-ink">ایجاد صفحهٔ جدید</span>
+            <span class="max-w-[220px] text-[11px] leading-5 text-ink-3 dark:text-night-ink-2">
+                مثلاً «صفحه اصلی 1» یا «صفحه اصلی 2» — بعد از ساخت، مستقیم وارد ابزارک‌هایش می‌شوید
+            </span>
+        </button>
     </div>
 
     {{-- راهنمای کوتاه --}}

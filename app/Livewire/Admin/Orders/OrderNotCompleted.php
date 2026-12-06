@@ -5,11 +5,13 @@ namespace App\Livewire\Admin\Orders;
 use App\Models\Price;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Morilog\Jalali\Jalalian;
 
 #[Layout('admin-panel::layout')]
+#[Lazy]
 #[Title('محصولات منتظر ارسال')]
 class OrderNotCompleted extends Component
 {

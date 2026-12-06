@@ -7,12 +7,14 @@ use App\Rules\CheckeJdate;
 use App\Traits\UserStatisticsTrait;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 
 /**
  * آمار کاربران — پورت ۱:۱ StatisticsController@users + UserStatisticsTrait.
  * تریت قدیمی مستقیماً use شده و userCounts با همان مسیر کد قدیمی اجرا می‌شود.
  */
+#[Lazy]
 #[Title('آمار کاربران')]
 class UsersStats extends Component
 {

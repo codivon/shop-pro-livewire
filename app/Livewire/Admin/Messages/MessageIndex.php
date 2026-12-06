@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -16,6 +17,7 @@ use Livewire\WithPagination;
  * کنترلر قدیمی MessageController هیچ گیت/Policy نداشت؛ در منوی پنل، آیتم «ارسال پیام»
  * با پرمیشن settings.sms گیت شده است — همین کلید در mount و همه‌ی اکشن‌ها اعمال می‌شود.
  */
+#[Lazy]
 #[Title('ارسال پیام')]
 class MessageIndex extends Component
 {

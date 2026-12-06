@@ -7,6 +7,7 @@ use App\Rules\CheckeJdate;
 use App\Traits\ViewStatisticsTrait;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 
 /**
@@ -14,6 +15,7 @@ use Livewire\Component;
  * تریت قدیمی مستقیماً use شده و متدهای viewCounts/viewerCounts با همان
  * مسیر کد قدیمی (validateDates + getPeriodData) اجرا می‌شوند.
  */
+#[Lazy]
 #[Title('آمار بازدیدها')]
 class ViewsPage extends Component
 {

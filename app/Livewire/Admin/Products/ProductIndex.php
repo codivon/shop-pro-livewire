@@ -8,10 +8,12 @@ use App\Services\AdminPanel\ProductPersistence;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Morilog\Jalali\Jalalian;
 
+#[Lazy]
 #[Title('لیست محصولات')]
 class ProductIndex extends Component
 {

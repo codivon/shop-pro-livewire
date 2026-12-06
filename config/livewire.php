@@ -56,7 +56,9 @@ return [
     |
     */
 
-    'component_placeholder' => null, // Example: 'placeholders::skeleton'
+    /* فاز ۲۵۲ — اسکلت سراسری بارگذاری تنبل: هر کامپوننتی که #[Lazy] دارد ابتدا همین
+    اسکلت را نشان می‌دهد (صفحه فوراً باز می‌شود) و بعد دادهٔ واقعی بارگذاری می‌شود. */
+    'component_placeholder' => 'admin-panel::placeholders.lazy-page',
 
     /*
     |---------------------------------------------------------------------------

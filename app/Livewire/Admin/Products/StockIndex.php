@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
+use Livewire\Attributes\Lazy;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -30,6 +31,7 @@ use Livewire\WithPagination;
  * جای قرارگیری: گروه «عملیات محصولات → محصولات → موجودی و تنوع‌ها»
  * (products.stock) — پرمیشن: products.index (بدون پرمیشن جدید).
  */
+#[Lazy]
 #[Title('موجودی و تنوع‌ها')]
 class StockIndex extends Component
 {

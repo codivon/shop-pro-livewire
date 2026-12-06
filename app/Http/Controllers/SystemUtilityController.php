@@ -70,6 +70,14 @@ class SystemUtilityController extends Controller
     /**
      * پاک‌سازی کش از پنل (قبلاً Closure در admin-panel.php) — فقط کاربر ۱.
      * نام روت np.cache-clear و ریدایرکت/توست عیناً حفظ شده است.
+     *
+     * فاز ۲۵۲:
+     *  1) درخواست AJAX (فراخوانی fetch از topbar) خروجی JSON می‌گیرد — بدون ریدایرکت؛
+     *     فراخوانی معمولی (بدون Accept: application/json) مثل قبل ریدایرکت + توست می‌دهد.
+     *  2) پس از پاک‌سازی، کش کانفیگ در production «بعد از ارسال پاسخ» بازسازی می‌شود
+     *     (defer_config_rebuild) — قبلاً پاک‌سازی کش، production را تا کلیک بعدیِ
+     *     بدون SSH برای همیشه «بدون کش کانفیگ» رها می‌کرد (یکی از ریشه‌های کندی پنل).
+     *  route:cache عمداً اجرا نمی‌شود: طبق اسناد پروژه با Livewire ناسازگار است.
      */
     public function cacheClear()
     {
@@ -82,9 +90,20 @@ class SystemUtilityController extends Controller
         Artisan::call('route:clear');
         Artisan::call('view:clear');
 
+        defer_config_rebuild();
+
+        $message = 'کش سیستم با موفقیت پاک و بازسازی شد.';
+
+        if (request()->expectsJson() || request()->boolean('ajax')) {
+            return response()->json([
+                'ok' => true,
+                'message' => $message,
+            ]);
+        }
+
         return redirect()->route('np.dashboard')->with('np-toast', [
             'type' => 'success',
-            'message' => 'کش سیستم با موفقیت پاک شد.',
+            'message' => $message,
         ]);
     }
 }

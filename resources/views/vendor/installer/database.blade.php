@@ -79,6 +79,23 @@
             var stopped = false;
             var redirecting = false;
 
+            /* فاز ۲۵۴: تلاش خودکار برای خطاهای گذرا (قطعی اینترنت، 502/504، پاسخ نامعتبر)
+               تا وقتی شبکه برنگشته حلقه می‌کوشد؛ فقط بعد از اتمام تلاش‌ها کارت خطا */
+            var transientTries = 0;
+            var transientDelays = [1500, 3000, 5000, 8000, 12000, 20000, 30000, 30000, 45000, 45000, 60000, 60000];
+
+            function retryTransient(reason) {
+                if (stopped) return;
+                if (transientTries >= transientDelays.length) {
+                    showError('ارتباط با سرور پس از چند تلاش برقرار نشد (' + reason + '). اینترنت/سرور را بررسی کنید و «تلاش مجدد» را بزنید — نصب از همان‌جا ادامه می‌یابد.');
+                    return;
+                }
+                transientTries++;
+                statusEl.textContent = 'ارتباط با سرور موقتاً برقرار نشد…';
+                statusSubEl.textContent = 'تلاش خودکار ' + faNum(transientTries) + ' از ' + faNum(transientDelays.length) + ' در چند لحظهٔ دیگر — اینترنت شما یا سرور موقتاً قطع است؛ نصب از همان‌جا ادامه می‌یابد.';
+                setTimeout(nextStep, transientDelays[Math.min(transientTries - 1, transientDelays.length - 1)]);
+            }
+
             function setRing(p) {
                 ringFg.setAttribute('stroke-dashoffset', String(circ * (1 - p / 100)));
                 var fa = String(Math.round(p)).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
@@ -152,15 +169,37 @@
 
                 fetch(stepUrl, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
                     .then(function (r) {
-                        return r.json().catch(function () { throw new Error('پاسخ نامعتبر از سرور (احتمالا خطای ۵۰۰).'); });
+                        return r.json().catch(function () {
+                            /* فاز ۲۵۴: پاسخ غیر-JSON (مثلاً صفحهٔ ۵۰۲/۵۰۴ گیت‌وی هاست) = گذرا */
+                            var err = new Error('پاسخ نامعتبر از سرور');
+                            err.transient = true;
+                            throw err;
+                        });
                     })
                     .then(function (data) {
                         if (data.log) addLog(data.log);
+
+                        /* فاز ۲۵۴: درخواستِ دیگری (مثلاً درخواستِ قبل از قطعی) هنوز در جریان است */
+                        if (data.busy) {
+                            transientTries = 0;
+                            statusEl.textContent = 'درخواست قبلی هنوز در حال اجراست…';
+                            statusSubEl.textContent = 'منتظر پایان درخواست قبلی — ادامهٔ خودکار پس از آن';
+                            setTimeout(nextStep, 1800);
+                            return;
+                        }
 
                         if (data.error) {
                             showError(data.error);
                             return;
                         }
+
+                        if (!data.phase) {
+                            /* فاز ۲۵۴: پاسخِ نامنتظره (مثلاً 500 لاراول) — گذرا تلقی شود، نه توقف بی‌صدا */
+                            retryTransient('پاسخ نامعتبر سرور');
+                            return;
+                        }
+
+                        transientTries = 0;
 
                         if (data.total > 0) {
                             // در مرحلهٔ سید، درصد از ۸۵ تا ۹۹ جلو می‌رود (سیدرها یکی‌یکی)
@@ -202,7 +241,9 @@
                         }
                     })
                     .catch(function (e) {
-                        showError(e.message);
+                        /* فاز ۲۵۴: خطای شبکه (قطعی اینترنت مرورگر) و پاسخ نامعتبر = گذرا؛
+                           کارت خطا فقط برای خطاهای واقعی سرور که data.error دارند */
+                        retryTransient(e && e.message ? e.message : 'قطعی ارتباط');
                     });
             }
 
@@ -210,6 +251,7 @@
                 errorEl.style.display = 'none';
                 runningEl.style.display = 'block';
                 stopped = false;
+                transientTries = 0;
                 nextStep();
             });
 

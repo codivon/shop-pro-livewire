@@ -34,6 +34,12 @@ class ChunkedRestoreRunner
     /** بودجه‌ی زمانی هر تیک (ثانیه) */
     private const BUDGET_SECONDS = 4.0;
 
+    /** فاز ۲۵۶ — حداکثر ردیف در هر INSERT چندردیفی (کاهش رفت‌وبرگشت با پایگاه‌داده) */
+    private const INSERT_BATCH_ROWS = 100;
+
+    /** فاز ۲۵۶ — سقف تقریبی بایت هر INSERT چندردیفی (سلامت max_allowed_packet میزبان‌های اشتراکی) */
+    private const INSERT_BATCH_BYTES = 262144;
+
     /** اندازه‌ی بچ بررسی کلید اصلی */
     private const PK_BATCH = 400;
 
@@ -184,6 +190,7 @@ class ChunkedRestoreRunner
                 'skipped_tables' => [],
                 'failed_notes' => [],
                 'pk_cache' => [],
+                'table_cache' => [],
                 'status' => 'running',
                 'error' => null,
                 'created_at' => now()->timestamp,
@@ -677,10 +684,21 @@ class ChunkedRestoreRunner
         }
 
         // جدول ناموجود → همه درج می‌شود (مسیر سریع)
-        if (! Schema::hasTable($table)) {
-            $this->execWhole($state, $pdo, $table, $statement);
+        // فاز ۲۵۶ — نتیجهٔ «موجود بودن» جدول در state کش می‌شود؛ هر INSERT
+        // دیگر یک information_schema کوئری اضافه نمی‌پردازد. فقط جواب «موجود»
+        // کش می‌شود تا ساخت‌شدنِ بعدیِ جدول وسط بازیابی همچنان دیده شود.
+        if (! isset($state['table_cache'])) {
+            $state['table_cache'] = [];
+        }
 
-            return;
+        if (! ($state['table_cache'][$table] ?? false)) {
+            if (Schema::hasTable($table)) {
+                $state['table_cache'][$table] = true;
+            } else {
+                $this->execWhole($state, $pdo, $table, $statement);
+
+                return;
+            }
         }
 
         $pk = $this->primaryKey($state, $table);
@@ -713,7 +731,7 @@ class ChunkedRestoreRunner
         $this->mergeByFullMatch($state, $pdo, $table, $cols, $rows);
     }
 
-    /** درج با مقایسه‌ی کلید اصلی به‌صورت بچ (سریع) */
+    /** درج با مقایسه‌ی کلید اصلی به‌صورت بچ (سریع) — فاز ۲۵۶: درج چندردیفی */
     private function mergeByPrimaryKey(array &$state, \PDO $pdo, string $table, array $cols, array $pkIndexes, array $rows): void
     {
         $pkCols = [];
@@ -722,8 +740,6 @@ class ChunkedRestoreRunner
             $pkCols[] = $cols[$i];
         }
 
-        $insertStmt = $pdo->prepare("INSERT INTO `{$table}` (`".implode('`, `', $cols).'`) VALUES ('
-            .rtrim(str_repeat('?,', count($cols)), ',').')');
         $singlePk = count($pkCols) === 1;
         $compositeStmt = $singlePk
             ? null
@@ -742,19 +758,26 @@ class ChunkedRestoreRunner
             $batch[] = $row;
 
             if (count($batch) >= self::PK_BATCH) {
-                $this->flushPkBatch($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $insertStmt, $compositeStmt, $batch);
+                $this->flushPkBatch($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
                 $batch = [];
             }
         }
 
         if ($batch !== []) {
-            $this->flushPkBatch($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $insertStmt, $compositeStmt, $batch);
+            $this->flushPkBatch($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
         }
     }
 
-    private function flushPkBatch(array &$state, \PDO $pdo, string $table, array $pkIndexes, array $pkCols, bool $singlePk, $insertStmt, $compositeStmt, array $batch): void
+    private function flushPkBatch(array &$state, \PDO $pdo, string $table, array $pkIndexes, array $pkCols, bool $singlePk, $compositeStmt, array $batch): void
     {
         $existing = $this->existingKeys($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
+
+        // فاز ۲۵۶ — ردیف‌های «جدید» در INSERT چندردیفی (تا ۱۰۰ ردیف / ~۲۵۶KB)
+        // با هم درج می‌شوند؛ تعداد رفت‌وبرگشت با پایگاه‌داده تا ~۱۰ برابر کم می‌شود.
+        // اگر INSERT گروهی به هر دلیل شکست بخورد، همان گروه تک‌به‌تک درج می‌شود
+        // (شمارش added/failed دقیقاً مثل قبل ردیف‌به‌ردیف می‌ماند).
+        $pending = [];
+        $pendingBytes = 0;
 
         foreach ($batch as $row) {
             $key = $this->rowKey($row['vals'], $pkIndexes);
@@ -766,16 +789,89 @@ class ChunkedRestoreRunner
                 continue;
             }
 
-            try {
-                $insertStmt->execute($row['vals']);
-                $insertStmt->closeCursor();
-                $state['summary']['rows_added']++;
-                $state['tables'][$table]['added']++;
-            } catch (\Throwable $e) {
-                $state['summary']['rows_failed']++;
-                $state['tables'][$table]['failed']++;
-                $this->note($state, "INSERT {$table}: ".$this->shortError($e));
+            if ($row['vals'] === null) {
+                // تیول ناهم‌خوان با ستون‌ها — درج خام تک‌ردیفی (مسیر قبلی)
+                $this->execRawTuple($state, $pdo, $table, $cols, $row['raw']);
+                continue;
             }
+
+            $rowBytes = 0;
+
+            foreach ($row['vals'] as $vitVal) {
+                $rowBytes += is_string($vitVal) ? strlen($vitVal) : 8;
+            }
+
+            $pending[] = $row;
+            $pendingBytes += $rowBytes + 8 * count($cols);
+
+            if (count($pending) >= self::INSERT_BATCH_ROWS || $pendingBytes >= self::INSERT_BATCH_BYTES) {
+                $this->flushInsertBatch($state, $pdo, $table, $cols, $pending);
+                $pending = [];
+                $pendingBytes = 0;
+            }
+        }
+
+        if ($pending !== []) {
+            $this->flushInsertBatch($state, $pdo, $table, $cols, $pending);
+        }
+    }
+
+    /** فاز ۲۵۶ — INSERT چندردیفی گروه ردیف‌های جدید + فالبک تک‌ردیفی در خطا */
+    private function flushInsertBatch(array &$state, \PDO $pdo, string $table, array $cols, array $rows): void
+    {
+        if ($rows === []) {
+            return;
+        }
+
+        if (count($rows) === 1) {
+            $this->insertSingleRow($state, $pdo, $table, $cols, $rows[0]['vals']);
+
+            return;
+        }
+
+        $rowSql = '('.rtrim(str_repeat('?,', count($cols)), ',').')';
+        $sql = "INSERT INTO `{$table}` (`".implode('`, `', $cols).'`) VALUES '
+            .rtrim(str_repeat($rowSql.',', count($rows)), ',');
+
+        $flat = [];
+
+        foreach ($rows as $row) {
+            foreach ($row['vals'] as $vitVal) {
+                $flat[] = $vitVal;
+            }
+        }
+
+        try {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($flat);
+            $stmt->closeCursor();
+
+            $count = count($rows);
+            $state['summary']['rows_added'] += $count;
+            $state['tables'][$table]['added'] += $count;
+        } catch (\Throwable $e) {
+            // فالبک تک‌ردیفی — دقیقاً رفتار قبل از بهینه‌سازی (شمارش ردیف‌به‌ردیف)
+            foreach ($rows as $row) {
+                $this->insertSingleRow($state, $pdo, $table, $cols, $row['vals']);
+            }
+        }
+    }
+
+    /** فاز ۲۵۶ — درج تک‌ردیفی با شمارش added/failed (مسیر فالبک و تک‌ردیفی) */
+    private function insertSingleRow(array &$state, \PDO $pdo, string $table, array $cols, array $vals): void
+    {
+        $insertStmt = $pdo->prepare("INSERT INTO `{$table}` (`".implode('`, `', $cols).'`) VALUES ('
+            .rtrim(str_repeat('?,', count($cols)), ',').')');
+
+        try {
+            $insertStmt->execute($vals);
+            $insertStmt->closeCursor();
+            $state['summary']['rows_added']++;
+            $state['tables'][$table]['added']++;
+        } catch (\Throwable $e) {
+            $state['summary']['rows_failed']++;
+            $state['tables'][$table]['failed']++;
+            $this->note($state, "INSERT {$table}: ".$this->shortError($e));
         }
     }
 

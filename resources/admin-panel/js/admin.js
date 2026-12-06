@@ -623,7 +623,14 @@ document.addEventListener('alpine:init', () => {
                 // پروکسی واکنش‌گرای Alpine نمی‌گذشت؛ نتیجه: هیچ توستی هرگز نمایش
                 // داده نمی‌شد (visible برای همیشه false می‌ماند). با Alpine.reactive
                 // جهش visible اثر واکنشی دارد.
-                const t = Alpine.reactive({ ...e.detail, visible: false });
+                //
+                // فاز ۲۵۶ — باگ دوم: رویدادهایی که بدون duration فرستاده می‌شدند
+                // (مثل «پاک‌سازی کش» topbar: detail فقط message+type دارد)
+                // به setTimeout(fn, undefined) می‌رسیدند = تأخیر ۰ms و توست
+                // بلافاصله بعد از نمایش حذف می‌شد ⇒ «پیغام موفق را نمیدهد».
+                // حالا duration پیش‌فرض ۴ ثانیه اعمال می‌شود.
+                const vitDetail = (e && e.detail) || {};
+                const t = Alpine.reactive({ duration: 4000, type: 'info', message: '', ...vitDetail, visible: false });
                 this.items.push(t);
                 requestAnimationFrame(() => { t.visible = true; });
                 setTimeout(() => this.remove(t), t.duration);

@@ -31,6 +31,26 @@ class FinalController extends Controller
 
         event(new LaravelInstallerFinished);
 
+        /*
+         * فاز ۲۵۳ — آخرین مرحلهٔ نصب: صفحهٔ ثبت‌نام مدیر.
+         *
+         * درخواست کاربر: «اگر هیچ مدیری در جدول admin وجود نداشت باید صفحهٔ
+         * ثبت‌نام مدیر باز شود — البته بعد از نصب کامل از طریق نصب‌کننده».
+         * پس به‌جای نمایش صفحهٔ «نصب کامل شد» با دکمهٔ واسط، مستقیم به /setup
+         * هدایت می‌شویم (صفحهٔ نصب کامل فقط برای حالت نصبِ مجدد روی مدیرِ
+         * موجود نمایش داده می‌شود).
+         */
+        try {
+            $hasAdmin = \Illuminate\Support\Facades\DB::table('admins')->count() > 0;
+        } catch (\Throwable $e) {
+            // جدول admins در دسترس نیست → مطمئن‌ترین حالت: صفحهٔ ثبت‌نام
+            $hasAdmin = false;
+        }
+
+        if (! $hasAdmin) {
+            return redirect()->route('register');
+        }
+
         return view('vendor.installer.finished', compact('finalMessages', 'finalStatusMessage', 'finalEnvFile'));
     }
 }

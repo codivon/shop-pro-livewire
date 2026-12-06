@@ -58,6 +58,23 @@ class AppServiceProvider extends ServiceProvider
             \App\Http\Controllers\Install\FinalController::class
         );
 
+        /*
+         * فاز ۲۵۳ — نصب‌کننده: گارد هوشمند به‌جای ۴۰۴ خامِ canInstall پکیج.
+         *
+         * باگ گزارش‌شدهٔ کاربر: قطع اینترنت وسط نصب + رفرش → ۴۰۴ (چون canInstall
+         * پکیج با وجود نشان storage/installed بی‌قید و شرط abort(404) می‌کند).
+         * نسخهٔ ما وضعیت واقعی نصب را از دیتابیس می‌پرسد:
+         *   نصب ناتمام → ادامه از همان مرحله (رفرش = ادامه، نه ۴۰۴)
+         *   نصب کامل + بدون مدیر → ریدایرکت به صفحهٔ ثبت‌نام مدیر (/setup)
+         *   نصب کامل + مدیر → همان ۴۰۴ امنیتی قبلی
+         * (bind کلاس کافی است چون گروه middleware «install» پکیج فقط اسم کلاس
+         * را ثبت می‌کند و router آن را از container می‌سازد.)
+         */
+        $this->app->bind(
+            \RachidLaasri\LaravelInstaller\Middleware\canInstall::class,
+            \App\Http\Middleware\InstallGate::class
+        );
+
         // نما (views) پنل مدیریت جدید — admin-panel::*
         $this->loadViewsFrom(resource_path('views/admin-panel'), 'admin-panel');
 

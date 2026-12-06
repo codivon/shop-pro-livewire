@@ -17,7 +17,17 @@ class CheckUserNotExists
      */
     public function handle(Request $request, Closure $next)
     {
-        $users_count = Admin::count();
+        try {
+            $users_count = Admin::count();
+        } catch (\Throwable $e) {
+            /*
+             * فاز ۲۵۳ — جدول admins هنوز ساخته نشده (نصب ناتمام/قطع وسط کار).
+             * قبلاً QueryException خام (۵۰۰) می‌داد؛ حالا به نصب‌کننده برمی‌گردیم
+             * تا نصب ادامه پیدا کند — بعد از نصب کامل، این صفحه دوباره به‌کار
+             * خودش (ثبت‌نام مدیر/۴۰۴ پس از وجود مدیر) برمی‌گردد.
+             */
+            return redirect('/install');
+        }
 
         if ($users_count) {
             abort(404);

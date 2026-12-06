@@ -29,6 +29,22 @@ class ProductBulkStatusTest extends TestCase
 {
     use \Illuminate\Foundation\Testing\DatabaseTransactions;
 
+    /**
+     * فاز ۲۵۳ — مونت ProductIndex با غیرفعال‌کردن lazy loading.
+     *
+     * از فاز ۲۵۲ کامپوننت ProductIndex ویژگی #[Lazy] دارد؛ یعنی رندر اولیه
+     * Livewire::test به‌جای HTML واقعی، اسکلت placeholder را برمی‌گرداند و
+     * mount هم skip می‌شود → assertSee روی HTML واقعی قرمز می‌شد
+     * (خطای CI: HTML حاوی "bulkChangeStatus" نبود). این هلپر در هر تست
+     * lazy را فقط برای همان رندر خاموش می‌کند تا HTML واقعی رندر شود.
+     */
+    private function productIndex(): \Livewire\Features\SupportTesting\Testable
+    {
+        Livewire::withoutLazyLoading();
+
+        return Livewire::test(ProductIndex::class);
+    }
+
     /* ---------------- سرویس ---------------- */
 
     public function test_service_bulk_status_updates_products_flushes_cache_and_logs(): void
@@ -103,7 +119,7 @@ class ProductBulkStatusTest extends TestCase
             ['status' => 'Waiting'],
         ]);
 
-        $component = Livewire::test(ProductIndex::class)
+        $component = $this->productIndex()
             ->set('selected', $ids)
             ->call('bulkChangeStatus', 'Reject');
 
@@ -125,7 +141,7 @@ class ProductBulkStatusTest extends TestCase
             ['published' => true],
         ]);
 
-        Livewire::test(ProductIndex::class)
+        $this->productIndex()
             ->set('selected', $ids)
             ->call('bulkChangePublished', '0')
             ->assertDispatched('toast', type: 'success');
@@ -134,7 +150,7 @@ class ProductBulkStatusTest extends TestCase
             $this->assertFalse((bool) Product::find($id)->published);
         }
 
-        Livewire::test(ProductIndex::class)
+        $this->productIndex()
             ->set('selected', $ids)
             ->call('bulkChangePublished', '1')
             ->assertDispatched('toast', type: 'success');
@@ -152,14 +168,14 @@ class ProductBulkStatusTest extends TestCase
             ['status' => 'Accept'],
         ]);
 
-        Livewire::test(ProductIndex::class)
+        $this->productIndex()
             ->set('selected', $ids)
             ->call('bulkChangeStatus', 'Hacked')
             ->assertNotDispatched('toast');
 
         $this->assertSame('Accept', Product::find($ids[0])->status);
 
-        Livewire::test(ProductIndex::class)
+        $this->productIndex()
             ->set('selected', $ids)
             ->call('bulkChangePublished', 'maybe')
             ->assertNotDispatched('toast');
@@ -175,7 +191,7 @@ class ProductBulkStatusTest extends TestCase
             ['status' => 'Accept'],
         ]);
 
-        Livewire::test(ProductIndex::class)
+        $this->productIndex()
             ->call('bulkChangeStatus', 'Waiting')
             ->assertNotDispatched('toast');
 
@@ -209,7 +225,7 @@ class ProductBulkStatusTest extends TestCase
         // Livewire در تست ممکن است HttpException را به پاسخ 403 تبدیل کند —
         // قرارداد رفتاری : «هیچ تغییری رخ ندهد»؛ هر دو حالت را پوشش می‌دهیم
         try {
-            Livewire::test(ProductIndex::class)
+            $this->productIndex()
                 ->set('selected', $ids)
                 ->call('bulkChangeStatus', 'Waiting');
         } catch (\Throwable $e) {
@@ -224,7 +240,7 @@ class ProductBulkStatusTest extends TestCase
     {
         $this->newCreator();
 
-        $component = Livewire::test(ProductIndex::class);
+        $component = $this->productIndex();
 
         // عناصر کلیدی منوی تغییر وضعیت گروهی
         $component->assertSee('bulkChangeStatus', false);

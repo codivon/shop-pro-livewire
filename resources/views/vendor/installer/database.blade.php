@@ -63,6 +63,8 @@
     <script>
         (function () {
             var stepUrl = '{{ route('install.migrate-step') }}';
+            var finalUrl = '{{ route('LaravelInstaller::final') }}';
+            var resume = @js($resume ?? []);
             var logEl = document.getElementById('ap-log');
             var statusEl = document.getElementById('ap-status');
             var statusSubEl = document.getElementById('ap-status-sub');
@@ -75,6 +77,7 @@
             var circ = 2 * Math.PI * 31;
             var percent = 0;
             var stopped = false;
+            var redirecting = false;
 
             function setRing(p) {
                 ringFg.setAttribute('stroke-dashoffset', String(circ * (1 - p / 100)));
@@ -98,6 +101,50 @@
                 doneEl.style.display = 'none';
                 errorEl.style.display = 'block';
                 errorText.textContent = msg || 'خطای نامشخص در اجرای مایگریشن.';
+            }
+
+            /* فاز ۲۵۳: بعد از اتمام جداول/سید، خودکار به مرحلهٔ بعد (اتمام نصب) می‌رود */
+            function goFinal(delay) {
+                if (redirecting) return;
+                redirecting = true;
+                setTimeout(function () { window.location.href = finalUrl; }, delay || 1600);
+            }
+
+            /* فاز ۲۵۳: نمایش وضعیت واقعیِ «همان لحظه» پس از رفرش — نه صفر */
+            function applyResume() {
+                if (!resume || !resume.phase) return false;
+
+                if (resume.phase === 'migrate' && resume.total > 0 && resume.done > 0) {
+                    percent = Math.min(99, (resume.done / resume.total) * 100);
+                    setRing(percent);
+                    statusEl.textContent = 'ادامهٔ نصب از همان‌جا…';
+                    statusSubEl.textContent = faNum(resume.done) + ' از ' + faNum(resume.total) + ' جدول از قبل ساخته شده — ادامهٔ خودکار از همین نقطه';
+                    addLog('ادامهٔ نصب پس از رفرش: ' + faNum(percent) + '٪ از قبل انجام شده بود');
+                    return true;
+                }
+
+                if (resume.phase === 'seed' && resume.seed_done > 0) {
+                    percent = resume.seed_total > 0 ? Math.min(99, 85 + (resume.seed_done / resume.seed_total) * 14) : 85;
+                    setRing(percent);
+                    statusEl.textContent = 'ادامهٔ نصب از همان‌جا…';
+                    statusSubEl.textContent = faNum(resume.seed_done) + ' از ' + faNum(resume.seed_total) + ' سید از قبل اجرا شده — ادامهٔ خودکار از همین نقطه';
+                    addLog('ادامهٔ نصب در مرحلهٔ داده‌های اولیه: ' + faNum(resume.seed_done) + ' از ' + faNum(resume.seed_total));
+                    return true;
+                }
+
+                if (resume.phase === 'done') {
+                    percent = 100;
+                    setRing(100);
+                    statusEl.textContent = 'نصب دیتابیس از قبل کامل شده بود';
+                    statusSubEl.textContent = 'همه‌ی جداول و داده‌های اولیه آماده‌اند — در حال انتقال به مرحلهٔ بعد…';
+                    addLog('نصب دیتابیس از قبل کامل بود — انتقال به مرحلهٔ بعد');
+                    runningEl.style.display = 'none';
+                    doneEl.style.display = 'block';
+                    goFinal(1200);
+                    return true;
+                }
+
+                return false;
             }
 
             function nextStep() {
@@ -144,11 +191,13 @@
                         if (data.phase === 'done') {
                             setRing(100);
                             statusEl.textContent = 'نصب دیتابیس کامل شد';
-                            statusSubEl.textContent = 'همه‌ی جداول ساخته شدند';
+                            statusSubEl.textContent = 'همه‌ی جداول ساخته شدند — در حال انتقال به مرحلهٔ بعد…';
                             setTimeout(function () {
                                 runningEl.style.display = 'none';
                                 doneEl.style.display = 'block';
                             }, 500);
+                            /* فاز ۲۵۳: اگر جداول به پایان رسیده، خودکار به مرحلهٔ بعد می‌رود */
+                            goFinal(1600);
                             return;
                         }
                     })
@@ -163,6 +212,9 @@
                 stopped = false;
                 nextStep();
             });
+
+            /* فاز ۲۵۳: اگر وضعیت قبلی هست، حلقهٔ پیشرفت با درصد واقعی شروع می‌شود */
+            applyResume();
 
             nextStep();
         })();

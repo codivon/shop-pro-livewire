@@ -116,7 +116,81 @@ class MigrateController extends Controller
 
     public function index()
     {
-        return view('vendor.installer.database');
+        // فاز ۲۵۳: بعد از قطع اینترنت/رفرش، صفحه با «درصد واقعیِ همان لحظه» باز
+        // می‌شود و حلقهٔ AJAX دقیقاً از همان مایگریشن/سیدر ناتمام ادامه می‌دهد.
+        return view('vendor.installer.database', ['resume' => $this->initialState()]);
+    }
+
+    /**
+     * وضعیت فعلی نصب برای نمایش درصد اولیه پس از رفرش (فاز ۲۵۳)
+     *
+     * همان منطق step() است ولی فقط «خواندنی» — هیچ چیز اجرا نمی‌کند.
+     */
+    private function initialState(): array
+    {
+        $state = [
+            'phase' => 'migrate',
+            'total' => 0,
+            'done' => 0,
+            'seed_done' => 0,
+            'seed_total' => 0,
+        ];
+
+        try {
+            $files = collect(glob(database_path('migrations/*.php')))
+                ->map(fn ($f) => basename($f, '.php'))
+                ->sort()
+                ->values();
+
+            $state['total'] = $files->count();
+
+            try {
+                $ran = DB::table('migrations')->pluck('migration')->all();
+            } catch (\Throwable $e) {
+                // جدول migrations هنوز ساخته نشده — همه pending هستند
+                $ran = [];
+            }
+
+            $pending = $files->reject(fn ($f) => in_array($f, $ran))->values();
+            $state['done'] = $files->count() - $pending->count();
+
+            if ($pending->isNotEmpty()) {
+                return $state; // phase=migrate
+            }
+
+            $seeders = \Database\Seeders\DatabaseSeeder::seederClasses();
+            $tracker = $this->readTracker();
+
+            $state['seed_total'] = count($seeders);
+            $state['seed_done'] = count($tracker['done']);
+
+            // همان اکتشاف step(): نشان قدیمی یا دادهٔ موجود = سیدِ کامل
+            $alreadySeeded = $tracker['finished']
+                || is_file($this->seedMarkerPath())
+                || (empty($tracker['done']) && $this->databaseHasSeedData());
+
+            if ($alreadySeeded) {
+                $state['phase'] = 'done';
+                $state['seed_done'] = count($seeders);
+
+                return $state;
+            }
+
+            $remaining = collect($seeders)
+                ->reject(fn ($s) => in_array($s, $tracker['done'], true))
+                ->count();
+
+            $state['phase'] = $remaining > 0 ? 'seed' : 'done';
+
+            if ($remaining === 0) {
+                $state['seed_done'] = count($seeders);
+            }
+
+            return $state;
+        } catch (\Throwable $e) {
+            // دیتابیس هنوز آماده نیست — از صفر شروع می‌شود (phase=migrate)
+            return $state;
+        }
     }
 
     public function step(): \Illuminate\Http\JsonResponse

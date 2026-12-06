@@ -29,6 +29,9 @@ class BannerForm extends Component
 
     public array $pages = [];
 
+    /** فاز ۲۵۵ — صفحه‌های هدف صفحه‌ساز (خالی = همهٔ صفحه‌ها) */
+    public array $widgetPageIds = [];
+
     public array $groups = [];
 
     public array $places = [];
@@ -53,6 +56,7 @@ class BannerForm extends Component
 
             // پیش‌بارگذاری (مثل فرم edit قدیمی)
             $this->pages = $banner->pages ?: [];
+            $this->widgetPageIds = array_map('intval', $banner->widget_page_ids ?: []);
             $this->groups = $banner->groups ?: [];
             $this->places = $banner->places ?: [];
             $this->title = (string) $banner->title;
@@ -86,6 +90,32 @@ class BannerForm extends Component
     public function placeOptions(): array
     {
         return Banner::availablePlaces();
+    }
+
+    /** فاز ۲۵۵ — صفحه‌های ابزارکِ قالب فعال (برای «صفحه‌های هدف صفحه‌ساز») */
+    #[Computed]
+    public function widgetPageOptions(): array
+    {
+        return Banner::widgetPageOptions();
+    }
+
+    /** فاز ۲۵۵ — همان فهرست، گروه‌بندی‌شده بر اساس نوع صفحه برای رندر فرم */
+    #[Computed]
+    public function widgetPagesGrouped(): array
+    {
+        return Banner::widgetPageOptionsGrouped();
+    }
+
+    /* ---------------- صفحه‌های هدف صفحه‌ساز (فاز ۲۵۵) ---------------- */
+
+    public function selectAllWidgetPages(): void
+    {
+        $this->widgetPageIds = array_keys($this->widgetPageOptions);
+    }
+
+    public function clearWidgetPages(): void
+    {
+        $this->widgetPageIds = [];
     }
 
     /* ---------------- دکمه‌های «انتخاب همه / پاک کردن» (پورت sk-mini-btn قدیمی) ---------------- */
@@ -126,17 +156,20 @@ class BannerForm extends Component
     {
         return [
             // قدیمی: 'image' => 'required|max:2048' (رشته‌ای از File Manager)
-            'image'       => $this->isEditing ? 'nullable|string|max:2048' : 'required|string|max:2048',
-            'pages'       => 'required|array|min:1',
-            'pages.*'     => 'required|string|in:' . implode(',', array_keys(Banner::availablePages())),
-            'groups'      => 'required|array|min:1',
-            'groups.*'    => 'required|string|in:' . implode(',', array_keys(Banner::availableGroups())),
-            'places'      => 'required|array|min:1',
-            'places.*'    => 'required|string|in:' . implode(',', array_keys(Banner::availablePlaces())),
-            'title'       => 'nullable|string|max:255',
-            'link'        => 'nullable|string|max:500',
-            'description' => 'nullable|string',
-            'published'   => 'boolean',
+            'image'         => $this->isEditing ? 'nullable|string|max:2048' : 'required|string|max:2048',
+            'pages'         => 'required|array|min:1',
+            'pages.*'       => 'required|string|in:'.implode(',', array_keys(Banner::availablePages())),
+            'groups'        => 'required|array|min:1',
+            'groups.*'      => 'required|string|in:'.implode(',', array_keys(Banner::availableGroups())),
+            'places'        => 'required|array|min:1',
+            'places.*'      => 'required|string|in:'.implode(',', array_keys(Banner::availablePlaces())),
+            /* فاز ۲۵۵ — صفحه‌های هدف صفحه‌ساز: اختیاری؛ فقط شناسه‌های معتبر همین قالب */
+            'widgetPageIds' => 'nullable|array',
+            'widgetPageIds.*' => 'integer|distinct',
+            'title'         => 'nullable|string|max:255',
+            'link'          => 'nullable|string|max:500',
+            'description'   => 'nullable|string',
+            'published'     => 'boolean',
         ];
     }
 
@@ -154,6 +187,8 @@ class BannerForm extends Component
             'places.required' => 'انتخاب حداقل یک موقعیت الزامی است.',
             'places.min'      => 'باید حداقل یک موقعیت را انتخاب کنید.',
             'places.*.in'     => 'موقعیت انتخاب شده معتبر نیست.',
+            'widgetPageIds.*.integer'  => 'صفحهٔ صفحه‌ساز انتخاب‌شده معتبر نیست.',
+            'widgetPageIds.*.distinct' => 'یک صفحهٔ صفحه‌ساز دوبار انتخاب شده است.',
         ];
     }
 
@@ -179,15 +214,22 @@ class BannerForm extends Component
 
         // قدیمی روی ConvertEmptyStringsToNull تکیه داشت → خالی‌ها null ذخیره شوند
         $payload = [
-            'title'       => $this->title ?: null,
-            'pages'       => $this->pages,
-            'groups'      => $this->groups,
-            'places'      => $this->places,
-            'link'        => $this->link ?: null,
-            'description' => $this->description ?: null,
-            'published'   => $this->published,
+            'title'           => $this->title ?: null,
+            'pages'           => $this->pages,
+            'groups'          => $this->groups,
+            'places'          => $this->places,
+            /* فاز ۲۵۵ — صفحه‌های هدف صفحه‌ساز؛ خالی = null یعنی همهٔ صفحه‌ها؛
+               فقط شناسه‌های متعلق به قالب فعلی پذیرفته می‌شود */
+            'widget_page_ids' => collect($this->widgetPageIds)
+                ->map(fn ($id) => (int) $id)
+                ->filter(fn ($id) => isset($this->widgetPageOptions[$id]))
+                ->values()
+                ->all() ?: null,
+            'link'            => $this->link ?: null,
+            'description'     => $this->description ?: null,
+            'published'       => $this->published,
             // پورت دقیق قدیمی: 'image' => $request->image (رشته‌ای از File Manager)
-            'image'       => $this->image ?: null,
+            'image'           => $this->image ?: null,
         ];
 
         if ($this->isEditing) {

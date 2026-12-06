@@ -6,6 +6,9 @@
     $pageOptions  = $this->pageOptions;
     $groupOptions = $this->groupOptions;
     $placeOptions = $this->placeOptions;
+    /* فاز ۲۵۵ — صفحه‌های ابزارکِ قالب فعال، گروه‌بندی‌شده بر اساس نوع صفحه */
+    $widgetPageGroups = $this->widgetPagesGrouped;
+    $widgetPageTotal  = count($widgetPageGroups['home']) + count($widgetPageGroups['posts']);
 @endphp
 
 <div class="mx-auto max-w-7xl">
@@ -93,6 +96,75 @@
                         @endforeach
                     </div>
                     @error('pages') <p class="mt-2.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
+                </div>
+
+                {{-- فاز ۲۵۵ — صفحه‌های هدف صفحه‌ساز (زیر «نمایش در صفحه») --}}
+                <div class="ap-card p-5">
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="flex items-center gap-2 text-sm font-bold">
+                            <x-admin-panel::icon name="layout-template" class="size-4.5 text-brand-600 dark:text-brand-400" />
+                            صفحه‌های هدف صفحه‌ساز
+                            <span class="ap-badge bg-brand-50 text-[10px] font-bold text-brand-700 dark:bg-brand-500/12 dark:text-brand-400">اختیاری</span>
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <span class="ap-badge bg-surface-2 text-ink-2 dark:bg-night-3 dark:text-night-ink-2">
+                                @if (count($widgetPageIds))
+                                    <span class="fa-digits">{{ number_format(count($widgetPageIds)) }}</span> صفحه انتخاب شده
+                                @else
+                                    همهٔ صفحه‌ها (پیش‌فرض)
+                                @endif
+                            </span>
+                            @if ($widgetPageTotal)
+                                <button type="button" wire:click="selectAllWidgetPages" class="ap-btn-outline !px-2.5 !py-1.5 !text-[11px]">
+                                    <x-admin-panel::icon name="check-check" class="size-3.5" />
+                                    انتخاب همه
+                                </button>
+                                <button type="button" wire:click="clearWidgetPages" class="ap-btn-ghost !px-2.5 !py-1.5 !text-[11px]">
+                                    <x-admin-panel::icon name="x" class="size-3.5" />
+                                    پاک کردن
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+
+                    <p class="mb-3 flex items-start gap-2 rounded-xl bg-brand-50/60 p-3 text-[11px] leading-5 text-brand-800 dark:bg-brand-500/10 dark:text-brand-300">
+                        <x-admin-panel::icon name="info" class="mt-0.5 size-3.5 shrink-0" />
+                        <span>
+                            این بخش جدا از «نمایش در صفحه» است و به <b>صفحه‌هایی</b> که در ابزارک‌ها (صفحه‌ساز) ساخته‌اید مربوط می‌شود — بر اساس قالب فعال: <b>{{ config('front.theme_name') }}</b>.
+                            اگر صفحه‌ای انتخاب نکنید، این بنر در <b>همهٔ</b> صفحه‌ها نمایش داده می‌شود؛ وگرنه فقط در صفحه‌های انتخاب‌شده.
+                        </span>
+                    </p>
+
+                    @if ($widgetPageTotal)
+                        <div class="space-y-4">
+                            @foreach (['home' => 'صفحه‌های اصلی', 'posts' => 'صفحه‌های مقالات'] as $wpType => $wpTypeLabel)
+                                @if (! empty($widgetPageGroups[$wpType]))
+                                    <div>
+                                        <p class="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-ink-3 dark:text-night-ink-2">
+                                            <x-admin-panel::icon name="{{ $wpType === 'home' ? 'home' : 'newspaper' }}" class="size-3.5" />
+                                            {{ $wpTypeLabel }}
+                                        </p>
+                                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                                            @foreach ($widgetPageGroups[$wpType] as $wpId => $wpTitle)
+                                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/60 dark:border-night-line dark:bg-night-2 dark:has-[:checked]:bg-brand-500/10">
+                                                    <span class="min-w-0 truncate text-[12.5px] font-bold" title="{{ $wpTitle }}">{{ $wpTitle }}</span>
+                                                    <input type="checkbox" wire:model="widgetPageIds" value="{{ $wpId }}"
+                                                           class="size-4 shrink-0 rounded-md border-line text-brand-600 focus:ring-brand-500/30 dark:border-night-line">
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                            @endforeach
+                        </div>
+                        @error('widgetPageIds') <p class="mt-2.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
+                    @else
+                        <p class="flex items-center gap-2 rounded-xl border border-dashed border-line p-3.5 text-[11.5px] text-ink-3 dark:border-night-line dark:text-night-ink-2">
+                            <x-admin-panel::icon name="layout-template" class="size-4 shrink-0" />
+                            هنوز صفحه‌ای در صفحه‌ساز قالب فعلی ساخته نشده — این بنر روی همهٔ صفحه‌ها نمایش داده می‌شود.
+                            (برای ساخت صفحه: <span class="font-bold">ابزارک‌ها</span> در پنل)
+                        </p>
+                    @endif
                 </div>
 
                 {{-- گروه‌های بنر (پورت _checkbox_grid با ابعاد تصویر) --}}

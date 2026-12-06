@@ -17,7 +17,6 @@ use App\Models\Province;
 use App\Models\Seller;
 use App\Models\SellerInfo;
 use App\Models\Tariff;
-use App\Models\Widget;
 use App\Services\HolidayService;
 use Illuminate\Http\Response;
 use Illuminate\Http\Request;
@@ -34,12 +33,9 @@ class  MainController extends Controller
 
     public function index()
     {
-        $widgets = Widget::with('options')
-            ->where('theme', current_theme_name())
-            ->where('is_active', true)
-            ->where('page', 'home')
-            ->orderBy('ordering')
-            ->get();
+        /* فاز ۲۵۵ — ابزارک‌های «صفحهٔ فعال» صفحه‌ساز + ثبت زمینهٔ تنظیمات قالب
+         * (چیدمان‌های چندگانهٔ /admin/widgets؛ پیش‌نمایش با wp=) */
+        $widgets = weblak_page_widgets('home');
 
         return view('front::index', compact('widgets'));
     }

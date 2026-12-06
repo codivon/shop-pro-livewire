@@ -400,6 +400,14 @@ class WidgetIndex extends Component
         $title = (string) $page->title;
         $widgetsCount = $page->widgets()->count();
 
+        // فاز ۲۵۵ — تنظیمات اختصاصی قالبِ این صفحه («wp{id}:…») هم پاک شود
+        // تا کلیدهای بی‌صاحب در جدول options باقی نمانند.
+        try {
+            front_widget_page_options_delete((int) $pageId);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         // حذف صریح options سپس ویجت‌ها سپس صفحه (قطعیت در همهٔ درایورهای DB)
         foreach ($page->widgets()->get() as $widget) {
             $widget->options()->delete();

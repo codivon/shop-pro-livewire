@@ -10,11 +10,102 @@ class Banner extends Model
     protected $guarded = ['id'];
 
     protected $casts = [
-        'pages'     => 'array',
-        'groups'    => 'array',
-        'places'    => 'array',
-        'published' => 'boolean',
+        'pages'           => 'array',
+        'groups'          => 'array',
+        'places'          => 'array',
+        'widget_page_ids' => 'array',
+        'published'       => 'boolean',
     ];
+
+    /* -----------------------------------------------------------------
+     |  صفحه‌های هدف صفحه‌ساز (فاز ۲۵۵)                               |
+     ----------------------------------------------------------------- */
+
+    /**
+     * فاز ۲۵۵ — صفحه‌های ابزارکِ «قالب فعال» برای انتخاب در فرم
+     * («صفحه‌های هدف صفحه‌ساز»). خروجی خالی یعنی هنوز صفحه‌ای ساخته نشده.
+     */
+    public static function widgetPageOptions(): array
+    {
+        if (! class_exists(WidgetPage::class)) {
+            return [];
+        }
+
+        try {
+            if (! \Illuminate\Support\Facades\Schema::hasTable('widget_pages')) {
+                return [];
+            }
+        } catch (\Throwable $e) {
+            return [];
+        }
+
+        $theme = current_theme_name();
+
+        return WidgetPage::query()
+            ->where('theme', $theme)
+            ->orderBy('page')
+            ->orderBy('title')
+            ->get()
+            ->mapWithKeys(fn (WidgetPage $wp) => [
+                $wp->id => WidgetPage::pageLabel((string) $wp->page).' — '.$wp->title,
+            ])
+            ->all();
+    }
+
+    /**
+     * فاز ۲۵۵ — همان widgetPageOptions ولی گروه‌بندی‌شده بر اساس نوع صفحه
+     * (home = صفحه اصلی، posts = مقالات) برای رندر فرم.
+     */
+    public static function widgetPageOptionsGrouped(): array
+    {
+        $grouped = ['home' => [], 'posts' => []];
+
+        if (! class_exists(WidgetPage::class)) {
+            return $grouped;
+        }
+
+        try {
+            if (! \Illuminate\Support\Facades\Schema::hasTable('widget_pages')) {
+                return $grouped;
+            }
+        } catch (\Throwable $e) {
+            return $grouped;
+        }
+
+        WidgetPage::query()
+            ->where('theme', current_theme_name())
+            ->orderBy('page')
+            ->orderBy('title')
+            ->get()
+            ->each(function (WidgetPage $wp) use (&$grouped) {
+                $type = in_array($wp->page, ['home', 'posts'], true) ? $wp->page : 'home';
+                $grouped[$type][$wp->id] = $wp->title;
+            });
+
+        return $grouped;
+    }
+
+    /**
+     * فاز ۲۵۵ — اعمال محدودیت «صفحه‌های هدف صفحه‌ساز» روی کوئری.
+     * null یعنی بدون صفحه‌ساز (هستهٔ قدیمی) ⇒ همه نمایش داده می‌شوند؛
+     * وگرنه فقط بنرهایی که «همهٔ صفحه‌ها» (خالی) یا همین صفحه را هدف گرفته‌اند.
+     */
+    public function scopeForWidgetPage($query, $widgetPageId)
+    {
+        if ($widgetPageId === null || ! $widgetPageId || (int) $widgetPageId < 1) {
+            return $query;
+        }
+
+        $id = (int) $widgetPageId;
+
+        return $query->where(function ($q) use ($id) {
+            $q->whereNull('widget_page_ids')
+                ->orWhere('widget_page_ids', '[]')
+                /* هم عدد و هم رشته — فرم‌های قدیمی ممکن است مقادیر را رشته‌ای ذخیره کرده باشند */
+                ->orWhereJsonContains('widget_page_ids', $id)
+                ->orWhereJsonContains('widget_page_ids', (string) $id);
+        });
+    }
 
     /* -----------------------------------------------------------------
      |  کاتالوگ صفحات، گروه‌ها و موقعیت‌ها                           |
@@ -192,5 +283,22 @@ class Banner extends Model
     {
         $all = static::availablePlaces();
         return array_map(fn ($key) => $all[$key] ?? $key, $this->places ?: []);
+    }
+
+    /**
+     * فاز ۲۵۵ — برچسب فارسی «صفحه‌های هدف صفحه‌ساز» برای نمایش در فهرست‌ها.
+     * خالی = همهٔ صفحه‌ها.
+     */
+    public function widgetPageLabels(): array
+    {
+        $ids = array_map('intval', $this->widget_page_ids ?: []);
+
+        if ($ids === []) {
+            return ['همهٔ صفحه‌ها'];
+        }
+
+        $all = static::widgetPageOptions();
+
+        return array_map(fn ($id) => $all[$id] ?? ('صفحهٔ صفحه‌ساز #'.$id), $ids);
     }
 }

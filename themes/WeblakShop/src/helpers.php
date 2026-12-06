@@ -23,6 +23,92 @@ function production_throttle(string $limiter): string
 }
 
 /**
+ * فاز ۲۵۵ — اعمال «صفحه‌های هدف صفحه‌ساز» روی کوئری اسلایدر/بنر.
+ * هر ابزارکِ صفحه‌ساز با widget_page_id خودش فیلتر می‌شود: اسلایدر/بنری که
+ * «همهٔ صفحه‌ها» (خالی) یا همین صفحه را هدف گرفته نمایش داده می‌شود.
+ * گارد method_exists = سازگاری با هسته‌های قدیمی‌تر که اسکوپ را ندارند.
+ */
+if (!function_exists('weblak_widget_page_filter')) {
+function weblak_widget_page_filter($query, $widget)
+{
+    $wpId = is_object($widget) ? ($widget->widget_page_id ?? null) : null;
+
+    if (! $wpId || ! method_exists($query->getModel(), 'scopeForWidgetPage')) {
+        return $query;
+    }
+
+    return $query->forWidgetPage($wpId);
+}
+}
+
+/**
+ * فاز ۲۵۵ — ابزارک‌های «صفحهٔ فعال» صفحه‌ساز (+ ثبت زمینهٔ تنظیمات قالب).
+ * ---------------------------------------------------------------------------
+ * همان الگوی فاز ۲۴۸ تم سانیار: چیدمان‌های چندگانهٔ /admin/widgets؛ فقط
+ * ابزارک‌های «صفحهٔ فعال» رندر می‌شوند و پیش‌نمایش ویجت‌ساز با wp= کار می‌کند.
+ * ضمناً front_widget_page_context ثبت می‌شود تا option() تنظیمات اختصاصیِ
+ * همین صفحه را از تنظیمات قالب بخواند (تنظیمات بر اساس صفحه‌ها).
+ */
+if (!function_exists('weblak_page_widgets')) {
+function weblak_page_widgets(string $page): \Illuminate\Support\Collection
+{
+    $theme = current_theme_name();
+
+    /* ---------- هستهٔ قدیمی (بدون صفحه‌ساز): رفتار قبلی دست‌نخورده ---------- */
+    if (!class_exists(\App\Models\WidgetPage::class)
+        || !\Illuminate\Support\Facades\Schema::hasTable('widget_pages')
+        || !\Illuminate\Support\Facades\Schema::hasColumn('widgets', 'widget_page_id')) {
+        return \App\Models\Widget::with('options')
+            ->where('theme', $theme)
+            ->where('is_active', true)
+            ->where('page', $page)
+            ->orderBy('ordering')
+            ->get();
+    }
+
+    /* ---------- پیش‌نمایش ویجت‌ساز: صفحهٔ در حال ویرایش (wp=) ---------- */
+    $targetPageId = null;
+
+    if (request()->boolean('ap-preview') && request()->filled('wp')) {
+        $wpId = (int) request()->query('wp');
+
+        $admin = auth('adminPanel')->user();
+
+        if ($wpId > 0 && $admin && $admin->can('themes.widgets')) {
+            $targetPageId = \App\Models\WidgetPage::query()
+                ->whereKey($wpId)
+                ->where('page', $page)
+                ->where('theme', $theme)
+                ->value('id');
+        }
+    }
+
+    /* ---------- بازدید عادی: صفحهٔ فعال بخش ---------- */
+    if ($targetPageId === null) {
+        $targetPageId = \App\Models\WidgetPage::activeIdFor($page, $theme);
+    }
+
+    /* فاز ۲۵۵ — تنظیمات اختصاصیِ همین صفحه روی option() سوار شود (قبل از رندر ویو) */
+    if (function_exists('front_widget_page_context')) {
+        front_widget_page_context($targetPageId);
+    }
+
+    return \App\Models\Widget::with('options')
+        ->where('theme', $theme)
+        ->where('is_active', true)
+        ->where('page', $page)
+        ->when(
+            $targetPageId !== null,
+            fn ($q) => $q->where('widget_page_id', $targetPageId),
+            // هیچ صفحه‌ای وجود ندارد → ویجت‌های بدون صفحه (رفتار قدیمی)
+            fn ($q) => $q->whereNull('widget_page_id')
+        )
+        ->orderBy('ordering')
+        ->get();
+}
+}
+
+/**
  * شناسه‌های دسته‌های فیلتر ویجت — همهٔ دسته‌ها در «یک کوئری» + زیردرخت از مپ کش‌شده
  * (جایگزین Category::find + allChildCategories بازگشتی به‌ازای هر دسته = N+1)
  */
@@ -101,7 +187,7 @@ function get_widget_uncached($widget)
     switch ($widget->key) {
 
         case 'fullscreen-slider': {
-            $variables['fullscreen_slider'] = Slider::detectLang()
+            $variables['fullscreen_slider'] = weblak_widget_page_filter(Slider::detectLang(), $widget)
                 ->whereJsonContains('groups', 'fullscreen_slider')
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
@@ -109,7 +195,7 @@ function get_widget_uncached($widget)
                 ->take($widget->option('number', 5))
                 ->get();
 
-            $variables['mobile_sliders'] = Slider::detectLang()
+            $variables['mobile_sliders'] = weblak_widget_page_filter(Slider::detectLang(), $widget)
                 ->whereJsonContains('groups', 'mobile_sliders')
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
@@ -121,21 +207,21 @@ function get_widget_uncached($widget)
         }
 
         case 'main-slider': {
-            $variables['main_sliders'] = Slider::whereJsonContains('groups', 'main_sliders')
+            $variables['main_sliders'] = weblak_widget_page_filter(Slider::whereJsonContains('groups', 'main_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
                 ->take($widget->option('number', 5))
                 ->get();
 
-            $variables['mobile_sliders'] = Slider::whereJsonContains('groups', 'mobile_sliders')
+            $variables['mobile_sliders'] = weblak_widget_page_filter(Slider::whereJsonContains('groups', 'mobile_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
                 ->take($widget->option('number', 5))
                 ->get();
 
-            $variables['index_slider_banners'] = Banner::whereJsonContains('groups', 'index_slider_banners')
+            $variables['index_slider_banners'] = weblak_widget_page_filter(Banner::whereJsonContains('groups', 'index_slider_banners'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -146,7 +232,7 @@ function get_widget_uncached($widget)
         }
 
         case 'middle-banners': {
-            $variables['index_middle_banners'] = Banner::whereJsonContains('groups', 'index_middle_banners')
+            $variables['index_middle_banners'] = weblak_widget_page_filter(Banner::whereJsonContains('groups', 'index_middle_banners'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -156,7 +242,7 @@ function get_widget_uncached($widget)
         }
 
         case 'middle-banners-2': {
-            $variables['index_middle_2_banners'] = Banner::whereJsonContains('groups', 'index_middle_2_banners')
+            $variables['index_middle_2_banners'] = weblak_widget_page_filter(Banner::whereJsonContains('groups', 'index_middle_2_banners'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -166,7 +252,7 @@ function get_widget_uncached($widget)
         }
 
         case 'middle-banners-4': {
-            $variables['index_middle_4_banners'] = Banner::whereJsonContains('groups', 'index_middle_4_banners')
+            $variables['index_middle_4_banners'] = weblak_widget_page_filter(Banner::whereJsonContains('groups', 'index_middle_4_banners'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -176,7 +262,7 @@ function get_widget_uncached($widget)
         }
 
         case 'coworker-sliders': {
-            $variables['coworker_sliders'] = Slider::whereJsonContains('groups', 'coworker_sliders')
+            $variables['coworker_sliders'] = weblak_widget_page_filter(Slider::whereJsonContains('groups', 'coworker_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering')
@@ -187,7 +273,7 @@ function get_widget_uncached($widget)
         }
 
         case 'sevices-sliders': {
-            $variables['sevices_sliders'] = Slider::whereJsonContains('groups', 'sevices_sliders')
+            $variables['sevices_sliders'] = weblak_widget_page_filter(Slider::whereJsonContains('groups', 'sevices_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering')

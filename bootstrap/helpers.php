@@ -117,6 +117,83 @@ function option_update($option_name, $option_value)
 }
 
 /**
+ * فاز ۲۵۵ — ثبت زمینهٔ «صفحهٔ فعالِ صفحه‌ساز» برای هم‌پوشانی تنظیمات قالب.
+ * ---------------------------------------------------------------------------
+ * تم‌ها در کنترلر صفحاتی که ابزارک صفحه‌ساز رندر می‌کنند (صفحهٔ اصلی/مقالات و
+ * پیش‌نمایش ویجت‌ساز) این تابع را با شناسهٔ صفحهٔ فعال صدا می‌زنند؛ از آن لحظه
+ * تا پایان درخواست، option('کلید') اول تنظیم اختصاصی همان صفحه
+ * («wp{id}:کلید») را می‌بیند و اگر نبود مقدار مشترک/سراسری.
+ * صفر/null = بدون صفحه (رفتار قدیمی؛ پنل مدیریت هرگز زمینه ثبت نمی‌کند).
+ */
+function front_widget_page_context(?int $widgetPageId): void
+{
+    app()->instance('front.option.context', $widgetPageId ?: 0);
+}
+
+/**
+ * فاز ۲۵۵ — مقدار «مؤثر» یک کلید تنظیمات برای صفحهٔ ابزارک مشخص
+ * (تنظیم اختصاصی صفحه → تنظیم مشترک) — بدون تغییر زمینهٔ فعلی درخواست.
+ * برای «کپی تنظیمات از صفحهٔ دیگر» در پنل تنظیمات قالب استفاده می‌شود.
+ */
+function front_page_option(?int $widgetPageId, string $key, string $default_value = '')
+{
+    if ($widgetPageId) {
+        $pageValue = option('wp'.$widgetPageId.':'.$key, null);
+
+        if ($pageValue !== null && $pageValue !== '') {
+            return $pageValue;
+        }
+    }
+
+    return option($key, $default_value);
+}
+
+/**
+ * فاز ۲۵۵ — پاک‌سازی همهٔ تنظیمات اختصاصی یک صفحهٔ ابزارک.
+ * با حذف صفحه در پنل ابزارک‌ها یا دکمهٔ «بازگشت به تنظیمات مشترک» صدا زده می‌شود؛
+ * ردیف‌ها حذف و کش هر زبان + مموی همین درخواست باطل می‌شود.
+ */
+function front_widget_page_options_delete(int $widgetPageId): int
+{
+    if ($widgetPageId < 1) {
+        return 0;
+    }
+
+    $like = 'wp'.$widgetPageId.':%';
+
+    $names = Option::query()->where('option_name', 'like', $like)->pluck('option_name');
+
+    if ($names->isEmpty()) {
+        return 0;
+    }
+
+    Option::query()->where('option_name', 'like', $like)->delete();
+
+    /* ابطال کش هر زبان (کلیدهای گزینه زبان‌محورند) */
+    foreach (['fa', 'en'] as $language) {
+        $prefix = 'options.'.$language.'.';
+
+        foreach ($names as $name) {
+            Cache::forget($prefix.$name);
+        }
+    }
+
+    /* مموی سطح درخواست هم پاک شود (خواندن بعدی در همین رندر کهنه نماند) */
+    if (app()->bound('memo.options')) {
+        $memo = app('memo.options');
+        $needle = '|wp'.$widgetPageId.':';
+
+        foreach (array_keys($memo->getArrayCopy()) as $memoKey) {
+            if (str_contains((string) $memoKey, $needle)) {
+                $memo->offsetUnset($memoKey);
+            }
+        }
+    }
+
+    return $names->count();
+}
+
+/**
  * ذخیرهٔ گروهی گزینه‌ها — برای فرم‌هایی که ده‌ها گزینه را با هم ذخیره می‌کنند.
  *
  * option_update() به‌ازای هر گزینه یک SELECT + یک UPDATE/INSERT می‌زند؛ فرم‌های
@@ -203,6 +280,25 @@ function option($option_name, $default_value = '')
      */
     if (! application_installed()) {
         return $default_value;
+    }
+
+    /*
+     * فاز ۲۵۵ — هم‌پوشانی «تنظیمات اختصاصی صفحه‌ساز»:
+     * تم‌ها پیش از رندر، با front_widget_page_context($id) زمینهٔ «صفحهٔ فعالِ
+     * صفحه‌ساز» را ثبت می‌کنند؛ اگر برای همین کلید تنظیمِ اختصاصیِ صفحه
+     * («wp{id}:{کلید}») ذخیره شده باشد همان برمی‌گردد، وگرنه مقدار مشترک/سراسری.
+     * خود کلیدهای «wp*:» هرگز دوباره هم‌پوشانی نمی‌شوند (گارد) تا حلقه نسازد.
+     */
+    if (app()->bound('front.option.context') && ! str_starts_with($option_name, 'wp')) {
+        $contextId = (int) app('front.option.context');
+
+        if ($contextId > 0) {
+            $pageValue = option('wp'.$contextId.':'.$option_name, null);
+
+            if ($pageValue !== null && $pageValue !== '') {
+                return $pageValue;
+            }
+        }
     }
 
     $non_language_options = config('general.non_language_options');

@@ -7,7 +7,6 @@ use App\Models\Category;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Models\Tag;
-use App\Models\Widget;
 use App\Notifications\Post\CommentPostCreated;
 use App\Traits\LogsSearch;
 use Illuminate\Http\Request;
@@ -20,12 +19,9 @@ class BlogController extends Controller
     use LogsSearch;
     public function index()
     {
-        $widgets = Widget::with('options')
-            ->where('theme', current_theme_name())
-            ->where('is_active', true)
-            ->where('page', 'posts')
-            ->orderBy('ordering')
-            ->get();
+        /* فاز ۲۵۵ — ابزارک‌های «صفحهٔ فعال» صفحه‌ساز بخش مقالات + ثبت زمینهٔ
+         * تنظیمات قالب (چیدمان‌های چندگانهٔ /admin/widgets) */
+        $widgets = weblak_page_widgets('posts');
 
         return view('front::blogs.index', compact('widgets'));
     }

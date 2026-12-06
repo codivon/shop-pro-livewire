@@ -43,17 +43,45 @@
 
         @case('input')
             {{-- پورت back/widgets/partials/input.blade.php — عرض از کلاس کانفیگ قالب (فاز ۲۰۳)
-                فاز ۲۲۸ — data-ap-search: فیلتر جستجوی فیلدهای تنظیمات (عنوان/کلید) --}}
+                فاز ۲۲۸ — data-ap-search: فیلتر جستجوی فیلدهای تنظیمات (عنوان/کلید)
+                فاز ۲۵۷ — فیلد type=color: سواچ رنگ + ورودی متنی HEX + دکمهٔ «حذف رنگ».
+                ریشهٔ باگ: <input type="color"> مرورگر همیشه مقدار #rrggbb دارد و خالی‌شدن
+                آن غیرممکن است؛ پس پس‌زمینهٔ دلخواهِ انتخاب‌شده دیگر قابل حذف نبود.
+                حالا ورودی متنی اجازهٔ خالی‌گذاشتن/ثبت دستی کد را می‌دهد و مقدار خالی
+                یعنی «بدون رنگ دلخواه» (فرانت به سبک پیش‌فرض قالب برمی‌گردد). --}}
+            @php $apIsColor = (($option['type'] ?? 'text') === 'color'); @endphp
             <div class="{{ $apFieldClass($option) }}" data-ap-search="{{ mb_strtolower($apOptString($option['title'] ?? $optionKey).' '.$optionKey) }}"{!! $apShowIfAttr !!}>
                 <label class="mb-1.5 block text-xs font-semibold" for="option-input-{{ $optionKey }}">
                     {{ $apOptString($option['title'] ?? $optionKey) }}
                 </label>
-                <input id="option-input-{{ $optionKey }}"
-                       type="{{ $apOptScalar($option['type'] ?? 'text') }}"
-                       wire:model="optionValues.{{ $optionKey }}"
-                       class="ap-input w-full"
-                       value="{{ $this->optionValue($optionKey) ?? $apOptScalar($option['default'] ?? '') }}"
-                       {!! $apOptAttrs($option['attributes'] ?? null) !!}>
+                @if ($apIsColor)
+                    <div class="flex flex-wrap items-center gap-2" x-data>
+                        <input type="color"
+                               :value="$wire.optionValues.{{ $optionKey }} ? $wire.optionValues.{{ $optionKey }} : '#ffffff'"
+                               @input="$wire.set('optionValues.{{ $optionKey }}', $event.target.value)"
+                               class="h-[38px] w-12 shrink-0 cursor-pointer rounded-lg border border-line bg-white p-1 dark:border-night-line dark:bg-night-3"
+                               aria-label="انتخابگر رنگ {{ $apOptString($option['title'] ?? $optionKey) }}">
+                        <input type="text"
+                               :value="$wire.optionValues.{{ $optionKey }} ?? ''"
+                               @input="$wire.set('optionValues.{{ $optionKey }}', $event.target.value, true)"
+                               dir="ltr" autocomplete="off" spellcheck="false"
+                               placeholder="#RRGGBB — خالی = بدون رنگ"
+                               class="ap-input w-full min-w-[150px] flex-1">
+                        <button type="button"
+                                @click="$wire.set('optionValues.{{ $optionKey }}', '', true)"
+                                class="shrink-0 cursor-pointer rounded-lg border border-line bg-surface px-2.5 py-2 text-[11px] font-semibold text-ink-2 transition-colors hover:bg-surface-3 hover:text-red-600 dark:border-night-line dark:bg-night-3 dark:text-night-ink-2 dark:hover:bg-night-2"
+                                title="حذف رنگ دلخواه و بازگشت به رنگ پیش‌فرض قالب">
+                            حذف رنگ
+                        </button>
+                    </div>
+                @else
+                    <input id="option-input-{{ $optionKey }}"
+                           type="{{ $apOptScalar($option['type'] ?? 'text') }}"
+                           wire:model="optionValues.{{ $optionKey }}"
+                           class="ap-input w-full"
+                           value="{{ $this->optionValue($optionKey) ?? $apOptScalar($option['default'] ?? '') }}"
+                           {!! $apOptAttrs($option['attributes'] ?? null) !!}>
+                @endif
                 @isset($option['help'])
                     <p class="mt-1 text-[11px] text-ink-3 dark:text-night-ink-2">{{ $apOptString($option['help']) }}</p>
                 @endisset

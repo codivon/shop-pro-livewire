@@ -30,9 +30,11 @@
         }
         $vitSlots[] = ['title' => $vitT, 'price' => $vitP, 'change' => $vitC, 'dir' => $vitD];
     }
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitSlots)
-    <div class="swidget">
+    <div class="swidget" style="{{ $vitAttrs['style'] }}">
       <div class="stitle"><svg class="ic ic16 gold"><use href="#i-coins"/></svg> شاخص قیمت بازار</div>
       @foreach($vitSlots as $vitS)
         <div class="priceidx">

@@ -224,7 +224,12 @@ class HstripSettings extends Component
 
     /* ---------- ذخیره ---------- */
 
-    public function saveItems(): void
+    /**
+     * فاز ۲۵۶ — دکمهٔ «ذخیرهٔ نوار» حذف شد؛ ذخیره از دکمهٔ «ذخیره تغییرات»
+     * فرم والد انجام می‌شود (submit والد در JS رهگیری می‌شود) و این متد
+     * با $quiet = true صدا زده می‌شود تا فقط toastِ ذخیرهٔ والد دیده شود.
+     */
+    public function saveItems(bool $quiet = false): void
     {
         auth('adminPanel')->user()?->can('themes.settings') ?: abort(403);
 
@@ -252,7 +257,10 @@ class HstripSettings extends Component
             /* activity logger اختیاری است */
         }
 
-        $this->dispatch('toast', message: 'نوار بالای هدر ذخیره شد (' . count($items) . ' مورد).', type: 'success');
+        // فاز ۲۵۶ — در ذخیرهٔ همراه با «ذخیره تغییرات» والد بی‌صدا (بدون toast)
+        if (! $quiet) {
+            $this->dispatch('toast', message: 'نوار بالای هدر ذخیره شد (' . count($items) . ' مورد).', type: 'success');
+        }
     }
 
     public function render()

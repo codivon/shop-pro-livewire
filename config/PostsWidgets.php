@@ -48,13 +48,13 @@ return [
                 'input-type' => 'input',
                 'type' => 'color',
                 'default' => '',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-4 col-6',
             ],
             [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -67,7 +67,15 @@ return [
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6 dir-ltr',
             ],
             [
                 'title' => 'منبع مقالات',
@@ -226,13 +234,13 @@ return [
                 'input-type' => 'input',
                 'type' => 'color',
                 'default' => '',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-4 col-6',
             ],
             [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -245,7 +253,15 @@ return [
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6 dir-ltr',
             ],
             [
                 'title' => 'برچسب ابتدای تیکر',
@@ -325,7 +341,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -335,6 +351,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -415,7 +439,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -425,6 +449,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -481,7 +513,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -491,6 +523,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -534,6 +574,22 @@ return [
         'area' => 'sidebar',
         'image' => 'widgets/b07-trending-week.jpg',
         'options' => [
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
             [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
@@ -668,7 +724,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -678,6 +734,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -862,7 +926,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -872,6 +936,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -904,6 +976,22 @@ return [
         'area' => 'sidebar',
         'image' => 'widgets/b17-most-commented.jpg',
         'options' => [
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
             [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
@@ -1027,7 +1115,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -1037,6 +1125,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -1157,7 +1253,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -1167,6 +1263,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -1231,7 +1335,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -1241,6 +1345,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -1297,7 +1409,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -1307,6 +1419,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -1374,7 +1494,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -1384,6 +1504,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -1480,7 +1608,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -1490,6 +1618,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -1648,6 +1784,22 @@ return [
         'image' => 'widgets/b20-sidebar-banner.jpg',
         'options' => [
             [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
                 'title' => 'گروه بنر (مدیریت بنرها)',
                 'key' => 'banner_group',
                 'input-type' => 'input',
@@ -1667,7 +1819,7 @@ return [
                 'title' => 'ترتیب بنرها',
                 'key' => 'banner_ordering',
                 'input-type' => 'select',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-3 col-6',
                 'options' => [
                     ['value' => 'asc', 'title' => 'صعودی'],
                     ['value' => 'desc', 'title' => 'نزولی'],
@@ -1755,7 +1907,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -1765,6 +1917,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -1823,7 +1983,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -1833,6 +1993,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -1865,6 +2033,22 @@ return [
         'area' => 'main',
         'image' => 'widgets/b04-latest-grid.jpg',
         'options' => [
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
             [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
@@ -2013,6 +2197,22 @@ return [
         'image' => 'widgets/b08-video-articles.jpg',
         'options' => [
             [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
                 'input-type' => 'select',
@@ -2117,6 +2317,22 @@ return [
         'area' => 'main',
         'image' => 'widgets/b05-list-rows.jpg',
         'options' => [
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
             [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
@@ -2241,6 +2457,22 @@ return [
         'area' => 'main',
         'image' => 'widgets/b09-podcast-strip.jpg',
         'options' => [
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
             [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
@@ -2370,7 +2602,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -2380,6 +2612,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -2556,7 +2796,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -2566,6 +2806,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -2651,6 +2899,22 @@ return [
         'area' => 'main',
         'image' => 'widgets/b32-news-grid-compact.jpg',
         'options' => [
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
             [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
@@ -2757,6 +3021,22 @@ return [
         'image' => 'widgets/b06-editors-pick.jpg',
         'options' => [
             [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
                 'input-type' => 'select',
@@ -2850,6 +3130,22 @@ return [
         'area' => 'main',
         'image' => 'widgets/b11-scored-reviews.jpg',
         'options' => [
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
             [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
@@ -2998,7 +3294,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -3008,6 +3304,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -3132,7 +3436,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -3142,6 +3446,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -3220,7 +3532,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -3230,6 +3542,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -3364,6 +3684,22 @@ return [
         'area' => 'main',
         'image' => 'widgets/b10-guides-cards.jpg',
         'options' => [
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
             [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
@@ -3504,7 +3840,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -3514,6 +3850,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -3714,7 +4058,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -3724,6 +4068,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -3930,6 +4282,22 @@ return [
         'image' => 'widgets/b36-articles-by-cat.jpg',
         'options' => [
             [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
                 'title' => 'منبع مقالات',
                 'key' => 'source',
                 'input-type' => 'select',
@@ -4089,7 +4457,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -4105,10 +4473,18 @@ return [
                 'class' => 'col-md-3 col-6',
             ],
             [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
                 'title' => 'تعداد مقالات',
                 'key' => 'stat_posts',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-2 col-6',
                 'options' => [
                     ['value' => 'yes', 'title' => 'بله'],
                     ['value' => 'no', 'title' => 'خیر'],
@@ -4191,7 +4567,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -4201,6 +4577,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -4257,7 +4641,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -4267,6 +4651,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -4347,7 +4739,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -4357,6 +4749,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -4418,7 +4818,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -4428,6 +4828,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -4516,7 +4924,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -4526,6 +4934,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -4606,7 +5022,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -4616,6 +5032,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',
@@ -4696,7 +5120,7 @@ return [
                 'title' => 'عرض بخش',
                 'key' => 'container',
                 'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
+                'class' => 'col-md-4 col-6',
                 'options' => [
                     ['value' => 'wrap', 'title' => 'عرض محدود (wrap)'],
                     ['value' => 'full', 'title' => 'تمام‌عرض'],
@@ -4706,6 +5130,14 @@ return [
             [
                 'title' => 'فاصلهٔ اضافی از بالا (px)',
                 'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
                 'input-type' => 'input',
                 'type' => 'number',
                 'default' => '0',

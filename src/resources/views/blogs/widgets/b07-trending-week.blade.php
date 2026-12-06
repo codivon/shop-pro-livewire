@@ -13,9 +13,13 @@
     $vitNumbered    = $widget->option('numbered', 'yes') === 'yes';
     $vitShowViews   = $widget->option('show_views', 'yes') === 'yes';
     $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
+    /* فاز ۲۵۶ — فاصلهٔ اضافی بالا/پایین (px) روی عنصر بیرونی */
+    $vitMt = (int) $widget->option('mt', 0);
+    $vitMb = (int) $widget->option('mb', 0);
+    $vitSpacing = ($vitMt > 0 || $vitMb > 0) ? 'margin-top:' . $vitMt . 'px;margin-bottom:' . $vitMb . 'px' : '';
 @endphp
 @if($vitPosts->count())
-    <div class="swidget">
+    <div class="swidget" @if($vitSpacing !== '') style="{{ $vitSpacing }}" @endif>
       <div class="stitle"><svg class="ic ic16 red"><use href="#i-trend"/></svg> پرخواننده‌های هفته</div>
       @foreach($vitPosts as $vitP)
         <a class="trendrow" href="{{ vitrin_article_url($vitP) }}">

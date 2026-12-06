@@ -9,8 +9,10 @@
     ============================================================ --}}
 @php
     $vitText = trim((string) $widget->option('text', ''));
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
-<div class="swidget">
+<div class="swidget" style="{{ $vitAttrs['style'] }}">
   <div class="stitle"><svg class="ic ic16 red"><use href="#i-mail"/></svg> خبرنامه مجله</div>
   @if($vitText !== '')
     <div class="fs11 sub mb10">{{ $vitText }}</div>

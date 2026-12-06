@@ -50,9 +50,11 @@
         }
         return jdate($vitDt)->format('d F Y');
     };
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitComments->count())
-    <div class="swidget">
+    <div class="swidget" style="{{ $vitAttrs['style'] }}">
       <div class="stitle"><svg class="ic ic16 green"><use href="#i-chat"/></svg> آخرین نظرات</div>
       @foreach($vitComments as $vitC)
         @php

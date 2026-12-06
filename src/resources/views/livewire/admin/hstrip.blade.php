@@ -32,7 +32,7 @@
         }
     };
 @endphp
-<div class="ap-card overflow-hidden p-0">
+<div id="vitrin-hstrip" class="ap-card overflow-hidden p-0">
     {{-- ===== سربرگ کارت ===== --}}
     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <div class="flex items-center gap-3">
@@ -122,7 +122,8 @@
             @endforelse
         </div>
 
-        {{-- افزودن + ذخیره --}}
+        {{-- افزودن مورد — فاز ۲۵۶: دکمهٔ «ذخیرهٔ نوار» حذف شد؛ ذخیرهٔ نوار از
+             دکمهٔ «ذخیره تغییرات» فرم والد انجام می‌شود (هم‌زمان با بقیهٔ بخش‌ها). --}}
         <div class="mt-4 flex flex-wrap items-center gap-2">
             <button type="button" class="inline-flex h-10 items-center gap-2 rounded-xl border border-dashed px-4 text-[12px] font-bold text-ink-2 hover:border-rose-400 hover:text-rose-500"
                     wire:click="addItem">
@@ -130,12 +131,7 @@
                 افزودن مورد
             </button>
             <span class="grow"></span>
-            <button type="button" class="inline-flex h-10 items-center gap-2 rounded-xl px-5 text-[12.5px] font-bold text-white shadow-md"
-                    style="background: linear-gradient(140deg, var(--ap-accent, #e62e4d), var(--ap-accent-dark, #c41d3f))"
-                    wire:click="saveItems">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-                ذخیرهٔ نوار
-            </button>
+            <span class="text-[11px] font-bold text-ink-3 dark:text-night-ink-2">ذخیره با «ذخیره تغییرات» پایین صفحه</span>
         </div>
     </div>
 
@@ -190,3 +186,70 @@
         </div>
     @endif
 </div>
+
+@script
+<script>
+    /* ============================================================
+       فاز ۲۵۶ — دکمهٔ «ذخیرهٔ نوار» حذف شد؛ ذخیرهٔ نوار از دکمهٔ
+       «ذخیره تغییرات» فرم والد انجام می‌شود:
+       «سابر» این بخش در window.__vitSectionSavers ثبت می‌شود و
+       رهگیریِ submit والد (با گارد window.__vitThemeSubmitBound —
+       اولین ویویی که لود می‌شود آن را ثبت می‌کند) اول همهٔ سابرها را
+       بی‌صدا اجرا می‌کند و بعد اکشن save والد.
+       مقادیر ردیف‌ها wire:model.live هستند؛ پس وضعیتِ سرور همیشه
+       تازه است و saveItems همان لحظه مقدارهای نهایی را می‌خواند.
+       ============================================================ */
+    window.__vitSectionSavers = window.__vitSectionSavers || [];
+    window.__vitSectionSavers.push(async () => {
+        await $wire.call('saveItems', true);
+    });
+
+    if (!window.__vitThemeSubmitBound) {
+        window.__vitThemeSubmitBound = true;
+
+        document.addEventListener('submit', (e) => {
+            const vitForm = e.target;
+            if (!vitForm || !vitForm.querySelector || !vitForm.querySelector('#vitrin-appearance, #vitrin-hstrip')) return;
+
+            // re-dispatch داخلی (فقط وقتی window.Livewire در دسترس نیست): بگذار مسیر عادی ادامه یابد
+            if (window.__vitInternalSubmit === true) {
+                window.__vitInternalSubmit = false;
+                return;
+            }
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const vitRun = async () => {
+                const vitSubmitBtn = vitForm.querySelector('button[type="submit"]');
+
+                const vitParentRoot = vitForm.closest('[wire\\:id]');
+                const vitParentWire = (vitParentRoot && window.Livewire) ? window.Livewire.find(vitParentRoot.getAttribute('wire:id')) : null;
+
+                if (vitSubmitBtn) { vitSubmitBtn.disabled = true; vitSubmitBtn.style.opacity = '0.7'; }
+
+                // ۱) ذخیرهٔ بی‌صدای همهٔ بخش‌های اختصاصی قالب (پوسته + نوار Hstrip)
+                const vitSavers = window.__vitSectionSavers || [];
+                for (const vitSaver of vitSavers) {
+                    try { await vitSaver(); } catch (vitErr) { console.error('vitrin-theme: section save failed', vitErr); }
+                }
+
+                // ۲) ذخیرهٔ تنظیمات قالب (اکشن والد — toast و لودینگِ خودش را دارد)
+                try {
+                    if (vitParentWire) {
+                        await vitParentWire.call('save');
+                    } else {
+                        window.__vitInternalSubmit = true;
+                        vitForm.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+                    }
+                } finally {
+                    window.__vitInternalSubmit = false;
+                    if (vitSubmitBtn) { vitSubmitBtn.disabled = false; vitSubmitBtn.style.opacity = '1'; }
+                }
+            };
+
+            vitRun();
+        }, true);
+    }
+</script>
+@endscript

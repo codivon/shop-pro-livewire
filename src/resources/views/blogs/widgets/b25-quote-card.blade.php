@@ -9,9 +9,11 @@
 @php
     $vitQuote  = trim((string) $widget->option('quote', ''));
     $vitAuthor = trim((string) $widget->option('author', ''));
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitQuote !== '')
-    <div class="swidget" style="padding:10px">
+    <div class="swidget" style="{{ $vitAttrs['style'] }};padding:10px">
       <div class="quotecard">
         <svg class="ic ic28 qmark gold"><use href="#i-quote"/></svg>
         <div class="qtxt">{{ $vitQuote }}</div>

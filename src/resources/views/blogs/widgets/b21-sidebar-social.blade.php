@@ -33,9 +33,11 @@
             ['key' => 'x',         'label' => 'ایکس',      'icon' => 'x',          'cls' => '',   'url' => '#'],
         ];
     }
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitNets)
-    <div class="swidget">
+    <div class="swidget" style="{{ $vitAttrs['style'] }}">
       <div class="stitle"><svg class="ic ic16 red"><use href="#i-share"/></svg> مجله را دنبال کنید</div>
       <div class="row g10 wrap-f">
         @foreach($vitNets as $vitN)

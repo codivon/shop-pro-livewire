@@ -93,8 +93,14 @@ class AppearanceSettings extends Component
         }
     }
 
-    /** ذخیرهٔ پوسته — همان لحظه روی فرانت اعمال می‌شود */
-    public function saveSkin(): void
+    /**
+     * ذخیرهٔ پوسته — همان لحظه روی فرانت اعمال می‌شود.
+     * فاز ۲۵۶ — دکمهٔ «ذخیره پوسته» حذف شد؛ ذخیره از دکمهٔ «ذخیره تغییرات»
+     * فرم والد انجام می‌شود (submit والد در JS رهگیری می‌شود) و این متد
+     * با $quiet = true صدا زده می‌شود تا فقط toastِ ذخیرهٔ والد دیده شود؛
+     * نشان «ذخیره‌سازی» سربرگ کارت به‌روز می‌ماند و لاگ اکتیویتی ثبت می‌شود.
+     */
+    public function saveSkin(bool $quiet = false): void
     {
         auth('adminPanel')->user()?->can('themes.settings') ?: abort(403);
 
@@ -136,7 +142,10 @@ class AppearanceSettings extends Component
         $this->savedLabel = $payload['label'];
         $this->saved = true;
 
-        $this->dispatch('toast', message: 'پوستهٔ «'.$payload['label'].'» ذخیره شد و روی کل سایت اعمال گردید.', type: 'success');
+        // فاز ۲۵۶ — در ذخیرهٔ همراه با «ذخیره تغییرات» والد بی‌صدا (بدون toast)
+        if (! $quiet) {
+            $this->dispatch('toast', message: 'پوستهٔ «'.$payload['label'].'» ذخیره شد و روی کل سایت اعمال گردید.', type: 'success');
+        }
     }
 
     /** بازگشت به پیش‌فرض (گرادیان اینستاگرامی، بدون گرمی، حالت روشن) */

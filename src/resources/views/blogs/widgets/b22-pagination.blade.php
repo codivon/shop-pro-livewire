@@ -47,7 +47,11 @@
     } else {
         $vitPag = null;
     }
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitPag)
-    @include('front::partials.vitrin-pagination', ['paginator' => $vitPag])
+    <div style="{{ $vitAttrs['style'] }}">
+        @include('front::partials.vitrin-pagination', ['paginator' => $vitPag])
+    </div>
 @endif

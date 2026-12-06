@@ -9,9 +9,11 @@
     ============================================================ --}}
 @php
     $vitUsers = vitrin_widget_top_commenters($widget);
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitUsers->count())
-    <div class="swidget">
+    <div class="swidget" style="{{ $vitAttrs['style'] }}">
       <div class="stitle"><svg class="ic ic16 green"><use href="#i-users"/></svg> برترین مفسران</div>
       @foreach($vitUsers as $vitU)
         @php $vitName = trim(($vitU->first_name ?? '') . ' ' . ($vitU->last_name ?? '')); @endphp

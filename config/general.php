@@ -214,6 +214,24 @@ return [
                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
                 ],
             ],
+            /* فاز ۲۵۶ — گروه بنر ویجت «چهار بنر» (W-91)؛ با تعریف این ردیف،
+               گروه به‌صورت خودکار در «گروه‌های نمایش» فرم افزودن/ویرایش بنر
+               (theme_banner_groups) ظاهر می‌شود و ادمین می‌تواند بنرهایش را
+               به همین گروه متصل کند. */
+            [
+                'group' => 'w91_four_banners',
+                'name' => 'چهار بنر (W-91)',
+                'width' => 400,
+                'height' => 300,
+                'count' => 4,
+                'size' => '300 * 400',
+                'images' => [
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                ],
+            ],
             [
                 'group' => 'w09_sale_wide_banner',
                 'name' => 'بنر عریض حراج پایان فصل (W-09)',

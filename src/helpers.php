@@ -176,7 +176,7 @@ function vitrin_widget_remember($widget, string $suffix, \Closure $cb)
 
 if (!function_exists('vitrin_section_attrs')) {
 /**
- * کلاس/استایلِ wrapper بخش از گزینه‌های ابزارک (bg_style / container / mt).
+ * کلاس/استایلِ wrapper بخش از گزینه‌های ابزارک (bg_style / container / mt / mb).
  * خروجی: ['class' => ..., 'style' => ..., 'wrap' => bool]
  */
 function vitrin_section_attrs($widget): array
@@ -184,7 +184,9 @@ function vitrin_section_attrs($widget): array
     $bg      = (string) $widget->option('bg_style', 'none');
     $bgCustom = (string) $widget->option('bg_custom', '');
     $wrap    = $widget->option('container', 'wrap') !== 'full';
+    /* فاز ۲۵۶ — فاصلهٔ اضافی از بالا (mt) و از پایین (mb) بر حسب پیکسل */
     $mt      = (int) $widget->option('mt', 0);
+    $mb      = (int) $widget->option('mb', 0);
 
     $class  = ['sec', 'reveal'];
     $style  = [];
@@ -220,6 +222,9 @@ function vitrin_section_attrs($widget): array
     }
     if ($mt > 0) {
         $style[] = 'margin-top:' . $mt . 'px';
+    }
+    if ($mb > 0) {
+        $style[] = 'margin-bottom:' . $mb . 'px';
     }
 
     return [

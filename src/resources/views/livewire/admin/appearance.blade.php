@@ -8,7 +8,9 @@
        • پیش‌نمایش زنده (دکمهٔ اصلی/خطی، برچسب، سبد خرید)
        • فاز ۲۱۰ — رنگ فونت (متن) سایت — جدا برای روشن و تم شب
        • حالت پیش‌فرض سایت (روشن/تیره)
-       • بازگشت به پیش‌فرض + ذخیرهٔ پوسته (ذخیرهٔ مستقل از فرم والد)
+       • فاز ۲۵۶ — «ذخیره پوسته» حذف شد؛ ذخیره از دکمهٔ «ذخیره تغییرات»
+         فرم والد انجام می‌شود (submit والد در JS رهگیری می‌شود و پس از
+         ذخیرهٔ بی‌صدای پوسته، اکشن save والد اجرا می‌شود).
 
      رنگ‌های لهجه (border/سایه/دکمه‌ها) با style درون‌خطی از
      $preview (رندر سرور) می‌آیند و JS همان لحظه به‌روزرسانی‌شان
@@ -313,27 +315,21 @@
             </p>
         </div>
 
-        {{-- ===== پانویس: بازگشت به پیش‌فرض + ذخیره ===== --}}
+        {{-- ===== پانویس — فاز ۲۵۶: دکمهٔ «ذخیره پوسته» حذف شد؛ ذخیرهٔ پوسته از
+             دکمهٔ «ذخیره تغییرات» فرم والد انجام می‌شود (هم‌زمان با بقیهٔ بخش‌های
+             تنظیمات قالب). دکمهٔ «بازگشت به پیش‌فرض» سر جای خودش ماند. ===== --}}
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-dashed pt-4" style="border-color: {{ $base }}33;">
             <p class="flex items-center gap-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-3.5 shrink-0" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
                 </svg>
-                بلافاصله پس از ذخیره، همهٔ صفحات سایت رنگ‌های جدید را می‌گیرند.
+                با «ذخیره تغییرات» پایین صفحه، تنظیمات قالب و پوستهٔ رنگی با هم ذخیره می‌شوند؛ بلافاصله همهٔ صفحات سایت رنگ‌های جدید را می‌گیرند.
             </p>
             <div class="flex items-center gap-2.5">
                 <button type="button" id="sa-reset"
                         class="rounded-full border-2 bg-transparent px-4 py-2 text-[12px] font-bold transition-colors"
                         style="border-color: {{ $base }}66; color: {{ $base }};">
                     بازگشت به پیش‌فرض
-                </button>
-                <button type="button" id="sa-save"
-                        class="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[12px] font-bold text-white shadow-md transition-all"
-                        style="background: {{ $gradientCss }};">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
-                        <path d="M20 6 9 17l-5-5"/>
-                    </svg>
-                    ذخیره پوسته
                 </button>
             </div>
         </div>
@@ -549,11 +545,10 @@
         if (badge) { badge.style.background = pv.scale[50]; badge.style.color = pv.scale[700]; }
         if (cart) { cart.style.background = base; cart.style.boxShadow = '0 4px 10px ' + base + '40'; }
 
-        // دکمهٔ ذخیره + آیکن سربرگ = گرادیان پالت
+        // فاز ۲۵۶ — آیکن سربرگ = گرادیان پالت (دکمهٔ «ذخیره پوسته» حذف شد؛
+        // ذخیره از دکمهٔ «ذخیره تغییرات» فرم والد انجام می‌شود)
         const gradientCss = 'linear-gradient(' + pv.angle + 'deg, ' + pv.stops.join(', ') + ')';
-        const saveBtn = document.getElementById('sa-save');
         const headIcon = document.getElementById('sa-head-icon');
-        if (saveBtn) saveBtn.style.background = gradientCss;
         if (headIcon) headIcon.style.background = gradientCss;
 
         // دکمهٔ بازگشت به پیش‌فرض
@@ -698,20 +693,69 @@
         });
     });
 
-    // ذخیرهٔ پوسته — اول همگام‌سازی وضعیت، بعد فراخوانی اکشن
-    const saSaveBtn = document.getElementById('sa-save');
-    if (saSaveBtn) {
-        saSaveBtn.addEventListener('click', async () => {
-            saSaveBtn.disabled = true;
-            saSaveBtn.style.opacity = '0.7';
-            try {
-                await $wire.syncState(saState.palette, saState.warmth, saState.custom, saState.mode, saState.fontColor, saState.fontColorDark);
-                await $wire.call('saveSkin');
-            } finally {
-                saSaveBtn.disabled = false;
-                saSaveBtn.style.opacity = '1';
+    /* ============================================================
+       فاز ۲۵۶ — ذخیرهٔ پوسته از دکمهٔ «ذخیره تغییرات» فرم والد:
+       وضعیت فعلی پوسته روی window ثبت می‌شود و «سابر» بخش در
+       window.__vitSectionSavers ثبت می‌شود؛ رهگیری submit والد
+       (در هر دو ویو، با گارد window.__vitThemeSubmitBound) اول همهٔ
+       سابرها را بی‌صدا اجرا می‌کند و بعد اکشن save والد — یک کلیک =
+       ذخیرهٔ هم‌زمان تنظیمات قالب + پوسته + نوار بالای هدر.
+       ============================================================ */
+    window.__vitAppearanceState = saState;
+
+    window.__vitSectionSavers = window.__vitSectionSavers || [];
+    window.__vitSectionSavers.push(async () => {
+        await $wire.syncState(saState.palette, saState.warmth, saState.custom, saState.mode, saState.fontColor, saState.fontColorDark);
+        await $wire.call('saveSkin', true);
+    });
+
+    if (!window.__vitThemeSubmitBound) {
+        window.__vitThemeSubmitBound = true;
+
+        document.addEventListener('submit', (e) => {
+            const vitForm = e.target;
+            if (!vitForm || !vitForm.querySelector || !vitForm.querySelector('#vitrin-appearance, #vitrin-hstrip')) return;
+
+            // re-dispatch داخلی (فقط وقتی window.Livewire در دسترس نیست): بگذار مسیر عادی ادامه یابد
+            if (window.__vitInternalSubmit === true) {
+                window.__vitInternalSubmit = false;
+                return;
             }
-        });
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const vitRun = async () => {
+                const vitSubmitBtn = vitForm.querySelector('button[type="submit"]');
+
+                // والد (تنظیمات قالب) از روی wire:id نزدیک‌ترین ریشهٔ کامپوننت
+                const vitParentRoot = vitForm.closest('[wire\\:id]');
+                const vitParentWire = (vitParentRoot && window.Livewire) ? window.Livewire.find(vitParentRoot.getAttribute('wire:id')) : null;
+
+                if (vitSubmitBtn) { vitSubmitBtn.disabled = true; vitSubmitBtn.style.opacity = '0.7'; }
+
+                // ۱) ذخیرهٔ بی‌صدای همهٔ بخش‌های اختصاصی قالب (پوسته + نوار Hstrip)
+                const vitSavers = window.__vitSectionSavers || [];
+                for (const vitSaver of vitSavers) {
+                    try { await vitSaver(); } catch (vitErr) { console.error('vitrin-theme: section save failed', vitErr); }
+                }
+
+                // ۲) ذخیرهٔ تنظیمات قالب (اکشن والد — toast و لودینگِ خودش را دارد)
+                try {
+                    if (vitParentWire) {
+                        await vitParentWire.call('save');
+                    } else {
+                        window.__vitInternalSubmit = true;
+                        vitForm.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+                    }
+                } finally {
+                    window.__vitInternalSubmit = false;
+                    if (vitSubmitBtn) { vitSubmitBtn.disabled = false; vitSubmitBtn.style.opacity = '1'; }
+                }
+            };
+
+            vitRun();
+        }, true);
     }
 
     // بازگشت به پیش‌فرض

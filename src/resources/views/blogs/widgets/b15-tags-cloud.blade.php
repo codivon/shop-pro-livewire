@@ -12,9 +12,11 @@
 @php
     $vitTags       = vitrin_widget_tags($widget);
     $vitShowCounts = $widget->option('show_counts', 'no') === 'yes';
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitTags->count())
-    <div class="swidget">
+    <div class="swidget" style="{{ $vitAttrs['style'] }}">
       <div class="stitle"><svg class="ic ic16 violet"><use href="#i-tag"/></svg> برچسب‌های داغ</div>
       <div class="tagcloud">
         @foreach($vitTags as $vitTag)

@@ -25,9 +25,11 @@
         ['compass', 'green'],
         ['home', 'pink'],
     ];
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitCats->count())
-    <div class="swidget">
+    <div class="swidget" style="{{ $vitAttrs['style'] }}">
       <div class="stitle"><svg class="ic ic16 red"><use href="#i-grid"/></svg> دسته‌های مجله</div>
       @foreach($vitCats as $vitCat)
         @php $vitIc = $vitIconMap[$loop->index % count($vitIconMap)]; @endphp

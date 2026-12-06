@@ -25,9 +25,11 @@
 
     /* تقسیم مساوی درصد بین گزینه‌ها (نظرسنجی نمایشی است) */
     $vitW = $vitChoices ? max(5, (int) round(100 / count($vitChoices))) : 0;
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitChoices)
-    <div class="swidget" data-poll>
+    <div class="swidget" data-poll style="{{ $vitAttrs['style'] }}">
       <div class="stitle"><svg class="ic ic16 orange"><use href="#i-target"/></svg> نظرسنجی</div>
       @if($vitQuestion !== '')
         <div class="fs13 fw8 mb10">{{ $vitQuestion }}</div>

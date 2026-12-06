@@ -12,9 +12,13 @@
     ============================================================ --}}
 @php
     $vitPosts = vitrin_widget_posts($widget);
+    /* فاز ۲۵۶ — فاصلهٔ اضافی بالا/پایین (px) روی عنصر بیرونی */
+    $vitMt = (int) $widget->option('mt', 0);
+    $vitMb = (int) $widget->option('mb', 0);
+    $vitSpacing = ($vitMt > 0 || $vitMb > 0) ? 'margin-top:' . $vitMt . 'px;margin-bottom:' . $vitMb . 'px' : '';
 @endphp
 @if($vitPosts->count())
-    <div class="grad-dark r24 p24">
+    <div class="grad-dark r24 p24" @if($vitSpacing !== '') style="{{ $vitSpacing }}" @endif>
       <div class="row between mb16 wrap-f g10">
         <span class="badge b-gold"><svg class="ic ic12"><use href="#i-crown"/></svg> انتخاب سردبیر</span>
         {{-- فاز ۲۴۲ — @try/@catch در بلِید وجود ندارد و به‌صورت متن خام در

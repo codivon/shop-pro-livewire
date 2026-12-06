@@ -7,8 +7,10 @@
 @php
     $vitPlaceholder = (string) $widget->option('placeholder', 'مثلاً: خرید گوشی اقساطی');
     $vitTitle = trim((string) $widget->option('title', 'جستجو در مجله')) ?: 'جستجو در مجله';
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
-<div class="swidget">
+<div class="swidget" style="{{ $vitAttrs['style'] }}">
     <div class="stitle"><svg class="ic ic16 red"><use href="#i-search"/></svg> {{ $vitTitle }}</div>
     <form class="pos-rel" method="get" action="{{ route('front.blog.search') }}" role="search">
         <input class="inp" style="padding-inline-start:42px" type="search" name="q"

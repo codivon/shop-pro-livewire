@@ -31,9 +31,13 @@
         }
         return jdate($vitDt)->format('d F Y');
     };
+    /* فاز ۲۵۶ — فاصلهٔ اضافی بالا/پایین (px) روی عنصر بیرونی */
+    $vitMt = (int) $widget->option('mt', 0);
+    $vitMb = (int) $widget->option('mb', 0);
+    $vitSpacing = ($vitMt > 0 || $vitMb > 0) ? 'margin-top:' . $vitMt . 'px;margin-bottom:' . $vitMb . 'px' : '';
 @endphp
 @if($vitPosts->count())
-    <div class="swidget">
+    <div class="swidget" @if($vitSpacing !== '') style="{{ $vitSpacing }}" @endif>
       <div class="stitle"><svg class="ic ic16 teal"><use href="#i-chat"/></svg> پربحث‌ترین‌ها</div>
       @foreach($vitPosts as $vitP)
         <a class="trendrow" href="{{ vitrin_article_url($vitP) }}">

@@ -20,9 +20,11 @@
         'views'    => ['label' => 'بازدید',   'cls' => 'green'],
         'comments' => ['label' => 'دیدگاه',  'cls' => 'orange'],
     ];
+    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
+    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
 @if($vitStats && array_filter($vitStats, fn ($vitV) => $vitV !== null))
-    <div class="grid gc4">
+    <div class="grid gc4" style="{{ $vitAttrs['style'] }}">
       @foreach($vitMap as $vitKey => $vitItem)
         @if(($vitStats[$vitKey] ?? null) !== null)
           <div class="stat">

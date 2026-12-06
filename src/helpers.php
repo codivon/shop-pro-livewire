@@ -580,6 +580,92 @@ function vitrin_widget_posts_paginated($widget, ?int $perPage = null)
 }
 }
 
+/**
+ * فاز ۲۵۵ — اعمال «صفحه‌های هدف صفحه‌ساز» روی کوئری اسلایدر/بنر.
+ * هر ابزارکِ صفحه‌ساز با widget_page_id خودش فیلتر می‌شود: اسلایدر/بنری که
+ * «همهٔ صفحه‌ها» (خالی) یا همین صفحه را هدف گرفته نمایش داده می‌شود.
+ * گارد method_exists = سازگاری با هسته‌های قدیمی‌تر که اسکوپ را ندارند.
+ */
+if (!function_exists('vitrin_widget_page_filter')) {
+function vitrin_widget_page_filter($query, $widget)
+{
+    $wpId = is_object($widget) ? ($widget->widget_page_id ?? null) : null;
+
+    if (! $wpId || ! method_exists($query->getModel(), 'scopeForWidgetPage')) {
+        return $query;
+    }
+
+    return $query->forWidgetPage($wpId);
+}
+}
+
+/**
+ * فاز ۲۵۵ — ابزارک‌های «صفحهٔ فعال» صفحه‌ساز (+ ثبت زمینهٔ تنظیمات قالب).
+ * ---------------------------------------------------------------------------
+ * همان الگوی فاز ۲۴۸ تم سانیار: چیدمان‌های چندگانهٔ /admin/widgets؛ فقط
+ * ابزارک‌های «صفحهٔ فعال» رندر می‌شوند و پیش‌نمایش ویجت‌ساز با wp= کار می‌کند.
+ * ضمناً front_widget_page_context ثبت می‌شود تا option() تنظیمات اختصاصیِ
+ * همین صفحه را از تنظیمات قالب بخواند (تنظیمات بر اساس صفحه‌ها در پنل مستر).
+ */
+if (!function_exists('vitrin_page_widgets')) {
+function vitrin_page_widgets(string $page): \Illuminate\Support\Collection
+{
+    $theme = current_theme_name();
+
+    /* ---------- هستهٔ قدیمی (بدون صفحه‌ساز): رفتار قبلی دست‌نخورده ---------- */
+    if (!class_exists(\App\Models\WidgetPage::class)
+        || !\Illuminate\Support\Facades\Schema::hasTable('widget_pages')
+        || !\Illuminate\Support\Facades\Schema::hasColumn('widgets', 'widget_page_id')) {
+        return \App\Models\Widget::with('options')
+            ->where('theme', $theme)
+            ->where('is_active', true)
+            ->where('page', $page)
+            ->orderBy('ordering')
+            ->get();
+    }
+
+    /* ---------- پیش‌نمایش ویجت‌ساز: صفحهٔ در حال ویرایش (wp=) ---------- */
+    $targetPageId = null;
+
+    if (request()->boolean('ap-preview') && request()->filled('wp')) {
+        $wpId = (int) request()->query('wp');
+
+        $admin = auth('adminPanel')->user();
+
+        if ($wpId > 0 && $admin && $admin->can('themes.widgets')) {
+            $targetPageId = \App\Models\WidgetPage::query()
+                ->whereKey($wpId)
+                ->where('page', $page)
+                ->where('theme', $theme)
+                ->value('id');
+        }
+    }
+
+    /* ---------- بازدید عادی: صفحهٔ فعال بخش ---------- */
+    if ($targetPageId === null) {
+        $targetPageId = \App\Models\WidgetPage::activeIdFor($page, $theme);
+    }
+
+    /* فاز ۲۵۵ — تنظیمات اختصاصیِ همین صفحه روی option() سوار شود (قبل از رندر ویو) */
+    if (function_exists('front_widget_page_context')) {
+        front_widget_page_context($targetPageId);
+    }
+
+    return \App\Models\Widget::with('options')
+        ->where('theme', $theme)
+        ->where('is_active', true)
+        ->where('page', $page)
+        ->when(
+            $targetPageId !== null,
+            fn ($q) => $q->where('widget_page_id', $targetPageId),
+            // هیچ صفحه‌ای وجود ندارد → ویجت‌های بدون صفحه (رفتار قدیمی)
+            fn ($q) => $q->whereNull('widget_page_id')
+        )
+        ->orderBy('ordering')
+        ->get();
+}
+}
+
 if (!function_exists('vitrin_widget_banners')) {
 /**
  * بنرهای یک ابزارک بر پایهٔ «گروه بنر» تنظیم‌شده در خود ابزارک
@@ -599,7 +685,7 @@ function vitrin_widget_banners($widget, ?string $group = null, ?int $count = nul
     return vitrin_widget_remember($widget, 'banners.' . $group, function () use ($group, $count, $ordering, $widget) {
         $page = (string) ($widget->page ?: 'home');
 
-        $query = Banner::whereJsonContains('groups', $group)
+        $query = vitrin_widget_page_filter(Banner::whereJsonContains('groups', $group), $widget)
             ->where('published', true)
             ->orderBy('ordering', $ordering);
 
@@ -632,7 +718,7 @@ function vitrin_widget_sliders($widget, ?string $group = null, ?int $count = nul
     $page = (string) ($widget->page ?: 'home');
 
     return vitrin_widget_remember($widget, 'sliders.' . $group, function () use ($group, $count, $ordering, $page, $widget) {
-        $query = Slider::detectLang()
+        $query = vitrin_widget_page_filter(Slider::detectLang(), $widget)
             ->whereJsonContains('groups', $group)
             ->where('published', true)
             ->orderBy('ordering', $ordering);
@@ -650,7 +736,7 @@ function vitrin_widget_sliders($widget, ?string $group = null, ?int $count = nul
         if ($sliders->isEmpty()
             && $group !== 'fullscreen_slider'
             && $widget->option('fallback_fullscreen', 'no') === 'yes') {
-            $sliders = Slider::detectLang()
+            $sliders = vitrin_widget_page_filter(Slider::detectLang(), $widget)
                 ->whereJsonContains('groups', 'fullscreen_slider')
                 ->where('published', true)
                 ->orderBy('ordering', $ordering)

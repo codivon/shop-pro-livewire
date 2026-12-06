@@ -174,7 +174,7 @@ function front_widget_banners($widget, string $group, int $count, string $placeK
     $place    = $widget->option($placeKey, 'index_banners_place1');
     $ordering = $widget->option('ordering', 'asc');
 
-    $groupBanners = Banner::whereJsonContains('groups', $group)
+    $groupBanners = saniar_widget_page_filter(Banner::whereJsonContains('groups', $group), $widget)
         ->where('published', true)
         ->orderBy('ordering', in_array($ordering, ['asc', 'desc']) ? $ordering : 'asc')
         ->get();
@@ -244,7 +244,7 @@ function get_widget_uncached($widget)
     switch ($widget->key) {
 
         case 'fullscreen-slider': {
-            $variables['fullscreen_slider'] = Slider::detectLang()
+            $variables['fullscreen_slider'] = saniar_widget_page_filter(Slider::detectLang(), $widget)
                 ->whereJsonContains('groups', 'fullscreen_slider')
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
@@ -253,7 +253,7 @@ function get_widget_uncached($widget)
                 ->get();
 
             /* تعداد اسلایدر موبایل از تنظیمات خود ابزارک */
-            $variables['mobile_sliders'] = Slider::detectLang()
+            $variables['mobile_sliders'] = saniar_widget_page_filter(Slider::detectLang(), $widget)
                 ->whereJsonContains('groups', 'mobile_sliders')
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
@@ -265,7 +265,7 @@ function get_widget_uncached($widget)
         }
 
         case 'main-slider': {
-            $variables['main_sliders'] = Slider::whereJsonContains('groups', 'main_sliders')
+            $variables['main_sliders'] = saniar_widget_page_filter(Slider::whereJsonContains('groups', 'main_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -276,7 +276,7 @@ function get_widget_uncached($widget)
                اسلایدرهای گروه fullscreen_slider (که روی سایت موجود است) نمایش داده
                می‌شوند تا ابزار همیشه کار کند و صفحهٔ خالی دیده نشود. */
             if (count($variables['main_sliders']) === 0) {
-                $variables['main_sliders'] = Slider::whereJsonContains('groups', 'fullscreen_slider')
+                $variables['main_sliders'] = saniar_widget_page_filter(Slider::whereJsonContains('groups', 'fullscreen_slider'), $widget)
                     ->whereJsonContains('pages', $widget->page)
                     ->where('published', true)
                     ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -284,7 +284,7 @@ function get_widget_uncached($widget)
                     ->get();
             }
 
-            $variables['mobile_sliders'] = Slider::whereJsonContains('groups', 'mobile_sliders')
+            $variables['mobile_sliders'] = saniar_widget_page_filter(Slider::whereJsonContains('groups', 'mobile_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -310,7 +310,7 @@ function get_widget_uncached($widget)
 
             $variables['index_slider_banners'] = collect();
             if ($widget->option('show_banners', 'no') === 'yes') {
-                $variables['index_slider_banners'] = Banner::whereJsonContains('groups', 'index_slider_banners')
+                $variables['index_slider_banners'] = saniar_widget_page_filter(Banner::whereJsonContains('groups', 'index_slider_banners'), $widget)
                     ->whereJsonContains('pages', $widget->page)
                     ->where('published', true)
                     ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -439,7 +439,7 @@ function get_widget_uncached($widget)
         }
 
         case 'slider-side-banners': {
-            $variables['main_sliders'] = Slider::whereJsonContains('groups', 'main_sliders')
+            $variables['main_sliders'] = saniar_widget_page_filter(Slider::whereJsonContains('groups', 'main_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -448,7 +448,7 @@ function get_widget_uncached($widget)
 
             /* فالبک گروه fullscreen_slider — ابزار بدون آپلود جدید کار کند */
             if (count($variables['main_sliders']) === 0) {
-                $variables['main_sliders'] = Slider::whereJsonContains('groups', 'fullscreen_slider')
+                $variables['main_sliders'] = saniar_widget_page_filter(Slider::whereJsonContains('groups', 'fullscreen_slider'), $widget)
                     ->whereJsonContains('pages', $widget->page)
                     ->where('published', true)
                     ->orderBy('ordering', $widget->option('ordering', 'asc'))
@@ -457,7 +457,7 @@ function get_widget_uncached($widget)
             }
 
             /* تعداد بنر کناری از تنظیمات خود ابزارک (پیش‌فرض ۲ بنر زیر هم) */
-            $variables['index_slider_banners'] = Banner::whereJsonContains('groups', 'index_slider_banners')
+            $variables['index_slider_banners'] = saniar_widget_page_filter(Banner::whereJsonContains('groups', 'index_slider_banners'), $widget)
                 ->whereJsonContains('places', $widget->option('place'))
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
@@ -487,7 +487,7 @@ function get_widget_uncached($widget)
         }
 
         case 'coworker-sliders': {
-            $variables['coworker_sliders'] = Slider::whereJsonContains('groups', 'coworker_sliders')
+            $variables['coworker_sliders'] = saniar_widget_page_filter(Slider::whereJsonContains('groups', 'coworker_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering')
@@ -498,7 +498,7 @@ function get_widget_uncached($widget)
         }
 
         case 'sevices-sliders': {
-            $variables['sevices_sliders'] = Slider::whereJsonContains('groups', 'sevices_sliders')
+            $variables['sevices_sliders'] = saniar_widget_page_filter(Slider::whereJsonContains('groups', 'sevices_sliders'), $widget)
                 ->whereJsonContains('pages', $widget->page)
                 ->where('published', true)
                 ->orderBy('ordering')
@@ -1977,6 +1977,25 @@ if (!function_exists('snr_mdi_subset_style')) {
  * widget_page_id وجود نداشت، رفتار قدیمی (همهٔ ویجت‌های theme/page)
  * حفظ می‌شود — بدون کرش.
  * ============================================================ */
+/**
+ * فاز ۲۵۵ — اعمال «صفحه‌های هدف صفحه‌ساز» روی کوئری اسلایدر/بنر.
+ * هر ابزارکِ صفحه‌ساز با widget_page_id خودش فیلتر می‌شود: اسلایدر/بنری که
+ * «همهٔ صفحه‌ها» (خالی) یا همین صفحه را هدف گرفته نمایش داده می‌شود.
+ * گارد method_exists = سازگاری با هسته‌های قدیمی‌تر که اسکوپ را ندارند.
+ */
+if (!function_exists('saniar_widget_page_filter')) {
+function saniar_widget_page_filter($query, $widget)
+{
+    $wpId = is_object($widget) ? ($widget->widget_page_id ?? null) : null;
+
+    if (! $wpId || ! method_exists($query->getModel(), 'scopeForWidgetPage')) {
+        return $query;
+    }
+
+    return $query->forWidgetPage($wpId);
+}
+}
+
 if (!function_exists('saniar_page_widgets')) {
 function saniar_page_widgets(string $page): \Illuminate\Support\Collection
 {
@@ -2014,6 +2033,11 @@ function saniar_page_widgets(string $page): \Illuminate\Support\Collection
     /* ---------- بازدید عادی: صفحهٔ فعال بخش ---------- */
     if ($targetPageId === null) {
         $targetPageId = \App\Models\WidgetPage::activeIdFor($page, $theme);
+    }
+
+    /* فاز ۲۵۵ — تنظیمات اختصاصیِ همین صفحه روی option() سوار شود (قبل از رندر ویو) */
+    if (function_exists('front_widget_page_context')) {
+        front_widget_page_context($targetPageId);
     }
 
     return \App\Models\Widget::with('options')

@@ -160,9 +160,11 @@
     @endif
 
     @php
-    /* فاز ۲۵۵ — نشانِ فیلد اختصاصیِ صفحه کنار عنوان فیلد */
-    $fieldOverrideBadge = function ($setting) {
-        if (! $this->isPageContext() || ! in_array($setting['key'], $overriddenKeys, true)) {
+    /* فاز ۲۵۵ — نشانِ فیلد اختصاصیِ صفحه کنار عنوان فیلد
+       (کلوژر بدون this — امن در همهٔ موتورهای رندر Blade) */
+    $isPageCtxForBadge = $this->isPageContext();
+    $fieldOverrideBadge = function ($setting) use ($isPageCtxForBadge, $overriddenKeys) {
+        if (! $isPageCtxForBadge || ! in_array($setting['key'], $overriddenKeys, true)) {
             return '';
         }
 

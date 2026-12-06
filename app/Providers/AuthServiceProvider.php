@@ -80,10 +80,22 @@ class AuthServiceProvider extends ServiceProvider
 
     protected function getPermissions()
     {
-        // : کش ۱۵ دقیقه‌ای — با ذخیره/حذف پرمیشن یا نقش، فوراً باطل می‌شود
-        // (سینک مستقیم pivot از پنل قدیمی حداکثر ۱۵ دقیقه تأخیر دارد + دکمه «پاکسازی کش» پنل)
-        return Cache::remember(self::PERMISSIONS_CACHE_KEY, now()->addMinutes(15), function () {
-            return Permission::where('active', true)->with('roles')->get();
-        });
+        try {
+            // : کش ۱۵ دقیقه‌ای — با ذخیره/حذف پرمیشن یا نقش، فوراً باطل می‌شود
+            // (سینک مستقیم pivot از پنل قدیمی حداکثر ۱۵ دقیقه تأخیر دارد + دکمه «پاکسازی کش» پنل)
+            return Cache::remember(self::PERMISSIONS_CACHE_KEY, now()->addMinutes(15), function () {
+                return Permission::where('active', true)->with('roles')->get();
+            });
+        } catch (\Throwable $e) {
+            /*
+             * فاز ۲۵۳ — بیمهٔ بوت: اگر جدول permissions در دسترس نیست (دیتابیس
+             * پاک‌شده/نصب ناتمام یا قطعِ گذرای دیتابیس)، بوتِ هر درخواست ۵۰۰ نشود؛
+             * پرمیشن خالی یعنی هیچ @canای true نیست — در حالت نصب‌نشده گاردهای
+             * دیگر (application_installed) مسیرها را به نصب‌کننده هدایت می‌کنند.
+             */
+            report($e);
+
+            return collect();
+        }
     }
 }

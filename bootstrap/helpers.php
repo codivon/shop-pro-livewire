@@ -712,7 +712,48 @@ function get_option_property($obj, $property)
 
 function application_installed()
 {
-    return file_exists(storage_path('installed'));
+    /*
+     * فاز ۲۵۳ — نشانِ نصب دیگر «فقطِ فایل» نیست؛ وضعیت واقعی دیتابیس هم سنجیده می‌شود.
+     *
+     * باگ واقعی کاربر: برای نصب مجدد، دیتابیس را پاک کرد ولی فایل
+     * storage/installed از نصب قبلی سر جایش ماند → نشانِ «چسبیده»:
+     *   - گاردِ pre-boot فکر می‌کرد نصب شده و ریدایرکت نمی‌کرد؛
+     *   - پرووایدرها (Theme/Configs/Permissions) روی جدول‌های ناموجود کوئری
+     *     می‌زدند و «هر» درخواست (حتی خودِ /install) ۵۰۰ می‌داد؛
+     *   - canInstall هم به‌خاطر همان نشان ۴۰۴ می‌داد → کاربر در ۴۰۴/۵۰۰ گیر کرد.
+     *
+     * قاعدهٔ جدید: نشان نبود → قطعاً نصب نیست (بدون هیچ کوئری). نشان بود → یک
+     * بار در هر درخواست presence جدول migrations بررسی می‌شود:
+     *   هست → نصب واقعی است (رفتار قبلی)؛
+     *   نیست (دیتابیس پاک‌شده) یا اتصال ناموفق → «نصب‌نشده» در نظر گرفته می‌شود
+     *   تا همهٔ گاردهای پرووایدر/میدلور به حالت نصب بروند و نصب‌کننده باز شود
+     *   (InstallGate هم نشان‌های قدیمی را پاک می‌کند و مایگریشن‌ها از نو اجرا می‌شوند).
+     *
+     * هزینه روی سایتِ سالم: یک کوئری سبک information_schema در هر درخواست
+     * (کش‌شده در container برای همان درخواست) — در برابر خودترمیمیِ این سناریو
+     * قابل‌چشم‌پوشی است. نتیجه در هر درخواست یک‌بار محاسبه می‌شود (استاتیکِ PHP
+     * بین درخواست‌های FPM دوام دارد؛ container نیست).
+     */
+    if (app()->bound('install.probe')) {
+        return app('install.probe');
+    }
+
+    if (! file_exists(storage_path('installed'))) {
+        app()->instance('install.probe', false);
+
+        return false;
+    }
+
+    try {
+        $installed = \Illuminate\Support\Facades\Schema::hasTable('migrations');
+    } catch (\Throwable $e) {
+        // اتصال دیتابیس ناموفق/اعتبارنامه غلط → حالت نصب تا کاربر در ویزارد اصلاح کند
+        $installed = false;
+    }
+
+    app()->instance('install.probe', $installed);
+
+    return $installed;
 }
 
 /*

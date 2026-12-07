@@ -270,6 +270,8 @@ class ChunkedRestoreRunner
             $state['status'] = 'error';
             $state['error'] = $this->shortError($e);
             $this->note($state, 'خطای پردازش: '.$this->shortError($e));
+            // بافرهای موقت را دور بریز — ردیف‌هایش هنوز چک‌پوینت نشده‌اند و تیک بعدی دوباره پردازش می‌کند
+            unset($state['_pending']);
         }
 
         if ($state['phase'] === 'done' && $state['status'] === 'running') {
@@ -503,6 +505,11 @@ class ChunkedRestoreRunner
 
         foreach ($statements as $statement) {
             $this->runStatement($state, $pdo, $statement);
+        }
+
+        // فاز ۲۶۰ — تخلیهٔ بافرهای درج «قبل از» ثبت چک‌پوینت؛ هیچ ردیفی گم نمی‌شود
+        foreach (array_keys($state['_pending'] ?? []) as $pendingTable) {
+            $this->pendingFlush($state, $pdo, $pendingTable);
         }
 
         $state['sql_done'] = $offset + $consumed;
@@ -751,13 +758,20 @@ class ChunkedRestoreRunner
             }
         }
 
-        // فاز ۲۶۰ — مسیر سریع جدول خالی: جدولی که همین بازیابی ساخته (یا COUNT=0
-        // کش‌شده) به هیچ مقایسه‌ای نیاز ندارد؛ همهٔ ردیف‌ها با INSERT IGNORE
-        // چندردیفی درج می‌شوند — بازیابی روی دیتابیس تازه تقریباً با سرعت ایمپورت مستقیم.
-        if ($this->tableIsEmpty($state, $pdo, $table)) {
-            $this->batchInsertRows($state, $pdo, $table, $cols, $rows);
+        // فاز ۲۶۰ — جدول ناموجود → همه درج می‌شود (مسیر خام). نتیجهٔ «موجود بودن»
+        // جدول در state کش می‌شود تا هر INSERT یک information_schema کوئری اضافه نپردازد.
+        if (! isset($state['table_cache'])) {
+            $state['table_cache'] = [];
+        }
 
-            return;
+        if (! ($state['table_cache'][$table] ?? false)) {
+            if (Schema::hasTable($table)) {
+                $state['table_cache'][$table] = true;
+            } else {
+                $this->execWhole($state, $pdo, $table, $statement);
+
+                return;
+            }
         }
 
         $pk = $this->primaryKey($state, $table);
@@ -781,75 +795,65 @@ class ChunkedRestoreRunner
         }
 
         if ($pkIndexes !== null) {
-            $this->mergeByPrimaryKey($state, $pdo, $table, $cols, $pkIndexes, $rows);
+            // فاز ۲۶۰ — مسیر اصلی: ردیف‌ها به بافر «بین‌دستوری» همان جدول می‌روند؛
+            // هنگام پرشدن بافر (۱۰۰ ردیف / ~۲۵۶KB) با INSERT IGNORE چندردیفی تخلیه می‌شود
+            // (خود IGNORE رکورد موجود را رد می‌کند — شمارش دقیق با rowCount؛
+            // جدول خالی یا پُر فرقی نمی‌کند — بدون هیچ SELECT پیش‌آزمون).
+            $this->pendingRows($state, $pdo, $table, $cols, $rows);
 
             return;
         }
 
-        // بدون کلید یکتا (یا کلید در فهرست ستون‌ها نیست) → مقایسه‌ی تطابق کامل
+        // بدون کلید یکتا (یا کلید در فهرست ستون‌ها نیست):
+        // فاز ۲۶۰ — جدول خالی → درج بچی بدون مقایسه؛ غیرخالی → مقایسهٔ تطابق کامل
+        if ($this->tableIsEmpty($state, $pdo, $table)) {
+            $this->batchInsertRows($state, $pdo, $table, $cols, $rows);
+
+            return;
+        }
+
         $this->mergeByFullMatch($state, $pdo, $table, $cols, $rows);
     }
 
-    /** درج با مقایسه‌ی کلید اصلی به‌صورت بچ (سریع) — فاز ۲۵۶: درج چندردیفی */
-    private function mergeByPrimaryKey(array &$state, \PDO $pdo, string $table, array $cols, array $pkIndexes, array $rows): void
-    {
-        $pkCols = [];
+    /* ================================================================
+     |  فاز ۲۶۰ — بافر درج بین‌دستوری (کلید موقت؛ هرگز در state ذخیره نمی‌شود)
+     ================================================================ */
 
-        foreach ($pkIndexes as $i) {
-            $pkCols[] = $cols[$i];
+    /**
+     * افزودن ردیف‌ها به بافر جدول + تخلیهٔ خودکار در سقف ۱۰۰ ردیف / ~۲۵۶KB.
+     * دامپ ما هر ردیف را یک INSERT جدا می‌نویسد؛ بدون این بافر هر ردیف یک
+     * رفت‌وبرگشت جدا با DB می‌شد (همان کندی قدیمی).
+     */
+    private function pendingRows(array &$state, \PDO $pdo, string $table, array $cols, array $rows): void
+    {
+        if (! isset($state['_pending'])) {
+            $state['_pending'] = [];
         }
 
-        $singlePk = count($pkCols) === 1;
-        $compositeStmt = $singlePk
-            ? null
-            : $pdo->prepare('SELECT COUNT(*) FROM `'.$table.'` WHERE `'
-                .implode('` <=> ? AND `', $pkCols).'` <=> ?');
+        if (! isset($state['_pending'][$table])) {
+            $state['_pending'][$table] = ['cols' => null, 'rows' => [], 'bytes' => 0];
+        }
 
-        $batch = [];
+        $bucket = $state['_pending'][$table];
+
+        if ($bucket['cols'] !== null && $bucket['cols'] !== $cols && $bucket['rows'] !== []) {
+            // فهرست ستون‌ها عوض شد — بچ قبلی را تخلیه کن
+            $this->pendingFlush($state, $pdo, $table);
+            $bucket = $state['_pending'][$table];
+        }
+
+        $bucket['cols'] = $cols;
 
         foreach ($rows as $row) {
             if ($row['vals'] === null) {
-                // تیول ناهم‌خوان با ستون‌ها — درج خام تک‌ردیفی
+                // تیول ناهم‌خوان با ستون‌ها — بچ را ببند و خام تک‌ردیفی درج کن
+                if ($bucket['rows'] !== []) {
+                    $this->pendingFlush($state, $pdo, $table);
+                    $bucket = $state['_pending'][$table];
+                    $bucket['cols'] = $cols;
+                }
+
                 $this->execRawTuple($state, $pdo, $table, $cols, $row['raw']);
-                continue;
-            }
-
-            $batch[] = $row;
-
-            if (count($batch) >= self::PK_BATCH) {
-                $this->flushPkBatch($state, $pdo, $table, $cols, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
-                $batch = [];
-            }
-        }
-
-        if ($batch !== []) {
-            $this->flushPkBatch($state, $pdo, $table, $cols, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
-        }
-    }
-
-    private function flushPkBatch(array &$state, \PDO $pdo, string $table, array $cols, array $pkIndexes, array $pkCols, bool $singlePk, $compositeStmt, array $batch): void
-    {
-        $existing = $this->existingKeys($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
-
-        // فاز ۲۵۶ — ردیف‌های «جدید» در INSERT چندردیفی (تا ۱۰۰ ردیف / ~۲۵۶KB)
-        // با هم درج می‌شوند؛ تعداد رفت‌وبرگشت با پایگاه‌داده تا ~۱۰ برابر کم می‌شود.
-        // اگر INSERT گروهی به هر دلیل شکست بخورد، همان گروه تک‌به‌تک درج می‌شود
-        // (شمارش added/failed دقیقاً مثل قبل ردیف‌به‌ردیف می‌ماند).
-        $pending = [];
-        $pendingBytes = 0;
-
-        foreach ($batch as $row) {
-            if ($row['vals'] === null) {
-                // تیول ناهم‌خوان — به flushPkBatch هرگز نمی‌رسد (mergeByPrimaryKey فیلتر می‌کند)
-                continue;
-            }
-
-            $key = $this->rowKey($row['vals'], $pkIndexes);
-
-            if ($key !== null && isset($existing[$key])) {
-                // رکورد از قبل موجود — بر اساس «داده» رد می‌شود نه نام جدول
-                $state['summary']['rows_skipped']++;
-                $state['tables'][$table]['skipped']++;
                 continue;
             }
 
@@ -859,78 +863,34 @@ class ChunkedRestoreRunner
                 $rowBytes += is_string($vitVal) ? strlen($vitVal) : 8;
             }
 
-            $pending[] = $row;
-            $pendingBytes += $rowBytes + 8 * count($cols);
+            $bucket['rows'][] = $row['vals'];
+            $bucket['bytes'] += $rowBytes + 8 * count($cols);
 
-            if (count($pending) >= self::INSERT_BATCH_ROWS || $pendingBytes >= self::INSERT_BATCH_BYTES) {
-                $this->flushInsertBatch($state, $pdo, $table, $cols, $pending);
-                $pending = [];
-                $pendingBytes = 0;
+            if (count($bucket['rows']) >= self::INSERT_BATCH_ROWS || $bucket['bytes'] >= self::INSERT_BATCH_BYTES) {
+                $this->pendingFlush($state, $pdo, $table);
+                $bucket = $state['_pending'][$table];
+                $bucket['cols'] = $cols;
             }
         }
 
-        if ($pending !== []) {
-            $this->flushInsertBatch($state, $pdo, $table, $cols, $pending);
-        }
+        $state['_pending'][$table] = $bucket;
     }
 
-    /** فاز ۲۵۶ — INSERT چندردیفی گروه ردیف‌های جدید + فالبک تک‌ردیفی در خطا */
-    private function flushInsertBatch(array &$state, \PDO $pdo, string $table, array $cols, array $rows): void
+    /** تخلیهٔ بافر یک جدول به‌صورت INSERT IGNORE چندردیفی (شمارش با rowCount) */
+    private function pendingFlush(array &$state, \PDO $pdo, string $table): void
     {
-        if ($rows === []) {
+        if (! isset($state['_pending'][$table])) {
             return;
         }
 
-        if (count($rows) === 1) {
-            $this->insertSingleRow($state, $pdo, $table, $cols, $rows[0]['vals']);
+        $bucket = $state['_pending'][$table];
 
-            return;
+        if ($bucket['rows'] !== [] && $bucket['cols'] !== null) {
+            $rows = array_map(fn ($vals) => ['vals' => $vals, 'raw' => ''], $bucket['rows']);
+            $this->flushIgnoreBatch($state, $pdo, $table, $bucket['cols'], $rows);
         }
 
-        $rowSql = '('.rtrim(str_repeat('?,', count($cols)), ',').')';
-        $sql = "INSERT INTO `{$table}` (`".implode('`, `', $cols).'`) VALUES '
-            .rtrim(str_repeat($rowSql.',', count($rows)), ',');
-
-        $flat = [];
-
-        foreach ($rows as $row) {
-            foreach ($row['vals'] as $vitVal) {
-                $flat[] = $vitVal;
-            }
-        }
-
-        try {
-            $stmt = $pdo->prepare($sql);
-            $stmt->execute($flat);
-            $stmt->closeCursor();
-
-            $count = count($rows);
-            $state['summary']['rows_added'] += $count;
-            $state['tables'][$table]['added'] += $count;
-        } catch (\Throwable $e) {
-            // فالبک تک‌ردیفی — دقیقاً رفتار قبل از بهینه‌سازی (شمارش ردیف‌به‌ردیف)
-            foreach ($rows as $row) {
-                $this->insertSingleRow($state, $pdo, $table, $cols, $row['vals']);
-            }
-        }
-    }
-
-    /** فاز ۲۵۶ — درج تک‌ردیفی با شمارش added/failed (مسیر فالبک و تک‌ردیفی) */
-    private function insertSingleRow(array &$state, \PDO $pdo, string $table, array $cols, array $vals): void
-    {
-        $insertStmt = $pdo->prepare("INSERT INTO `{$table}` (`".implode('`, `', $cols).'`) VALUES ('
-            .rtrim(str_repeat('?,', count($cols)), ',').')');
-
-        try {
-            $insertStmt->execute($vals);
-            $insertStmt->closeCursor();
-            $state['summary']['rows_added']++;
-            $state['tables'][$table]['added']++;
-        } catch (\Throwable $e) {
-            $state['summary']['rows_failed']++;
-            $state['tables'][$table]['failed']++;
-            $this->note($state, "INSERT {$table}: ".$this->shortError($e));
-        }
+        $state['_pending'][$table] = ['cols' => null, 'rows' => [], 'bytes' => 0];
     }
 
     /* ================================================================
@@ -1080,100 +1040,6 @@ class ChunkedRestoreRunner
             $state['tables'][$table]['failed']++;
             $this->note($state, "INSERT {$table}: ".$this->shortError($e));
         }
-    }
-
-    /** یافتن کلیدهای موجود در بچ (تک‌ستونه: IN بچی — چندستونه: بررسی تک‌ردیفی) */
-    private function existingKeys(array &$state, \PDO $pdo, string $table, array $pkIndexes, array $pkCols, bool $singlePk, $compositeStmt, array $batch): array
-    {
-        $existing = [];
-
-        if ($singlePk) {
-            $idx = $pkIndexes[0];
-            $values = [];
-
-            foreach ($batch as $row) {
-                if ($row['vals'] === null) {
-                    continue;
-                }
-
-                $v = $row['vals'][$idx];
-
-                if ($v === null) {
-                    continue; // کلید NULL — در بررسی نمی‌آید
-                }
-
-                $values[] = $v;
-            }
-
-            foreach (array_chunk($values, self::PK_BATCH) as $chunk) {
-                if ($chunk === []) {
-                    continue;
-                }
-
-                $sql = "SELECT `{$pkCols[0]}` FROM `{$table}` WHERE `{$pkCols[0]}` IN ("
-                    .rtrim(str_repeat('?,', count($chunk)), ',').')';
-
-                try {
-                    $stmt = $pdo->prepare($sql);
-                    $stmt->execute($chunk);
-
-                    while (($found = $stmt->fetchColumn()) !== false) {
-                        $existing[(string) $found] = true;
-                    }
-
-                    $stmt->closeCursor();
-                } catch (\Throwable $e) {
-                    $this->note($state, "SELECT {$table}: ".$this->shortError($e));
-                }
-            }
-
-            return $existing;
-        }
-
-        // کلید مرکب — بررسی تک‌ردیفی
-        foreach ($batch as $row) {
-            if ($row['vals'] === null || $compositeStmt === null) {
-                continue;
-            }
-
-            $keyVals = [];
-
-            foreach ($pkIndexes as $idx) {
-                $keyVals[] = $row['vals'][$idx];
-            }
-
-            try {
-                $compositeStmt->execute($keyVals);
-                $count = (int) $compositeStmt->fetchColumn();
-                $compositeStmt->closeCursor();
-
-                if ($count > 0) {
-                    $existing[implode('|', array_map(fn ($v) => (string) $v, $keyVals))] = true;
-                }
-            } catch (\Throwable $e) {
-                $this->note($state, "SELECT {$table}: ".$this->shortError($e));
-            }
-        }
-
-        return $existing;
-    }
-
-    /** کلید ردیف برای مقایسه با کلیدهای موجود */
-    private function rowKey(array $vals, array $pkIndexes): ?string
-    {
-        $parts = [];
-
-        foreach ($pkIndexes as $idx) {
-            $v = $vals[$idx] ?? null;
-
-            if ($v === null) {
-                return null; // کلید NULL — قابل‌مقایسه نیست
-            }
-
-            $parts[] = (string) $v;
-        }
-
-        return implode('|', $parts);
     }
 
     /** درج با مقایسه‌ی تطابق کامل ردیف (NULL-safe با <=>) — برای جدول‌های بدون کلید یکتا */
@@ -1354,15 +1220,17 @@ class ChunkedRestoreRunner
     }
 
     /**
-     * تایپ‌گذاری مقدار خام SQL برای bind — ['t' => n|i|d|s, 'v' => مقدار]
+     * مقدار خام SQL برای bind — فاز ۲۶۰: مقدار ساده (string|int|float|null)
      * رشته‌ها unescape می‌شوند ('' و \x)، عدد و NULL تشخیص داده می‌شوند.
+     * (قبلاً ['t','v'] برمی‌گرداند که هیچ مصرف‌کننده‌ای باز نمی‌کرد و در bind
+     * «Array to string conversion» می‌داد — دومین لایهٔ مرگ منطق داده‌محور.)
      */
-    private function parseValue(string $raw): array
+    private function parseValue(string $raw): mixed
     {
         $raw = trim($raw);
 
         if (strcasecmp($raw, 'NULL') === 0) {
-            return ['t' => 'n', 'v' => null];
+            return null;
         }
 
         $length = strlen($raw);
@@ -1404,18 +1272,18 @@ class ChunkedRestoreRunner
                 $i++;
             }
 
-            return ['t' => 's', 'v' => $out];
+            return $out;
         }
 
         if (preg_match('/^-?\d+$/', $raw)) {
-            return ['t' => 'i', 'v' => (int) $raw];
+            return (int) $raw;
         }
 
         if (preg_match('/^-?\d+\.\d+(?:[eE][+-]?\d+)?$/', $raw)) {
-            return ['t' => 'd', 'v' => (float) $raw];
+            return (float) $raw;
         }
 
-        return ['t' => 's', 'v' => $raw];
+        return $raw;
     }
 
     /* ================================================================
@@ -1682,6 +1550,7 @@ class ChunkedRestoreRunner
     {
         // کلیدهای موقت نباید در فایل وضعیت ذخیره شوند
         unset($state['_pkIdx']);
+        unset($state['_pending']);
 
         $dir = $this->stateDir();
 

@@ -169,6 +169,49 @@ document.addEventListener('DOMContentLoaded', () => ApDatepicker.start());
 document.addEventListener('livewire:navigated', () => ApDatepicker.start());
 
 /* ------------------------------------------------------------------
+ | فاز ۲۵۸ — پلِ «پیکر شمسی → Livewire»
+ | پیکر مقدار را برنامه‌نویسی‌شده روی input می‌نویسد و رویداد jdp:change /
+ | change / input می‌فرستد؛ اما input همچنان focus را دارد و wire:model
+ | (deferred) فقط روی blur همگام می‌شود ⇒ مقدارِ پیکر به سرور نمی‌رسید و
+ | «انقضای ویژه بودن» (و هر تاریخ دیگری) خالی ذخیره می‌شد. این پل همان
+ | لحظه مقدار را با $wire.set داخل کامپوننت می‌نویسد (مسیرهای تودرتو مثل
+ | prices.3.discount_expire_at هم پشتیبانی می‌شود).
+ ------------------------------------------------------------------ */
+document.addEventListener('jdp:change', (event) => {
+    const input = event.target;
+
+    if (!(input instanceof HTMLInputElement) || !input.matches('input[data-jdp]')) return;
+
+    let prop = '';
+    for (let i = 0; i < input.attributes.length; i++) {
+        const attr = input.attributes[i];
+
+        if (attr.name.indexOf('wire:model') === 0) {
+            prop = attr.value;
+            break;
+        }
+    }
+
+    if (!prop || !window.Livewire) return;
+
+    const holder = input.closest('[wire\\:id]');
+
+    if (!holder) return;
+
+    const component = window.Livewire.find ? window.Livewire.find(holder.getAttribute('wire:id')) : null;
+
+    if (component && component.$wire) {
+        try {
+            component.$wire.set(prop, input.value);
+        } catch (error) {
+            // فالبک: رویدادهای استاندارد را دوباره بفرست
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+});
+
+/* ------------------------------------------------------------------
  | فاز ۱۹۵ — پیش‌نمایش آنی فایل انتخاب‌شده (FileReader)
  | فرم تصویر برند (ایجاد + ویرایش) مارک‌آپ پیش‌نمایش را دارد:
  |   <input type="file" data-ap-preview="<target-id>">

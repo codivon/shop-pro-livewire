@@ -692,6 +692,15 @@ class ChunkedRestoreRunner
         $head = rtrim(substr($statement, 0, $valuesPos));
         $valuesPart = substr($statement, $valuesPos);
 
+        /* فاز ۲۶۰ — ریشهٔ طوفان «Duplicate entry» و مرگِ منطق داده‌محور از فاز ۲۵۰:
+         * findValuesKeyword جای «بعد از» کلمهٔ VALUES را می‌دهد، پس head با «... ) VALUES»
+         * تمام می‌شود؛ regex استخراج ستون‌ها که انتظار پایان با «)» را دارد هرگز match نمی‌شد
+         * ⇒ cols همیشه [] بود ⇒ هر INSERT خام با execWhole اجرا می‌شد (خطای ۱۰۶۲ روی
+         * رکورد موجود، بدون skip و بدون هیچ مسیر سریع). حالا کلمهٔ VALUES از head حذف می‌شود. */
+        if (str_ends_with(strtolower($head), 'values')) {
+            $head = rtrim(substr($head, 0, -6));
+        }
+
         // فهرست ستون‌ها از سرآیند
         $cols = [];
 

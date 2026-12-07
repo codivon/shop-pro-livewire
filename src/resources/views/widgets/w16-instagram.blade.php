@@ -24,11 +24,9 @@
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w43)؛
        بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
+    /* فاز ۲۵۸ — تصویر فال‌بک خودکارِ قالب حذف شد؛ فقط «تصویر فال‌بک» ست‌شدهٔ مدیر */
     $vitFallback = trim((string) (vitrin_fallback_image($widget)));
-    if ($vitFallback === '') {
-        $vitFallback = 'themes/VitrinTheme/img/products/products-6b007226b37a3.jpg';
-    }
-    $vitFallbackUrl = $banners->isEmpty() ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? asset($vitFallback) : null;
 
     /* رنگ پس‌زمینهٔ sec-ico بر اساس کلید آیکون (پیش‌فرض قالب: اینستاگرام/صورتی) */
     $vitSoft = [

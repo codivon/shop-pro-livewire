@@ -85,6 +85,9 @@
 
 /* =============== banners =============== */
 .bbox { border-radius: 22px; overflow: hidden; position: relative; min-height: 150px; display: flex; align-items: center; padding: 22px; color: #fff; }
+/* فاز ۲۵۸ — جعبهٔ بنرِ «تصویری» بدون پدینگ داخلی (۲۲px قالب مال جعبه‌های
+   متنی/گرادیانی است؛ روی جعبهٔ تصویری، بنر اصلی را از هر سو ۲۲px جمع می‌کرد) */
+.bbox:has(> img) { padding: 0; }
 .bbox .btitle { font-size: 19px; font-weight: 900; position: relative; z-index: 2; }
 .bbox .bsub { font-size: 11.5px; font-weight: 600; opacity: 0.85; margin-top: 6px; position: relative; z-index: 2; }
 .bbox .bimg { position: absolute; inset-inline-end: 4%; top: 50%; transform: translateY(-50%); height: 82%; object-fit: contain; opacity: 0.95; mix-blend-mode: multiply; }

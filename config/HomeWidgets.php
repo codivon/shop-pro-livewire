@@ -1236,14 +1236,6 @@ return [
                 'input-type' => 'product_categories',
                 'class' => 'col-12',
             ],
-            [
-                'title' => 'زمان تایمر سراسری (ساعت)',
-                'key' => 'timer_preset',
-                'input-type' => 'input',
-                'type' => 'number',
-                'default' => '6',
-                'class' => 'col-md-3 col-6',
-            ],
         ],
     ],
 

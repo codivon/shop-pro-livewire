@@ -3,12 +3,14 @@
 namespace Themes\VitrinTheme\src;
 
 use Illuminate\Support\ServiceProvider;
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Link;
 use App\Models\Menu;
 use App\Models\Option;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Slider;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
@@ -85,6 +87,23 @@ class ThemeServiceProvider extends ServiceProvider
         Product::retrieved(function (Product $product) {
             $product->mergeCasts(['special_end_date' => 'datetime']);
         });
+
+        /* فاز ۲۵۸ — نسخهٔ دادهٔ فرانت: با هر تغییر بنر/اسلایدر/محصول،
+           Cache::put روی «vit.data.version» کلیدهای کش ۵ دقیقه‌ای ابزارک‌ها
+           (vitrin_widget_remember) را بی‌درنگ باطل می‌کند تا تغییری که ادمین
+           در بنرها می‌دهد همان لحظه در فرانت دیده شود (نه تا ۵ دقیقه بعد). */
+        try {
+            $vitBumpVersion = function () {
+                Cache::put('vit.data.version', time());
+            };
+
+            foreach ([Banner::class, Slider::class, Product::class] as $vitModel) {
+                $vitModel::saved($vitBumpVersion);
+                $vitModel::deleted($vitBumpVersion);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         $this->loadTranslationsFrom(__DIR__ . '/resources/lang', 'front');
 

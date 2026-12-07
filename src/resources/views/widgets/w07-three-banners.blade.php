@@ -16,11 +16,12 @@
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w43)؛
        بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
+    /* فاز ۲۵۸ — تصویر فال‌بک خودکارِ قالب حذف شد؛ تصویر قالب جای «بنر اصلی»
+       نمایش داده می‌شد و کاربر تصور می‌کرد بنرش کار نمی‌کند. الان فقط وقتی
+       مدیر خودش «تصویر فال‌بک» را در تنظیمات ابزارک ست کرده باشد نمایش داده
+       می‌شود وگرنه بخش بدون بنر رندر نمی‌شود. */
     $vitFallback = trim((string) (vitrin_fallback_image($widget)));
-    if ($vitFallback === '') {
-        $vitFallback = 'themes/VitrinTheme/img/products/products-6aff5de9e1f31.jpg';
-    }
-    $vitFallbackUrl = $banners->isEmpty() ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? asset($vitFallback) : null;
 @endphp
 @if(count($banners) || $vitFallbackUrl)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

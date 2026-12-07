@@ -14,8 +14,8 @@
     $attrs = vitrin_section_attrs($widget);
     $products = vitrin_widget_products($widget);
 
-    $vitPreset     = max(1, (int) $widget->option('timer_preset', 6) ?: 6);
     $vitWithTimer  = $widget->option('with_timer', 'yes') === 'yes';
+    /* فاز ۲۵۸ — timer_preset دیگر استفاده نمی‌شود (تایمر کارت فقط واقعی است) */
     $vitShowRating = $widget->option('show_rating', 'no') === 'yes';
     $vitShowOff    = $widget->option('show_discount', 'yes') === 'yes';
     $vitShowFav    = $widget->option('show_fav', 'yes') === 'yes';
@@ -35,14 +35,12 @@
                 $vitStock  = (int) ($product->lowestPrice->stock ?? 0);
                 $vitRating = (float) ($product->rating ?? 0);
 
-                /* منطق تایمر w03 — پایان ویژهٔ کالا، وگرنه preset ساعت */
+                /* فاز ۲۵۸ — تایمر پایان ویژهٔ واقعیِ همین کالا؛ تایمر تقلبیِ
+                   preset (برای کالاهای بدون پایان ویژه) حذف شد تا وعدهٔ گزینه
+                   «تایمر پایان ویژه» صادق باشد: فقط کالاهای ویژهٔ زمان‌دار تایمر می‌گیرند */
                 $vitSeconds = null;
-                if ($vitWithTimer) {
-                    if ($product->isSpecial() && $product->special_end_date && now()->lt($product->special_end_date)) {
-                        $vitSeconds = now()->diffInSeconds($product->special_end_date);
-                    } else {
-                        $vitSeconds = $vitPreset * 3600;
-                    }
+                if ($vitWithTimer && $product->isSpecial() && $product->special_end_date && now()->lt($product->special_end_date)) {
+                    $vitSeconds = now()->diffInSeconds($product->special_end_date);
                 }
             @endphp
             <div class="pcard">

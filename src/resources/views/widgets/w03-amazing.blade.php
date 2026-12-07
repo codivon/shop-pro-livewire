@@ -26,6 +26,11 @@
         }
     }
 
+    /* فاز ۲۵۸ — گزینهٔ «تایمر پایان ویژه» (with_timer) روی کارت هر محصول هم
+       اعمال می‌شود: شمارش معکوس واقعی تا special_end_date همان کالا؛
+       فقط کالاهایی که واقعاً ویژهٔ زمان‌دار هستند تایمر می‌گیرند */
+    $vitCardTimer = $widget->option('with_timer', 'yes') === 'yes';
+
     $vitShowOff    = $widget->option('show_discount', 'yes') === 'yes';
     $vitShowStock  = $widget->option('show_stock_bar', 'yes') === 'yes';
     $vitLink       = trim((string) $widget->option('title_link', '')) ?: route('front.products.specials');
@@ -56,6 +61,12 @@
                   $vitNewText = $vitNew !== null
                       ? vitrin_fa_num(number_format($vitNew))
                       : vitrin_fa_num($product->getLowestPrice());
+
+                  /* فاز ۲۵۸ — تایمر واقعیِ پایان ویژهٔ همین کالا (روی کارت) */
+                  $vitCardSeconds = null;
+                  if ($vitCardTimer && $product->isSpecial() && $product->special_end_date && now()->lt($product->special_end_date)) {
+                      $vitCardSeconds = now()->diffInSeconds($product->special_end_date);
+                  }
               @endphp
               <a class="amz-item" href="{{ route('front.products.show', ['product' => $product]) }}">
                 <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
@@ -74,6 +85,12 @@
                 @if($vitShowStock)
                   <div class="aleft mt6">{{ $vitStock > 0 && $vitStock <= 5 ? 'فقط ' . vitrin_fa_num($vitStock) . ' عدد' : '' }}</div>
                   <div class="stock" style="margin-top:6px;width:100%"><i style="width:{{ $vitStock > 0 ? min(85, max(30, 100 - $vitStock * 6)) : 100 }}%"></i></div>
+                @endif
+                @if($vitCardSeconds !== null)
+                  {{-- قرارداد theme.js: initCountdowns روی [data-countdown] با .cd-h/.cd-m/.cd-s --}}
+                  <div class="timer light mt6" data-countdown="{{ (int) $vitCardSeconds }}" dir="ltr">
+                    <span class="cd cd-h">۰۰</span><i>:</i><span class="cd cd-m">۰۰</span><i>:</i><span class="cd cd-s">۰۰</span>
+                  </div>
                 @endif
               </a>
             @endforeach

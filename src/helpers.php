@@ -157,16 +157,35 @@ function front_products_freshness(): string
  * مستقیم همین توابع دادهٔ خودش را می‌سازد (کش ۵ دقیقه‌ای با کلید widget.id).
  * ========================================================================== */
 
+if (!function_exists('vitrin_data_version')) {
+/**
+ * نسخهٔ دادهٔ فرانت — با هر تغییر بنر/اسلایدر/محصول یک بار جلو می‌رود
+ * (ThemeServiceProvider رویدادهای مدل را ثبت می‌کند) تا کشِ ۵ دقیقه‌ای
+ * ابزارک‌ها بی‌درنگ باطل شود؛ قبلاً تا ۵ دقیقه دادهٔ کهنه (مثلاً «هنوز
+ * بنر اصلی نمایش داده نمی‌شود») دیده می‌شد.
+ */
+function vitrin_data_version(): int
+{
+    try {
+        return (int) Cache::get('vit.data.version', 0);
+    } catch (\Throwable $e) {
+        return 0;
+    }
+}
+}
+
 if (!function_exists('vitrin_widget_remember')) {
 /**
- * کشِ کوتاهِ دادهٔ هر ابزارک (۵ دقیقه) — کلید شامل id و updated_at ویجت.
+ * کشِ کوتاهِ دادهٔ هر ابزارک (۵ دقیقه) — کلید شامل id و updated_at ویجت
+ * و نسخهٔ دادهٔ فرانت (فاز ۲۵۸) تا تغییر بنر/اسلایدر/محصول بی‌درنگ دیده شود.
  * برای منبع «بازدیدهای اخیر کاربر» از بیرون این تابع bypass می‌شود.
  */
 function vitrin_widget_remember($widget, string $suffix, \Closure $cb)
 {
     try {
         $key = 'vit.w.' . ($widget->id ?? '0') . '.' . $suffix . '.'
-            . ($widget->updated_at ? $widget->updated_at->timestamp : 0);
+            . ($widget->updated_at ? $widget->updated_at->timestamp : 0)
+            . '.v' . vitrin_data_version();
         return Cache::remember($key, 300, $cb);
     } catch (\Throwable $e) {
         return $cb();

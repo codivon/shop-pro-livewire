@@ -848,7 +848,13 @@ class ProductPersistence
             }
 
             try {
-                $carbon = \Morilog\Jalali\CalendarUtils::createCarbonFromFormat($format, $value);
+                /* CalendarUtils از Carbon\Carbon خام نمونه می‌سازد؛
+                   امضای این متد ?Illuminate\Support\Carbon است — با
+                   Carbon::instance تبدیل می‌کنیم وگرنه TypeError می‌داد
+                   (ریشهٔ نهایی «انقضای ویژه ذخیره نمی‌شد» روی هاست). */
+                $carbon = \Illuminate\Support\Carbon::instance(
+                    \Morilog\Jalali\CalendarUtils::createCarbonFromFormat($format, $value)
+                );
 
                 // رفت‌وبرگشت: تاریخ شمسیِ نتیجه باید با ورودی یکی باشد
                 $back = \Morilog\Jalali\Jalalian::fromCarbon($carbon);

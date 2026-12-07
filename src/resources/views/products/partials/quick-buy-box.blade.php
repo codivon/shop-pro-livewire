@@ -57,7 +57,12 @@
         <div class="quick-buy-meta">
             <div class="brow">
                 <span class="bl qbm-label"><svg class="ic ic14"><use href="#i-store"/></svg> فروشنده:</span>
-                <span class="bv qbm-value fw8">
+                {{-- فاز ۲۵۹ — مارکر نوع فروشنده (سایت/فروشندهٔ خارجی) + لینک فروشگاه
+                     برای همگام‌سازی ردیف «ارسال» و لینک فروشندهٔ باکس خرید پس از تعویض تنوع؛
+                     قرارداد: اولین .qbm-value باید «فروشنده» بماند --}}
+                <span class="bv qbm-value fw8"
+                      data-vit-is-seller="{{ $selected_price->seller ? 'seller' : 'site' }}"
+                      data-vit-seller-url="{{ $selected_price->seller ? route('front.showSellerStore', $selected_price->seller) : route('front.index') }}">
                     {{ $quickBuySeller ?: option('info_site_title', 'او پی شاپ') }}
                 </span>
             </div>

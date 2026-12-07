@@ -535,12 +535,22 @@ class ProductController extends Controller
         $get_stores=[];
 
         if ($selected_price){
+            /* فاز ۲۵۹ — کل ترکیب تنوع انتخابی به هلپر داده می‌شود تا ردیف‌های
+               «فروشندگان این کالا» دقیقاً همان تنوع را پوشش دهد و شمارش
+               فروشندگان رقیب درست از آب دربیاید */
+            $selectedAttributeIds = [];
+            try {
+                $selectedAttributeIds = $selected_price->attributes()->pluck('id')->map(fn ($v) => (int) $v)->all();
+            } catch (\Throwable $selectedAttrsException) {
+                $selectedAttributeIds = [];
+            }
+
             $request->merge([
                 'product_id' => $product->id,
                 'color_id' => @$selected_price->attributes()->first()->id
             ]);
             if ($request->color_id){
-                $get_stores=$this->get_stores_helper($request);
+                $get_stores=$this->get_stores_helper($request, $selectedAttributeIds);
             }
 
 
@@ -808,13 +818,21 @@ class ProductController extends Controller
 
         // دقیقاً الگوی show: کل بلوک فقط وقتی قیمت انتخابی وجود دارد
         if ($selected_price) {
+            /* فاز ۲۵۹ — کل ترکیب تنوع برای فیلتر دقیق فروشندگان همان تنوع */
+            $selectedAttributeIds = [];
+            try {
+                $selectedAttributeIds = $selected_price->attributes()->pluck('id')->map(fn ($v) => (int) $v)->all();
+            } catch (\Throwable $selectedAttrsException) {
+                $selectedAttributeIds = [];
+            }
+
             $request->merge([
                 'product_id' => $product->id,
                 'color_id' => $selected_price->attributes()->first()->id
             ]);
 
             if ($request->color_id) {
-                $get_stores = $this->get_stores_helper($request);
+                $get_stores = $this->get_stores_helper($request, $selectedAttributeIds);
             }
         }
 
@@ -969,21 +987,80 @@ class ProductController extends Controller
 
 
 
-    private function get_stores_helper(Request $request)
+    private function get_stores_helper(Request $request, array $selectedAttributeIds = [])
     {
         $request->validate([
             'product_id' => 'required|integer',
             'color_id' => 'required|integer'
         ]);
 
-        $attributePrices = DB::table('attribute_price')
-            ->where([
-                'product_id' => $request->product_id,
-                'attribute_id' => $request->color_id
-            ])
-            ->get();
+        $productId = (int) $request->product_id;
+        $colorId = (int) $request->color_id;
 
-        if ($attributePrices->isEmpty()) {
+        /* فاز ۲۵۹ — همهٔ ردیف‌های attribute_price محصول یک‌جا خوانده می‌شود؛
+           هر ردیف = یک (قیمت × ویژگی) با seller_id خودش (null = خودِ سایت) */
+        $allRows = DB::table('attribute_price')->where('product_id', $productId)->get();
+        $pricesMap = Price::where('product_id', $productId)->get()->keyBy('id');
+
+        /* فقط ردیف‌هایی که قیمتِ موجودی‌دار دارند (فروشندهٔ ناموجود لیست نمی‌شود) */
+        $stocked = function ($rows) use ($pricesMap) {
+            return $rows->filter(function ($row) use ($pricesMap) {
+                $price = $pricesMap->get($row->price_id);
+                return $price && (int) $price->stock > 0;
+            })->values();
+        };
+
+        /* تعداد فروشندگان متمایز (seller_id خالی = خودِ سایت = یک فروشنده) */
+        $distinctSellers = function ($rows) {
+            return $rows->map(function ($row) {
+                return $row->seller_id ? (string) $row->seller_id : 'site';
+            })->unique()->count();
+        };
+
+        /* ۱) ردیف‌های هم‌گروه — قرارداد قدیمی: فیلتر بر اولین ویژگی انتخابی
+              (معمولاً رنگ)؛ به‌ازای هر قیمت یک ردیف */
+        $colorRows = $allRows->where('attribute_id', $colorId)->values();
+
+        /* ۲) ردیف‌های «دقیقاً همان ترکیب انتخابی» (رنگ + گارانتی + …) —
+              قیمت‌هایی که همهٔ ویژگی‌های انتخابی را با هم دارند */
+        $selIds = array_values(array_unique(array_merge([$colorId], array_map('intval', $selectedAttributeIds))));
+        $exactPriceIds = DB::table('attribute_price')
+            ->where('product_id', $productId)
+            ->whereIn('attribute_id', $selIds)
+            ->groupBy('price_id')
+            ->havingRaw('COUNT(DISTINCT attribute_id) = ' . count($selIds))
+            ->pluck('price_id');
+        /* به‌ازای هر قیمت فقط یک ردیف (اولویت با ردیفِ ویژگی اول/رنگ) — وگرنه
+           هر تنوع به‌تعداد ویژگی‌هایش تکرار می‌شد */
+        $exactRows = $allRows
+            ->whereIn('price_id', $exactPriceIds)
+            ->sortBy(function ($row) use ($colorId) {
+                return (int) $row->attribute_id === $colorId ? 0 : 1;
+            })
+            ->unique('price_id')
+            ->values();
+
+        $exactStocked = $stocked($exactRows);
+        $colorStocked = $stocked($colorRows);
+
+        /* بخش «فروشندگان این کالا» فقط وقتی معنا دارد که برای تنوعِ انتخابی
+           حداقل دو فروشنده (سایت یا فروشندهٔ خارجی) رقابت کنند؛ محصولِ
+           تک‌فروشنده (فقط سایت یا فقط یک فروشنده) باید کل بخش را مخفی کند —
+           قبلاً حتی با یک فروشنده هم رندر می‌شد. */
+        if ($distinctSellers($exactStocked) >= 2) {
+            $rows = $exactStocked;
+            $hasStores = true;
+        } elseif ($distinctSellers($colorStocked) >= 2) {
+            /* فروشنده روی همین ویژگی اول هست ولی با گارانتی/ویژگیِ دیگرِ خودش؛
+               همهٔ گزینه‌های همین گروه نمایش داده می‌شود (رفتار دیجی‌کالایی) */
+            $rows = $colorStocked;
+            $hasStores = true;
+        } else {
+            $rows = collect();
+            $hasStores = false;
+        }
+
+        if (!$hasStores || $rows->isEmpty()) {
             // قرارداد این هلپر «آرایه» است (خروجی برای رندر سمت‌سرور صفحهٔ محصول، نه AJAX).
             // بازگرداندن JsonResponse در مسیر خالی (کپی‌شده از متد get_stores ای‌جکسی) باعث کرش
             // «Cannot use object of type Illuminate\Http\JsonResponse as array» در
@@ -996,33 +1073,22 @@ class ProductController extends Controller
                 'prices'                => collect(),
                 'attributes'            => collect(),
                 'has_stores'            => false,
+                'sellers_count'         => 0,
             ];
         }
 
-        // Get all price IDs in one query
-        $priceIds = Price::where('product_id', $request->product_id)
-            ->pluck('id')
-            ->toArray();
-
-        // Get site attribute price
-        $attributePricesSite = DB::table('attribute_price')
-            ->whereIn('price_id', $priceIds)
-            ->whereNull('seller_id')
-            ->where('attribute_id', $request->color_id)
-            ->first();
-
-        // Eager load all related data
-        $productIds = $attributePrices->pluck('product_id')->unique();
-        $sellerIds = $attributePrices->pluck('seller_id')->filter()->unique();
-        $priceIdsFromAttr = $attributePrices->pluck('price_id')->unique();
+        // Eager load all related data (فقط برای ردیف‌های نمایش)
+        $productIds = $rows->pluck('product_id')->unique();
+        $sellerIds = $rows->pluck('seller_id')->filter()->unique();
+        $priceIdsFromRows = $rows->pluck('price_id')->unique();
 
         $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
         $sellers = SellerInfo::whereIn('seller_id', $sellerIds)->get()->keyBy('seller_id');
-        $prices = Price::whereIn('id', $priceIdsFromAttr)->get()->keyBy('id');
+        $prices = Price::whereIn('id', $priceIdsFromRows)->get()->keyBy('id');
 
         // Get all attributes at once
         $allAttributeIds = DB::table('attribute_price')
-            ->whereIn('price_id', $priceIdsFromAttr)
+            ->whereIn('price_id', $priceIdsFromRows)
             ->whereIn('product_id', $productIds)
             ->pluck('attribute_id')
             ->unique();
@@ -1032,19 +1098,15 @@ class ProductController extends Controller
             ->get()
             ->keyBy('id');
 
-        $has_stores = true;
-        if ($attributePrices->count() == 1 and $attributePrices[0]->seller_id == null) {
-            $has_stores = false;
-        }
-
         return [
-            'attribute_prices' => $attributePrices,
-            'attribute_prices_site' => $attributePricesSite,
+            'attribute_prices' => $rows,
+            'attribute_prices_site' => null,
             'products' => $products,
             'sellers' => $sellers,
             'prices' => $prices,
             'attributes' => $attributes,
-            'has_stores' => $has_stores,
+            'has_stores' => true,
+            'sellers_count' => $distinctSellers($rows),
 
         ];
     }
@@ -1053,69 +1115,37 @@ class ProductController extends Controller
     {
         $request->validate([
             'product_id' => 'required|integer',
-            'color_id' => 'required|integer'
+            'color_id' => 'required|integer',
+            /* فاز ۲۵۹ — کل ترکیب انتخابی (رنگ + گارانتی + …) از فرانت می‌آید تا
+               فروشندگانِ «همان تنوع» فیلتر شود؛ color_id برای سازگاری با
+               قرارداد قدیمی همچنان الزامی است */
+            'groups' => 'nullable|array',
+            'groups.*' => 'nullable|integer',
         ]);
 
-        $attributePrices = DB::table('attribute_price')
-            ->where([
-                'product_id' => $request->product_id,
-                'attribute_id' => $request->color_id
-            ])
-            ->get();
+        $selectedAttributeIds = array_map('intval', (array) $request->input('groups', []));
 
-        if ($attributePrices->isEmpty()) {
-            return response()->json(['html' => '']);
+        $stores = $this->get_stores_helper($request, $selectedAttributeIds);
+
+        if (empty($stores['has_stores']) || $stores['attribute_prices']->isEmpty()) {
+            return response()->json([
+                'html' => '',
+                'has_stores' => false,
+                'sellers_count' => 0,
+            ]);
         }
-
-        // Get all price IDs in one query
-        $priceIds = Price::where('product_id', $request->product_id)
-            ->pluck('id')
-            ->toArray();
-
-        // Get site attribute price
-        $attributePricesSite = DB::table('attribute_price')
-            ->whereIn('price_id', $priceIds)
-            ->whereNull('seller_id')
-            ->where('attribute_id', $request->color_id)
-            ->first();
-
-        // Eager load all related data
-        $productIds = $attributePrices->pluck('product_id')->unique();
-        $sellerIds = $attributePrices->pluck('seller_id')->filter()->unique();
-        $priceIdsFromAttr = $attributePrices->pluck('price_id')->unique();
-
-        $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
-        $sellers = SellerInfo::whereIn('seller_id', $sellerIds)->get()->keyBy('seller_id');
-        $prices = Price::whereIn('id', $priceIdsFromAttr)->get()->keyBy('id');
-
-        // Get all attributes at once
-        $allAttributeIds = DB::table('attribute_price')
-            ->whereIn('price_id', $priceIdsFromAttr)
-            ->whereIn('product_id', $productIds)
-            ->pluck('attribute_id')
-            ->unique();
-
-        $attributes = Attribute::whereIn('id', $allAttributeIds)
-            ->where('attribute_group_id', 2)
-            ->get()
-            ->keyBy('id');
-
-        $has_stores = true;
-        if ($attributePrices->count() == 1 and $attributePrices[0]->seller_id == null) {
-            $has_stores = false;
-        }
-
 
         return response()->json([
             'html' => view('front::products.partials.stores-template', [
-                'attribute_prices' => $attributePrices,
-                'attribute_prices_site' => $attributePricesSite,
-                'products' => $products,
-                'sellers' => $sellers,
-                'prices' => $prices,
-                'attributes' => $attributes
+                'attribute_prices' => $stores['attribute_prices'],
+                'attribute_prices_site' => $stores['attribute_prices_site'],
+                'products' => $stores['products'],
+                'sellers' => $stores['sellers'],
+                'prices' => $stores['prices'],
+                'attributes' => $stores['attributes'],
             ])->render(),
-            'has_stores' => $has_stores,
+            'has_stores' => true,
+            'sellers_count' => $stores['sellers_count'],
 
         ]);
     }

@@ -94,6 +94,11 @@
         /* ردیف‌های پنهان/نمایش فهرست فروشندگان */
         .vit-store-hidden { display: none; }
 
+        /* فاز ۲۵۹ — مخفی‌سازی کل بخش فروشندگان وقتی تنوعِ انتخابی فقط یک
+           فروشنده دارد (JS اتریبیوت hidden را ست می‌کند؛ .sec نباید بُردش را
+           از دست بدهد) */
+        #sec-stores[hidden] { display: none !important; }
+
         /* پوشش‌های صفحه (مودال سایز / مودال دیدگاه / مودال اطلاع از موجودی) — نمایش با JS */
         .vit-ov { position: fixed; inset: 0; z-index: 220; background: rgba(10, 8, 14, .55); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 18px; }
         .vit-ov[hidden] { display: none; }
@@ -269,9 +274,13 @@
 
         /* ---------- فروشندگان (دیتای واقعی get_stores — همان خمیرِ stores-template قدیمی) ---------- */
         $vitMultiVendor = option('multi_vendor_system_status', 'false') == 'true';
+        /* فاز ۲۵۹ — بخش «فروشندگان این کالا» فقط وقتی نمایش داده می‌شود که برای
+           تنوعِ انتخابی حداقل ۲ فروشنده (سایت یا فروشندهٔ دیگر) رقابت کنند؛
+           محصولِ تک‌فروشنده (فقط سایت یا فقط یک فروشنده) کل بخش را مخفی می‌کند */
+        $vitStoresHasStores = $vitMultiVendor && is_array($get_stores) && !empty($get_stores['has_stores']);
         $vitStoreRows = collect();
         $vitDisplayedStoresCount = 0;
-        if ($vitMultiVendor && is_array($get_stores) && !empty($get_stores['attribute_prices'])) {
+        if ($vitStoresHasStores && !empty($get_stores['attribute_prices'])) {
             $vitStoresProducts  = $get_stores['products']    ?? collect();
             $vitStoresSellers   = $get_stores['sellers']     ?? collect();
             $vitStoresPrices    = $get_stores['prices']      ?? collect();
@@ -304,19 +313,6 @@
             }
         }
 
-        /* تعداد فروشندگان دیگر (همان محاسبهٔ product-seller-aside قدیمی) */
-        $vitOtherSellersCount = 0;
-        if ($vitBuyable && is_array($get_stores) && !empty($get_stores['attribute_prices'])) {
-            $vitUniqueSellers = [];
-            foreach ($get_stores['attribute_prices'] as $vitAp2) {
-                $vitUniqueSellers[$vitAp2->seller_id ?? 'site'] = true;
-            }
-            $vitCurrentSeller = $selected_price->seller_id ?? 'site';
-            foreach ($vitUniqueSellers as $vitSellerKey => $vitNothing) {
-                if ($vitSellerKey != $vitCurrentSeller) { $vitOtherSellersCount++; }
-            }
-        }
-
         /* ---------- کلیدواژه‌های مرتبط (تگ‌های واقعی محصول) ---------- */
         $vitTags = array_values(array_filter(array_map('trim', explode(',', (string) $product->getTags))));
 
@@ -325,14 +321,32 @@
         $vitReviewsCount = (int) ($product->reviews_count ?? 0);
         $vitQuestionsCount = (int) $questions->total();
 
-        /* رنگ‌ها برای کارت شناور (گروه رنگ واقعی محصول) */
+        /* رنگ‌ها برای کارت شناور — فاز ۲۵۹: همهٔ رنگ‌های واقعی محصول (نه فقط
+           رنگِ تنوع انتخابی؛ قبلاً با هر تنوع فقط یک دات در کارت دیده می‌شد) */
         $vitFloatColors = collect();
         $vitSelectedColorName = null;
         $vitColorGroup = $attributeGroups->firstWhere('type', 'color');
-        if ($vitColorGroup && $selected_price) {
-            $vitFloatColors = $selected_price->get_attributes()->where('attribute_group_id', $vitColorGroup->id)->get()->values();
-            $vitSelectedColor = $selected_price->get_attributes()->where('attribute_group_id', $vitColorGroup->id)->first();
-            $vitSelectedColorName = $vitSelectedColor?->name;
+        if ($vitColorGroup) {
+            try {
+                $vitFloatColors = $vitColorGroup->get_attributes()
+                    ->whereIn('id', \Illuminate\Support\Facades\DB::table('attribute_price')
+                        ->whereIn('price_id', $product->saleablePrices($product->isPreOrder())->pluck('id'))
+                        ->pluck('attribute_id'))
+                    ->get()
+                    ->values();
+            } catch (\Throwable $e) {
+                try {
+                    $vitFloatColors = $selected_price
+                        ? $selected_price->get_attributes()->where('attribute_group_id', $vitColorGroup->id)->get()->values()
+                        : collect();
+                } catch (\Throwable $e2) { $vitFloatColors = collect(); }
+            }
+            if ($selected_price) {
+                try {
+                    $vitSelectedColor = $selected_price->get_attributes()->where('attribute_group_id', $vitColorGroup->id)->first();
+                    $vitSelectedColorName = $vitSelectedColor?->name;
+                } catch (\Throwable $e3) { $vitSelectedColorName = null; }
+            }
         }
 
         /* امتیاز قالب‌بندی‌شده (ارقام فارسی با ممیز فارسی) */
@@ -671,7 +685,8 @@
                         </div>
                         <div class="brow">
                             <span class="bl">ارسال</span>
-                            <span class="bv js-vit-shipping"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $selected_price && $selected_price->seller ? 'توسط فروشنده' : 'از انبار فروشگاه' }}</span>
+                            {{-- فاز ۲۵۹ — همگام‌سازی ردیف ارسال با فروشندهٔ تنوع جدید (JS) --}}
+                            <span class="bv js-vit-shipping" data-vit-ship-site="از انبار فروشگاه" data-vit-ship-seller="توسط فروشنده"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $selected_price && $selected_price->seller ? 'توسط فروشنده' : 'از انبار فروشگاه' }}</span>
                         </div>
 
                         @if ($vitBuyable)
@@ -687,10 +702,10 @@
                             </div>
 
                             <div class="price-now wrap-f">
-                                @if ($vitOldPrice)
-                                    <span class="lt fs12 sub js-vit-old">{{ vitrin_fa_num(number_format($vitOldPrice)) }}</span>
-                                    <span class="badge b-red js-vit-off">٪{{ vitrin_fa_num($vitOffPercent) }}</span>
-                                @endif
+                                {{-- فاز ۲۵۹ — المان‌های تخفیف همیشه رندر می‌شوند (وقتی تنوعِ
+                                     جدید تخفیف دارد بدون لود مجدد ظاهر شوند) --}}
+                                <span class="lt fs12 sub js-vit-old" @if (!$vitOldPrice) hidden @endif>{{ $vitOldPrice ? vitrin_fa_num(number_format($vitOldPrice)) : '' }}</span>
+                                <span class="badge b-red js-vit-off" @if (!($vitOffPercent && $vitOffPercent > 0)) hidden @endif>٪{{ vitrin_fa_num($vitOffPercent ?: 0) }}</span>
                                 <span class="v js-vit-price">{{ vitrin_fa_num(number_format($vitSalePrice)) }}</span>
                                 <small>تومان</small>
                             </div>
@@ -788,9 +803,13 @@
 
     {{-- ==========================================================
          فروشندگان این کالا — دیتای واقعی get_stores / مکانیزم AJAX حفظ شده
+         فاز ۲۵۹: کل بخش فقط وقتی «نمایان» است که تنوعِ انتخابی حداقل ۲
+         فروشندهٔ رقیب داشته باشد (تک‌فروشنده ⇒ hidden)؛ چون بخش همیشه رندر
+         می‌شود، با تعویض تنوع به ترکیبی که رقابت دارد، JS همان لحظه نشانش
+         می‌دهد (has_stores پاسخ get_stores) و برعکس مخفی می‌کند.
          ========================================================== --}}
     @if ($vitMultiVendor)
-        <section class="sec reveal" id="sec-stores">
+        <section class="sec reveal" id="sec-stores" @if (!$vitStoresHasStores) hidden @endif>
             <div class="wrap">
                 <div class="card r18 p20">
                     <div class="sec-head" style="margin-bottom:6px">
@@ -871,7 +890,13 @@
                     <input name="count_stores_zero" type="hidden" value="فروشنده {{ option('info_site_title', 'اوپاشاپ') }}">
 
                     @if ($vitStoreRows->count() > 3)
-                        <div class="mt12">
+                        <div class="mt12" data-vit-stores-more-wrap>
+                            <button type="button" class="sec-more" data-vit-stores-more>مشاهده فروشندگان بیشتر <svg class="ic ic14"><use href="#i-chevd"/></svg></button>
+                        </div>
+                    @else
+                        {{-- فاز ۲۵۹ — همیشه رندر می‌شود تا پس از AJAX تعویض تنوع،
+                             اگر فروشندگان بیشتر از ۳ شدند دکمه بدون رفرش ظاهر شود --}}
+                        <div class="mt12" data-vit-stores-more-wrap hidden>
                             <button type="button" class="sec-more" data-vit-stores-more>مشاهده فروشندگان بیشتر <svg class="ic ic14"><use href="#i-chevd"/></svg></button>
                         </div>
                     @endif
@@ -1230,7 +1255,7 @@
                         @endif
                         @if ($vitFloatColors->count())
                             <div class="ff-colors">
-                                <span class="lbl">رنگ:</span>
+                                <span class="lbl">رنگ: <span class="js-vit-colorname">{{ $vitSelectedColorName }}</span></span>
                                 @foreach ($vitFloatColors as $vitFloatColor)
                                     @php
                                         $vitColorValue = '#cccccc';
@@ -1238,6 +1263,7 @@
                                         $vitColorIsOn = $selected_price ? (bool) $selected_price->get_attributes()->find($vitFloatColor->id) : false;
                                         $vitColorHasStock = $product->hasAttributeStock($vitFloatColor);
                                     @endphp
+                                    {{-- فاز ۲۵۹ — همهٔ رنگ‌های محصول با کلیک، تنوع اصلی را عوض می‌کنند --}}
                                     <button type="button"
                                             class="ff-dot {{ $vitColorIsOn ? 'on' : '' }}"
                                             style="background:{{ $vitColorValue }};{{ $vitColorHasStock ? '' : 'opacity:.4' }}"
@@ -1248,13 +1274,11 @@
                             </div>
                         @endif
                         <div class="ff-price">
-                            @if ($vitOldPrice)
-                                <span class="old js-vit-old">{{ vitrin_fa_num(number_format($vitOldPrice)) }}</span>
-                            @endif
+                            {{-- فاز ۲۵۹ — المان‌های تخفیف همیشه رندر می‌شوند تا با تغییر تنوع
+                                 به‌روز شوند (applyRow)؛ مقدار اولیه بدون تخفیف = hidden --}}
+                            <span class="old js-vit-old" @if (!$vitOldPrice) hidden @endif>{{ $vitOldPrice ? vitrin_fa_num(number_format($vitOldPrice)) : '' }}</span>
                             <span class="new js-vit-price">{{ $vitBuyable ? vitrin_fa_num(number_format($vitSalePrice)) : 'ناموجود' }} <small>تومان</small></span>
-                            @if ($vitOffPercent && $vitOffPercent > 0)
-                                <span class="badge b-red js-vit-off">٪{{ vitrin_fa_num($vitOffPercent) }}</span>
-                            @endif
+                            <span class="badge b-red js-vit-off" @if (!($vitOffPercent && $vitOffPercent > 0)) hidden @endif>٪{{ vitrin_fa_num($vitOffPercent ?: 0) }}</span>
                         </div>
                         @if ($vitBuyable)
                             <div>
@@ -1277,8 +1301,10 @@
                             </button>
                         @endif
                         <div class="ff-rows">
-                            <div class="ff-row"><svg class="ic ic14 green"><use href="#i-shield"/></svg> {{ $vitWarranty }}</div>
-                            <div class="ff-row"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $selected_price && $selected_price->seller ? 'ارسال توسط فروشنده' : 'ارسال از انبار فروشگاه' }}</div>
+                            {{-- فاز ۲۵۹ — گارانتی و ارسال کارت شناور هم با تغییر تنوع
+                                 همگام می‌شوند (کلاس‌های js-vit-warranty / js-vit-shipping) --}}
+                            <div class="ff-row js-vit-warranty"><svg class="ic ic14 green"><use href="#i-shield"/></svg> {{ $vitWarranty }}</div>
+                            <div class="ff-row js-vit-shipping" data-vit-ship-site="ارسال از انبار فروشگاه" data-vit-ship-seller="ارسال توسط فروشنده"><svg class="ic ic14 orange"><use href="#i-truck"/></svg> {{ $selected_price && $selected_price->seller ? 'ارسال توسط فروشنده' : 'ارسال از انبار فروشگاه' }}</div>
                             <div class="ff-row"><svg class="ic ic14 green"><use href="#i-checkc"/></svg> ۷ روز ضمانت بازگشت بدون قید و شرط</div>
                         </div>
                         {{-- فاز ۲۳۱ — علاقه‌مندی کارت شناور: همان موتور AJAX تم (یک قلب) --}}
@@ -1746,14 +1772,20 @@
             }
             function applyRow(row) {
                 if (!row) return;
-                document.querySelectorAll('.js-vit-price').forEach(function (el) { el.textContent = fa(row.sale); });
+                /* فاز ۲۵۹ — فقط نود متنیِ عدد عوض می‌شود تا تگ smallِ «تومان»
+                   داخل کارت شناور حفظ بماند (قبلاً textContent کل فرزندان را می‌خورد) */
+                document.querySelectorAll('.js-vit-price').forEach(function (el) {
+                    var num = el.firstChild;
+                    if (num && num.nodeType === 3) { num.nodeValue = fa(row.sale) + ' '; }
+                    else { el.textContent = fa(row.sale); }
+                });
                 document.querySelectorAll('.js-vit-old').forEach(function (el) {
                     if (row.discount && +row.discount > 0) { el.textContent = fa(row.price); el.hidden = false; el.style.display = ''; }
-                    else { el.style.display = 'none'; }
+                    else { el.hidden = true; el.style.display = 'none'; }
                 });
                 document.querySelectorAll('.js-vit-off').forEach(function (el) {
-                    if (row.discount && +row.discount > 0) { el.textContent = '٪' + fa(row.discount); el.style.display = ''; }
-                    else { el.style.display = 'none'; }
+                    if (row.discount && +row.discount > 0) { el.textContent = '٪' + fa(row.discount); el.hidden = false; el.style.display = ''; }
+                    else { el.hidden = true; el.style.display = 'none'; }
                 });
                 setStockUI(+row.stock || 0);
                 document.querySelectorAll('.js-vit-warranty .ic').forEach(function (ic) { ic.style.display = ''; });
@@ -1767,7 +1799,9 @@
                     if (+row.stock <= 0) { btn.setAttribute('disabled', 'disabled'); btn.style.opacity = '.6'; }
                     else { btn.removeAttribute('disabled'); btn.style.opacity = ''; }
                 });
-                /* کارت شناور: هم‌گام‌سازی دات‌های رنگ */
+                /* کارت شناور: هم‌گام‌سازی دات‌های رنگ + نام رنگ انتخابی */
+                var vitColorName = colorNames()[0] || '';
+                document.querySelectorAll('.js-vit-colorname').forEach(function (el) { el.textContent = vitColorName; });
                 document.querySelectorAll('.ff-dot[data-vit-color-id]').forEach(function (dot) {
                     dot.classList.toggle('on', (row.attrs || []).map(String).indexOf(dot.getAttribute('data-vit-color-id')) !== -1);
                 });
@@ -1787,23 +1821,54 @@
             }
             function syncFromIsland() { applyRow(findRow(checkedIds())); }
 
+            /* فاز ۲۵۹ — انتخاب لحظه‌ای چیپ: کلاس on/selected همان لحظهٔ کلیک اعمال
+               می‌شود؛ قبلاً فقط در پاسخ سرور (fetchPrices) ست می‌شد و حس تأخیر
+               می‌داد (استایل .vchip.on به :checked وابسته نیست) */
+            function markChipsInstant(input) {
+                if (!input || !input.name) return;
+                root.querySelectorAll('input.variant-selector[name="' + input.name + '"]').forEach(function (inp) {
+                    var lbl = inp.closest('label');
+                    if (!lbl) return;
+                    var on = inp.checked && !inp.disabled;
+                    lbl.classList.toggle('on', on);
+                    lbl.classList.toggle('selected', on);
+                });
+            }
+
             root.addEventListener('change', function (e) {
                 if (!e.target.matches || !e.target.matches('input.variant-selector')) return;
+                markChipsInstant(e.target);
                 syncFromIsland();
                 fetchPrices(checkedIds());
                 refreshSellers();
             });
 
-            var priceBusy = false;
+            /* فاز ۲۵۹ — دات‌های رنگ کارت شناور کلیک‌پذیرند: انتخاب رنگ، همان
+               انتخابگر اصلی را به‌کار می‌اندازد (کارتی و صفحه با هم عوض می‌شوند) */
+            document.querySelectorAll('.ff-dot[data-vit-color-id]').forEach(function (dot) {
+                dot.addEventListener('click', function () {
+                    var id = dot.getAttribute('data-vit-color-id');
+                    var inp = root.querySelector('input.variant-selector[value="' + id + '"]');
+                    if (!inp || inp.disabled || inp.checked) return;
+                    inp.checked = true;
+                    inp.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+            });
+
+            var priceSeq = 0;
             function fetchPrices(ids) {
                 var url = root.getAttribute('data-prices-url');
-                if (!url || priceBusy) return;
-                priceBusy = true;
+                if (!url) return;
+                /* فاز ۲۵۹ — به‌جای حذف درخواست هنگام تعویض سریع (priceBusy قبلی
+                   آخرین انتخاب را دور می‌ریخت)، شمارهٔ نسخه: همیشه آخرین انتخاب
+                   اعمال می‌شود و پاسخ‌های کهنه نادیده گرفته می‌شوند */
+                var seq = ++priceSeq;
                 var u = new URL(url, window.location.origin);
                 ids.forEach(function (id) { u.searchParams.append('groups[]', id); });
                 fetch(u.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } })
                     .then(function (r) { return r.text(); })
                     .then(function (html) {
+                        if (seq !== priceSeq) return; /* کاربر تنوع دیگری انتخاب کرده — پاسخ کهنه */
                         var doc = new DOMParser().parseFromString(html, 'text/html');
                         /* هم‌گام‌سازی وضعیت چک/دیزبل چیپ‌ها از پاسخ سرور */
                         doc.querySelectorAll('input.variant-selector').forEach(function (inp) {
@@ -1822,15 +1887,31 @@
                         /* جزیرهٔ تنوع‌های تازه از سرور */
                         var isl = doc.getElementById('js-product-variants-data');
                         if (isl && island) { island.textContent = isl.textContent; }
-                        /* نام فروشندهٔ تنوع جدید از کارت خرید سریع سرور */
+                        /* نام فروشندهٔ تنوع جدید از کارت خرید سریع سرور (+ لینک فروشگاه فروشنده) */
                         var sellerEl = doc.querySelector('.js-mini-buy-box .qbm-value');
                         if (sellerEl) {
-                            document.querySelectorAll('.js-vit-seller').forEach(function (el) { el.textContent = sellerEl.textContent.trim(); });
+                            var sellerUrl = sellerEl.getAttribute('data-vit-seller-url');
+                            document.querySelectorAll('.js-vit-seller').forEach(function (el) {
+                                el.textContent = sellerEl.textContent.trim();
+                                if (sellerUrl) { el.setAttribute('href', sellerUrl); }
+                            });
+                        }
+                        /* فاز ۲۵۹ — همگام‌سازی ردیف «ارسال» (باکس خرید + کارت شناور)
+                           با فروشندهٔ تنوع جدید (سایت / فروشندهٔ خارجی) */
+                        var sellerTypeEl = doc.querySelector('.js-mini-buy-box [data-vit-is-seller]');
+                        if (sellerTypeEl) {
+                            var isSeller = sellerTypeEl.getAttribute('data-vit-is-seller') === 'seller';
+                            document.querySelectorAll('.js-vit-shipping').forEach(function (el) {
+                                var t = isSeller ? el.getAttribute('data-vit-ship-seller') : el.getAttribute('data-vit-ship-site');
+                                if (t == null) { t = isSeller ? 'توسط فروشنده' : 'از انبار فروشگاه'; }
+                                var icon = el.querySelector('.ic');
+                                el.textContent = t;
+                                if (icon) { el.insertBefore(icon, el.firstChild); }
+                            });
                         }
                         syncFromIsland();
                     })
-                    .catch(function () { /* Endpoint قدیمی؛ شکست شبکه نباید صفحه را بشکند */ })
-                    .finally(function () { priceBusy = false; });
+                    .catch(function () { /* Endpoint قدیمی؛ شکست شبکه نباید صفحه را بشکند */ });
             }
 
             /* =====================================================
@@ -1859,7 +1940,7 @@
                         chips += '<span class="badge b-soft-teal">' + fa(satisEl.textContent.trim()) + '٪ رضایت</span>';
                     }
                     out.push(
-                        '<div class="seller-row">' +
+                        '<div class="seller-row' + (idx > 2 ? ' vit-store-hidden' : '') + '">' +
                             '<div class="s-id">' +
                                 '<span class="avatar av-40" style="background:' + color + '">' + (name ? name.charAt(0) : 'ف') + '</span>' +
                                 '<div><b class="s-name">' + (url ? '<a href="' + url + '">' + name + '</a>' : name) + '</b>' +
@@ -1880,6 +1961,14 @@
                 else { list.innerHTML = '<div class="fs12 sub fw7">هیچ فروشنده‌ای برای این تنوع یافت نشد.</div>'; }
                 var cnt = doc.querySelector('input[name="count_stores"]');
                 setSellerCount(cnt ? (+cnt.value || 0) : out.length);
+                /* فاز ۲۵۹ — دکمهٔ «فروشندگان بیشتر» با تعداد ردیف‌های پاسخ هماهنگ
+                   می‌شود و حالت باز قبلی ریست می‌شود */
+                var moreWrap = document.querySelector('[data-vit-stores-more-wrap]');
+                if (moreWrap) {
+                    var moreBtn = moreWrap.querySelector('[data-vit-stores-more]');
+                    if (moreBtn) { moreBtn.innerHTML = 'مشاهده فروشندگان بیشتر <svg class="ic ic14"><use href="#i-chevd"/></svg>'; }
+                    moreWrap.hidden = out.length <= 3;
+                }
             }
             function setSellerCount(n) {
                 var rowLink = document.getElementById('seller-count-row');
@@ -1887,17 +1976,23 @@
                 if (span) span.textContent = fa(n);
                 if (rowLink) rowLink.hidden = !n;
             }
-            var storesBusy = false;
+            var storesSeq = 0;
             function refreshSellers() {
-                if ((root.getAttribute('data-multi-vendor') || 'false') !== 'true' || storesBusy) return;
+                if ((root.getAttribute('data-multi-vendor') || 'false') !== 'true') return;
                 var storesAction = document.getElementById('get-stores');
                 if (!storesAction) return;
                 var first = root.querySelector('.product-variants input.variant-selector:checked');
                 if (!first) return;
-                storesBusy = true;
+                var secStores = document.getElementById('sec-stores');
+                /* فاز ۲۵۹ — شمارهٔ نسخه به‌جای قفل storesBusy: تعویض سریع تنوع
+                   همیشه آخرین انتخاب را نمایش می‌دهد */
+                var seq = ++storesSeq;
                 var fd = new FormData();
                 fd.append('product_id', root.getAttribute('data-product-id'));
                 fd.append('color_id', first.value);
+                /* کل ترکیب انتخابی — سرور فروشندگانِ «همان تنوع» را برمی‌گرداند و
+                   وقتی فقط یک فروشنده وجود دارد has_stores=false ⇒ کل بخش مخفی */
+                checkedIds().forEach(function (id) { fd.append('groups[]', id); });
                 fetch(storesAction.getAttribute('data-action'), {
                     method: 'POST',
                     headers: { 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
@@ -1905,15 +2000,17 @@
                 })
                     .then(function (r) { return r.json(); })
                     .then(function (res) {
-                        if (res && res.has_stores && res.html) { renderStoresHtml(res.html); }
-                        else {
-                            var list = document.querySelector('.js-vit-stores-list');
-                            if (list) list.innerHTML = '<div class="fs12 sub fw7">هیچ فروشنده‌ای برای این تنوع یافت نشد.</div>';
+                        if (seq !== storesSeq) return;
+                        if (res && res.has_stores && res.html) {
+                            if (secStores) { secStores.hidden = false; secStores.classList.add('in'); }
+                            renderStoresHtml(res.html);
+                        } else {
+                            /* فاز ۲۵۹ — تنوع تک‌فروشنده: کل بخش به‌جای پیام خالی مخفی می‌شود */
+                            if (secStores) { secStores.hidden = true; }
                             setSellerCount(0);
                         }
                     })
-                    .catch(function () { /* خطای شبکه نباید صفحه را بشکند */ })
-                    .finally(function () { storesBusy = false; });
+                    .catch(function () { /* خطای شبکه نباید صفحه را بشکند */ });
             }
 
             /* نمایش/بستن فروشندگان بیشتر */

@@ -13,8 +13,7 @@ trait HasProductId
         //\Illuminate\Support\Facades\Log::info('bootHasProductId called for: ' . static::class);
 
         static::creating(function ($model) {
-            \Illuminate\Support\Facades\Log::info('creating event fired for: ' . $model->id ?? 'new');
-
+            // فاز ۲۶۰ — لاگ اشکال‌زدایی حذف شد (هر ساخت مدل یک خط INFO بی‌حاصل در laravel.log می‌نوشت)
             if (empty($model->product_id)) {
                 $model->product_id = $model->generateProductId();
             }

@@ -40,6 +40,20 @@ class ClearTmp extends Command
     {
         $folderPath = public_path('uploads/tmp');
 
+        /* رفع فاز ۲۶۰ — ارور زمان‌بند «directory does not exist»:
+         * اگر پوشه uploads/tmp وجود نداشت، Symfony Finder با DirectoryNotFoundException
+         * کرش می‌کرد و کرون گزارش «Scheduled command failed with exit code 1» می‌داد.
+         * حالا اول تلاش می‌کنیم پوشه را بسازیم؛ اگر نشد، بی‌سروصدا و موفق رد می‌شود. */
+        if (! is_dir($folderPath)) {
+            @mkdir($folderPath, 0775, true);
+        }
+
+        if (! is_dir($folderPath)) {
+            $this->info('clear:tmp: پوشه uploads/tmp موجود نیست — بدون عملیات رد شد.');
+
+            return self::SUCCESS;
+        }
+
         // Get all files in the folder
         $files = File::files($folderPath);
 

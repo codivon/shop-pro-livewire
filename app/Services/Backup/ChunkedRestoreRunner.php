@@ -31,8 +31,11 @@ class ChunkedRestoreRunner
     /** حجم هر بار خواندن دامپ SQL */
     private const READ_CHUNK = 262144; // 256KB
 
-    /** بودجه‌ی زمانی هر تیک (ثانیه) */
-    private const BUDGET_SECONDS = 4.0;
+    /** بودجه‌ی زمانی هر تیک مرورگر (ثانیه) — فاز ۲۶۰: ۴→۱۲ (نرخ واقعی ×۳ با همان تعداد درخواست) */
+    private const BUDGET_SECONDS = 12.0;
+
+    /** فاز ۲۶۰ — بودجه‌ی پالس کرون (ثانیه)؛ بدون مرورگر هم بازیابی پیش می‌رود */
+    private const PULSE_BUDGET_SECONDS = 45.0;
 
     /** فاز ۲۵۶ — حداکثر ردیف در هر INSERT چندردیفی (کاهش رفت‌وبرگشت با پایگاه‌داده) */
     private const INSERT_BATCH_ROWS = 100;
@@ -191,6 +194,7 @@ class ChunkedRestoreRunner
                 'failed_notes' => [],
                 'pk_cache' => [],
                 'table_cache' => [],
+                'empty_cache' => [],
                 'status' => 'running',
                 'error' => null,
                 'created_at' => now()->timestamp,
@@ -254,7 +258,8 @@ class ChunkedRestoreRunner
                         $state['phase'] = $state['files_cursor'] < count($state['files']) ? 'files' : 'done';
                     }
                 } elseif ($state['phase'] === 'files') {
-                    $this->fileStep($state);
+                    // فاز ۲۶۰ — یک بار بازکردن ZIP و پردازش چند ورودی تا آخر مهلت
+                    $this->fileStep($state, $start + $budget);
                 } else {
                     break;
                 }
@@ -280,6 +285,40 @@ class ChunkedRestoreRunner
         fclose($lockFp);
 
         return ['ok' => true, 'state' => $state];
+    }
+
+    /**
+     * فاز ۲۶۰ — پالس کرون: اگر بازیابی فعالی در جریان است، تا بودجه‌ی ۴۵ ثانیه کار می‌کند.
+     * با این، بازیابی حتی با بسته‌شدن مرورگر هم ادامه می‌یابد و فایل‌های بزرگ
+     * بسیار سریع‌تر تمام می‌شوند (کرن هاست هر دقیقه این را صدا می‌زند).
+     * بدون بازیابی فعال فقط یک خواندن سبک وضعیت‌ها انجام می‌شود — سربار ناچیز.
+     */
+    public function pulseTick(): void
+    {
+        $state = $this->activeState();
+
+        if ($state === null || (string) $state['status'] !== 'running') {
+            return;
+        }
+
+        $before = (int) ($state['sql_done'] ?? 0) + (int) ($state['files_done'] ?? 0);
+
+        $result = $this->processTick((string) $state['token'], self::PULSE_BUDGET_SECONDS);
+
+        if (empty($result['ok']) || ! is_array($result['state'] ?? null)) {
+            return;
+        }
+
+        $s = $result['state'];
+        $after = (int) ($s['sql_done'] ?? 0) + (int) ($s['files_done'] ?? 0);
+
+        // لاگ فقط وقتی پالس واقعاً پیشرفت تولید کرد (نه قفل-اشغال) — برای ردیابی روی هاست
+        if ($after > $before) {
+            \Illuminate\Support\Facades\Log::info('restore-pulse: progress', [
+                'token' => $state['token'],
+                'percent' => $this->progressOf($s),
+            ]);
+        }
     }
 
     /* ================================================================
@@ -448,8 +487,8 @@ class ChunkedRestoreRunner
 
             $eof = feof($handle);
 
-            if ($eof || strlen($buffer) >= 16 * 1048576) {
-                break; // دستور غول‌آسا یا انتهای فایل
+            if ($eof || strlen($buffer) >= 64 * 1048576) {
+                break; // دستور غول‌آسا یا انتهای فایل (فاز ۲۶۰: سقف ۱۶→۶۴ مگابایت)
             }
         }
 
@@ -473,7 +512,9 @@ class ChunkedRestoreRunner
         }
 
         if ($consumed === 0 && $statements === [] && ! $eof) {
-            // هیچ دستور کاملی در ۱۶ مگابایت پیدا نشد — پرش برای جلوگیری از بن‌بست
+            // هیچ دستور کاملی در ۶۴ مگابایت پیدا نشد — پرش برای جلوگیری از بن‌بست
+            // فاز ۲۶۰: دیگر بی‌صدا نیست؛ در گزارش ثبت می‌شود
+            $this->note($state, 'دستور SQL غول‌آسا (بیش از ۶۴ مگابایت بدون «;») رد شد.');
             $state['sql_done'] = $size;
 
             return 'done';
@@ -701,6 +742,15 @@ class ChunkedRestoreRunner
             }
         }
 
+        // فاز ۲۶۰ — مسیر سریع جدول خالی: جدولی که همین بازیابی ساخته (یا COUNT=0
+        // کش‌شده) به هیچ مقایسه‌ای نیاز ندارد؛ همهٔ ردیف‌ها با INSERT IGNORE
+        // چندردیفی درج می‌شوند — بازیابی روی دیتابیس تازه تقریباً با سرعت ایمپورت مستقیم.
+        if ($this->tableIsEmpty($state, $pdo, $table)) {
+            $this->batchInsertRows($state, $pdo, $table, $cols, $rows);
+
+            return;
+        }
+
         $pk = $this->primaryKey($state, $table);
 
         // کلید یکتا با ستون‌های قابل‌مقایسه
@@ -758,17 +808,17 @@ class ChunkedRestoreRunner
             $batch[] = $row;
 
             if (count($batch) >= self::PK_BATCH) {
-                $this->flushPkBatch($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
+                $this->flushPkBatch($state, $pdo, $table, $cols, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
                 $batch = [];
             }
         }
 
         if ($batch !== []) {
-            $this->flushPkBatch($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
+            $this->flushPkBatch($state, $pdo, $table, $cols, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
         }
     }
 
-    private function flushPkBatch(array &$state, \PDO $pdo, string $table, array $pkIndexes, array $pkCols, bool $singlePk, $compositeStmt, array $batch): void
+    private function flushPkBatch(array &$state, \PDO $pdo, string $table, array $cols, array $pkIndexes, array $pkCols, bool $singlePk, $compositeStmt, array $batch): void
     {
         $existing = $this->existingKeys($state, $pdo, $table, $pkIndexes, $pkCols, $singlePk, $compositeStmt, $batch);
 
@@ -780,18 +830,17 @@ class ChunkedRestoreRunner
         $pendingBytes = 0;
 
         foreach ($batch as $row) {
+            if ($row['vals'] === null) {
+                // تیول ناهم‌خوان — به flushPkBatch هرگز نمی‌رسد (mergeByPrimaryKey فیلتر می‌کند)
+                continue;
+            }
+
             $key = $this->rowKey($row['vals'], $pkIndexes);
 
             if ($key !== null && isset($existing[$key])) {
                 // رکورد از قبل موجود — بر اساس «داده» رد می‌شود نه نام جدول
                 $state['summary']['rows_skipped']++;
                 $state['tables'][$table]['skipped']++;
-                continue;
-            }
-
-            if ($row['vals'] === null) {
-                // تیول ناهم‌خوان با ستون‌ها — درج خام تک‌ردیفی (مسیر قبلی)
-                $this->execRawTuple($state, $pdo, $table, $cols, $row['raw']);
                 continue;
             }
 
@@ -868,6 +917,155 @@ class ChunkedRestoreRunner
             $insertStmt->closeCursor();
             $state['summary']['rows_added']++;
             $state['tables'][$table]['added']++;
+        } catch (\Throwable $e) {
+            $state['summary']['rows_failed']++;
+            $state['tables'][$table]['failed']++;
+            $this->note($state, "INSERT {$table}: ".$this->shortError($e));
+        }
+    }
+
+    /* ================================================================
+     |  فاز ۲۶۰ — مسیر سریع جدول خالی (INSERT IGNORE بچی)
+     ================================================================ */
+
+    /**
+     * آیا جدول خالی است؟ یک بار برای هر جدول در state کش می‌شود.
+     * جدولی که همین بازیابی ساخته (created=true) همیشه خالی است — بدون COUNT.
+     */
+    private function tableIsEmpty(array &$state, \PDO $pdo, string $table): bool
+    {
+        if (! isset($state['empty_cache'])) {
+            $state['empty_cache'] = [];
+        }
+
+        if (array_key_exists($table, $state['empty_cache'])) {
+            return (bool) $state['empty_cache'][$table];
+        }
+
+        $stats = $state['tables'][$table] ?? null;
+        $empty = is_array($stats) && ! empty($stats['created']);
+
+        if (! $empty) {
+            try {
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM `{$table}`");
+                $stmt->execute();
+                $empty = ((int) $stmt->fetchColumn()) === 0;
+                $stmt->closeCursor();
+            } catch (\Throwable) {
+                $empty = false;
+            }
+        }
+
+        $state['empty_cache'][$table] = $empty;
+
+        return $empty;
+    }
+
+    /**
+     * درج همهٔ ردیف‌ها با INSERT IGNORE چندردیفی (بدون هیچ بررسی/مقایسه‌ای).
+     * روی جدول خالی IGNORE هیچ تفاوتی در نتیجه ندارد ولی در برابر ردیف‌های
+     * تکراری داخل خود دامپ هم امن است؛ شمارش دقیق با rowCount انجام می‌شود.
+     */
+    private function batchInsertRows(array &$state, \PDO $pdo, string $table, array $cols, array $rows): void
+    {
+        $pending = [];
+        $pendingBytes = 0;
+
+        foreach ($rows as $row) {
+            if ($row['vals'] === null) {
+                // تیول ناهم‌خوان با ستون‌ها — بچ را ببند و خام تک‌ردیفی درج کن
+                if ($pending !== []) {
+                    $this->flushIgnoreBatch($state, $pdo, $table, $cols, $pending);
+                    $pending = [];
+                    $pendingBytes = 0;
+                }
+
+                $this->execRawTuple($state, $pdo, $table, $cols, $row['raw']);
+                continue;
+            }
+
+            $rowBytes = 0;
+
+            foreach ($row['vals'] as $vitVal) {
+                $rowBytes += is_string($vitVal) ? strlen($vitVal) : 8;
+            }
+
+            $pending[] = $row;
+            $pendingBytes += $rowBytes + 8 * count($cols);
+
+            if (count($pending) >= self::INSERT_BATCH_ROWS || $pendingBytes >= self::INSERT_BATCH_BYTES) {
+                $this->flushIgnoreBatch($state, $pdo, $table, $cols, $pending);
+                $pending = [];
+                $pendingBytes = 0;
+            }
+        }
+
+        if ($pending !== []) {
+            $this->flushIgnoreBatch($state, $pdo, $table, $cols, $pending);
+        }
+    }
+
+    /** اجرای یک بچ INSERT IGNORE چندردیفی + شمارش دقیق با rowCount + فالبک تک‌ردیفی */
+    private function flushIgnoreBatch(array &$state, \PDO $pdo, string $table, array $cols, array $rows): void
+    {
+        if ($rows === []) {
+            return;
+        }
+
+        $rowSql = '('.rtrim(str_repeat('?,', count($cols)), ',').')';
+        $sql = "INSERT IGNORE INTO `{$table}` (`".implode('`, `', $cols).'`) VALUES '
+            .rtrim(str_repeat($rowSql.',', count($rows)), ',');
+
+        $flat = [];
+
+        foreach ($rows as $row) {
+            foreach ($row['vals'] as $vitVal) {
+                $flat[] = $vitVal;
+            }
+        }
+
+        try {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($flat);
+            $inserted = (int) $stmt->rowCount();
+            $stmt->closeCursor();
+
+            $state['summary']['rows_added'] += $inserted;
+            $state['tables'][$table]['added'] += $inserted;
+
+            // ردیف‌هایی که IGNORE آن‌ها را رد کرد (تکراری داخل دامپ) = skipped
+            $skipped = count($rows) - $inserted;
+
+            if ($skipped > 0) {
+                $state['summary']['rows_skipped'] += $skipped;
+                $state['tables'][$table]['skipped'] += $skipped;
+            }
+        } catch (\Throwable $e) {
+            // فالبک تک‌ردیفی با IGNORE — شمارش دقیق ردیف‌به‌ردیف
+            foreach ($rows as $row) {
+                $this->insertSingleRowIgnore($state, $pdo, $table, $cols, $row['vals']);
+            }
+        }
+    }
+
+    /** فاز ۲۶۰ — درج تک‌ردیفی با IGNORE؛ فقط خطای واقعی failed می‌شود (تکراری = skipped) */
+    private function insertSingleRowIgnore(array &$state, \PDO $pdo, string $table, array $cols, array $vals): void
+    {
+        $insertStmt = $pdo->prepare("INSERT IGNORE INTO `{$table}` (`".implode('`, `', $cols).'`) VALUES ('
+            .rtrim(str_repeat('?,', count($cols)), ',').')');
+
+        try {
+            $insertStmt->execute($vals);
+            $inserted = (int) $insertStmt->rowCount();
+            $insertStmt->closeCursor();
+
+            if ($inserted > 0) {
+                $state['summary']['rows_added'] += $inserted;
+                $state['tables'][$table]['added'] += $inserted;
+            } else {
+                $state['summary']['rows_skipped']++;
+                $state['tables'][$table]['skipped']++;
+            }
         } catch (\Throwable $e) {
             $state['summary']['rows_failed']++;
             $state['tables'][$table]['failed']++;
@@ -1316,8 +1514,11 @@ class ChunkedRestoreRunner
      |  گام فایل‌ها — بررسی «نام فایل»
      ================================================================ */
 
-    /** پردازش «یک» ورودی فایل از ZIP (فراخوانی در حلقه‌ی بودجه‌دار تیک) */
-    private function fileStep(array &$state): void
+    /**
+     * فاز ۲۶۰ — پردازش ورودی‌های فایل ZIP تا پایان مهلت با «یک بار بازکردن ZIP»
+     * (قبلاً برای هر فایل ZIP کامل باز و بسته می‌شد — با صدها فایل بسیار کند بود)
+     */
+    private function fileStep(array &$state, float $deadline): void
     {
         if ($state['files_cursor'] >= count($state['files'])) {
             $state['phase'] = 'done';
@@ -1346,12 +1547,22 @@ class ChunkedRestoreRunner
         }
 
         try {
-            $entry = $state['files'][$state['files_cursor']];
-            $this->restoreFileEntry($zip, $state, $entry);
-            $state['files_cursor']++;
-            $state['files_done'] += (int) $entry['size'];
+            while ($state['files_cursor'] < count($state['files'])) {
+                $entry = $state['files'][$state['files_cursor']];
+                $this->restoreFileEntry($zip, $state, $entry);
+                $state['files_cursor']++;
+                $state['files_done'] += (int) $entry['size'];
+
+                if (microtime(true) >= $deadline) {
+                    break;
+                }
+            }
         } finally {
             $zip->close();
+        }
+
+        if ($state['files_cursor'] >= count($state['files'])) {
+            $state['phase'] = 'done';
         }
     }
 

@@ -167,36 +167,25 @@ class PostsImport implements ToModel, WithStartRow
 
     private function convertJalaliToGregorian($jalaliDate)
     {
-        $jalaliDate = trim($jalaliDate);
+        $jalaliDate = trim((string) $jalaliDate);
         if (empty($jalaliDate)) {
             return null;
         }
 
+        // پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی (اسلش/خط‌تیره)
+        $parsed = jalali_to_carbon($jalaliDate);
+        if ($parsed !== null) {
+            return $parsed->toDateTimeString();
+        }
+
+        // اگر تبدیل شمسی ناموفق بود، امتحان به عنوان میلادی
         try {
-            // جایگزین اسلش با خط تیره برای سازگاری با فرمت Jalalian
-            $normalized = str_replace('/', '-', $jalaliDate);
+            $carbon = \Carbon\Carbon::parse($jalaliDate);
 
-            // بررسی وجود زمان
-            if (strpos($normalized, ':') !== false) {
-                // دارای زمان
-                $dateTime = Jalalian::fromFormat('Y-m-d H:i:s', $normalized)->toCarbon();
-            } else {
-                // فقط تاریخ
-                $dateTime = Jalalian::fromFormat('Y-m-d', $normalized)->toCarbon();
-                // تنظیم زمان 00:00:00
-                $dateTime->setTime(0, 0, 0);
-            }
-
-            return $dateTime->toDateTimeString(); // 'Y-m-d H:i:s'
-        } catch (\Exception $e) {
-            // اگر تبدیل شمسی ناموفق بود، امتحان به عنوان میلادی
-            try {
-                $carbon = \Carbon\Carbon::parse($jalaliDate);
-                return $carbon->toDateTimeString();
-            } catch (\Exception $e2) {
-                // در نهایت null برگردان
-                return null;
-            }
+            return $carbon->toDateTimeString();
+        } catch (\Exception $e2) {
+            // در نهایت null برگردان
+            return null;
         }
     }
 

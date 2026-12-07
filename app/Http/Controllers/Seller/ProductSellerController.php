@@ -203,7 +203,7 @@ class ProductSellerController extends Controller
             'image_alt' => $request->image_alt,
             'meta_description' => $request->meta_description,
             'published' => 0,
-            'publish_date' => $request->publish_date ? Jalalian::fromFormat('Y-m-d H:i:s', $request->publish_date)->toCarbon() : null,
+            'publish_date' => jalali_to_carbon($request->publish_date),
             'currency_id' => $request->currency_id,
             'rounding_amount' => $request->rounding_amount,
             'rounding_type' => $request->rounding_type,
@@ -297,7 +297,7 @@ class ProductSellerController extends Controller
             'image_alt' => $request->image_alt,
             'meta_description' => $request->meta_description,
             'published' => 0,
-            'publish_date' => $request->publish_date ? Jalalian::fromFormat('Y-m-d H:i:s', $request->publish_date)->toCarbon() : null,
+            'publish_date' => jalali_to_carbon($request->publish_date),
             'currency_id' => $request->currency_id,
             'rounding_amount' => $request->rounding_amount,
             'rounding_type' => $request->rounding_type,
@@ -413,17 +413,8 @@ class ProductSellerController extends Controller
                 return redirect()->back();
             }
 
-            // پردازش تاریخ انقضای تخفیف
-            $time = null;
-            if (isset($priceData['discount_expire']) && $priceData['discount_expire']) {
-                try {
-                    $time = Carbon::instance(
-                        Jalalian::fromFormat('Y-m-d H:i:s', $priceData['discount_expire'])->toCarbon()
-                    )->toDateTimeString();
-                } catch (\Exception $e) {
-                    \Log::error('Date parsing error: '.$e->getMessage());
-                }
-            }
+            // پردازش تاریخ انقضای تخفیف (پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی)
+            $time = jalali_to_carbon($priceData['discount_expire'] ?? null);
 
             // پردازش ویژگی‌ها
             $attributes = array_filter($priceData['attributes'] ?? []);
@@ -676,17 +667,8 @@ class ProductSellerController extends Controller
                 return redirect()->back();
             }
 
-            // پردازش تاریخ انقضا
-            $time = null;
-            if (isset($price['discount_expire']) && $price['discount_expire']) {
-                try {
-                    $time = Carbon::instance(
-                        Jalalian::fromFormat('Y-m-d H:i:s', $price['discount_expire'])->toCarbon()
-                    )->toDateTimeString();
-                } catch (\Exception $e) {
-                    \Log::error('Date parsing error: '.$e->getMessage());
-                }
-            }
+            // پردازش تاریخ انقضا (پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی)
+            $time = jalali_to_carbon($price['discount_expire'] ?? null);
 
             // پردازش ویژگی‌ها
             $attributes = array_filter($price['attributes'] ?? []);

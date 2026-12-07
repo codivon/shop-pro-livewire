@@ -210,6 +210,7 @@ class ProductForm extends Component
         $this->rounding_amount = (string) ($product->rounding_amount ?? 'default');
         $this->rounding_type = (string) ($product->rounding_type ?? 'default');
 
+        // فرمت «Y-m-d H:i:s» مطابق separatorChars پیکر (date='-')
         $this->publish_date = $product->publish_date ? Jalalian::fromDateTime($product->publish_date)->format('Y-m-d H:i:s') : '';
         $this->published = (bool) $product->published;
         $this->status = (string) ($product->status ?? 'Accept');

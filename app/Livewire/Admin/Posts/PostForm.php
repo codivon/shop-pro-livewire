@@ -99,6 +99,7 @@ class PostForm extends Component
             $this->post_type = (string) $post->post_type ?: 'text';
             $this->title = (string) $post->title;
             $this->slug = (string) $post->slug;
+            // فرمت «Y-m-d H:i:s» مطابق separatorChars پیکر (date='-')
             $this->publish_date = $post->publish_date
                 ? Jalalian::fromDateTime($post->publish_date)->format('Y-m-d H:i:s')
                 : '';
@@ -356,16 +357,15 @@ class PostForm extends Component
         $data['publish_date'] = null;
 
         if ($this->publish_date) {
-            try {
-                $data['publish_date'] = Jalalian::fromFormat(
-                    'Y-m-d H:i:s',
-                    convertPersianToEnglish($this->publish_date)
-                )->toCarbon();
-            } catch (\Throwable) {
+            $parsed = jalali_to_carbon($this->publish_date);
+
+            if ($parsed === null) {
                 $this->dispatch('toast', message: 'تاریخ وارد شده نامعتبر است. لطفا از تاریخ‌انتخابگر استفاده کنید.', type: 'error');
 
                 return null;
             }
+
+            $data['publish_date'] = $parsed;
         }
 
         if ($this->isEditing) {

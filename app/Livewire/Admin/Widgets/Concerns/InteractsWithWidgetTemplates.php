@@ -54,7 +54,13 @@ trait InteractsWithWidgetTemplates
 
     /**
      * مقدار پیش‌فرض optionValues برای یک نوع تازه انتخاب‌شده (حالت ایجاد).
-     * input → default قالب، select → اولین گزینه (مثل انتخاب پیش‌فرض مرورگر).
+     * input → default قالب، select → «default کانفیگ تم» و اگر default بین
+     * گزینه‌ها نبود، اولین گزینه.
+     *
+     * فاز ۲۵۸ — قبلاً select همیشه اولین گزینه را می‌گرفت و «default کانفیگ»
+     * نادیده می‌ماند؛ نتیجه: ابزارک «شگفت‌انگیز» با source=newest به‌جای
+     * source=special ساخته می‌شد (و only_special/only_discount=yes به‌جای no)
+     * و در فرانت فقط ۱ محصول نمایش داده می‌شد.
      */
     protected function initOptionValuesForNew(string $key): void
     {
@@ -74,8 +80,23 @@ trait InteractsWithWidgetTemplates
                 $this->optionValues[$optionKey] = [];
             } elseif ($option['input-type'] === 'select') {
                 // فاز ۱۸۹ — گارد ساختار آیتم‌های select (آرایه‌ی تخت هم پشتیبانی می‌شود)
-                $firstItem = is_array($option['options'][0] ?? null) ? $option['options'][0] : null;
-                $this->optionValues[$optionKey] = WidgetTemplateRegistry::scalarOrNull($firstItem['value'] ?? null);
+                $items = collect($option['options'] ?? [])
+                    ->map(fn ($item) => is_array($item) ? $item : ['value' => $item, 'title' => $item])
+                    ->values();
+
+                $firstValue = $items->first()['value'] ?? null;
+
+                /* فاز ۲۵۸ — default کانفیگ ملاک است؛ فقط اگر بین گزینه‌ها نبود
+                   (یا default اصلاً تعریف نشده بود) به اولین گزینه برمی‌گردیم */
+                $default = array_key_exists('default', $option)
+                    ? WidgetTemplateRegistry::scalarOrNull($option['default'])
+                    : null;
+
+                $exists = $items->contains(fn ($item) => (string) ($item['value'] ?? '') === (string) $default);
+
+                $this->optionValues[$optionKey] = ($default !== null && $exists)
+                    ? $default
+                    : WidgetTemplateRegistry::scalarOrNull($firstValue);
             } elseif ($option['input-type'] !== 'file') {
                 $this->optionValues[$optionKey] = WidgetTemplateRegistry::scalarOrNull($option['default'] ?? '');
             }

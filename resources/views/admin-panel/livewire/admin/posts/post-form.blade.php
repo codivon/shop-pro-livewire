@@ -102,7 +102,7 @@
                         </div>
                         <div>
                             <label class="mb-1.5 block text-xs font-semibold" for="postf-publish-date">تاریخ انتشار</label>
-                            <input id="postf-publish-date" type="text" wire:model="publish_date" data-jdp data-jdp-only-date="false"
+                            <input id="postf-publish-date" type="text" wire:model="publish_date" data-jdp
                                    autocomplete="off" class="ap-input !py-2 fa-digits text-center" placeholder="۱۴۰۴/۰۱/۰۱ ۱۲:۰۰">
                             @error('publish_date') <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
                             <p class="mt-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">در صورت خالی بودن، تاریخ ایجاد به‌عنوان زمان ثبت ذخیره می‌شود.</p>

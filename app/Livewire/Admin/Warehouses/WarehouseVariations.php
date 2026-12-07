@@ -447,7 +447,7 @@ class WarehouseVariations extends Component
             $discountExpireDisplay = 'ندارد';
             if ($this->addDiscountExpireAt) {
                 try {
-                    $discountExpireDisplay = Jalalian::fromFormat('Y-m-d H:i:s', $this->addDiscountExpireAt)->format('Y/m/d');
+                    $discountExpireDisplay = jalali_to_carbon($this->addDiscountExpireAt)?->format('Y/m/d') ?? 'ندارد';
                 } catch (\Exception $e) {
                 }
             }
@@ -718,7 +718,7 @@ class WarehouseVariations extends Component
             $newDiscountExpireAt = null;
             if ($this->editDiscountExpireAt) {
                 try {
-                    $newDiscountExpireAt = Jalalian::fromFormat('Y-m-d H:i:s', $this->editDiscountExpireAt)->format('Y/m/d');
+                    $newDiscountExpireAt = jalali_to_carbon($this->editDiscountExpireAt)?->format('Y/m/d');
                 } catch (\Exception $e) {
                 }
             }
@@ -944,7 +944,7 @@ class WarehouseVariations extends Component
         }
 
         try {
-            return Jalalian::fromFormat('Y-m-d H:i:s', $value)->toCarbon();
+            return jalali_to_carbon($value);
         } catch (\Exception $e) {
             return null;
         }

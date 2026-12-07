@@ -1506,6 +1506,72 @@ function get_langs()
     return config('app.locales');
 }
 
+/**
+ * تبدیل رشتهٔ تاریخ/زمان شمسی به Carbon — با پذیرش همهٔ فرمت‌های رایج.
+ *
+ * پیکر شمسی پنل (@majidh1/jalalidatepicker) مقدار را «Y/m/d H:i:s»
+ * (با اسلش) می‌نویسد؛ برخی مسیرهای قدیمی هم «Y-m-d H:i:s» (با خط تیره)
+ * می‌فرستند و ممکن است کاربر فقط تاریخ را بدون ساعت وارد کند.
+ * قبلاً فقط «Y-m-d H:i:s» پارس می‌شد و در نتیجهٔ عدم تطابق، مقدار
+ * بی‌صدا null می‌شد (مثلاً «انقضای ویژه بودن» ذخیره نمی‌شد).
+ *
+ * ورودی: «Y/m/d H:i:s» یا «Y-m-d H:i:s» یا «Y/m/d» یا «Y-m-d»
+ *        (+ ارقام فارسی/عربی یک‌ساله می‌شوند)
+ * خروجی: Carbon یا null
+ */
+if (! function_exists('jalali_to_carbon')) {
+    function jalali_to_carbon(?string $value, bool $endOfDayForDateOnly = true): ?\Illuminate\Support\Carbon
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        // ارقام فارسی/عربی → لاتین
+        $value = convertPersianToEnglish($value);
+        $value = strtr($value, [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        ]);
+
+        // فاصله‌های اضافی وسط رشته (بین تاریخ و ساعت) فشرده شوند
+        $value = preg_replace('/\s+/', ' ', $value);
+
+        $formats = [
+            'Y/m/d H:i:s',
+            'Y/m/d H:i',
+            'Y-m-d H:i:s',
+            'Y-m-d H:i',
+            'Y/m/d',
+            'Y-m-d',
+        ];
+
+        foreach ($formats as $format) {
+            try {
+                $parsed = \Morilog\Jalali\CalendarUtils::parseFromFormat($format, $value);
+
+                if (($parsed['error_count'] ?? 1) > 0) {
+                    continue;
+                }
+
+                $carbon = \Morilog\Jalali\CalendarUtils::createCarbonFromFormat($format, $value);
+
+                // فقط تاریخ (بدون ساعت) → پایان همان روز تا «انقضا» کل روز را پوشش دهد
+                if ($endOfDayForDateOnly && in_array($format, ['Y/m/d', 'Y-m-d'], true)) {
+                    return $carbon->endOfDay();
+                }
+
+                return $carbon;
+            } catch (\Throwable $e) {
+                continue;
+            }
+        }
+
+        return null;
+    }
+}
+
 function get_current_url($lang)
 {
     $locale = request()->segment(1);

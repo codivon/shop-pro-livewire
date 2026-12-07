@@ -71,13 +71,13 @@
                     </div>
                     <div>
                         <label class="mb-1.5 block text-xs font-semibold" for="discount-start">تاریخ شروع</label>
-                        <input id="discount-start" type="text" wire:model="start_date" data-jdp data-jdp-only-date="false"
+                        <input id="discount-start" type="text" wire:model="start_date" data-jdp
                                autocomplete="off" class="ap-input !py-2 fa-digits text-center" placeholder="۱۴۰۴/۰۱/۰۱ ۱۲:۰۰">
                         @error('start_date') <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="mb-1.5 block text-xs font-semibold" for="discount-end">تاریخ پایان</label>
-                        <input id="discount-end" type="text" wire:model="end_date" data-jdp data-jdp-only-date="false"
+                        <input id="discount-end" type="text" wire:model="end_date" data-jdp
                                autocomplete="off" class="ap-input !py-2 fa-digits text-center" placeholder="۱۴۰۴/۰۱/۳۰ ۱۲:۰۰">
                         @error('end_date') <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
                     </div>

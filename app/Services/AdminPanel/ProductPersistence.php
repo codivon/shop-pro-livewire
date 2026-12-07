@@ -62,14 +62,10 @@ class ProductPersistence
                 continue;
             }
 
-            // پردازش تاریخ انقضا
+            // پردازش تاریخ انقضا (پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی)
             $discountExpireAt = null;
             if (! empty($priceData['discount_expire_at'])) {
-                try {
-                    $discountExpireAt = Jalalian::fromFormat('Y-m-d H:i:s', $priceData['discount_expire_at'])->toCarbon();
-                } catch (\Exception $e) {
-                    // خطای تاریخ را نادیده بگیر (مطابق پنل قدیمی)
-                }
+                $discountExpireAt = jalali_to_carbon($priceData['discount_expire_at']);
             }
 
             // پردازش ویژگی‌ها
@@ -782,18 +778,12 @@ class ProductPersistence
      ================================================================== */
 
     /**
-     * تبدیل رشته تاریخ شمسی «Y-m-d H:i:s» به Carbon (null در صورت خطا)
+     * تبدیل رشته تاریخ شمسی به Carbon (null در صورت خطا).
+     * پیکر شمسی مقدار را «Y/m/d H:i:s» (با اسلش) می‌نویسد؛ قبلاً فقط
+     * «Y-m-d H:i:s» پارس می‌شد و تاریخ انقضای ویژه بی‌صدا ذخیره نمی‌شد.
      */
     public static function jdate(?string $value): ?Carbon
     {
-        if (! $value) {
-            return null;
-        }
-
-        try {
-            return Jalalian::fromFormat('Y-m-d H:i:s', $value)->toCarbon();
-        } catch (\Throwable $e) {
-            return null;
-        }
+        return jalali_to_carbon($value);
     }
 }

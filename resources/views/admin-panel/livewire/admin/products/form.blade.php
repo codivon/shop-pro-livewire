@@ -600,7 +600,7 @@
                                     </div>
                                     <div>
                                         <label class="mb-1.5 block text-xs font-semibold">انقضای تخفیف</label>
-                                        <input type="text" wire:model.blur="prices.{{ $i }}.discount_expire_at" data-jdp data-jdp-only-date="false"
+                                        <input type="text" wire:model="prices.{{ $i }}.discount_expire_at" data-jdp
                                                placeholder="۱۴۰۴/۰۱/۰۱ ۱۲:۰۰" class="ap-input fa-digits text-center">
                                     </div>
                                     <div>
@@ -955,16 +955,16 @@
                 </div>
                 <div>
                     <label class="mb-1.5 block text-xs font-semibold">تاریخ انتشار</label>
-                    <input type="text" wire:model.blur="publish_date" data-jdp data-jdp-only-date="false" class="ap-input !py-2 fa-digits text-center" placeholder="۱۴۰۴/۰۱/۰۱">
+                    <input type="text" wire:model="publish_date" data-jdp class="ap-input !py-2 fa-digits text-center" placeholder="۱۴۰۴/۰۱/۰۱ ۱۲:۰۰">
                 </div>
                 <div>
                     <label class="mb-1.5 flex cursor-pointer items-center gap-2 text-xs font-semibold">
                         <input type="checkbox" wire:model.live="special" class="size-4 rounded-md border-line text-amber-500 dark:border-night-line">
                         محصول ویژه
                     </label>
-                    <input type="text" wire:model.blur="special_end_date" data-jdp data-jdp-only-date="false"
+                    <input type="text" wire:model="special_end_date" data-jdp
                            class="ap-input !py-2 fa-digits text-center {{ $special ? '' : 'opacity-40 pointer-events-none' }}"
-                           placeholder="انقضای ویژه بودن">
+                           placeholder="۱۴۰۴/۰۱/۰۱ ۱۲:۰۰">
                 </div>
                 <div>
                     <label class="mb-1.5 flex cursor-pointer items-center gap-2 text-xs font-semibold">

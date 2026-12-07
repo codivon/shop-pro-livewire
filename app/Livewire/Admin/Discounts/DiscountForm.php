@@ -125,6 +125,7 @@ class DiscountForm extends Component
     {
         $this->title = (string) $discount->title;
         $this->code = (string) $discount->code;
+        // فرمت «Y-m-d H:i:s» مطابق separatorChars پیکر (date='-')
         $this->start_date = $discount->start_date ? Jalalian::fromDateTime($discount->start_date)->format('Y-m-d H:i:s') : '';
         $this->end_date = $discount->end_date ? Jalalian::fromDateTime($discount->end_date)->format('Y-m-d H:i:s') : '';
         $this->type = (string) $discount->type;
@@ -427,15 +428,17 @@ class DiscountForm extends Component
         // مقدار نهایی تخفیف بر اساس نوع (مثل قدیمی)
         $data['amount'] = $data['type'] == 'amount' ? $data['price'] : $data['percent'];
 
-        // تبدیل تاریخ شمسی «Y-m-d H:i:s» به میلادی (مثل قدیمی)
+        // تبدیل تاریخ شمسی به میلادی (پیکر شمسی مقدار را با اسلش می‌نویسد؛ پارس چندفرمتی)
         foreach (['start_date', 'end_date'] as $field) {
-            try {
-                $data[$field] = Jalalian::fromFormat('Y-m-d H:i:s', convertPersianToEnglish($data[$field]))->toCarbon();
-            } catch (\Throwable) {
+            $parsed = jalali_to_carbon($data[$field]);
+
+            if ($parsed === null) {
                 $this->dispatch('toast', message: 'تاریخ وارد شده نامعتبر است. لطفا از تاریخ‌انتخابگر استفاده کنید.', type: 'error');
 
                 return null;
             }
+
+            $data[$field] = $parsed;
         }
 
         if ($this->isEditing) {

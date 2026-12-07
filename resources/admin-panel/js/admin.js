@@ -198,16 +198,27 @@ document.addEventListener('jdp:change', (event) => {
 
     if (!holder) return;
 
-    const component = window.Livewire.find ? window.Livewire.find(holder.getAttribute('wire:id')) : null;
+    /* نکته: Livewire.find(id) در این نسخه یک شیء متفاوت برمی‌گرداند
+       ($wire آن تابع است نه آبجکت)؛ از all() با تطبیق id استفاده می‌کنیم */
+    const holderId = holder.getAttribute('wire:id');
+    const components = window.Livewire.all ? window.Livewire.all() : [];
 
-    if (component && component.$wire) {
-        try {
-            component.$wire.set(prop, input.value);
-        } catch (error) {
-            // فالبک: رویدادهای استاندارد را دوباره بفرست
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-            input.dispatchEvent(new Event('change', { bubbles: true }));
+    for (let i = 0; i < components.length; i++) {
+        const component = components[i];
+
+        if (!component || component.id !== holderId) continue;
+
+        if (component.$wire && typeof component.$wire.set === 'function') {
+            try {
+                component.$wire.set(prop, input.value);
+            } catch (error) {
+                // فالبک: رویدادهای استاندارد را دوباره بفرست
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
         }
+
+        break;
     }
 });
 

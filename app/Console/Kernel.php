@@ -97,7 +97,9 @@ class Kernel extends ConsoleKernel
          */
         $schedule->call(function () {
             app(\App\Services\Backup\ChunkedRestoreRunner::class)->pulseTick();
-        })->everyMinute()->withoutOverlapping(10);
+        })->name('backup-restore-pulse')
+            ->everyMinute()
+            ->withoutOverlapping(10);
 
         /*
          * چرخش خودکار لاگ — ضد سیلاب/سوزاندن دیسک هاست اشتراکی.

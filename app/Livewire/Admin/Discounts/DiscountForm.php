@@ -430,7 +430,7 @@ class DiscountForm extends Component
 
         // تبدیل تاریخ شمسی به میلادی (پیکر شمسی مقدار را با اسلش می‌نویسد؛ پارس چندفرمتی)
         foreach (['start_date', 'end_date'] as $field) {
-            $parsed = jalali_to_carbon($data[$field]);
+            $parsed = \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($data[$field]);
 
             if ($parsed === null) {
                 $this->dispatch('toast', message: 'تاریخ وارد شده نامعتبر است. لطفا از تاریخ‌انتخابگر استفاده کنید.', type: 'error');

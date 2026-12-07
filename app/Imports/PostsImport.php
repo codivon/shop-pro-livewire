@@ -173,7 +173,7 @@ class PostsImport implements ToModel, WithStartRow
         }
 
         // پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی (اسلش/خط‌تیره)
-        $parsed = jalali_to_carbon($jalaliDate);
+        $parsed = \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($jalaliDate);
         if ($parsed !== null) {
             return $parsed->toDateTimeString();
         }

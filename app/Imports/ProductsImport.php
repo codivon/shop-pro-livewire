@@ -460,7 +460,7 @@ class ProductsImport extends Controller implements ToModel, WithStartRow, WithCh
 
         foreach ($request as $price) {
             // پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی (اسلش/خط‌تیره)
-            $time = jalali_to_carbon($price['discount_expire'] ?? null);
+            $time = \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($price['discount_expire'] ?? null);
 
             $attributes = array_filter($price['attributes'] ?? []);
             $seller_id = [$price["seller_id"]] ?? [];
@@ -510,7 +510,7 @@ class ProductsImport extends Controller implements ToModel, WithStartRow, WithCh
                     "stock" => $price["stock"],
                     "cart_max" => $price["cart_max"],
                     "cart_min" => $price["cart_min"],
-                    "discount_expire_at" => jalali_to_carbon($price["discount_expire_at"] ?? null),
+                    "discount_expire_at" => \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($price["discount_expire_at"] ?? null),
                     "deleted_at" => null,
                     "published" => $price["published"],
                 ]);
@@ -555,7 +555,7 @@ class ProductsImport extends Controller implements ToModel, WithStartRow, WithCh
                     "stock" => $price["stock"],
                     "cart_max" => $price["cart_max"],
                     "cart_min" => $price["cart_min"],
-                    "discount_expire_at" => jalali_to_carbon($price["discount_expire_at"] ?? null),
+                    "discount_expire_at" => \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($price["discount_expire_at"] ?? null),
                     "published" => $price["published"],
                     "warehouse_id" => $this->warehouse_id
                 ]);

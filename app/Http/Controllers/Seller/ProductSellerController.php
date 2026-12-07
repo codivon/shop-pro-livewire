@@ -203,7 +203,7 @@ class ProductSellerController extends Controller
             'image_alt' => $request->image_alt,
             'meta_description' => $request->meta_description,
             'published' => 0,
-            'publish_date' => jalali_to_carbon($request->publish_date),
+            'publish_date' => \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($request->publish_date),
             'currency_id' => $request->currency_id,
             'rounding_amount' => $request->rounding_amount,
             'rounding_type' => $request->rounding_type,
@@ -297,7 +297,7 @@ class ProductSellerController extends Controller
             'image_alt' => $request->image_alt,
             'meta_description' => $request->meta_description,
             'published' => 0,
-            'publish_date' => jalali_to_carbon($request->publish_date),
+            'publish_date' => \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($request->publish_date),
             'currency_id' => $request->currency_id,
             'rounding_amount' => $request->rounding_amount,
             'rounding_type' => $request->rounding_type,
@@ -414,7 +414,7 @@ class ProductSellerController extends Controller
             }
 
             // پردازش تاریخ انقضای تخفیف (پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی)
-            $time = jalali_to_carbon($priceData['discount_expire'] ?? null);
+            $time = \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($priceData['discount_expire'] ?? null);
 
             // پردازش ویژگی‌ها
             $attributes = array_filter($priceData['attributes'] ?? []);
@@ -668,7 +668,7 @@ class ProductSellerController extends Controller
             }
 
             // پردازش تاریخ انقضا (پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی)
-            $time = jalali_to_carbon($price['discount_expire'] ?? null);
+            $time = \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($price['discount_expire'] ?? null);
 
             // پردازش ویژگی‌ها
             $attributes = array_filter($price['attributes'] ?? []);

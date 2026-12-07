@@ -1538,24 +1538,46 @@ if (! function_exists('jalali_to_carbon')) {
         // فاصله‌های اضافی وسط رشته (بین تاریخ و ساعت) فشرده شوند
         $value = preg_replace('/\s+/', ' ', $value);
 
+        /* نسخهٔ فعلی morilog/jalali یک باگ دارد: parseFromFormat همیشه
+           error_count=1 می‌دهد (checkdate با ترتیب آرگومان‌های اشتباه صدا زده
+           می‌شود: (month,day,year) در حالی که امضای checkDate (year,month,day)
+           است). پس تطبیق فرمت را خودمان با regex انجام می‌دهیم، اعتبار تاریخ
+           شمسی را با امضای درستِ checkDate می‌سنجیم و بعد از تبدیل با
+           رفت‌وبرگشت شمسی صحت نتیجه را تضمین می‌کنیم. */
         $formats = [
-            'Y/m/d H:i:s',
-            'Y/m/d H:i',
-            'Y-m-d H:i:s',
-            'Y-m-d H:i',
-            'Y/m/d',
-            'Y-m-d',
+            'Y/m/d H:i:s' => '#^(\d{4})/(\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2}):(\d{2})$#',
+            'Y/m/d H:i'   => '#^(\d{4})/(\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2})$#',
+            'Y-m-d H:i:s' => '#^(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{2}):(\d{2})$#',
+            'Y-m-d H:i'   => '#^(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{2})$#',
+            'Y/m/d'       => '#^(\d{4})/(\d{1,2})/(\d{1,2})$#',
+            'Y-m-d'       => '#^(\d{4})-(\d{1,2})-(\d{1,2})$#',
         ];
 
-        foreach ($formats as $format) {
-            try {
-                $parsed = \Morilog\Jalali\CalendarUtils::parseFromFormat($format, $value);
+        foreach ($formats as $format => $regex) {
+            if (! preg_match($regex, $value, $m)) {
+                continue;
+            }
 
-                if (($parsed['error_count'] ?? 1) > 0) {
+            $year = (int) $m[1];
+            $month = (int) $m[2];
+            $day = (int) $m[3];
+
+            // اعتبار تاریخ شمسی — امضای درست: checkDate(year, month, day, isJalali)
+            if (! \Morilog\Jalali\CalendarUtils::checkDate($year, $month, $day, true)) {
+                continue;
+            }
+
+            try {
+                $carbon = \Morilog\Jalali\CalendarUtils::createCarbonFromFormat($format, $value);
+
+                // رفت‌وبرگشت: تاریخ شمسیِ نتیجه باید با ورودی یکی باشد
+                $back = \Morilog\Jalali\Jalalian::fromCarbon($carbon);
+
+                if ((int) $back->getYear() !== $year
+                    || (int) $back->getMonth() !== $month
+                    || (int) $back->getDay() !== $day) {
                     continue;
                 }
-
-                $carbon = \Morilog\Jalali\CalendarUtils::createCarbonFromFormat($format, $value);
 
                 // فقط تاریخ (بدون ساعت) → پایان همان روز تا «انقضا» کل روز را پوشش دهد
                 if ($endOfDayForDateOnly && in_array($format, ['Y/m/d', 'Y-m-d'], true)) {

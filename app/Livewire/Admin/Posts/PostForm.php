@@ -357,7 +357,7 @@ class PostForm extends Component
         $data['publish_date'] = null;
 
         if ($this->publish_date) {
-            $parsed = jalali_to_carbon($this->publish_date);
+            $parsed = \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($this->publish_date);
 
             if ($parsed === null) {
                 $this->dispatch('toast', message: 'تاریخ وارد شده نامعتبر است. لطفا از تاریخ‌انتخابگر استفاده کنید.', type: 'error');

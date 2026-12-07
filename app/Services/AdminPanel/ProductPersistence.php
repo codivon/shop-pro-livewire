@@ -65,7 +65,7 @@ class ProductPersistence
             // پردازش تاریخ انقضا (پیکر شمسی مقدار را «Y/m/d H:i:s» می‌نویسد؛ پارس چندفرمتی)
             $discountExpireAt = null;
             if (! empty($priceData['discount_expire_at'])) {
-                $discountExpireAt = jalali_to_carbon($priceData['discount_expire_at']);
+                $discountExpireAt = \App\Services\AdminPanel\ProductPersistence::jalaliCarbon($priceData['discount_expire_at']);
             }
 
             // پردازش ویژگی‌ها
@@ -784,6 +784,92 @@ class ProductPersistence
      */
     public static function jdate(?string $value): ?Carbon
     {
-        return jalali_to_carbon($value);
+        return self::jalaliCarbon($value);
+    }
+
+    /**
+     * پارس چندفرمتی تاریخ شمسی → Carbon (فاز ۲۵۸).
+     *
+     * نکتهٔ مهم: این منطق «این‌جا» (در app/) زندگی می‌کند نه در
+     * bootstrap/helpers.php، چون روی هاستِ اشتراکی OPcache برای
+     * helpers.php (فایلِ include‌شدهٔ composer) به‌روز نمی‌شود و نسخهٔ
+     * کهنه اجرا می‌شد؛ فایل‌های app/ بی‌درنگ بازکامپایل می‌شوند.
+     * کمکیِ هم‌نام در helpers.php هم هست (پس از ری‌استارت PHP یکسانند).
+     *
+     * باگ نسخهٔ فعلی morilog/jalali: parseFromFormat همیشه
+     * error_count=1 می‌دهد (checkdate با ترتیب آرگومان‌های اشتباه
+     * صدا زده می‌شود)؛ پس تطبیق فرمت را خودمان با regex انجام می‌دهیم،
+     * اعتبار تاریخ شمسی را با امضای درستِ checkDate می‌سنجیم و بعد از
+     * تبدیل با رفت‌وبرگشت شمسی صحت نتیجه را تضمین می‌کنیم.
+     *
+     * ورودی: «Y/m/d H:i:s» یا «Y-m-d H:i:s» یا «Y/m/d» یا «Y-m-d»
+     *        (+ ارقام فارسی/عربی یک‌ساله می‌شوند)
+     * خروجی: Carbon یا null
+     */
+    public static function jalaliCarbon(?string $value, bool $endOfDayForDateOnly = true): ?Carbon
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        // ارقام فارسی/عربی → لاتین
+        $value = convertPersianToEnglish($value);
+        $value = strtr($value, [
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        ]);
+
+        // فاصله‌های اضافی وسط رشته (بین تاریخ و ساعت) فشرده شوند
+        $value = preg_replace('/\s+/', ' ', $value);
+
+        $formats = [
+            'Y/m/d H:i:s' => '#^(\d{4})/(\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2}):(\d{2})$#',
+            'Y/m/d H:i'   => '#^(\d{4})/(\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2})$#',
+            'Y-m-d H:i:s' => '#^(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{2}):(\d{2})$#',
+            'Y-m-d H:i'   => '#^(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{2})$#',
+            'Y/m/d'       => '#^(\d{4})/(\d{1,2})/(\d{1,2})$#',
+            'Y-m-d'       => '#^(\d{4})-(\d{1,2})-(\d{1,2})$#',
+        ];
+
+        foreach ($formats as $format => $regex) {
+            if (! preg_match($regex, $value, $m)) {
+                continue;
+            }
+
+            $year = (int) $m[1];
+            $month = (int) $m[2];
+            $day = (int) $m[3];
+
+            // اعتبار تاریخ شمسی — امضای درست: checkDate(year, month, day, isJalali)
+            if (! \Morilog\Jalali\CalendarUtils::checkDate($year, $month, $day, true)) {
+                continue;
+            }
+
+            try {
+                $carbon = \Morilog\Jalali\CalendarUtils::createCarbonFromFormat($format, $value);
+
+                // رفت‌وبرگشت: تاریخ شمسیِ نتیجه باید با ورودی یکی باشد
+                $back = \Morilog\Jalali\Jalalian::fromCarbon($carbon);
+
+                if ((int) $back->getYear() !== $year
+                    || (int) $back->getMonth() !== $month
+                    || (int) $back->getDay() !== $day) {
+                    continue;
+                }
+
+                // فقط تاریخ (بدون ساعت) → پایان همان روز تا «انقضا» کل روز را پوشش دهد
+                if ($endOfDayForDateOnly && in_array($format, ['Y/m/d', 'Y-m-d'], true)) {
+                    return $carbon->endOfDay();
+                }
+
+                return $carbon;
+            } catch (\Throwable $e) {
+                continue;
+            }
+        }
+
+        return null;
     }
 }

@@ -5,6 +5,8 @@
          یادآوری کلمه عبور — مارک‌آپ auth.html قالب ویترین
          فرم واقعی قدیمی حفظ شده: route('password.send') + data-redirect
          برای js/pages/forgot-password.js + کپچا
+         فاز ۲۶۲ — کپچا از تنظیمات تب امنیت (نقطهٔ forgot_password) خوانده می‌شود:
+         وقتی کپچای اصلی خاموش است یا این نقطه خاموش است، ویجت رندر نمی‌شود.
     ============================================================ --}}
 
     <h2 class="fs18 mb16" style="text-align:center">یاد آوری کلمه عبور</h2>
@@ -22,9 +24,18 @@
             <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
         @enderror
 
-        <div class="mt16">
-            <x-captcha />
-        </div>
+        {{-- کپچای چنددرایوره — نقطهٔ forgot_password از تب امنیت.
+            وقتی کپچای اصلی یا این نقطه خاموش است، ویجت کاملاً رندر نمی‌شود. --}}
+        @if(\App\Services\SecuritySettings::captchaEnabled('forgot_password'))
+            @php $fpDriver = \App\Services\Captcha\CaptchaManager::driver('forgot_password'); @endphp
+            @php $fpField  = \App\Services\Captcha\CaptchaManager::fieldFor($fpDriver); @endphp
+            <div class="mt16">
+                <x-captcha point="forgot_password" />
+            </div>
+            @error($fpField)
+                <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+            @enderror
+        @endif
 
         <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-shield"/></svg> درخواست کد تایید</button>
     </form>

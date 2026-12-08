@@ -348,6 +348,37 @@ body:not(:has(.hstrip)) { --vit-strip-h: 0px; }
   background: #fff; padding: 5px; border-radius: inherit;
 }
 
+/* فاز ۲۶۲ — لوگوی بزرگ‌تر در کارت احراز هویت (auth-card).
+   در auth-card برندلوگو با کلاس vit-logo-mark رندر می‌شود؛
+   سایز پیش‌فرض .brandlogo .mark (44px) برای صفحات لاگین/فراموشی رمز
+   کوچک بود. این قانون مخصوص auth-card است و به سایر brandlogo‌ها
+   (مثل هدر) دست نمی‌زند. */
+.auth-card .brandlogo .mark {
+  width: 64px; height: 64px; border-radius: 22%;
+}
+.auth-card .brandlogo .mark svg { width: 32px; height: 32px; }
+.auth-card .brandlogo .vit-logo-mark img { padding: 8px; }
+.auth-card .brandlogo .t1 { font-size: 24px; }
+.auth-card .brandlogo .t2 { font-size: 10px; }
+
+/* فاز ۲۶۲ — دارک مود: فیلدهای ورودی صفحات احراز هویت با تم تیره هماهنگ شوند.
+   قبلاً input.inp همیشه پس‌زمینهٔ سفید داشت و در دارک مود سفید می‌ماند. */
+html[data-theme="dark"] .inp,
+html[data-theme="dark"] .field input.inp,
+html[data-theme="dark"] .field textarea.inp,
+html[data-theme="dark"] .field select.inp {
+  background: var(--night-2, #1e293b);
+  border-color: var(--night-line, #334155);
+  color: var(--night-ink, #f1f5f9);
+}
+html[data-theme="dark"] .inp::placeholder,
+html[data-theme="dark"] .field input.inp::placeholder {
+  color: var(--night-ink-3, #64748b);
+}
+html[data-theme="dark"] .field label {
+  color: var(--night-ink-2, #cbd5e1);
+}
+
 /* فاز ۲۳۴ — جعبهٔ خطای درون‌فرمی (آلرت زیبا با فونت قرمز)
    برای رمز عبور / کد تایید اشتباه و خطاهای اعتبارسنجی فرم‌های احراز هویت */
 .vit-form-error {

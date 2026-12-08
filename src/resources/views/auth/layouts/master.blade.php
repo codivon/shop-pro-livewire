@@ -131,6 +131,20 @@
     <link rel="stylesheet" href="{{ theme_asset('css/blog.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/mobile.css') }}">
 
+    {{-- فاز ۲۶۲ — بارگذاری فونت‌های آیکون برای ویجت کپچای مرکزی (captcha.blade.php):
+        MDI (Material Design Icons) برای آیکون‌های shield-key/loading/refresh/alert-circle
+        و Font Awesome برای آیکون‌های پکیج‌های افزودنی. این فایل‌ها قبلاً در layouts/master
+        اصلی لود می‌شدند ولی auth/layouts جداگانه بود و آیکون دکمه «تولید کد کپچا»
+        نمایش داده نمی‌شد. --}}
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}"
+          media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}"></noscript>
+    @if (file_exists(public_path('themes/VitrinTheme/vendor/material-icons/material-icons.css')))
+        <link rel="stylesheet" href="{{ theme_asset('vendor/material-icons/material-icons.css') }}"
+              media="print" onload="this.media='all'">
+        <noscript><link rel="stylesheet" href="{{ theme_asset('vendor/material-icons/material-icons.css') }}"></noscript>
+    @endif
+
     {{-- پوستهٔ رنگی پنل — کپی تزریق متغیرهای CSS از layouts/master.blade.php --}}
     <style data-vitrin-appearance>
         :root {

@@ -179,6 +179,17 @@
           media="print" onload="this.media='all'; this.onload=null;">
     <noscript><link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}"></noscript>
 
+    {{-- فاز ۲۶۲ — پشتیبانی از آیکون‌های Lucide / Material Design Icons / Font Awesome:
+         پنل مدیریت به مدیر اجازه می‌دهد آیکون منو/دسته/ابزارک را از هر سه کتابخانه انتخاب کند.
+         FA بالا لود شد؛ MDI CSS اضافه می‌شود تا کلاس‌های mdi mdi-* در فرانت رندر شوند.
+         Lucide به‌صورت SVG inline توسط IconRegistry::render() رندر می‌شود (بدون نیاز به JS). --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/materialdesignicons.css') }}"
+          media="print" onload="this.media='all'; this.onload=null;">
+    <noscript><link rel="stylesheet" href="{{ theme_asset('css/materialdesignicons.css') }}"></noscript>
+    <link rel="stylesheet" href="{{ theme_asset('css/material-icons.css') }}"
+          media="print" onload="this.media='all'; this.onload=null;">
+    <noscript><link rel="stylesheet" href="{{ theme_asset('css/material-icons.css') }}"></noscript>
+
     {{-- سانیار — CSS تمپلیت (ترتیب دقیق مطابق index.html) --}}
     <link rel="stylesheet" href="{{ theme_asset('css/bootstrap.rtl.min.css') }}">
     {{-- افکت موجی دکمه‌ها — صرفاً تزئینی، async --}}

@@ -8,6 +8,7 @@ use App\Models\Slider;
 use App\Models\Widget;
 use App\Models\Brand;
 use App\Models\Comment;
+use App\Models\Review;
 use App\Models\Seller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -878,6 +879,12 @@ function vitrin_widget_faqs($widget, ?int $count = null)
 if (!function_exists('vitrin_widget_comments')) {
 /**
  * نظرات تأییدشده برای اسلایدر «نظرات مشتریان»
+ *
+ * فاز ۲۶۱ — رفع باگ «Column not found: 1054 Unknown column 'rating'»:
+ * جدول comments ستون rating ندارد؛ امتیازها روی جدول reviews ذخیره می‌شوند.
+ * ویجت w38-customer-reviews اساساً برای نمایش نظرات امتیازدار کاربران است
+ * (با فیلتر min_rating و ستاره‌ها)، پس باید از Review::query() استفاده کند.
+ * Review::product رابطهٔ مستقیم با Product دارد (نه polymorphic commentable).
  */
 function vitrin_widget_comments($widget, ?int $count = null)
 {
@@ -885,13 +892,11 @@ function vitrin_widget_comments($widget, ?int $count = null)
     $minRating = (int) $widget->option('min_rating', 0);
 
     return vitrin_widget_remember($widget, 'comments.' . $count . '.' . $minRating, function () use ($count, $minRating) {
-        /* نظرات polymorphic هستند (commentable) — فقط نظرات کالاهای منتشرشده */
-        $query = Comment::query()
-            ->with(['user:id,first_name,last_name', 'commentable'])
+        /* نقدهای تأییدشدهٔ کالاهای منتشرشده — reviews دارای ستون rating است */
+        $query = Review::query()
+            ->with(['user:id,first_name,last_name', 'product:id,title,slug'])
             ->accepted()
-            ->where('comment_id', null)
-            ->where('commentable_type', Product::class)
-            ->whereIn('commentable_id', Product::query()->published()->select('id'));
+            ->whereIn('product_id', Product::query()->published()->select('id'));
 
         if ($minRating > 0) {
             $query->where('rating', '>=', $minRating);

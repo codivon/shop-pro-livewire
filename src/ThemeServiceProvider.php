@@ -10,6 +10,7 @@ use App\Models\Menu;
 use App\Models\Option;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\Slider;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
@@ -97,7 +98,7 @@ class ThemeServiceProvider extends ServiceProvider
                 Cache::put('vit.data.version', time());
             };
 
-            foreach ([Banner::class, Slider::class, Product::class] as $vitModel) {
+            foreach ([Banner::class, Slider::class, Product::class, Review::class] as $vitModel) {
                 $vitModel::saved($vitBumpVersion);
                 $vitModel::deleted($vitBumpVersion);
             }

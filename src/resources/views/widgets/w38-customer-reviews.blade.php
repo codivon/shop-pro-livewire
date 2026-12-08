@@ -4,8 +4,9 @@
     مارک‌آپ:  عیناً index.html قالب (W-38) — sec-head با data-rail-scope و
               دات‌ها/فلش‌ها + rail pw-3 با کارت‌های .testi (ستاره‌ها + تِست +
               آواتار/نام + نشان تأیید).
-    داده:     vitrin_widget_comments($widget) — نظرات تأییدشدهٔ کالاها؛
-              فیلدها: body / rating (مقیاس ۵) / user / commentable (کالا).
+    داده:     vitrin_widget_comments($widget) — نقدهای تأییدشدهٔ کالاها از
+              جدول reviews (نه comments؛ comments ستون rating ندارد).
+              فیلدها: body / rating (مقیاس ۵) / user / product (کالا).
               نشان کارت «نظر تأییدشده» است (وضعیت accepted — ادعای خرید
               تأییدشده در قالب دادهٔ واقعی نداشت).
               گزینهٔ autoplay در موتور ریل theme.js قراردادی ندارد و اثر ندارد.
@@ -20,13 +21,13 @@
     $vitShowProduct = $widget->option('show_product', 'yes') === 'yes';
     $vitPalette     = ['#0e9f6e', '#ec4899', '#8b5cf6', '#e62e4d', '#ff7a1a', '#14b8a6'];
 
-    /* فال‌بک محتوایی — بدون نظر تأییدشده، ۳ کارت نمونهٔ قالب (W-38)؛
-       آبجکت‌های ثابت با همان فیلدهای Comment تا حلقه دست‌نخورده بماند */
+    /* فال‌بک محتوایی — بدون نقد تأییدشده، ۳ کارت نمونهٔ قالب (W-38)؛
+       آبجکت‌های ثابت با همان فیلدهای Review تا حلقه دست‌نخورده بماند */
     if (count($comments) === 0) {
         $comments = collect([
-            (object) ['id' => 1, 'rating' => 5, 'body' => 'کیفیت عالی بود، خیلی سریع هم رسید — از خرید راضی‌ام.', 'user' => (object) ['first_name' => 'مهسا', 'last_name' => 'ک.'], 'commentable' => null],
-            (object) ['id' => 2, 'rating' => 5, 'body' => 'از سفارش تا تحویل کمتر از پنج ساعت طول کشید؛ بسته‌بندی هم خیلی حرفه‌ای بود.', 'user' => (object) ['first_name' => 'رضا', 'last_name' => 'از تهران'], 'commentable' => null],
-            (object) ['id' => 3, 'rating' => 4, 'body' => 'قیمتش از همه جا بهتر بود و کد تخفیف خبرنامه هم رویش اعمال شد.', 'user' => (object) ['first_name' => 'کیان', 'last_name' => 'از مشهد'], 'commentable' => null],
+            (object) ['id' => 1, 'rating' => 5, 'body' => 'کیفیت عالی بود، خیلی سریع هم رسید — از خرید راضی‌ام.', 'user' => (object) ['first_name' => 'مهسا', 'last_name' => 'ک.'], 'product' => null],
+            (object) ['id' => 2, 'rating' => 5, 'body' => 'از سفارش تا تحویل کمتر از پنج ساعت طول کشید؛ بسته‌بندی هم خیلی حرفه‌ای بود.', 'user' => (object) ['first_name' => 'رضا', 'last_name' => 'از تهران'], 'product' => null],
+            (object) ['id' => 3, 'rating' => 4, 'body' => 'قیمتش از همه جا بهتر بود و کد تخفیف خبرنامه هم رویش اعمال شد.', 'user' => (object) ['first_name' => 'کیان', 'last_name' => 'از مشهد'], 'product' => null],
         ]);
     }
 @endphp
@@ -68,8 +69,8 @@
                   </div>
                 @endif
                 <p class="ttxt">{!! nl2br(e($comment->body)) !!}</p>
-                @if($vitShowProduct && $comment->commentable && trim((string) $comment->commentable->title) !== '')
-                  <div class="fs11 sub fw6">دربارهٔ {{ $comment->commentable->title }}</div>
+                @if($vitShowProduct && $comment->product && trim((string) $comment->product->title) !== '')
+                  <div class="fs11 sub fw6">دربارهٔ {{ $comment->product->title }}</div>
                 @endif
                 <div class="tq">
                   <div class="row g8">

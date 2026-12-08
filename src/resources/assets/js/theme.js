@@ -1446,6 +1446,8 @@
   }
 
   /* ---------------- Counters ---------------- */
+  /* فاز ۲۶۳ — threshold از 0.4 به 0 کاهش یافت (همان باگ threshold بالا برای
+     عناصر بلند؛ شمارنده‌های داخل بخش‌های بزرگ هرگز فعال نمی‌شدند) */
   function initCounters(scope) {
     var els = (scope || document).querySelectorAll("[data-count]");
     if (!els.length) return;
@@ -1466,19 +1468,25 @@
         }
         requestAnimationFrame(tick);
       });
-    }, { threshold: 0.4 });
+    }, { threshold: 0 });
     els.forEach(function (el) { obs.observe(el); });
   }
 
-  /* ---------------- Reveal ---------------- */
+  /* ---------------- Reveal ----------------
+     فاز ۲۶۳ — رفع باگ «ویجت‌های مقالات نمایش داده نمی‌شوند»:
+     threshold قبلی 0.08 بود؛ برای بخش‌های بسیار بلند (مثل چیدمان سایدبار+مین
+     مجله با ارتفاع ۱۱۰۰۰px+) هشت درصد هرگز در viewport جا نمی‌شود و observer
+     هرگز فعال نمی‌شد ⇒ کل بخش (با همهٔ ویجت‌ها) با opacity:0 نامرئی می‌ماند.
+     حالا: threshold: 0 (ورود اولین پیکسل کافی است) + بررسی intersectionRatio > 0
+     + rootMargin مثبت برای شروع زودتر از لبهٔ پایین viewport. */
   function initReveal(scope) {
     var els = (scope || document).querySelectorAll(".reveal");
     if (!els.length) return;
     var obs = new IntersectionObserver(function (ents) {
       ents.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("in"); obs.unobserve(en.target); }
+        if (en.isIntersecting && en.intersectionRatio > 0) { en.target.classList.add("in"); obs.unobserve(en.target); }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0, rootMargin: "0px 0px -40px 0px" });
     els.forEach(function (el) { obs.observe(el); });
   }
 

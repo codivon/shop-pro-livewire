@@ -1877,9 +1877,9 @@
   function initSearchOverlay() {
     if (document.querySelector(".srch-ov")) return;
     var SLIDES = [
-      { cls: "g-red", tag: "شگفت‌انگیز اوپا", title: "تا ۴۵٪ تخفیف گوشی‌های پرچمدار", sub: "آیفون ۱۸ پرو ماکس و گلکسی S اورجینال — فقط تا امشب", img: "themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg", cta: "خرید کنید" },
-      { cls: "g-violet", tag: "هفته دیجیتال", title: "لپ‌تاپ و صوتی با قیمت باورنکردنی", sub: "ارسال فوری در تهران؛ اقساط بدون ضامن اوپا", img: "themes/VitrinTheme/img/products/products-6b04b15dcdb1d.jpg", cta: "مشاهده" },
-      { cls: "g-gold", tag: "جدیدترین‌ها", title: "گوشی‌های میان‌رده پرفروش", sub: "گلکسی A07، ردمی A5 و بیشتر با ضمانت اصالت", img: "themes/VitrinTheme/img/products/products-6b0724a0b232f.jpg", cta: "دیدن" }
+      { cls: "g-red", tag: "شگفت‌انگیز اوپا", title: "تا ۴۵٪ تخفیف گوشی‌های پرچمدار", sub: "آیفون ۱۸ پرو ماکس و گلکسی S اورجینال — فقط تا امشب", img: "/themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg", cta: "خرید کنید" },
+      { cls: "g-violet", tag: "هفته دیجیتال", title: "لپ‌تاپ و صوتی با قیمت باورنکردنی", sub: "ارسال فوری در تهران؛ اقساط بدون ضامن اوپا", img: "/themes/VitrinTheme/img/products/products-6b04b15dcdb1d.jpg", cta: "مشاهده" },
+      { cls: "g-gold", tag: "جدیدترین‌ها", title: "گوشی‌های میان‌رده پرفروش", sub: "گلکسی A07، ردمی A5 و بیشتر با ضمانت اصالت", img: "/themes/VitrinTheme/img/products/products-6b0724a0b232f.jpg", cta: "دیدن" }
     ];
 
     var ov = document.createElement("div");

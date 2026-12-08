@@ -379,6 +379,56 @@ html[data-theme="dark"] .field label {
   color: var(--night-ink-2, #cbd5e1);
 }
 
+/* فاز ۲۶۳ — بازطراحی بخش برند/لوگو در صفحات احراز هویت.
+   قبلاً لوگو و متن در یک ردیف افقی با فاصله‌گذاری ناهماهنگ بود.
+   حالا: لوگوی بزرگ در یک دایره/کادر برجسته، نام فروشگاه زیر آن، چیدمان عمودی مدرن. */
+.vit-auth-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; color: var(--sub, #64748b);
+  text-decoration: none; margin-bottom: 20px;
+  transition: color .2s ease;
+}
+.vit-auth-back:hover { color: var(--red); }
+.vit-auth-back svg { flex-shrink: 0; }
+
+.vit-auth-brand {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  margin-bottom: 28px; padding-bottom: 24px;
+  border-bottom: 1px solid var(--line, #e2e8f0);
+}
+.vit-auth-brand__logo {
+  width: 88px; height: 88px; border-radius: 24px;
+  background: #fff; padding: 10px;
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; flex-shrink: 0;
+}
+.vit-auth-brand__logo img {
+  width: 100%; height: 100%; object-fit: contain;
+  border-radius: inherit;
+}
+.vit-auth-brand__title {
+  font-size: 20px; font-weight: 900; line-height: 1.2;
+  color: var(--ink, #1e293b); text-align: center;
+  margin: 0; letter-spacing: -0.01em;
+}
+/* دارک مود — کارت لوگو و عنوان */
+html[data-theme="dark"] .vit-auth-brand {
+  border-bottom-color: var(--night-line, #334155);
+}
+html[data-theme="dark"] .vit-auth-brand__logo {
+  background: var(--night-2, #1e293b);
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+html[data-theme="dark"] .vit-auth-brand__title {
+  color: var(--night-ink, #f1f5f9);
+}
+/* موبایل — لوگو کمی کوچک‌تر */
+@media (max-width: 480px) {
+  .vit-auth-brand__logo { width: 72px; height: 72px; border-radius: 20px; }
+  .vit-auth-brand__title { font-size: 18px; }
+}
+
 /* فاز ۲۳۴ — جعبهٔ خطای درون‌فرمی (آلرت زیبا با فونت قرمز)
    برای رمز عبور / کد تایید اشتباه و خطاهای اعتبارسنجی فرم‌های احراز هویت */
 .vit-form-error {

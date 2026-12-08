@@ -2153,14 +2153,28 @@ if (!function_exists('vitrin_menu_icon_html')) {
             return '';
         }
 
+        /* فاز ۲۶۳ — جدا کردن بخش استایل (|color:...;font-size:...) از بخش کلاس.
+           آیکون‌پیکر پنل مدیریت مقدار را به‌صورت «class|style» ذخیره می‌کند.
+           قبلاً regex‌ها روی کل رشته (با |style) اعمال می‌شدند و هیچ‌کدام تطبیق نمی‌خورد. */
+        $vitStyle = '';
+        if (str_contains($vitIcon, '|')) {
+            $vitParts = explode('|', $vitIcon, 2);
+            $vitIcon = trim($vitParts[0]);
+            $vitStyle = trim($vitParts[1]);
+            if ($vitIcon === '') {
+                return '';
+            }
+        }
+        $vitStyleAttr = $vitStyle !== '' ? ' style="' . e($vitStyle) . '"' : '';
+
         /* ۱) اسپرایت خود تم */
         if (str_starts_with($vitIcon, '#i-')) {
-            return '<svg class="ic ' . e($cls) . '"><use href="' . e($vitIcon) . '"/></svg>';
+            return '<svg class="ic ' . e($cls) . '"' . $vitStyleAttr . '><use href="' . e($vitIcon) . '"/></svg>';
         }
 
         /* ۲) Lucide — با پیشوند صریح */
         if (preg_match('/^(lucide|lu)\s*[:|]\s*([a-z0-9-]+)$/i', $vitIcon, $vitM)) {
-            return '<i data-lucide="' . e($vitM[2]) . '" class="ic ' . e($cls) . ' vit-ic-lucide" aria-hidden="true"></i>';
+            return '<i data-lucide="' . e($vitM[2]) . '" class="ic ' . e($cls) . ' vit-ic-lucide"' . $vitStyleAttr . ' aria-hidden="true"></i>';
         }
 
         /* ۳) Material Icons با پیشوند صریح (لینگچر فونت خودمیزبانی) */
@@ -2179,12 +2193,12 @@ if (!function_exists('vitrin_menu_icon_html')) {
             ];
             $vitFamily = $vitFamilyMap[strtolower($vitM[1])] ?? 'material-icons';
 
-            return '<span class="' . e($vitFamily) . ' vit-ic-material ' . e($cls) . '" aria-hidden="true">' . e($vitM[2]) . '</span>';
+            return '<span class="' . e($vitFamily) . ' vit-ic-material ' . e($cls) . '"' . $vitStyleAttr . ' aria-hidden="true">' . e($vitM[2]) . '</span>';
         }
 
         /* ۳-ب) رشتهٔ خام «material-icons home» (کلاس + لینگچر) */
         if (preg_match('/^(material-icons|material-icons-outlined|material-icons-round|material-icons-sharp|material-symbols-outlined|material-symbols-rounded|material-symbols-sharp)\s+([a-z0-9_]+)$/i', $vitIcon, $vitM)) {
-            return '<span class="' . e($vitM[1]) . ' vit-ic-material ' . e($cls) . '" aria-hidden="true">' . e($vitM[2]) . '</span>';
+            return '<span class="' . e($vitM[1]) . ' vit-ic-material ' . e($cls) . '"' . $vitStyleAttr . ' aria-hidden="true">' . e($vitM[2]) . '</span>';
         }
 
         /* ۴) Font Awesome با پیشوند صریح */
@@ -2206,16 +2220,16 @@ if (!function_exists('vitrin_menu_icon_html')) {
             ];
             $vitStyle = $vitStyleMap[strtolower($vitM[1])] ?? 'fa-solid';
 
-            return '<i class="' . e($vitStyle) . ' fa-' . e($vitM[2]) . ' vit-ic-fa ' . e($cls) . '" aria-hidden="true"></i>';
+            return '<i class="' . e($vitStyle) . ' fa-' . e($vitM[2]) . ' vit-ic-fa ' . e($cls) . '"' . $vitStyleAttr . ' aria-hidden="true"></i>';
         }
 
         /* ۵) رشتهٔ خام کلاس Font Awesome */
         if (preg_match('/^fa-[a-z0-9-]+$/', $vitIcon)) {
             /* نام قدیمی FA4 مثل «fa-home» — نسخهٔ ۶ شِم دارد */
-            return '<i class="fa-solid ' . e($vitIcon) . ' vit-ic-fa ' . e($cls) . '" aria-hidden="true"></i>';
+            return '<i class="fa-solid ' . e($vitIcon) . ' vit-ic-fa ' . e($cls) . '"' . $vitStyleAttr . ' aria-hidden="true"></i>';
         }
         if (preg_match('/^(fa[brsdlwt]|fa-(?:solid|regular|brands|light|thin|duotone))\s+fa-[a-z0-9-]+$/i', $vitIcon)) {
-            return '<i class="' . e($vitIcon) . ' vit-ic-fa ' . e($cls) . '" aria-hidden="true"></i>';
+            return '<i class="' . e($vitIcon) . ' vit-ic-fa ' . e($cls) . '"' . $vitStyleAttr . ' aria-hidden="true"></i>';
         }
 
         /* ۶) MDI — کلاس خام یا با پیشوند */
@@ -2228,13 +2242,26 @@ if (!function_exists('vitrin_menu_icon_html')) {
                 $snr_mdi_glyphs[] = strtolower($vitMdiM[1]);
             }
 
-            return '<span class="mdi mdi-' . e($vitMdiM[1] ?? '') . ' vit-ic-mdi ' . e($cls) . '" aria-hidden="true"></span>';
+            return '<span class="mdi mdi-' . e($vitMdiM[1] ?? '') . ' vit-ic-mdi ' . e($cls) . '"' . $vitStyleAttr . ' aria-hidden="true"></span>';
         }
 
-        /* ۷) مقدار آیکون‌پیکر هسته — رفتار همان منوهای قدیمی هسته */
+        /* ۶-ب) رشتهٔ خام «mdi mdi-flag» (کلاس + اسپیس — فرمت ذخیرهٔ آیکون‌پیکر پنل) — فاز ۲۶۳ */
+        if (preg_match('/^mdi\s+mdi-([a-z0-9-]+)$/i', $vitIcon, $vitMdiM)) {
+            $snr_mdi_glyphs = is_array($snr_mdi_glyphs) ? $snr_mdi_glyphs : [];
+            if (isset($vitMdiM[1]) && ! in_array(strtolower($vitMdiM[1]), $snr_mdi_glyphs, true)) {
+                $snr_mdi_glyphs[] = strtolower($vitMdiM[1]);
+            }
+
+            return '<span class="mdi mdi-' . e($vitMdiM[1]) . ' vit-ic-mdi ' . e($cls) . '"' . $vitStyleAttr . ' aria-hidden="true"></span>';
+        }
+
+        /* ۷) مقدار آیکون‌پیکر هسته — رفتار همان منوهای قدیمی هسته.
+           IconRegistry::render خودش فرمت class|style را مدیریت می‌کند، پس
+           مقدار کامل (با style) را می‌فرستیم تا رنگ/اندازه هم اعمال شود. */
+        $vitFullValue = $vitStyle !== '' ? ($vitIcon . '|' . $vitStyle) : $vitIcon;
         if (function_exists('snr_menu_icon')) {
             try {
-                $vitHtml = trim((string) snr_menu_icon($vitIcon));
+                $vitHtml = trim((string) snr_menu_icon($vitFullValue));
                 if ($vitHtml !== '') {
                     return $vitHtml;
                 }
@@ -2243,7 +2270,7 @@ if (!function_exists('vitrin_menu_icon_html')) {
             }
         } elseif (class_exists(\App\Support\IconRegistry::class)) {
             try {
-                $vitHtml = trim((string) \App\Support\IconRegistry::render($vitIcon));
+                $vitHtml = trim((string) \App\Support\IconRegistry::render($vitFullValue));
                 if ($vitHtml !== '') {
                     return $vitHtml;
                 }
@@ -2254,7 +2281,7 @@ if (!function_exists('vitrin_menu_icon_html')) {
 
         /* ۸) نام سادهٔ لاتین → نزدیک‌ترین آیکون اسپرایت تم؛ هر چیز دیگر → بدون آیکون */
         if (preg_match('/^[a-z0-9-]+$/i', $vitIcon)) {
-            return '<svg class="ic ' . e($cls) . '"><use href="#i-' . e(vitrin_cat_icon($vitIcon)) . '"/></svg>';
+            return '<svg class="ic ' . e($cls) . '"' . $vitStyleAttr . '><use href="#i-' . e(vitrin_cat_icon($vitIcon)) . '"/></svg>';
         }
 
         return '';

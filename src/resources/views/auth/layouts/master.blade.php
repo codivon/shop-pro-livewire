@@ -226,10 +226,17 @@
 
         <div class="auth-panel">
             <div class="auth-card">
-                <a href="{{ route('front.index') }}" class="row g6 fs12 fw7 sub mb16"><svg class="ic ic14"><use href="#i-arrowr"/></svg> بازگشت به فروشگاه</a>
-                <div class="brandlogo jc-center mb20" style="justify-content:center">
-                    <span class="mark vit-logo-mark"><img src="{{ $vitLogoSrc }}" alt="{{ $vitSiteTitle }}" onerror="this.onerror=null;this.src='{{ $vitLogoFallback }}';"></span>
-                    <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">ONLINE SHOP</span></span>
+                <a href="{{ route('front.index') }}" class="vit-auth-back"><svg class="ic ic14"><use href="#i-arrowr"/></svg> بازگشت به فروشگاه</a>
+
+                {{-- فاز ۲۶۳ — بازطراحی بخش برند/لوگو در صفحات احراز هویت.
+                     قبلاً لوگو و متن در یک ردیف افقی با فاصله‌گذاری ناهماهنگ و
+                     برچسب «ONLINE SHOP» تکراری بود. حالا: لوگوی بزرگ‌تر در یک
+                     کارت برجسته، فقط نام فروشگاه زیر آن، چیدمان عمودی مدرن. --}}
+                <div class="vit-auth-brand">
+                    <div class="vit-auth-brand__logo">
+                        <img src="{{ $vitLogoSrc }}" alt="{{ $vitSiteTitle }}" onerror="this.onerror=null;this.src='{{ $vitLogoFallback }}';">
+                    </div>
+                    <h2 class="vit-auth-brand__title">{{ $vitSiteTitle }}</h2>
                 </div>
 
                 @yield('content')

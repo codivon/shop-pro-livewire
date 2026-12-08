@@ -20,8 +20,13 @@ class SecuritySettings
      * سوییچ قدیمی تب چندفروشندگی (seller_login_captcha) مشتق می‌شود تا
      * پنل‌های فعلی هیچ تغییری نکنند؛ بعد از اولین ذخیرهٔ تب امنیت،
      * انتخاب صریح مدیر ملاک است.
+     *
+     * فاز ۲۶۲ — نقطهٔ forgot_password اضافه شد. پیش‌فرض 'on' است تا وقتی
+     * کپچای اصلی فعال است، فرم فراموشی رمز هم کپچا نشان دهد (قبلاً این فرم
+     * با <x-captcha /> بدون point رندر می‌شد و تنظیمات تب امنیت را نادیده
+     * می‌گرفت). اگر مدیر کپچای اصلی را خاموش کند، این نقطه هم خاموش می‌شود.
      */
-    public const CAPTCHA_POINTS = ['admin_login', 'register', 'customer_login', 'seller_login', 'comments'];
+    public const CAPTCHA_POINTS = ['admin_login', 'register', 'customer_login', 'seller_login', 'comments', 'forgot_password'];
 
     /* نقاط قفل تلاش‌ها */
     public const LOCKOUT_POINTS = ['admin', 'customer', 'comments'];
@@ -53,6 +58,7 @@ class SecuritySettings
             'customer_login' => 'off', // نقطهٔ جدید
             'seller_login'  => MultiVendorSettings::loginCaptchaEnabled() ? 'on' : 'off', // پیش‌فرض از سوییچ چندفروشندگی
             'comments'      => 'off', // نقطهٔ جدید
+            'forgot_password' => 'on', // فاز ۲۶۲ — فرم فراموشی رمز (قبلاً بدون point همیشه نشان داده می‌شد)
         ];
 
         return option('security_captcha_'.$point, $defaults[$point] ?? 'off') === 'on';
@@ -91,6 +97,18 @@ class SecuritySettings
     public static function turnstileSecret(): string
     {
         return trim((string) option('captcha_turnstile_secret'));
+    }
+
+    /* کلیدهای Google reCAPTCHA — فاز ۲۶۲ */
+
+    public static function recaptchaSiteKey(): string
+    {
+        return trim((string) option('captcha_recaptcha_site_key'));
+    }
+
+    public static function recaptchaSecret(): string
+    {
+        return trim((string) option('captcha_recaptcha_secret'));
     }
 
     /** تعداد عملوند عبارت ریاضی (۲ تا ۴) — هرچه بیشتر، پیچیده‌تر */

@@ -1,12 +1,12 @@
 <li class="item-list-menu megamenu-1 category nav-overlay">
-    <a href="{{ route('front.products.index') }}" class="list-category first after" style="font-weight: bold;"><i class="{{ icon_class($menu->icon) }}" @if(icon_style($menu->icon)) style="{{ icon_style($menu->icon) }}" @endif></i>
+    <a href="{{ route('front.products.index') }}" class="list-category first after" style="font-weight: bold;">{!! menu_icon($menu->icon) !!}
         {{ $menu->title }}</a>
 
     @if(count($productcats))
         <ul class="list-menu-level-2">
             @foreach ($productcats as $category)
             <li class="item-menu-2">
-                <a href="{{ $category->link }}" class="list-category-menu-2"><i class="{{ icon_class($category->icon) }}" @if(icon_style($category->icon)) style="{{ icon_style($category->icon) }}" @endif></i>{{ $category->title }}</a>
+                <a href="{{ $category->link }}" class="list-category-menu-2">{!! menu_icon($category->icon) !!}{{ $category->title }}</a>
                 @if ($category->getCategoriesCount())
                 <ul class="megamenu-level-3 row">
 

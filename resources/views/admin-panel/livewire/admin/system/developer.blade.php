@@ -560,6 +560,7 @@
                                     ['key' => 'securityCaptchaCustomerLogin', 'driver' => 'captchaDriverCustomerLogin', 'label' => 'ورود مشتری',      'desc' => 'قدم اول ورود (موبایل/ایمیل)',      'icon' => 'user',           'on' => (bool) $securityCaptchaCustomerLogin],
                                     ['key' => 'securityCaptchaSellerLogin',   'driver' => 'captchaDriverSellerLogin',   'label' => 'ورود فروشنده',    'desc' => 'فرم ورود پنل فروشندگان (seller)',  'icon' => 'store',          'on' => (bool) $securityCaptchaSellerLogin],
                                     ['key' => 'securityCaptchaComments',      'driver' => 'captchaDriverComments',      'label' => 'دیدگاه‌ها و بررسی‌ها', 'desc' => 'سوال محصول، دیدگاه وبلاگ، امتیاز', 'icon' => 'message-square', 'on' => (bool) $securityCaptchaComments],
+                                    ['key' => 'securityCaptchaForgotPassword', 'driver' => 'captchaDriverForgotPassword', 'label' => 'فراموشی رمز',    'desc' => 'فرم بازیابی رمز عبور با پیامک',     'icon' => 'key-round',      'on' => (bool) $securityCaptchaForgotPassword],
                                 ] as $point)
                                     <div x-data="{ on: @js($point['on']) }" class="rounded-xl border border-line bg-surface-2 p-3.5 dark:border-night-line dark:bg-night-3">
                                         <div class="flex items-center justify-between gap-2.5">
@@ -597,7 +598,7 @@
                                 <div class="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-3 dark:border-night-line dark:bg-night-3/50">
                                     <x-admin-panel::icon name="cloud" class="size-4.5 text-brand-600 dark:text-brand-400" />
                                     <h3 class="text-[13px] font-bold">کلیدهای کپچای ابری و پیچیدگی ریاضی</h3>
-                                    <span class="ms-auto text-[10px] font-semibold text-ink-3 dark:text-night-ink-2">hCaptcha · Cloudflare Turnstile · کپچای ریاضی</span>
+                                    <span class="ms-auto text-[10px] font-semibold text-ink-3 dark:text-night-ink-2">hCaptcha · Cloudflare Turnstile · Google reCAPTCHA · کپچای ریاضی</span>
                                 </div>
                                 <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
                                     <div>
@@ -624,6 +625,18 @@
                                                placeholder="0x4AAAAAAA..."
                                                class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs font-mono outline-none transition-colors focus:border-brand-400 dark:border-night-line dark:bg-night-2 dark:text-night-ink-2">
                                     </div>
+                                    <div>
+                                        <label class="mb-1.5 block text-xs font-bold" for="captcha-recaptcha-site">Site Key — Google reCAPTCHA</label>
+                                        <input id="captcha-recaptcha-site" type="text" wire:model="captchaRecaptchaSiteKey" dir="ltr" autocomplete="off" spellcheck="false"
+                                               placeholder="6Lc_aaaaAAAAAF..."
+                                               class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs font-mono outline-none transition-colors focus:border-brand-400 dark:border-night-line dark:bg-night-2 dark:text-night-ink-2">
+                                    </div>
+                                    <div>
+                                        <label class="mb-1.5 block text-xs font-bold" for="captcha-recaptcha-secret">Secret Key — Google reCAPTCHA</label>
+                                        <input id="captcha-recaptcha-secret" type="password" wire:model="captchaRecaptchaSecret" dir="ltr" autocomplete="new-password" spellcheck="false"
+                                               placeholder="6Lc_aaaaAAAAAF..."
+                                               class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-xs font-mono outline-none transition-colors focus:border-brand-400 dark:border-night-line dark:bg-night-2 dark:text-night-ink-2">
+                                    </div>
                                     <div class="sm:col-span-2">
                                         <label class="mb-1.5 block text-xs font-bold" for="captcha-math-operands">پیچیدگی کپچای ریاضی — تعداد عملوند عبارت</label>
                                         <select id="captcha-math-operands" wire:model="captchaMathOperands"
@@ -635,8 +648,8 @@
                                         <p class="mt-1.5 text-[10px] leading-4 text-ink-3 dark:text-night-ink-2">عبارت به‌صورت SVG با ارقام فارسی و نویز رندر می‌شود؛ پاسخ یک‌بارمصرف با انقضای ۵ دقیقه است و هم ارقام فارسی و هم انگلیسی پذیرفته می‌شود.</p>
                                     </div>
                                     <p class="text-[10px] leading-4 text-ink-3 sm:col-span-2 dark:text-night-ink-2">
-                                        کلیدهای ابری فقط وقتی لازم‌اند که درایور یک نقطه «hCaptcha» یا «Cloudflare Turnstile» باشد.
-                                        کلیدها را از داشبورد hCaptcha یا Turnstile بگیرید؛ راستی‌آزمایی سمت سرور انجام می‌شود و در خطای شبکه/کلید ناقص، دسترسی «رد» می‌شود (fail-closed).
+                                        کلیدهای ابری فقط وقتی لازم‌اند که درایور یک نقطه «hCaptcha»، «Cloudflare Turnstile» یا «Google reCAPTCHA» باشد.
+                                        کلیدها را از داشبورد hCaptcha / Cloudflare / Google reCAPTCHA بگیرید؛ راستی‌آزمایی سمت سرور انجام می‌شود و در خطای شبکه/کلید ناقص، دسترسی «رد» می‌شود (fail-closed).
                                     </p>
                                 </div>
                             </section>

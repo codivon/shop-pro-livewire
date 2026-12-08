@@ -1,13 +1,13 @@
 {{--
-    ویجت کپچای ابری — hCaptcha / Cloudflare Turnstile
+    ویجت کپچای ابری — hCaptcha / Cloudflare Turnstile / Google reCAPTCHA
     ==================================================================
     props:
-      point  — نام نقطه (admin_login | seller_login | ...)؛ برای data-captcha-token
-      driver — 'hcaptcha' | 'turnstile' (پیش‌فرض: درایورِ نقطه)
+      point  — نام نقطه (admin_login | seller_login | forgot_password | ...)؛ برای data-captcha-token
+      driver — 'hcaptcha' | 'turnstile' | 'recaptcha' (پیش‌فرض: درایورِ نقطه)
 
     مکانیزم توکن:
       • JS کالبک سراسری توکن را در hidden input با data-captcha-token="{{ point }}"
-        می‌گذارد (فرم‌های fetch/FormData مثل ورود فروشنده همان را می‌خوانند).
+        می‌گذارد (فرم‌های fetch/FormData مثل ورود فروشنده همان را می‌خواند).
       • رویداد سفارشی «sp-captcha-token» هم dispatch می‌شود؛ ویوهای Livewire
         به این رویداد گوش می‌دهند و پراپرتی captchaToken کامپوننت را set می‌کنند.
 --}}
@@ -16,24 +16,47 @@
 @php
     $driver = $driver ?? \App\Services\Captcha\CaptchaManager::driver($point);
     $isHcaptcha = $driver === 'hcaptcha';
+    $isTurnstile = $driver === 'turnstile';
+    $isRecaptcha = $driver === 'recaptcha';
     $siteKey = $isHcaptcha
         ? \App\Services\SecuritySettings::hcaptchaSiteKey()
-        : \App\Services\SecuritySettings::turnstileSiteKey();
+        : ($isTurnstile
+            ? \App\Services\SecuritySettings::turnstileSiteKey()
+            : \App\Services\SecuritySettings::recaptchaSiteKey());
 @endphp
 
-@if ($isHcaptcha || $driver === 'turnstile')
+@if ($isHcaptcha || $isTurnstile || $isRecaptcha)
     <div data-captcha-cloud data-captcha-driver="{{ $driver }}" dir="ltr">
-        <div class="{{ $isHcaptcha ? 'h-captcha' : 'cf-turnstile' }}"
-             data-sitekey="{{ $siteKey }}"
-             data-callback="spCaptchaTokenCallback"
-             data-expired-callback="spCaptchaTokenExpired"
-             data-error-callback="spCaptchaTokenExpired"
-             data-theme="auto"
-             data-tabindex="0"></div>
+        @if ($isHcaptcha)
+            <div class="h-captcha"
+                 data-sitekey="{{ $siteKey }}"
+                 data-callback="spCaptchaTokenCallback"
+                 data-expired-callback="spCaptchaTokenExpired"
+                 data-error-callback="spCaptchaTokenExpired"
+                 data-theme="auto"
+                 data-tabindex="0"></div>
+            <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+        @elseif ($isTurnstile)
+            <div class="cf-turnstile"
+                 data-sitekey="{{ $siteKey }}"
+                 data-callback="spCaptchaTokenCallback"
+                 data-expired-callback="spCaptchaTokenExpired"
+                 data-error-callback="spCaptchaTokenExpired"
+                 data-theme="auto"
+                 data-tabindex="0"></div>
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        @else {{-- reCAPTCHA v2 (checkbox) --}}
+            <div class="g-recaptcha"
+                 data-sitekey="{{ $siteKey }}"
+                 data-callback="spCaptchaTokenCallback"
+                 data-expired-callback="spCaptchaTokenExpired"
+                 data-error-callback="spCaptchaTokenExpired"
+                 data-theme="auto"
+                 data-tabindex="0"></div>
+            <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        @endif
 
         <input type="hidden" name="captcha_token" value="" data-captcha-token="{{ $point }}">
-
-        <script src="{{ $isHcaptcha ? 'https://js.hcaptcha.com/1/api.js' : 'https://challenges.cloudflare.com/turnstile/v0/api.js' }}" async defer></script>
     </div>
 @endif
 
@@ -55,6 +78,7 @@
             window.spCaptchaReset = function () {
                 try { if (window.hcaptcha) { hcaptcha.reset(); } } catch (e) {}
                 try { if (window.turnstile) { turnstile.reset(); } } catch (e) {}
+                try { if (window.grecaptcha) { grecaptcha.reset(); } } catch (e) {}
                 window.spCaptchaTokenExpired();
             };
             // سراسری — رفرش همهٔ ویجت‌های کپچا (تصویری/ریاضی + ابری) بعد از خطای AJAX

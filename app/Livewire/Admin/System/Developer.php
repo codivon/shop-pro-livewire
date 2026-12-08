@@ -113,7 +113,9 @@ class Developer extends Component
 
     public bool $securityCaptchaComments = false;
 
-    /* درایور هر نقطهٔ کپچا (image | math | hcaptcha | turnstile) */
+    public bool $securityCaptchaForgotPassword = true;
+
+    /* درایور هر نقطهٔ کپچا (image | math | hcaptcha | turnstile | recaptcha) */
     public string $captchaDriverAdminLogin = 'image';
 
     public string $captchaDriverRegister = 'image';
@@ -124,6 +126,8 @@ class Developer extends Component
 
     public string $captchaDriverComments = 'image';
 
+    public string $captchaDriverForgotPassword = 'image';
+
     /* کلیدهای کپچای ابری */
     public string $captchaHcaptchaSiteKey = '';
 
@@ -132,6 +136,11 @@ class Developer extends Component
     public string $captchaTurnstileSiteKey = '';
 
     public string $captchaTurnstileSecret = '';
+
+    /* کلیدهای Google reCAPTCHA — فاز ۲۶۲ */
+    public string $captchaRecaptchaSiteKey = '';
+
+    public string $captchaRecaptchaSecret = '';
 
     /** پیچیدگی کپچای ریاضی: تعداد عملوند (۲ تا ۴) */
     public int $captchaMathOperands = 3;
@@ -331,6 +340,7 @@ class Developer extends Component
         $this->securityCaptchaCustomerLogin = SecuritySettings::captchaEnabled('customer_login');
         $this->securityCaptchaSellerLogin = SecuritySettings::captchaEnabled('seller_login');
         $this->securityCaptchaComments = SecuritySettings::captchaEnabled('comments');
+        $this->securityCaptchaForgotPassword = SecuritySettings::captchaEnabled('forgot_password');
 
         // درایور هر نقطه
         $this->captchaDriverAdminLogin = SecuritySettings::captchaDriver('admin_login');
@@ -338,12 +348,15 @@ class Developer extends Component
         $this->captchaDriverCustomerLogin = SecuritySettings::captchaDriver('customer_login');
         $this->captchaDriverSellerLogin = SecuritySettings::captchaDriver('seller_login');
         $this->captchaDriverComments = SecuritySettings::captchaDriver('comments');
+        $this->captchaDriverForgotPassword = SecuritySettings::captchaDriver('forgot_password');
 
         // کلیدهای کپچای ابری + پیچیدگی ریاضی
         $this->captchaHcaptchaSiteKey = SecuritySettings::hcaptchaSiteKey();
         $this->captchaHcaptchaSecret = SecuritySettings::hcaptchaSecret();
         $this->captchaTurnstileSiteKey = SecuritySettings::turnstileSiteKey();
         $this->captchaTurnstileSecret = SecuritySettings::turnstileSecret();
+        $this->captchaRecaptchaSiteKey = SecuritySettings::recaptchaSiteKey();
+        $this->captchaRecaptchaSecret = SecuritySettings::recaptchaSecret();
         $this->captchaMathOperands = SecuritySettings::mathOperands();
         $this->securityTimeTrapSeconds = SecuritySettings::timeTrapSeconds();
         $this->securityHoneypotEnabled = SecuritySettings::honeypotEnabled();
@@ -688,6 +701,7 @@ class Developer extends Component
             'captchaDriverCustomerLogin' => ['required', 'in:'.implode(',', \App\Services\Captcha\CaptchaManager::DRIVERS)],
             'captchaDriverSellerLogin'   => ['required', 'in:'.implode(',', \App\Services\Captcha\CaptchaManager::DRIVERS)],
             'captchaDriverComments'      => ['required', 'in:'.implode(',', \App\Services\Captcha\CaptchaManager::DRIVERS)],
+            'captchaDriverForgotPassword' => ['required', 'in:'.implode(',', \App\Services\Captcha\CaptchaManager::DRIVERS)],
             'adminTwoFactorChannel' => ['required', 'in:email,sms,both'],
         ], [
             'securityTimeTrapSeconds.between' => 'تلهٔ زمان باید بین ۰ تا ۳۰۰ ثانیه باشد.',
@@ -710,6 +724,7 @@ class Developer extends Component
             'security_captcha_customer_login' => $this->securityCaptchaCustomerLogin ? 'on' : 'off',
             'security_captcha_seller_login' => $this->securityCaptchaSellerLogin ? 'on' : 'off',
             'security_captcha_comments' => $this->securityCaptchaComments ? 'on' : 'off',
+            'security_captcha_forgot_password' => $this->securityCaptchaForgotPassword ? 'on' : 'off',
             'security_time_trap_seconds' => (string) $this->securityTimeTrapSeconds,
 
             // درایور هر نقطهٔ کپچا — هر نقطه فقط یک درایور
@@ -718,12 +733,15 @@ class Developer extends Component
             'security_captcha_driver_customer_login' => $this->captchaDriverCustomerLogin,
             'security_captcha_driver_seller_login' => $this->captchaDriverSellerLogin,
             'security_captcha_driver_comments' => $this->captchaDriverComments,
+            'security_captcha_driver_forgot_password' => $this->captchaDriverForgotPassword,
 
-            // کلیدهای کپچای ابری (hCaptcha / Cloudflare Turnstile)
+            // کلیدهای کپچای ابری (hCaptcha / Cloudflare Turnstile / Google reCAPTCHA)
             'captcha_hcaptcha_site_key' => trim($this->captchaHcaptchaSiteKey),
             'captcha_hcaptcha_secret' => trim($this->captchaHcaptchaSecret),
             'captcha_turnstile_site_key' => trim($this->captchaTurnstileSiteKey),
             'captcha_turnstile_secret' => trim($this->captchaTurnstileSecret),
+            'captcha_recaptcha_site_key' => trim($this->captchaRecaptchaSiteKey),
+            'captcha_recaptcha_secret' => trim($this->captchaRecaptchaSecret),
 
             // پیچیدگی کپچای ریاضی
             'captcha_math_operands' => (string) min(4, max(2, $this->captchaMathOperands)),

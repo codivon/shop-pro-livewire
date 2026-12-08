@@ -43,8 +43,8 @@
 @endphp
 
 @if (! $driverAware || filled($captchaDriver))
-    @if ($driverAware && ($captchaDriver === 'hcaptcha' || $captchaDriver === 'turnstile'))
-        {{-- ویجت ابری — hCaptcha / Cloudflare Turnstile --}}
+    @if ($driverAware && in_array($captchaDriver, ['hcaptcha', 'turnstile', 'recaptcha']))
+        {{-- ویجت ابری — hCaptcha / Cloudflare Turnstile / Google reCAPTCHA --}}
         <x-captcha-widget :point="$point" :driver="$captchaDriver" />
     @else
         <div class="cap-field" data-captcha>
@@ -159,6 +159,43 @@
                 font-family: inherit !important;
                 line-height: normal !important;
             }
+            /* فاز ۲۶۲ — دارک مود: فیلد پاسخ و دکمه گردش تازه با پس‌زمینهٔ تیره */
+            html[data-theme="dark"] .cap-field[data-captcha] .cap-input__field,
+            html.dark .cap-field[data-captcha] .cap-input__field,
+            .dark .cap-field[data-captcha] .cap-input__field {
+                background: #1e293b !important;
+                border-color: #334155 !important;
+                color: #f1f5f9 !important;
+                box-shadow: 0 1px 2px rgba(0, 0, 0, .3) !important;
+            }
+            html[data-theme="dark"] .cap-field[data-captcha] .cap-input__field::placeholder,
+            html.dark .cap-field[data-captcha] .cap-input__field::placeholder,
+            .dark .cap-field[data-captcha] .cap-input__field::placeholder {
+                color: #475569 !important;
+            }
+            html[data-theme="dark"] .cap-field[data-captcha] .cap-refresh,
+            html.dark .cap-field[data-captcha] .cap-refresh,
+            .dark .cap-field[data-captcha] .cap-refresh {
+                background: #1e293b !important;
+                border-color: #334155 !important;
+                color: #cbd5e1 !important;
+            }
+            html[data-theme="dark"] .cap-field[data-captcha] .cap-refresh:hover,
+            html.dark .cap-field[data-captcha] .cap-refresh:hover,
+            .dark .cap-field[data-captcha] .cap-refresh:hover {
+                background: #334155 !important;
+                color: #fff !important;
+            }
+            html[data-theme="dark"] .cap-field[data-captcha] .cap-input > i,
+            html.dark .cap-field[data-captcha] .cap-input > i,
+            .dark .cap-field[data-captcha] .cap-input > i {
+                color: #64748b !important;
+            }
+            html[data-theme="dark"] .cap-field[data-captcha] .cap-label,
+            html.dark .cap-field[data-captcha] .cap-label,
+            .dark .cap-field[data-captcha] .cap-label {
+                color: #cbd5e1 !important;
+            }
             /* حالت ریاضی — بدون حروف بزرگ/فاصلهٔ حروف؛ پاسخ فقط عدد است */
             .cap-field[data-captcha] .cap-input__field--math {
                 letter-spacing: 2px !important;
@@ -228,6 +265,24 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 transition: background .2s ease, color .2s ease, border-color .2s ease, transform .25s ease !important;
+            }
+            /* فاز ۲۶۲ — اطمینان از نمایش آیکون mdi در دکمه گردش تازه حتی اگر تم MDI CSS را لود نکرده باشد.
+               استایل minimal inline-block با اندازه ثابت، وابسته به فونت متریال نیست. */
+            .cap-field[data-captcha] .cap-refresh i.mdi {
+                display: inline-block !important;
+                font-size: 20px !important;
+                line-height: 1 !important;
+                font-style: normal !important;
+            }
+            .cap-field[data-captcha] .cap-refresh i.mdi::before {
+                content: "\21BB" !important; /* دورگرد آیکون "refresh" یونیکد */
+                font-family: Arial, sans-serif !important;
+                display: inline-block !important;
+            }
+            /* وقتی فونت MDI لود شده باشد، آیکون اصلی جایگزین می‌شود */
+            .cap-field[data-captcha] .cap-refresh i.mdi.mdi-refresh::before {
+                content: "\F0450" !important; /* MDI refresh codepoint */
+                font-family: 'Material Design Icons', 'Material Icons' !important;
             }
             .cap-field[data-captcha] .cap-refresh i { font-size: 20px !important; line-height: 1 !important; }
             .cap-field[data-captcha] .cap-refresh:hover {

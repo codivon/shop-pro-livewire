@@ -10,13 +10,14 @@ use Illuminate\Http\Request;
  * مدیر مرکزی کپچا
  * ==================================================================
  * تا قبل از این فاز فقط یک کپچا وجود داشت (تصویری حرف‌عددی CaptchaService).
- * حالا هر نقطهٔ کپچا (ورود مدیر، ثبت‌نام، ورود مشتری، ورود فروشنده، دیدگاه‌ها)
- * می‌تواند یکی از چهار درایور را داشته باشد:
+ * حالا هر نقطهٔ کپچا (ورود مدیر، ثبت‌نام، ورود مشتری، ورود فروشنده، دیدگاه‌ها،
+ * فراموشی رمز) می‌تواند یکی از پنج درایور را داشته باشد:
  *
- *   image     — تصویری حرف‌عددی (پیش‌فرض؛ عینِ رفتار قبل)
- *   math      — ریاضی پیشرفتهٔ چندعملیاتی (MathCaptchaService)
- *   hcaptcha  — hCaptcha ابری (HCaptchaService)
- *   turnstile — Cloudflare Turnstile ابری (TurnstileService)
+ *   image      — تصویری حرف‌عددی (پیش‌فرض؛ عینِ رفتار قبل)
+ *   math       — ریاضی پیشرفتهٔ چندعملیاتی (MathCaptchaService)
+ *   hcaptcha   — hCaptcha ابری (HCaptchaService)
+ *   turnstile  — Cloudflare Turnstile ابری (TurnstileService)
+ *   recaptcha  — Google reCAPTCHA v2 ابری (RecaptchaService)
  *
  * «هر نقطه فقط یک درایور» — انتخاب در تب «امنیت» تنظیمات برنامه‌نویس.
  * کلیدها هم همان‌جا ثبت می‌شوند (options table).
@@ -26,17 +27,18 @@ use Illuminate\Http\Request;
  */
 class CaptchaManager
 {
-    public const DRIVERS = ['image', 'math', 'hcaptcha', 'turnstile'];
+    public const DRIVERS = ['image', 'math', 'hcaptcha', 'turnstile', 'recaptcha'];
 
     public const DRIVER_LABELS = [
         'image'     => 'تصویری حرف‌عددی',
         'math'      => 'ریاضی پیشرفته',
         'hcaptcha'  => 'hCaptcha',
         'turnstile' => 'Cloudflare Turnstile',
+        'recaptcha' => 'Google reCAPTCHA',
     ];
 
     /** درایورهای ابری — به کلید site/secret نیاز دارند */
-    public const CLOUD_DRIVERS = ['hcaptcha', 'turnstile'];
+    public const CLOUD_DRIVERS = ['hcaptcha', 'turnstile', 'recaptcha'];
 
     /**
      * درایور فعال نقطه — اگر کپچای آن نقطه خاموش باشد null
@@ -64,9 +66,9 @@ class CaptchaManager
     public static function fieldFor(string $driver): string
     {
         return match ($driver) {
-            'math'                  => 'captcha_answer',
-            'hcaptcha', 'turnstile' => 'captcha_token',
-            default                 => 'captcha',
+            'math'                              => 'captcha_answer',
+            'hcaptcha', 'turnstile', 'recaptcha' => 'captcha_token',
+            default                             => 'captcha',
         };
     }
 
@@ -82,9 +84,9 @@ class CaptchaManager
     public static function propertyFor(string $driver): string
     {
         return match ($driver) {
-            'math'                  => 'captchaAnswer',
-            'hcaptcha', 'turnstile' => 'captchaToken',
-            default                 => 'captcha',
+            'math'                              => 'captchaAnswer',
+            'hcaptcha', 'turnstile', 'recaptcha' => 'captchaToken',
+            default                             => 'captcha',
         };
     }
 
@@ -106,6 +108,12 @@ class CaptchaManager
         if ($driver === 'turnstile') {
             return (string) ($request->input('captcha_token')
                 ?? $request->input('cf-turnstile-response')
+                ?? '');
+        }
+
+        if ($driver === 'recaptcha') {
+            return (string) ($request->input('captcha_token')
+                ?? $request->input('g-recaptcha-response')
                 ?? '');
         }
 
@@ -137,6 +145,7 @@ class CaptchaManager
             'math'      => app(MathCaptchaService::class)->verify($value),
             'hcaptcha'  => app(HCaptchaService::class)->verify($value),
             'turnstile' => app(TurnstileService::class)->verify($value),
+            'recaptcha' => app(RecaptchaService::class)->verify($value),
             default     => app(CaptchaService::class)->verify($value),
         };
     }
@@ -148,6 +157,7 @@ class CaptchaManager
             'math'      => 'حاصل عبارت ریاضی اشتباه است یا منقضی شده؛ عبارت جدید را حل کنید.',
             'hcaptcha'  => 'تأیید hCaptcha ناموفق بود؛ لطفاً دوباره تلاش کنید.',
             'turnstile' => 'تأیید Cloudflare Turnstile ناموفق بود؛ لطفاً دوباره تلاش کنید.',
+            'recaptcha' => 'تأیید Google reCAPTCHA ناموفق بود؛ لطفاً دوباره تلاش کنید.',
             default     => 'کد امنیتی وارد شده اشتباه یا منقضی شده است.',
         };
     }
@@ -156,9 +166,9 @@ class CaptchaManager
     public static function requiredMessage(string $driver): string
     {
         return match ($driver) {
-            'math'                  => 'حاصل عبارت ریاضی را وارد کنید.',
-            'hcaptcha', 'turnstile' => 'لطفاً ابتدا چالش ضدربات را کامل کنید.',
-            default                 => 'کد امنیتی را وارد کنید.',
+            'math'                                  => 'حاصل عبارت ریاضی را وارد کنید.',
+            'hcaptcha', 'turnstile', 'recaptcha'    => 'لطفاً ابتدا چالش ضدربات را کامل کنید.',
+            default                                 => 'کد امنیتی را وارد کنید.',
         };
     }
 }

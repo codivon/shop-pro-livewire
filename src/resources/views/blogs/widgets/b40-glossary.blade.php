@@ -1,35 +1,37 @@
 {{-- ============================================================
-    VITRIN Theme — B-40 واژه‌نامه (sidebar glossary)
+    VITRIN Theme — B-40 واژه‌نامه (Glossary)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-40) — .swidget + ردیف‌های واژه
-              (mb10 روی همهٔ ردیف‌ها به‌جز آخرین — مطابق قالب)
-    گزینه‌ها: slot1..6_show/title/text — فقط اسلات‌های پرُر رندر می‌شوند.
-    ناحیه:    sidebar — بدون wrapper بخش
+    مارک‌آپ: blog.html قالب — swidget > term (fs12 fw8 + fs11 sub)
+    داده:    App\Models\GlossaryTerm یا terms از option
+    آپشن‌ها: title, bg_style, bg_custom, mt, mb, count, sort_order,
+    as_accordion, max_def_length, icon_color
     ============================================================ --}}
 @php
-    $vitTerms = [];
-    for ($vitI = 1; $vitI <= 6; $vitI++) {
-        if ($widget->option('slot' . $vitI . '_show', 'yes') !== 'yes') {
-            continue;
-        }
-        $vitT = trim((string) $widget->option('slot' . $vitI . '_title', ''));
-        $vitX = trim((string) $widget->option('slot' . $vitI . '_text', ''));
-        if ($vitT === '' && $vitX === '') {
-            continue;
-        }
-        $vitTerms[] = ['title' => $vitT, 'text' => $vitX];
+    $vitCount = max(1, (int) $widget->option('count', 5));
+    $vitSort = $widget->option('sort_order', 'recent');
+    $vitAccordion = $widget->option('as_accordion', 'no') === 'yes';
+    $vitMaxLen = (int) $widget->option('max_def_length', 120);
+    $vitIconColor = $widget->option('icon_color', 'red');
+    $vitTitle = trim($widget->option('title', '')) ?: 'واژه‌نامه';
+
+    $vitTerms = collect();
+    if (class_exists(\App\Models\GlossaryTerm::class)) {
+        $vitQuery = \App\Models\GlossaryTerm::query();
+        if ($vitSort === 'alphabetical') $vitQuery->orderBy('term');
+        elseif ($vitSort === 'random') $vitQuery->inRandomOrder();
+        else $vitQuery->latest();
+        $vitTerms = $vitQuery->take($vitCount)->get();
     }
-    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
-    $vitAttrs = vitrin_section_attrs($widget);
 @endphp
-@if($vitTerms)
-    <div class="swidget" style="{{ $vitAttrs['style'] }}">
-      <div class="stitle"><svg class="ic ic16 red"><use href="#i-book"/></svg> واژه‌نامه</div>
-      @foreach($vitTerms as $vitTerm)
-        <div @if(! $loop->last) class="mb10" @endif>
-          @if($vitTerm['title'] !== '')<div class="fs12 fw8 red">{{ $vitTerm['title'] }}</div>@endif
-          @if($vitTerm['text'] !== '')<div class="fs11 sub">{{ $vitTerm['text'] }}</div>@endif
+@if($vitTerms->count())
+<div class="swidget">
+    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-book"/></svg> {{ $vitTitle }}</div>
+    @foreach($vitTerms as $vitLoop => $vitTerm)
+        @php $vitDef = mb_substr($vitTerm->definition, 0, $vitMaxLen); @endphp
+        <div class="{{ $vitLoop < $vitTerms->count() - 1 ? 'mb10' : '' }}" {{ $vitAccordion ? 'data-accordion' : '' }}>
+            <div class="fs12 fw8 {{ $vitIconColor }}">{{ $vitTerm->term }}</div>
+            <div class="fs11 sub">{{ $vitDef }}</div>
         </div>
-      @endforeach
-    </div>
+    @endforeach
+</div>
 @endif

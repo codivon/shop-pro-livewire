@@ -1,46 +1,33 @@
 {{-- ============================================================
-    VITRIN Theme — B-08 ویدیوهای مجله (video articles)
+    VITRIN Theme — B-08 مقالات ویدیویی (Video Articles)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-08) — sec-head + grid gc3 از
-              .videocard (تصویر + نشان پخش .play + عنوان .vt)
-    مدت‌زمان: جدول مقالات ستون duration ندارد؛ اگر متای duration مقاله
-              پر باشد .vdur رندر می‌شود، وگرنه حذف (بدون دادهٔ ساختگی).
-    نوع:      ابزارک ویژهٔ ویدیو است — اگر گزینهٔ post_type «همه» بماند
-              (کلید تکراری کانفیگ)، به video فالبک می‌شود.
-    گزینه‌ها: source (فالبک mostviewed)/post_type/count + show_play_badge
-              + sec-head (show_title/title/subtitle/icon/title_link)
-    داده:     vitrin_widget_posts($widget)
-    ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
+    مارک‌آپ: blog.html قالب — videocard (img + play + vdur + vt)
+    داده:    vitrin_widget_posts($widget) با post_type=video
+    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
+    source, post_type, count, post_categories, grid_cols, card_style,
+    image_ratio, show_excerpt, show_author, show_date, show_comments,
+    show_duration, show_views, show_play_icon, title_link, title_link_text
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-
-    $vitType = (string) $widget->option('post_type', 'video');
-    if (! in_array($vitType, ['text', 'video', 'podcast'], true)) {
-        $vitType = 'video';
-    }
-    $vitPosts = vitrin_widget_posts($widget, ['post_type' => $vitType]);
-
-    $vitPlayBadge = $widget->option('show_play_badge', 'yes') === 'yes';
+    $vitPosts = vitrin_widget_posts($widget, ['post_type' => 'video']);
+    $vitCols = (int) $widget->option('grid_cols', '3');
+    $vitShowDuration = $widget->option('show_duration', 'yes') === 'yes';
+    $vitShowPlay = $widget->option('show_play_icon', 'yes') === 'yes';
+    $vitShowViews = $widget->option('show_views', 'yes') === 'yes';
 @endphp
 @if($vitPosts->count())
-    <div @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      {!! vitrin_section_head($widget, 'ویدیوهای مجله', 'نقد و آموزش به زبان تصویر', 'video') !!}
-      <div class="grid gc3">
-        @foreach($vitPosts as $vitP)
-          @php $vitDur = trim((string) ($vitP->duration ?? '')); @endphp
-          <a href="{{ vitrin_article_url($vitP) }}" class="videocard">
-            <img src="{{ $vitP->image ? asset($vitP->image) : theme_asset('img/blog/video.jpg') }}"
-                 alt="{{ $vitP->title }}" @if(! $loop->first) loading="lazy" decoding="async" @endif>
-            @if($vitPlayBadge)
-              <span class="play"><svg class="ic ic20"><use href="#i-play"/></svg></span>
-            @endif
-            @if($vitDur !== '')
-              <span class="vdur">{{ vitrin_fa_num($vitDur) }}</span>
-            @endif
-            <div class="vt">{{ $vitP->title }}</div>
-          </a>
+<div>
+    {!! vitrin_section_head($widget, 'ویدیوهای مجله', 'نقد و آموزش به زبان تصویر', 'video') !!}
+    <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
+        @foreach($vitPosts as $vitPost)
+            @php $vitImg = $vitPost->image ? asset($vitPost->image) : theme_asset('img/blog/video.jpg'); @endphp
+            <a href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}" class="videocard">
+                <img src="{{ $vitImg }}" alt="{{ $vitPost->title }}" loading="lazy">
+                @if($vitShowPlay) <span class="play"><svg class="ic ic20"><use href="#i-play"/></svg></span> @endif
+                @if($vitShowDuration && isset($vitPost->video_duration)) <span class="vdur">{{ $vitPost->video_duration }}</span> @endif
+                <div class="vt">{{ $vitPost->title }}</div>
+            </a>
         @endforeach
-      </div>
     </div>
+</div>
 @endif

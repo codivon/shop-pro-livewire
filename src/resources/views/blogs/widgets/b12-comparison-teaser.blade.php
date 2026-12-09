@@ -1,60 +1,61 @@
 {{-- ============================================================
-    VITRIN Theme — B-12 تیزر مقایسه (comparison teaser)
+    VITRIN Theme — B-12 مقایسهٔ محصولات (Comparison Teaser)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-12) — .postrow با نشان مقایسه روی
-              تصویر (violet) + عنوان/خلاصه/نویسنده و متا
-    اسلات‌ها: slot1..2 (title/text/link/image) — هر اسلات پرُر یک ردیف
-              مقایسه رندر می‌کند؛ بدون تصویر، جعبهٔ تیره با حرف اول عنوان.
-    پس‌زمینه: bg_style ملایم/پنل روی ریشهٔ ردیف اعمال می‌شود.
-    ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
+    مارک‌آپ: blog.html قالب — postrow با badge مقایسه
+    داده:    vitrin_widget_posts($widget) با source=category
+    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
+    source, post_type, count, post_categories, grid_cols, card_style,
+    image_ratio, show_excerpt, show_author, show_date, show_comments,
+    show_cat_badge, show_reading, excerpt_length, title_link, title_link_text
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-
-    /* کلاس پس‌زمینهٔ ملایم/پنل — روی ریشهٔ postrow */
-    $vitBgCls = '';
-    if (str_contains($attrs['class'], 'vit-bg-soft')) {
-        $vitBgCls = 'vit-bg-soft';
-    } elseif (str_contains($attrs['class'], 'vit-bg-panel')) {
-        $vitBgCls = 'vit-bg-panel';
-    }
-
-    $vitRows = [];
-    for ($vitI = 1; $vitI <= 2; $vitI++) {
-        if ($widget->option('slot' . $vitI . '_show', 'yes') !== 'yes') {
-            continue;
-        }
-        $vitT = trim((string) $widget->option('slot' . $vitI . '_title', ''));
-        if ($vitT === '') {
-            continue;
-        }
-        $vitRows[] = [
-            'title' => $vitT,
-            'text'  => trim((string) $widget->option('slot' . $vitI . '_text', '')),
-            'link'  => trim((string) $widget->option('slot' . $vitI . '_link', '')),
-            'image' => trim((string) $widget->option('slot' . $vitI . '_image', '')),
-        ];
-    }
+    $vitPosts = vitrin_widget_posts($widget);
+    $vitShowCat = $widget->option('show_cat_badge', 'yes') === 'yes';
+    $vitShowAuthor = $widget->option('show_author', 'yes') === 'yes';
+    $vitShowViews = $widget->option('show_views', 'yes') === 'yes';
+    $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
+    $vitShowExcerpt = $widget->option('show_excerpt', 'yes') === 'yes';
+    $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
 @endphp
-@if($vitRows)
-    @foreach($vitRows as $vitRow)
-      <article class="postrow @if($vitBgCls !== ''){{ $vitBgCls }}@endif" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-        @if($vitRow['image'] !== '')
-          <a href="{{ $vitRow['link'] ?: '#' }}" class="pimg">
-            <img src="{{ asset($vitRow['image']) }}" alt="{{ $vitRow['title'] }}" loading="lazy" decoding="async">
-            <span class="badge" style="position:absolute;top:12px;inset-inline-end:12px;background:var(--violet)">مقایسه</span>
-          </a>
-        @else
-          <div class="pimg grad-dark" style="display:grid;place-items:center">
-            <span class="avatar av-64" style="background:rgba(255,255,255,.14)">{{ mb_substr($vitRow['title'], 0, 1) }}</span>
-          </div>
-        @endif
-        <div class="pbody">
-          <a href="{{ $vitRow['link'] ?: '#' }}" class="ptitle">{{ $vitRow['title'] }}</a>
-          @if($vitRow['text'] !== '')
-            <p class="fs11 sub clamp2 fw5">{{ $vitRow['text'] }}</p>
-          @endif
-        </div>
-      </article>
-    @endforeach
+@if($vitPosts->count())
+<div>
+    {!! vitrin_section_head($widget, 'مقایسه‌ها', 'جدول کامل مشخصات و جمع‌بندی سردبیر', 'layers') !!}
+    <div class="col g14">
+        @foreach($vitPosts as $vitPost)
+            @php
+                $vitCat = $vitPost->category->title ?? $vitPost->categories->first()->title ?? 'مقایسه';
+                $vitAu = $vitPost->author ?? $vitPost->admin;
+                $vitAuName = $vitAu->full_name ?? $vitAu->name ?? '';
+                $vitImg = $vitPost->image ? asset($vitPost->image) : theme_asset('img/blog/laptop.jpg');
+                $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->body ?? '')) / 200));
+                $vitViews = $vitPost->view ?? 0;
+                $vitViewTxt = $vitViews >= 1000 ? rtrim(rtrim(number_format($vitViews / 1000, 1), '0'), '.') . 'k' : $vitViews;
+            @endphp
+            <article class="postrow">
+                <a href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}" class="pimg">
+                    <img src="{{ $vitImg }}" alt="{{ $vitPost->title }}" loading="lazy">
+                    @if($vitShowCat) <span class="badge" style="position:absolute;top:12px;inset-inline-end:12px;background:var(--violet)">{{ $vitCat }}</span> @endif
+                </a>
+                <div class="pbody">
+                    <a href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}" class="ptitle">{{ $vitPost->title }}</a>
+                    @if($vitShowExcerpt)
+                        <p class="fs11 sub clamp2 fw5">{{ trim(strip_tags($vitPost->description ?? $vitPost->short_description ?? '')) }}</p>
+                    @endif
+                    <div class="row between mt8 wrap-f g10">
+                        <div class="row g8">
+                            @if($vitShowAuthor && $vitAuName)
+                                <span class="avatar av-24" style="background:{{ $vitPalette[($vitPost->id ?? 0) % 8] }}">{{ mb_substr($vitAuName, 0, 1) }}</span>
+                                <span class="fs11 fw8">{{ $vitAuName }}</span>
+                            @endif
+                        </div>
+                        <div class="row g12 fs10 sub fw6">
+                            @if($vitShowReading) <span class="row g4"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num($vitReadMin) }} دقیقه</span> @endif
+                            @if($vitShowViews) <span class="row g4"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ vitrin_fa_num(str_replace('.', '٫', $vitViewTxt)) }}</span> @endif
+                        </div>
+                    </div>
+                </div>
+            </article>
+        @endforeach
+    </div>
+</div>
 @endif

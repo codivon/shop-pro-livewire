@@ -1,35 +1,39 @@
 {{-- ============================================================
-    VITRIN Theme — B-07 پرخواننده‌های هفته (sidebar trending)
+    VITRIN Theme — B-07 پرخواننده‌های هفته (Trending Week)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-07) — .swidget + .trendrow
-              (شمارهٔ رتبهٔ .tnum + عنوان .tt + متای .tm)
-    گزینه‌ها: source (فالبک mostviewed)/post_type/count + numbered +
-              show_views/show_reading
-    داده:     vitrin_widget_posts($widget)
-    ناحیه:    sidebar — بدون wrapper بخش
+    مارک‌آپ: blog.html قالب — swidget > trendrow (tnum + tt + tm)
+    داده:    vitrin_widget_posts($widget) با source=mostviewed
+    آپشن‌ها: title, bg_style, bg_custom, mt, mb, period, count,
+    post_categories, post_type, show_rank, show_views, show_date,
+    show_readtime, icon_color
     ============================================================ --}}
 @php
-    $vitPosts       = vitrin_widget_posts($widget);
-    $vitNumbered    = $widget->option('numbered', 'yes') === 'yes';
-    $vitShowViews   = $widget->option('show_views', 'yes') === 'yes';
-    $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
-    /* فاز ۲۵۶ — فاصلهٔ اضافی بالا/پایین (px) روی عنصر بیرونی */
-    $vitMt = (int) $widget->option('mt', 0);
-    $vitMb = (int) $widget->option('mb', 0);
-    $vitSpacing = ($vitMt > 0 || $vitMb > 0) ? 'margin-top:' . $vitMt . 'px;margin-bottom:' . $vitMb . 'px' : '';
+    $vitPosts = vitrin_widget_posts($widget, ['source' => 'mostviewed']);
+    $vitShowRank = $widget->option('show_rank', 'yes') === 'yes';
+    $vitShowViews = $widget->option('show_views', 'yes') === 'yes';
+    $vitShowReadtime = $widget->option('show_readtime', 'yes') === 'yes';
+    $vitIconColor = $widget->option('icon_color', 'red');
+    $vitTitle = trim($widget->option('title', '')) ?: 'پرخواننده‌های هفته';
 @endphp
 @if($vitPosts->count())
-    <div class="swidget" @if($vitSpacing !== '') style="{{ $vitSpacing }}" @endif>
-      <div class="stitle"><svg class="ic ic16 red"><use href="#i-trend"/></svg> پرخواننده‌های هفته</div>
-      @foreach($vitPosts as $vitP)
-        <a class="trendrow" href="{{ vitrin_article_url($vitP) }}">
-          @if($vitNumbered)<span class="tnum">{{ vitrin_fa_num($loop->index + 1) }}</span> @endif
-          <span><span class="tt">{{ $vitP->title }}</span>
-          <span class="tm">
-            @if($vitShowViews)<span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ vitrin_views_fmt($vitP->view) }}</span> @endif
-            @if($vitShowReading)<span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num(vitrin_reading_min($vitP)) }} دقیقه</span> @endif
-          </span></span>
+<div class="swidget">
+    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-trend"/></svg> {{ $vitTitle }}</div>
+    @foreach($vitPosts as $vitLoop => $vitPost)
+        @php
+            $vitViews = $vitPost->view ?? 0;
+            $vitViewTxt = $vitViews >= 1000 ? rtrim(rtrim(number_format($vitViews / 1000, 1), '0'), '.') . 'k' : $vitViews;
+            $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->body ?? '')) / 200));
+        @endphp
+        <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}">
+            @if($vitShowRank) <span class="tnum">{{ vitrin_fa_num($vitLoop + 1) }}</span> @endif
+            <span>
+                <span class="tt">{{ $vitPost->title }}</span>
+                <span class="tm">
+                    @if($vitShowViews) <span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ vitrin_fa_num(str_replace('.', '٫', $vitViewTxt)) }}</span> @endif
+                    @if($vitShowReadtime) <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num($vitReadMin) }} دقیقه</span> @endif
+                </span>
+            </span>
         </a>
-      @endforeach
-    </div>
+    @endforeach
+</div>
 @endif

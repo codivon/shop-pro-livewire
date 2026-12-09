@@ -1,49 +1,51 @@
 {{-- ============================================================
-    VITRIN Theme — B-41 تقویم محتوایی هفته (content calendar)
+    VITRIN Theme — B-41 تقویم محتوایی (Content Calendar)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-41) — sec-head + grid gc4 از
-              .card.p14.tc (نشان روز با چرخش رنگ b-red/b-orange/b-gold/
-              b-green + عنوان + توضیح)
-    گزینه‌ها: slot1..6_show/date/title/text — فقط اسلات‌های پرُر
-              (اسلات ۵ و ۶ هم پشتیبانی می‌شود؛ رنگ‌ها چرخشی ادامه می‌یابند).
-    ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
+    مارک‌آپ: blog.html قالب — grid gc4 > card p14 tc (badge + title + sub)
+    داده:    مقالات پیش‌رو + رویدادها
+    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
+    count, range, show_type, post_categories
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
+    $vitCount = max(1, (int) $widget->option('count', 8));
+    $vitRange = $widget->option('range', 'month');
+    $vitShowType = $widget->option('show_type', 'yes') === 'yes';
+    $vitCatIds = vitrin_widget_category_ids($widget, 'post_categories');
 
-    $vitBadges = ['b-red', 'b-orange', 'b-gold', 'b-green'];
-
-    $vitDays = [];
-    for ($vitI = 1; $vitI <= 6; $vitI++) {
-        if ($widget->option('slot' . $vitI . '_show', 'yes') !== 'yes') {
-            continue;
-        }
-        $vitT = trim((string) $widget->option('slot' . $vitI . '_title', ''));
-        if ($vitT === '') {
-            continue;
-        }
-        $vitDays[] = [
-            'date'  => trim((string) $widget->option('slot' . $vitI . '_date', '')),
-            'title' => $vitT,
-            'text'  => trim((string) $widget->option('slot' . $vitI . '_text', '')),
-        ];
+    $vitQuery = \App\Models\Post::query()->published()->latest();
+    if (!empty($vitCatIds)) $vitQuery->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $vitCatIds));
+    switch ($vitRange) {
+        case 'week': $vitQuery->where('created_at', '>=', now()->startOfWeek()); break;
+        case 'next_month': $vitQuery->where('created_at', '>=', now()->startOfMonth()->addMonth()); break;
+        case 'all': break;
+        default: $vitQuery->where('created_at', '>=', now()->startOfMonth()); break;
     }
+    $vitPosts = $vitQuery->take($vitCount)->get();
+    $vitColors = ['red', 'orange', 'gold', 'teal', 'green', 'violet', 'pink', 'blue'];
+    $vitDays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
 @endphp
-@if($vitDays)
-    <div @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      {!! vitrin_section_head($widget, 'تقویم محتوایی هفته', 'بدانید هر روز چه چیزی منتشر می‌شود', 'calendar') !!}
-      <div class="grid gc4">
-        @foreach($vitDays as $vitDay)
-          <div class="card p14 tc">
-            @if($vitDay['date'] !== '')
-              <span class="badge {{ $vitBadges[$loop->index % 4] }} mb8">{{ $vitDay['date'] }}</span>
-            @endif
-            <div class="fs12 fw8 mt6">{{ $vitDay['title'] }}</div>
-            @if($vitDay['text'] !== '')
-              <div class="fs11 sub mt4">{{ $vitDay['text'] }}</div>
-            @endif
-          </div>
+@if($vitPosts->count())
+<div>
+    {!! vitrin_section_head($widget, 'تقویم محتوا', 'بدانید هر روز چه چیزی منتشر می‌شود', 'calendar') !!}
+    <div class="grid gc4" style="grid-template-columns:repeat(4,1fr)">
+        @foreach($vitPosts as $vitLoop => $vitPost)
+            @php
+                $vitColor = $vitColors[$vitLoop % 8];
+                $vitDay = $vitDays[(int) jdate($vitPost->created_at)->format('w')];
+            @endphp
+            <div class="card p14 tc">
+                <span class="badge b-{{ $vitColor }} mb8">{{ $vitDay }}</span>
+                <div class="fs12 fw8 mt6">{{ $vitPost->title }}</div>
+                @if($vitShowType)
+                    <div class="fs11 sub mt4">
+                        @if($vitPost->post_type === 'video') ویدیو
+                        @elseif($vitPost->post_type === 'podcast') پادکست
+                        @else مقاله @endif
+                    </div>
+                @endif
+                <a class="stretched-link" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}"></a>
+            </div>
         @endforeach
-      </div>
     </div>
+</div>
 @endif

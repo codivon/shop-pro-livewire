@@ -1,37 +1,39 @@
 {{-- ============================================================
-    VITRIN Theme — B-39 دورهٔ آموزشی (course CTA — iconline)
+    VITRIN Theme — B-39 فراخوان دوره آموزشی (Course CTA)
     ------------------------------------------------------------
-    مارک‌آپ:  blog.html قالب (B-39/B-30 یک section مشترک با grid gc2 از
-              دو .iconline دارند) — چون این دو ابزارک جدا هستند، هر ابزارک
-              «منطقاً» آیکون‌لاین خودش را رندر می‌کند: این ویو آیکون‌لاین
-              دوره (آیکون video، .ico soft-violet + دکمهٔ مشاهده دوره) است.
-    ساختار:   section > wrap > iconline — دو ابزارک پشت هم دو نوار
-              تمام‌عرض می‌سازند (جای grid gc2 مشترک، چون هر ابزارک wrapper
-              مستقل خودش را دارد).
-    گزینه‌ها: title/subtitle/link/link_text
-    ناحیه:    bottom — بخش تمام‌عرض با wrapper استاندارد sec/wrap
+    مارک‌آپ: مشابه B-38 ولی با grad-green و آیکون دوره
+    داده:    لینک دوره + تصویر + توضیح
+    آپشن‌ها: title, subtitle, bg_style, bg_custom, container, mt, mb,
+    course_image, course_title, button_text, button_url, meta
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
-
-    $vitTitle    = trim((string) $widget->option('title', ''));
-    $vitSubtitle = trim((string) $widget->option('subtitle', ''));
-    $vitLink     = trim((string) $widget->option('link', ''));
-    $vitLinkText = trim((string) $widget->option('link_text', '')) ?: 'مشاهده دوره';
+    $vitImg = $widget->option('course_image', '');
+    $vitCourseTitle = trim($widget->option('course_title', ''));
+    $vitBtn = trim($widget->option('button_text', '')) ?: 'ثبت‌نام در دوره';
+    $vitUrl = trim($widget->option('button_url', ''));
+    $vitMeta = trim($widget->option('meta', ''));
+    $vitTitle = trim($widget->option('title', '')) ?: 'دوره آموزشی';
+    $vitSubtitle = trim($widget->option('subtitle', ''));
+    if (!$vitSubtitle && $vitMeta) $vitSubtitle = $vitMeta;
 @endphp
-@if($vitTitle !== '')
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="iconline">
-          <span class="ico soft-violet"><svg class="ic ic20"><use href="#i-video"/></svg></span>
-          <div>
-            <div class="t1">{{ $vitTitle }}</div>
-            @if($vitSubtitle !== '')
-              <div class="t2">{{ $vitSubtitle }}</div>
-            @endif
-          </div>
-          <a class="btn btn-soft-red btn-sm ms-auto" href="{{ $vitLink ?: '#' }}">{{ $vitLinkText }}</a>
-        </div>
-      </div>
-    </section>
+@if($vitUrl || $vitImg)
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $widget->option('container', 'wrap') === 'full' ? '' : 'wrap' }}">
+        <a class="bbox grad-green row between wrap-f g14" href="{{ $vitUrl ?: '#' }}" style="color:#fff">
+            <div class="row g14">
+                @if($vitImg)
+                    <img src="{{ asset($vitImg) }}" alt="{{ $vitCourseTitle ?: $vitTitle }}" style="width:64px;height:64px;object-fit:cover;border-radius:12px">
+                @else
+                    <span class="sec-ico" style="background:rgba(255,255,255,.15)"><svg class="ic ic20"><use href="#i-play"/></svg></span>
+                @endif
+                <div>
+                    <div class="btitle">{{ $vitCourseTitle ?: $vitTitle }}</div>
+                    @if($vitSubtitle) <div class="bsub">{{ $vitSubtitle }}</div> @endif
+                </div>
+            </div>
+            <span class="btn btn-white">{{ $vitBtn }}</span>
+        </a>
+    </div>
+</section>
 @endif

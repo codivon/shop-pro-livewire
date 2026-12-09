@@ -1,51 +1,41 @@
 {{-- ============================================================
-    VITRIN Theme — B-35 همراه شوید (follow strip)
+    VITRIN Theme — B-35 نوار دنبال‌کردن (Follow Strip)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-35) — grid gc4 از جعبه‌های .bbox
-              گرادیانی (اینستاگرام grad-red / تلگرام grad-violet /
-              یوتیوب grad-green)
-    گزینه‌ها: title (عنوان کوچک بالای نوار) + instagram/telegram/youtube
-              — فقط شبکه‌های پرُر رندر می‌شوند؛ آمار دنبال‌کننده داده
-              ندارد و نمایش داده نمی‌شود.
-    ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
+    مارک‌آپ: blog.html قالب — grid gc4 > bbox grad-{color}
+    داده:    لینک‌های شبکه‌های اجتماعی از آپشن‌های ویجت
+    آپشن‌ها: title, subtitle, bg_style, bg_custom, container, mt, mb,
+    show_instagram, show_telegram, show_youtube, show_linkedin,
+    show_aparat, show_counts, icon_color
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
-
-    $vitTitle = trim((string) $widget->option('title', ''));
-
-    $vitNets = [
-        ['key' => 'instagram', 'label' => 'اینستاگرام', 'icon' => 'instagram', 'grad' => 'grad-red',   'extra' => ''],
-        ['key' => 'telegram',  'label' => 'تلگرام',    'icon' => 'send',       'grad' => 'grad-violet', 'extra' => ''],
-        ['key' => 'youtube',   'label' => 'یوتیوب',    'icon' => 'play',       'grad' => 'grad-green',  'extra' => ''],
-    ];
-    $vitNets = array_values(array_filter($vitNets, function ($vitN) use ($widget) {
-        return trim((string) $widget->option($vitN['key'], '')) !== '';
-    }));
-
-    /* فال‌بک نمایشی — وقتی هیچ شبکه‌ای توسط مدیر پر نشده باشد، سه آیتم
-       پیش‌فرض قالب (اینستاگرام/تلگرام/یوتیوب) با لینک '#' رندر می‌شود
-       تا نوار هرگز خالی نماند؛ با پر شدن گزینه‌ها رندر گزینه‌محور می‌شود. */
-    if ($vitNets === []) {
-        $vitNets = [
-            ['key' => 'instagram', 'label' => 'اینستاگرام', 'icon' => 'instagram', 'grad' => 'grad-red',    'extra' => '', 'url' => '#'],
-            ['key' => 'telegram',  'label' => 'تلگرام',    'icon' => 'send',       'grad' => 'grad-violet', 'extra' => '', 'url' => '#'],
-            ['key' => 'youtube',   'label' => 'یوتیوب',    'icon' => 'play',       'grad' => 'grad-green',  'extra' => '', 'url' => '#'],
-        ];
-    }
+    $vitItems = [];
+    if ($widget->option('show_instagram', 'yes') === 'yes')
+        $vitItems[] = ['grad' => 'grad-red', 'icon' => 'instagram', 'title' => 'اینستاگرام', 'sub' => option('social_instagram_count', '۱۲۰k') . ' دنبال‌کننده', 'url' => $widget->option('instagram_url', option('social_instagram', '#'))];
+    if ($widget->option('show_telegram', 'yes') === 'yes')
+        $vitItems[] = ['grad' => 'grad-violet', 'icon' => 'send', 'title' => 'تلگرام', 'sub' => option('social_telegram_count', '۸۵k') . ' عضو', 'url' => $widget->option('telegram_url', option('social_telegram', '#'))];
+    if ($widget->option('show_youtube', 'yes') === 'yes')
+        $vitItems[] = ['grad' => 'grad-green', 'icon' => 'youtube', 'title' => 'یوتیوب', 'sub' => option('social_youtube_count', '۴۰k') . ' مشترک', 'url' => $widget->option('youtube_url', option('social_youtube', '#'))];
+    if ($widget->option('show_aparat', 'no') === 'yes')
+        $vitItems[] = ['grad' => 'grad-gold', 'icon' => 'video', 'title' => 'آپارات', 'sub' => option('social_aparat_count', '') . ' دنبال‌کننده', 'url' => $widget->option('aparat_url', option('social_aparat', '#'))];
+    $vitCols = min(4, max(2, count($vitItems)));
 @endphp
-@if($vitNets)
-    <div @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      @if($vitTitle !== '')
-        <div class="fs13 fw9 mb12">{{ $vitTitle }}</div>
-      @endif
-      <div class="grid gc4">
-        @foreach($vitNets as $vitN)
-          @php $vitUrl = array_key_exists('url', $vitN) ? $vitN['url'] : trim((string) $widget->option($vitN['key'], '')); @endphp
-          <a class="bbox {{ $vitN['grad'] }}" href="{{ $vitUrl }}" target="_blank" rel="noopener" style="min-height:100px" aria-label="{{ $vitN['label'] }}">
-            <div class="row g10"><svg class="ic ic24"><use href="#i-{{ $vitN['icon'] }}"/></svg><div><div class="btitle fs14">{{ $vitN['label'] }}</div><div class="bsub">دنبال کنید</div></div></div>
-          </a>
-        @endforeach
-      </div>
+@if(!empty($vitItems))
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $widget->option('container', 'wrap') === 'full' ? '' : 'wrap' }}">
+        <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
+            @foreach($vitItems as $vitItem)
+                <a class="bbox {{ $vitItem['grad'] }}" href="{{ $vitItem['url'] }}" target="_blank" rel="noopener" style="min-height:100px">
+                    <div class="row g10">
+                        <svg class="ic ic24"><use href="#i-{{ $vitItem['icon'] }}"/></svg>
+                        <div>
+                            <div class="btitle fs14">{{ $vitItem['title'] }}</div>
+                            <div class="bsub">{{ $vitItem['sub'] }}</div>
+                        </div>
+                    </div>
+                </a>
+            @endforeach
+        </div>
     </div>
+</section>
 @endif

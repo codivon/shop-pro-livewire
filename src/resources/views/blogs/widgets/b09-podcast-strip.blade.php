@@ -1,45 +1,40 @@
 {{-- ============================================================
-    VITRIN Theme — B-09 پادکست اوپا (podcast strip)
+    VITRIN Theme — B-09 نوار پادکست (Podcast Strip)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-09) — sec-head + grid gc2 از
-              .podcastrow (آیکون گرادیانی .pico + عنوان/زیرعنوان + دکمهٔ .pplay)
-    نوع:      ابزارک ویژهٔ پادکاست است — اگر گزینهٔ post_type «همه» بماند
-              (کلید تکراری کانفیگ)، به podcast فالبک می‌شود.
-    زیرعنوان: شمارهٔ قسمت در داده نیست؛ تاریخ شمسی انتشار + زمان مطالعه.
-    گزینه‌ها: source (فالبک latest)/post_type/count + sec-head
-    داده:     vitrin_widget_posts($widget)
-    ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
+    مارک‌آپ: blog.html قالب — podcastrow (pico + pt + pm + pplay)
+    داده:    vitrin_widget_posts($widget) با post_type=podcast
+    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
+    source, post_type, count, post_categories, strip_layout,
+    show_excerpt, show_author, show_date, show_duration, show_views,
+    title_link, title_link_text
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-
-    $vitType = (string) $widget->option('post_type', 'podcast');
-    if (! in_array($vitType, ['text', 'video', 'podcast'], true)) {
-        $vitType = 'podcast';
-    }
-    $vitPosts = vitrin_widget_posts($widget, ['post_type' => $vitType]);
-
-    /* چرخش آیکون/گرادیان قالب: headphones violet → mic orange */
-    $vitPicos = [
-        ['icon' => 'headphones', 'grad' => 'grad-violet'],
-        ['icon' => 'mic',        'grad' => 'grad-orange'],
-    ];
+    $vitPosts = vitrin_widget_posts($widget, ['post_type' => 'podcast']);
+    $vitLayout = $widget->option('strip_layout', '2col');
+    $vitShowDuration = $widget->option('show_duration', 'yes') === 'yes';
+    $vitGradients = ['grad-violet', 'grad-orange', 'grad-red', 'grad-green', 'grad-gold'];
+    $vitIcons = ['headphones', 'mic', 'play', 'music'];
 @endphp
 @if($vitPosts->count())
-    <div @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      {!! vitrin_section_head($widget, 'پادکست اوپا', 'هر هفته یک گفت‌وگوی تخصصی', 'headphones') !!}
-      <div class="grid gc2">
-        @foreach($vitPosts as $vitP)
-          @php $vitPico = $vitPicos[$loop->index % 2]; @endphp
-          <div class="podcastrow">
-            <span class="pico {{ $vitPico['grad'] }}"><svg class="ic ic20"><use href="#i-{{ $vitPico['icon'] }}"/></svg></span>
-            <div>
-              <div class="pt">{{ $vitP->title }}</div>
-              <div class="pm">{{ jdate($vitP->created_at)->format('d F Y') }} · {{ vitrin_fa_num(vitrin_reading_min($vitP)) }} دقیقه</div>
+<div>
+    {!! vitrin_section_head($widget, 'پادکست‌ها', 'هر هفته یک گفت‌وگوی تخصصی', 'headphones') !!}
+    <div class="grid {{ $vitLayout === '1col' ? 'gc1' : 'gc2' }}" style="grid-template-columns:repeat({{ $vitLayout === '1col' ? 1 : 2 }},1fr)">
+        @foreach($vitPosts as $vitLoop => $vitPost)
+            @php
+                $vitI = $vitLoop % 5;
+                $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->body ?? '')) / 200));
+            @endphp
+            <div class="podcastrow">
+                <span class="pico {{ $vitGradients[$vitI] }}"><svg class="ic ic20"><use href="#i-{{ $vitIcons[$vitI % 4] }}"/></svg></span>
+                <div>
+                    <div class="pt">{{ $vitPost->title }}</div>
+                    <div class="pm">
+                        @if($vitShowDuration) قسمت {{ vitrin_fa_num($vitLoop + 1) }} · {{ vitrin_fa_num($vitReadMin) }} دقیقه @endif
+                    </div>
+                </div>
+                <button class="pplay" aria-label="پخش"><svg class="ic ic18"><use href="#i-play"/></svg></button>
             </div>
-            <button type="button" class="pplay" aria-label="پخش"><svg class="ic ic18"><use href="#i-play"/></svg></button>
-          </div>
         @endforeach
-      </div>
     </div>
+</div>
 @endif

@@ -1,87 +1,48 @@
 {{-- ============================================================
-    VITRIN Theme — B-16 خبرنامهٔ مجله (sidebar newsletter mini)
+    VITRIN Theme — B-16 خبرنامه مینی (Newsletter Mini)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-16) — .swidget + فرم واقعی
-    فاز ۲۶۳ — فرم واقعی AJAX به route('front.newsletter.subscribe')؛
-    ایمیل در جدول newsletters ذخیره می‌شود و پیغام موفقیت/خطا نمایش داده می‌شود.
-    گزینه‌ها: text (متن توضیح)
-    ناحیه:    sidebar — بدون wrapper بخش
+    مارک‌آپ: blog.html قالب — swidget > stitle + desc + form
+    داده:    AJAX فرم عضویت خبرنامه — ذخیره در جدول newsletters
+    آپشن‌ها: title, bg_style, bg_custom, mt, mb, form_title,
+    form_subtitle, button_text, email_placeholder, success_msg, icon_color
     ============================================================ --}}
 @php
-    $vitText = trim((string) $widget->option('text', ''));
-    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
-    $vitAttrs = vitrin_section_attrs($widget);
-    $vitNlId = 'vit-nl-' . ($widget->id ?? '0');
+    $vitNlId = 'vit-nl-' . ($widget->id ?? uniqid());
+    $vitTitle = trim($widget->option('title', '')) ?: 'خبرنامه مجله';
+    $vitSubtitle = trim($widget->option('form_subtitle', ''));
+    $vitBtn = trim($widget->option('button_text', '')) ?: 'عضویت';
+    $vitPh = trim($widget->option('email_placeholder', '')) ?: 'ایمیل شما...';
+    $vitSuccess = trim($widget->option('success_msg', '')) ?: 'عضویت شما ثبت شد';
+    $vitIconColor = $widget->option('icon_color', 'red');
 @endphp
-<div class="swidget" style="{{ $vitAttrs['style'] }}">
-  <div class="stitle"><svg class="ic ic16 red"><use href="#i-mail"/></svg> خبرنامه مجله</div>
-  @if($vitText !== '')
-    <div class="fs11 sub mb10">{{ $vitText }}</div>
-  @endif
-  <form id="{{ $vitNlId }}" action="{{ route('front.newsletter.subscribe') }}" method="POST" class="col g8">
-    @csrf
-    <input class="inp" name="contact" type="email" placeholder="ایمیل شما..." required autocomplete="email">
-    <button type="submit" class="btn btn-red btn-sm btn-block">عضویت</button>
-    <div class="vit-nl-msg fs11 fw7 tc mt4" style="display:none"></div>
-  </form>
-</div>
-
-@push('scripts')
-<script>
-(function () {
-    'use strict';
-    var form = document.getElementById('{{ $vitNlId }}');
-    if (!form) return;
-    var btn = form.querySelector('button[type="submit"]');
-    var msg = form.querySelector('.vit-nl-msg');
-    var origBtnText = btn ? btn.innerHTML : '';
-
-    form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (!form.contact || !form.contact.value.trim()) return;
-
-        if (btn) { btn.disabled = true; btn.innerHTML = '...'; }
-        if (msg) { msg.style.display = 'none'; }
-
-        var fd = new FormData(form);
-        fetch(form.action, {
-            method: 'POST',
-            body: fd,
-            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
-            credentials: 'same-origin'
-        })
-        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
-        .then(function (res) {
-            var d = res.data || {};
-            if (res.ok && d.success) {
-                if (msg) {
-                    msg.textContent = d.message || 'عضویت شما با موفقیت ثبت شد';
-                    msg.style.color = 'var(--green, #16a34a)';
-                    msg.style.display = 'block';
-                }
-                if (btn) { btn.innerHTML = '✓ ثبت شد'; btn.disabled = true; }
-                form.contact.value = '';
-                if (window.vitrinToast) vitrinToast(d.message || 'عضویت شما با موفقیت ثبت شد', null, 'success');
-            } else {
-                var errMsg = (d.errors && d.errors.contact && d.errors.contact[0]) || d.message || 'خطا در ثبت عضویت';
-                if (msg) {
-                    msg.textContent = errMsg;
-                    msg.style.color = 'var(--red, #ef4444)';
-                    msg.style.display = 'block';
-                }
-                if (btn) { btn.disabled = false; btn.innerHTML = origBtnText; }
-                if (window.vitrinToast) vitrinToast(errMsg, null, 'error');
-            }
-        })
-        .catch(function () {
-            if (msg) {
-                msg.textContent = 'خطا در ارتباط با سرور؛ دوباره تلاش کنید';
-                msg.style.color = 'var(--red, #ef4444)';
-                msg.style.display = 'block';
-            }
-            if (btn) { btn.disabled = false; btn.innerHTML = origBtnText; }
+<div class="swidget">
+    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-mail"/></svg> {{ $vitTitle }}</div>
+    @if($vitSubtitle) <div class="fs11 sub mb10">{{ $vitSubtitle }}</div> @endif
+    <form id="{{ $vitNlId }}" action="{{ route('front.newsletter.subscribe') }}" method="POST" class="col g8">
+        @csrf
+        <input class="inp" name="contact" type="email" placeholder="{{ $vitPh }}" required>
+        <button class="btn btn-red btn-sm btn-block" type="submit">{{ $vitBtn }}</button>
+    </form>
+    <div class="vit-nl-msg fs11 tc mt8" style="display:none"></div>
+    <script>
+    (function(){
+        var f=document.getElementById('{{ $vitNlId }}');
+        if(!f)return;
+        f.addEventListener('submit',function(e){
+            e.preventDefault();
+            var fd=new FormData(f);
+            fd.append('X-Requested-With','XMLHttpRequest');
+            fetch(f.action,{method:'POST',body:fd,headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}})
+            .then(function(r){return r.json();})
+            .then(function(d){
+                var m=f.parentElement.querySelector('.vit-nl-msg');
+                if(m){m.style.display='block';m.className='fs11 tc mt8 '+(d.success?'green fw8':'red fw7');m.textContent=d.message||'{{ $vitSuccess }}';}
+                if(d.success)f.reset();
+            }).catch(function(){
+                var m=f.parentElement.querySelector('.vit-nl-msg');
+                if(m){m.style.display='block';m.className='fs11 tc mt8 red fw7';m.textContent='خطا در ثبت. مجدد تلاش کنید.';}
+            });
         });
-    });
-})();
-</script>
-@endpush
+    })();
+    </script>
+</div>

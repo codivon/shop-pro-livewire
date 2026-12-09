@@ -1,78 +1,64 @@
 {{-- ============================================================
-    VITRIN Theme — B-01 مقالهٔ شاخص (featured hero)
+    VITRIN Theme — B-01 مقاله شاخص (Featured Hero)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-01) — .feat-hero > .feat-main + .feat-side/.feat-mini
-    گزینه‌ها: source/post_type/count (فالبک editor_pick) + side_count +
-              show_tags (چیپ‌های دسته روی تصویر) + show_meta/show_author/
-              show_views/show_reading (ردیف متای کارت اصلی)
-    داده:     vitrin_widget_posts($widget) — کارت اول کارت اصلی و بقیه کارت‌های کناری
-    ناحیه:    top — بخش تمام‌عرض با wrapper استاندارد sec/wrap
+    مارک‌آپ: blog.html قالب — feat-hero (feat-main + feat-side)
+    داده:    vitrin_widget_posts($widget) بر اساس source/post_type/count
+    تمام آپشن‌ها داینامیک: title, subtitle, bg_style, bg_custom,
+    container, mt, mb, source, post_type, count, post_categories,
+    hero_layout, show_excerpt, show_author, show_date, show_comments,
+    show_cat_badge, show_reading, excerpt_length, image_ratio, title_link
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
-
-    $vitPosts  = vitrin_widget_posts($widget);
-    $vitMain   = $vitPosts->first();
-    $vitSideCount = max(0, (int) $widget->option('side_count', 2));
-    $vitSide   = $vitPosts->slice(1, $vitSideCount)->values();
-
-    $vitShowTags    = $widget->option('show_tags', 'yes') === 'yes';
-    $vitShowMeta    = $widget->option('show_meta', 'yes') === 'yes';
-    $vitShowAuthor  = $widget->option('show_author', 'yes') === 'yes';
-    $vitShowViews   = $widget->option('show_views', 'yes') === 'yes';
+    $vitPosts = vitrin_widget_posts($widget);
+    $vitLayout = $widget->option('hero_layout', 'split');
+    $vitShowCat = $widget->option('show_cat_badge', 'yes') === 'yes';
+    $vitShowAuthor = $widget->option('show_author', 'yes') === 'yes';
     $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
-
-    /* چیپ‌های روی کارت اصلی: حداکثر ۲ دسته؛ اگر دسته‌ای نبود، سال شمسی انتشار */
-    $vitFtags = $vitMain ? $vitMain->categories->take(2)->pluck('title')->filter() : collect();
+    $vitShowViews = $widget->option('show_views', 'yes') === 'yes';
+    $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
 @endphp
-@if($vitMain)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="feat-hero">
-          <a href="{{ vitrin_article_url($vitMain) }}" class="feat-main">
-            <img src="{{ $vitMain->image ? asset($vitMain->image) : theme_asset('img/blog/hero1.jpg') }}"
-                 alt="{{ $vitMain->title }}">
-            <span class="shade"></span>
-            <div class="fbody">
-              @if($vitShowTags)
-                <div class="ftags">
-                    @foreach($vitFtags as $vitTag)
-                        <span class="ftag">{{ $vitTag }}</span>
-                    @endforeach
-                    @if($vitFtags->count() < 2)
-                        <span class="ftag">{{ jdate($vitMain->created_at)->format('Y') }}</span>
+@if($vitPosts->count())
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $widget->option('container', 'wrap') === 'full' ? '' : 'wrap' }}">
+        <div class="feat-hero" data-layout="{{ $vitLayout }}">
+            @php $vitMain = $vitPosts->first(); $vitSide = $vitPosts->skip(1); @endphp
+            <a href="{{ route('front.articles.show', ['slug' => $vitMain->slug]) }}" class="feat-main">
+                <img src="{{ $vitMain->image ? asset($vitMain->image) : theme_asset('img/blog/hero1.jpg') }}" alt="{{ $vitMain->title }}" loading="eager">
+                <span class="shade"></span>
+                <div class="fbody">
+                    @if($vitShowCat && ($vitMain->category->title ?? $vitMain->categories->first()->title ?? null))
+                        <div class="ftags">
+                            <span class="ftag">{{ $vitMain->category->title ?? $vitMain->categories->first()->title }}</span>
+                        </div>
                     @endif
+                    <h2 class="ftitle">{{ $vitMain->title }}</h2>
+                    <div class="fmeta">
+                        @if($vitShowAuthor && ($vitMain->author->full_name ?? $vitMain->admin->name ?? null))
+                            @php $vitAu = $vitMain->author ?? $vitMain->admin; @endphp
+                            <span class="m"><span class="avatar av-24" style="background:{{ $vitPalette[($vitMain->id ?? 0) % 8] }}">{{ mb_substr($vitAu->full_name ?? $vitAu->name ?? '', 0, 1) }}</span> {{ $vitAu->full_name ?? $vitAu->name }}</span>
+                        @endif
+                        @if($vitShowReading)
+                            <span class="m"><svg class="ic ic14"><use href="#i-clock"/></svg> {{ vitrin_fa_num(max(1, ceil(str_word_count(strip_tags($vitMain->body ?? '')) / 200))) }} دقیقه</span>
+                        @endif
+                        @if($vitShowViews)
+                            <span class="m"><svg class="ic ic14"><use href="#i-eye"/></svg> {{ vitrin_fa_num($vitMain->view ?? 0) }} بازدید</span>
+                        @endif
+                    </div>
                 </div>
-              @endif
-              <h2 class="ftitle">{{ $vitMain->title }}</h2>
-              @if($vitShowMeta)
-                <div class="fmeta">
-                  @if($vitShowAuthor && ($vitMain->admin->fullname ?? '') !== '')
-                    <span class="m"><span class="avatar av-24" style="background:{{ vitrin_avatar_color($vitMain) }}">{{ mb_substr($vitMain->admin->fullname, 0, 1) }}</span> {{ $vitMain->admin->fullname }}</span>
-                  @endif
-                  @if($vitShowReading)
-                    <span class="m"><svg class="ic ic14"><use href="#i-clock"/></svg> {{ vitrin_fa_num(vitrin_reading_min($vitMain)) }} دقیقه</span>
-                  @endif
-                  @if($vitShowViews)
-                    <span class="m"><svg class="ic ic14"><use href="#i-eye"/></svg> {{ vitrin_views_fmt($vitMain->view) }} بازدید</span>
-                  @endif
+            </a>
+            @if($vitSide->count() && in_array($vitLayout, ['split', 'carousel']))
+                <div class="feat-side">
+                    @foreach($vitSide as $vitPost)
+                        <a href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}" class="feat-mini">
+                            <img src="{{ $vitPost->image ? asset($vitPost->image) : theme_asset('img/blog/hero1.jpg') }}" alt="{{ $vitPost->title }}" loading="lazy">
+                            <span class="shade"></span>
+                            <div class="ft">{{ $vitPost->title }}</div>
+                        </a>
+                    @endforeach
                 </div>
-              @endif
-            </div>
-          </a>
-          @if($vitSide->count())
-            <div class="feat-side">
-              @foreach($vitSide as $vitP)
-                <a href="{{ vitrin_article_url($vitP) }}" class="feat-mini">
-                  <img src="{{ $vitP->image ? asset($vitP->image) : theme_asset('img/blog/review.jpg') }}"
-                       alt="{{ $vitP->title }}" loading="lazy" decoding="async">
-                  <span class="shade"></span>
-                  <div class="ft">{{ $vitP->title }}</div>
-                </a>
-              @endforeach
-            </div>
-          @endif
+            @endif
         </div>
-      </div>
-    </section>
+    </div>
+</section>
 @endif

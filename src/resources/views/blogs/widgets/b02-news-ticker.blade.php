@@ -1,37 +1,42 @@
 {{-- ============================================================
-    VITRIN Theme — B-02 تیکر داغ‌ترین‌ها (news ticker)
+    VITRIN Theme — B-02 نوار اخبار (News Ticker)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-02) — .ticker > .tlabel + .marquee-wrap/.marquee-track
-    موتور:    CSS خالص (keyframes ticker در base.css) — بدون JS؛
-              گزینهٔ speed فقط animation-duration را inline تنظیم می‌کند.
-    نکتهٔ قالب: برای حلقهٔ بی‌درز، عنوان‌ها دو بار پشت سر هم رندر می‌شوند.
-    گزینه‌ها: label/count/source/speed
-    داده:     vitrin_widget_posts($widget) — source پیش‌فرض mostviewed
-    ناحیه:    top — بخش تمام‌عرض با wrapper استاندارد sec/wrap
+    مارک‌آپ: blog.html قالب — ticker + marquee-wrap + marquee-track
+    داده:    vitrin_widget_posts($widget) — عناوین مقالات
+    آپشن‌ها: title, bg_style, container, mt, mb, source, post_type,
+    count, speed, direction, show_date, show_cat_badge, show_timestamp
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
-
     $vitPosts = vitrin_widget_posts($widget);
-    $vitLabel = trim((string) ($widget->option('label', 'داغ‌ترین‌ها') ?: 'داغ‌ترین‌ها'));
-    $vitSpeed = max(5, (int) $widget->option('speed', 30) ?: 30);
-
-    /* دو برابر کردن فهرست برای حرکت بی‌درز مارکی (مطابق قالب ثابت) */
-    $vitLoop = $vitPosts->concat($vitPosts)->values();
+    $vitSpeed = $widget->option('speed', 'normal');
+    $vitSpeedMap = ['slow' => '60s', 'normal' => '40s', 'fast' => '25s'];
+    $vitDur = $vitSpeedMap[$vitSpeed] ?? '40s';
+    $vitDir = $widget->option('direction', 'rtl');
+    $vitShowDate = $widget->option('show_date', 'no') === 'yes';
+    $vitShowCat = $widget->option('show_cat_badge', 'no') === 'yes';
+    $vitTitle = trim($widget->option('title', ''));
+    $vitLabel = $vitTitle !== '' ? $vitTitle : 'داغ‌ترین‌ها';
 @endphp
 @if($vitPosts->count())
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="ticker">
-          <div class="tlabel"><svg class="ic ic14"><use href="#i-zap"/></svg> {{ $vitLabel }}</div>
-          <div class="marquee-wrap grow">
-            <div class="marquee-track" style="animation-duration:{{ $vitSpeed }}s">
-              @foreach($vitLoop as $vitP)
-                <a href="{{ vitrin_article_url($vitP) }}">{{ $vitP->title }}</a>
-              @endforeach
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $widget->option('container', 'wrap') === 'full' ? '' : 'wrap' }}">
+        <div class="ticker" data-speed="{{ $vitDur }}" data-dir="{{ $vitDir }}">
+            <div class="tlabel"><svg class="ic ic14"><use href="#i-zap"/></svg> {{ $vitLabel }}</div>
+            <div class="marquee-wrap grow">
+                <div class="marquee-track" style="animation-duration:{{ $vitDur }};animation-direction:{{ $vitDir === 'ltr' ? 'reverse' : 'normal' }}">
+                    @foreach([$vitPosts, $vitPosts] as $vitBatch)
+                        @foreach($vitBatch as $vitPost)
+                            <a href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}">
+                                {{ $vitPost->title }}
+                                @if($vitShowCat && ($vitPost->category->title ?? null)) <span class="ccnt">{{ $vitPost->category->title }}</span> @endif
+                                @if($vitShowDate) <span class="fs10 sub">{{ jdate($vitPost->created_at)->format('d F') }}</span> @endif
+                            </a>
+                        @endforeach
+                    @endforeach
+                </div>
             </div>
-          </div>
         </div>
-      </div>
-    </section>
+    </div>
+</section>
 @endif

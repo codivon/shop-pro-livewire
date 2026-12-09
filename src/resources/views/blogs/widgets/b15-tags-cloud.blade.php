@@ -1,29 +1,26 @@
 {{-- ============================================================
-    VITRIN Theme — B-15 برچسب‌های داغ (sidebar tags cloud)
+    VITRIN Theme — B-15 ابر برچسب‌ها (Tags Cloud)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-15) — .swidget + .tagcloud/.tg
-              (دو تگ اول با کلاس big مثل قالب)
-    لینک‌ها:  route('front.articles.index', ['tag' => slug]) — آرشیو مقالات
-              از پارامتر tag پشتیبانی می‌کند (ArticleController).
-    گزینه‌ها: count/show_counts (اگر روشن باشد، تعداد مقالات در title لینک)
-    داده:     vitrin_widget_tags($widget) — تگ‌ها با posts_count
-    ناحیه:    sidebar — بدون wrapper بخش
+    مارک‌آپ: blog.html قالب — swidget > tagcloud > tg (big if popular)
+    داده:    vitrin_widget_tags($widget, $count)
+    آپشن‌ها: title, bg_style, bg_custom, mt, mb, count, sort_by,
+    min_usage, varied_size, icon_color
     ============================================================ --}}
 @php
-    $vitTags       = vitrin_widget_tags($widget);
-    $vitShowCounts = $widget->option('show_counts', 'no') === 'yes';
-    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
-    $vitAttrs = vitrin_section_attrs($widget);
+    $vitTags = vitrin_widget_tags($widget, (int) $widget->option('count', 20));
+    $vitVaried = $widget->option('varied_size', 'yes') === 'yes';
+    $vitIconColor = $widget->option('icon_color', 'violet');
+    $vitTitle = trim($widget->option('title', '')) ?: 'برچسب‌های داغ';
+    $vitMaxUsage = $vitTags->max('posts_count') ?? 1;
 @endphp
 @if($vitTags->count())
-    <div class="swidget" style="{{ $vitAttrs['style'] }}">
-      <div class="stitle"><svg class="ic ic16 violet"><use href="#i-tag"/></svg> برچسب‌های داغ</div>
-      <div class="tagcloud">
+<div class="swidget">
+    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-tag"/></svg> {{ $vitTitle }}</div>
+    <div class="tagcloud">
         @foreach($vitTags as $vitTag)
-          <a class="tg @if($loop->index < 2) big @endif"
-             href="{{ route('front.articles.index', ['tag' => $vitTag->slug]) }}"
-             @if($vitShowCounts) title="{{ vitrin_fa_num($vitTag->posts_count) }} مقاله" @endif>{{ $vitTag->name }}</a>
+            @php $vitBig = $vitVaried && ($vitTag->posts_count / max(1, $vitMaxUsage)) > 0.5; @endphp
+            <a class="tg {{ $vitBig ? 'big' : '' }}" href="{{ route('front.blog.index', ['tag' => $vitTag->slug ?? $vitTag->name]) }}">{{ $vitTag->name }}</a>
         @endforeach
-      </div>
     </div>
+</div>
 @endif

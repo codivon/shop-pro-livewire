@@ -1,43 +1,32 @@
 {{-- ============================================================
-    VITRIN Theme — B-34 آمار مجله (blog stats)
+    VITRIN Theme — B-34 آمار مجله (Blog Stats)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-34) — grid gc4 از .stat
-              (عدد .num با رنگ‌های red/violet/green/orange + برچسب .lbl)
-    شمارنده:  data-count برای انیمیشن شمارش theme.js (initCounters) +
-              ارقام فارسی در متن
-    گزینه‌ها: stat_posts/stat_authors/stat_views/stat_comments — فقط
-              شمارنده‌های روشن رندر می‌شوند.
-    داده:     vitrin_widget_blog_stats($widget)
-    ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
+    مارک‌آپ: blog.html قالب — grid gc4 > stat (num + lbl)
+    داده:    vitrin_widget_blog_stats($widget)
+    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
+    show_total_posts, show_total_authors, show_total_comments,
+    show_total_categories, show_avg_views, grid_cols
     ============================================================ --}}
 @php
     $vitStats = vitrin_widget_blog_stats($widget);
-
-    /* نگاشت آمار → برچسب فارسی + رنگ قالب */
-    $vitMap = [
-        'posts'    => ['label' => 'مقاله',   'cls' => 'red'],
-        'authors'  => ['label' => 'نویسنده', 'cls' => 'violet'],
-        'views'    => ['label' => 'بازدید',   'cls' => 'green'],
-        'comments' => ['label' => 'دیدگاه',  'cls' => 'orange'],
-    ];
-    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
-    $vitAttrs = vitrin_section_attrs($widget);
+    $vitCols = (int) $widget->option('grid_cols', '4');
+    $vitItems = [];
+    if ($widget->option('show_total_posts', 'yes') === 'yes') $vitItems[] = ['num' => vitrin_fa_num($vitStats['posts'] ?? 0), 'lbl' => 'مقاله منتشرشده', 'color' => 'red'];
+    if ($widget->option('show_total_authors', 'yes') === 'yes') $vitItems[] = ['num' => vitrin_fa_num($vitStats['authors'] ?? 0), 'lbl' => 'نویسنده فعال', 'color' => 'violet'];
+    if ($widget->option('show_total_categories', 'yes') === 'yes') $vitItems[] = ['num' => vitrin_fa_num($vitStats['categories'] ?? 0), 'lbl' => 'دسته مجله', 'color' => 'green'];
+    if ($widget->option('show_total_comments', 'yes') === 'yes') $vitItems[] = ['num' => vitrin_fa_num($vitStats['comments'] ?? 0), 'lbl' => 'نظر ثبت‌شده', 'color' => 'orange'];
+    if ($widget->option('show_avg_views', 'no') === 'yes') $vitItems[] = ['num' => vitrin_fa_num($vitStats['avg_views'] ?? 0), 'lbl' => 'میانگین بازدید', 'color' => 'teal'];
+    $vitCols = min($vitCols, max(2, count($vitItems)));
 @endphp
-@if($vitStats && array_filter($vitStats, fn ($vitV) => $vitV !== null))
-    <div class="grid gc4" style="{{ $vitAttrs['style'] }}">
-      @foreach($vitMap as $vitKey => $vitItem)
-        @if(($vitStats[$vitKey] ?? null) !== null)
-          <div class="stat">
-            {{-- بازدید فشرده نمایش داده می‌شود (۲٫۴M) و data-count ندارد
-                 تا شمارندهٔ theme.js آن را با عدد کامل بازنویسی نکند --}}
-            @if($vitKey === 'views')
-              <div class="num {{ $vitItem['cls'] }}">{{ vitrin_views_fmt($vitStats[$vitKey]) }}</div>
-            @else
-              <div class="num {{ $vitItem['cls'] }}" data-count="{{ (int) $vitStats[$vitKey] }}">{{ vitrin_fa_num(number_format((int) $vitStats[$vitKey])) }}</div>
-            @endif
-            <div class="lbl">{{ $vitItem['label'] }}</div>
-          </div>
-        @endif
-      @endforeach
+@if(!empty($vitItems))
+<div>
+    <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
+        @foreach($vitItems as $vitStat)
+            <div class="stat">
+                <div class="num {{ $vitStat['color'] }}">{{ $vitStat['num'] }}</div>
+                <div class="lbl">{{ $vitStat['lbl'] }}</div>
+            </div>
+        @endforeach
     </div>
+</div>
 @endif

@@ -1,41 +1,27 @@
 {{-- ============================================================
-    VITRIN Theme — B-29 پرسش و پاسخ خوانندگان (qna strip)
+    VITRIN Theme — B-29 پرسش و پاسخ (QNA Strip)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-29) — sec-head + grid gc2 از
-              .qa-item (سؤال .q با آیکون + پاسخ .a)
-    گزینه‌ها: slot1..3_show/question/answer — فقط اسلات‌های پرُر رندر می‌شوند.
-    ناحیه:    main — بلوک سادهٔ داخل ستون اصلی
+    مارک‌آپ: blog.html قالب — qa-item (q + a)
+    داده:    vitrin_widget_faqs($widget)
+    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
+    count, source, post_categories, show_answer, title_link, title_link_text
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-
-    $vitQas = [];
-    for ($vitI = 1; $vitI <= 3; $vitI++) {
-        if ($widget->option('slot' . $vitI . '_show', 'yes') !== 'yes') {
-            continue;
-        }
-        $vitQ = trim((string) $widget->option('slot' . $vitI . '_question', ''));
-        $vitA = trim((string) $widget->option('slot' . $vitI . '_answer', ''));
-        if ($vitQ === '' && $vitA === '') {
-            continue;
-        }
-        $vitQas[] = ['q' => $vitQ, 'a' => $vitA];
-    }
+    $vitFaqs = vitrin_widget_faqs($widget, (int) $widget->option('count', 4));
+    $vitShowAnswer = $widget->option('show_answer', 'yes') === 'yes';
 @endphp
-@if($vitQas)
-    <div @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      {!! vitrin_section_head($widget, 'پرسش و پاسخ خوانندگان', 'پاسخ کارشناسان اوپا به سوال‌های شما', 'chat') !!}
-      <div class="grid gc2">
-        @foreach($vitQas as $vitQa)
-          <div class="qa-item">
-            @if($vitQa['q'] !== '')
-              <div class="q"><svg class="ic ic16 teal"><use href="#i-help"/></svg> {{ $vitQa['q'] }}</div>
-            @endif
-            @if($vitQa['a'] !== '')
-              <div class="a">{{ $vitQa['a'] }}</div>
-            @endif
-          </div>
+@if($vitFaqs->count())
+<div>
+    {!! vitrin_section_head($widget, 'پرسش و پاسخ خوانندگان', 'پاسخ کارشناسان به سوال‌های شما', 'chat') !!}
+    <div class="grid gc2" style="grid-template-columns:repeat(2,1fr)">
+        @foreach($vitFaqs as $vitFaq)
+            <div class="qa-item" {{ $vitShowAnswer ? 'data-accordion' : '' }}>
+                <div class="q"><svg class="ic ic16 teal"><use href="#i-help"/></svg> {{ $vitFaq->question }}</div>
+                @if($vitShowAnswer && $vitFaq->answer)
+                    <div class="a">{{ $vitFaq->answer }}</div>
+                @endif
+            </div>
         @endforeach
-      </div>
     </div>
+</div>
 @endif

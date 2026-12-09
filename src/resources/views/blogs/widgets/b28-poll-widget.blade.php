@@ -1,43 +1,40 @@
 {{-- ============================================================
-    VITRIN Theme — B-28 نظرسنجی (sidebar poll widget)
+    VITRIN Theme — B-28 نظرسنجی (Poll Widget)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً blog.html قالب (B-28) — .swidget[data-poll] + .pollrow
-              (fill با data-w + متن گزینه + درصد .pct)
-    رفتار:    نمایشی (decorative) — بدون بک‌اند رأی‌گیری؛ theme.js (initPolls)
-              با اولین کلیک، fill همهٔ گزینه‌ها را تا data-w پر می‌کند.
-              چون گزینه‌ها فقط «عنوان» دارند، درصدها به‌طور مساوی تقسیم می‌شوند.
-    گزینه‌ها: question + slot1..4_show/title — فقط اسلات‌های پرُر رندر می‌شوند.
-    ناحیه:    sidebar — بدون wrapper بخش
+    مارک‌آپ: blog.html قالب — swidget[data-poll] > pollrow (fill + text + pct)
+    داده:    نظرسنجی از App\Models\Poll یا گزینه‌های دلخواه
+    آپشن‌ها: title, bg_style, bg_custom, mt, mb, poll_id,
+    custom_question, show_results, allow_change, icon_color
     ============================================================ --}}
 @php
-    $vitQuestion = trim((string) $widget->option('question', ''));
-    $vitChoices  = [];
-    for ($vitI = 1; $vitI <= 4; $vitI++) {
-        if ($widget->option('slot' . $vitI . '_show', 'yes') !== 'yes') {
-            continue;
-        }
-        $vitT = trim((string) $widget->option('slot' . $vitI . '_title', ''));
-        if ($vitT === '') {
-            continue;
-        }
-        $vitChoices[] = $vitT;
-    }
+    $vitPollId = $widget->option('poll_id', '');
+    $vitQuestion = trim($widget->option('custom_question', ''));
+    $vitShowResults = $widget->option('show_results', 'yes') === 'yes';
+    $vitAllowChange = $widget->option('allow_change', 'no') === 'yes';
+    $vitIconColor = $widget->option('icon_color', 'orange');
+    $vitTitle = trim($widget->option('title', '')) ?: 'نظرسنجی';
 
-    /* تقسیم مساوی درصد بین گزینه‌ها (نظرسنجی نمایشی است) */
-    $vitW = $vitChoices ? max(5, (int) round(100 / count($vitChoices))) : 0;
-    /* فاز ۲۵۶ — اعمال گزینه‌های بخش (پس‌زمینه/فاصلهٔ بالا و پایین px) */
-    $vitAttrs = vitrin_section_attrs($widget);
+    $vitPoll = null;
+    if (class_exists(\App\Models\Poll::class) && $vitPollId) {
+        $vitPoll = \App\Models\Poll::with('options')->find($vitPollId);
+    }
+    if ($vitPoll && !$vitQuestion) $vitQuestion = $vitPoll->question;
+    $vitOptions = $vitPoll ? $vitPoll->options : collect();
+    $vitTotalVotes = $vitOptions->sum('votes_count') ?? 0;
 @endphp
-@if($vitChoices)
-    <div class="swidget" data-poll style="{{ $vitAttrs['style'] }}">
-      <div class="stitle"><svg class="ic ic16 orange"><use href="#i-target"/></svg> نظرسنجی</div>
-      @if($vitQuestion !== '')
-        <div class="fs13 fw8 mb10">{{ $vitQuestion }}</div>
-      @endif
-      @foreach($vitChoices as $vitC)
-        <button type="button" class="pollrow @if(! $loop->last) mb8 @endif">
-            <span class="fill" data-w="{{ $vitW }}"></span><span>{{ $vitC }}</span><span class="pct">{{ vitrin_fa_num($vitW) }}٪</span>
+@if($vitQuestion && $vitOptions->count())
+<div class="swidget" data-poll data-poll-id="{{ $vitPoll->id ?? '' }}" data-show-results="{{ $vitShowResults ? '1' : '0' }}" data-allow-change="{{ $vitAllowChange ? '1' : '0' }}">
+    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-target"/></svg> {{ $vitTitle }}</div>
+    <div class="fs13 fw8 mb10">{{ $vitQuestion }}</div>
+    @foreach($vitOptions as $vitOpt)
+        @php
+            $vitPct = $vitTotalVotes > 0 ? round(($vitOpt->votes_count / $vitTotalVotes) * 100) : 0;
+        @endphp
+        <button class="pollrow mb8" data-option="{{ $vitOpt->id }}">
+            <span class="fill" data-w="{{ $vitPct }}"></span>
+            <span>{{ $vitOpt->text }}</span>
+            @if($vitShowResults) <span class="pct">{{ vitrin_fa_num($vitPct) }}٪</span> @endif
         </button>
-      @endforeach
-    </div>
+    @endforeach
+</div>
 @endif

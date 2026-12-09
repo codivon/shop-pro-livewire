@@ -4,8 +4,19 @@
     ============================================================ --}}
 @php
     $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
+    /* استایل سفارشی سایدبار — رنگ پس‌زمینه + فاصلهٔ بالا/پایین */
+    $vitSStyle = [];
+    if (($vitBgC = trim((string) vitrin_copt($widget, 'bg_custom', ''))) !== '') {
+        $vitSStyle[] = 'background:' . $vitBgC;
+    }
+    if ((int) vitrin_copt($widget, 'mt', 0) > 0) {
+        $vitSStyle[] = 'margin-top:' . (int) vitrin_copt($widget, 'mt', 0) . 'px';
+    }
+    if ((int) vitrin_copt($widget, 'mb', 0) > 0) {
+        $vitSStyle[] = 'margin-bottom:' . (int) vitrin_copt($widget, 'mb', 0) . 'px';
+    }
 @endphp
-<div class="swidget{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}">
+<div class="swidget{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}"@if(count($vitSStyle)) style="{{ implode(';', $vitSStyle) }}"@endif>
 
         @php
             $vitTitle = trim((string) vitrin_copt($widget, 'title', 'خبرنامه مجله'));

@@ -21,10 +21,14 @@
                 @for($vitC = 0; $vitC < $vitCols; $vitC++)
                     <div class="col">
                         @foreach($vitTC->slice($vitC * $vitHalf, $vitHalf) as $vitUser)
+                            @php
+                                /* نام کاربر از first_name/last_name */
+                                $vitUName = trim(($vitUser->first_name ?? '') . ' ' . ($vitUser->last_name ?? '')) ?: 'کاربر';
+                            @endphp
                             <div class="authorrow">
-                                <span class="avatar av-32" style="background:{{ vitrin_avatar_color((object)['id' => $vitUser->id ?? 0]) }}">{{ mb_substr($vitUser->full_name ?? '?', 0, 1) }}</span>
+                                <span class="avatar av-32" style="background:{{ vitrin_avatar_color((object)['id' => $vitUser->id ?? 0]) }}">{{ mb_substr($vitUName, 0, 1) }}</span>
                                 <div>
-                                    <div class="an">{{ $vitUser->full_name ?? $vitUser->name ?? 'کاربر' }}</div>
+                                    <div class="an">{{ $vitUName }}</div>
                                     <div class="ar">{{ vitrin_fa_num($vitUser->comments_count ?? 0) }} نظر ثبت‌شده</div>
                                 </div>
                                 <button class="afollow" data-toggle>دنبال</button>

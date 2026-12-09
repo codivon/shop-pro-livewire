@@ -49,7 +49,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -167,7 +167,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -333,7 +333,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -442,6 +442,18 @@ return [
         'image' => 'widgets/b04-latest-grid.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -469,7 +481,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -763,6 +775,18 @@ return [
         'image' => 'widgets/b05-list-rows.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -790,7 +814,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -1048,6 +1072,18 @@ return [
         'image' => 'widgets/b06-editors-pick.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -1075,7 +1111,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -1283,6 +1319,18 @@ return [
         'image' => 'widgets/b07-trending-week.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -1310,7 +1358,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -1535,6 +1583,18 @@ return [
         'image' => 'widgets/b08-video-articles.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -1562,7 +1622,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -1767,6 +1827,18 @@ return [
         'image' => 'widgets/b09-podcast-strip.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -1794,7 +1866,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -1986,6 +2058,18 @@ return [
         'image' => 'widgets/b10-guides-cards.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -2013,7 +2097,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -2284,6 +2368,18 @@ return [
         'image' => 'widgets/b11-scored-reviews.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -2311,7 +2407,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -2582,6 +2678,18 @@ return [
         'image' => 'widgets/b12-comparison-teaser.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -2609,7 +2717,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -2815,6 +2923,18 @@ return [
         'image' => 'widgets/b13-price-watch.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -2842,7 +2962,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -3036,6 +3156,18 @@ return [
         'image' => 'widgets/b14-authors-strip.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -3063,7 +3195,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -3254,6 +3386,18 @@ return [
         'image' => 'widgets/b15-tags-cloud.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -3281,7 +3425,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -3425,7 +3569,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -3563,6 +3707,18 @@ return [
         'image' => 'widgets/b17-most-commented.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -3590,7 +3746,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -3820,7 +3976,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -3963,7 +4119,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -4107,7 +4263,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -4280,7 +4436,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -4455,7 +4611,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -4512,6 +4668,18 @@ return [
         'image' => 'widgets/b24-infographics.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -4539,7 +4707,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -4756,6 +4924,18 @@ return [
         'image' => 'widgets/b25-quote-card.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -4783,7 +4963,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -4869,6 +5049,18 @@ return [
         'image' => 'widgets/b26-interview-card.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -4896,7 +5088,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -4975,6 +5167,18 @@ return [
         'image' => 'widgets/b27-event-countdown.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -5002,7 +5206,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -5105,6 +5309,18 @@ return [
         'image' => 'widgets/b28-poll-widget.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -5132,7 +5348,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -5314,6 +5530,18 @@ return [
         'image' => 'widgets/b29-qna-strip.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -5341,7 +5569,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -5522,6 +5750,18 @@ return [
         'image' => 'widgets/b30-daily-digest.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -5549,7 +5789,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -5663,6 +5903,14 @@ return [
                 'class' => 'col-md-4 col-6',
                 'default' => 'عضویت',
             ],
+            [
+                'title' => 'لینک دکمه',
+                'key' => 'link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'class' => 'col-md-6 col-12 dir-ltr',
+                'default' => '#newsletter',
+            ],
         ],
     ],
 
@@ -5672,6 +5920,18 @@ return [
         'area' => 'main',
         'image' => 'widgets/b31-gallery-post.jpg',
         'options' => [
+            [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
             [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
@@ -5700,7 +5960,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -5913,6 +6173,18 @@ return [
         'image' => 'widgets/b32-news-grid-compact.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -5940,7 +6212,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -6145,6 +6417,18 @@ return [
         'image' => 'widgets/b33-topic-hub.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -6172,7 +6456,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -6415,6 +6699,18 @@ return [
         'image' => 'widgets/b34-blog-stats.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -6442,7 +6738,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -6523,6 +6819,18 @@ return [
         'image' => 'widgets/b35-follow-strip.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -6550,7 +6858,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -6663,6 +6971,18 @@ return [
         'image' => 'widgets/b36-articles-by-cat.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -6690,7 +7010,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -6961,6 +7281,18 @@ return [
         'image' => 'widgets/b37-top-commenters.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -6988,7 +7320,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -7116,6 +7448,18 @@ return [
         'image' => 'widgets/b40-glossary.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -7143,7 +7487,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -7281,6 +7625,18 @@ return [
         'image' => 'widgets/b41-content-calendar.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -7308,7 +7664,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -7565,6 +7921,18 @@ return [
         'image' => 'widgets/b42-comments-preview.jpg',
         'options' => [
             [
+                'title' => 'نمایش سایدبار کنار ویجت',
+                'key' => 'sidebar_active',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'default' => 'no',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'help' => 'با «بله»، ویجت‌های ناحیهٔ سایدبار کنار همین ویجت (و ویجت‌های بعدی که این گزینه برایشان «بله» است) در ستون سایدبار نمایش داده می‌شوند؛ با «خیر» ویجت تمام‌عرض رندر می‌شود',
+            ],
+            [
                 'title' => 'رنگ پس‌زمینه',
                 'key' => 'bg_style',
                 'input-type' => 'select',
@@ -7592,7 +7960,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],
@@ -7749,7 +8117,7 @@ return [
                 'key' => 'bg_custom',
                 'input-type' => 'input',
                 'type' => 'color',
-                'class' => 'col-md-2 col-6',
+                'class' => 'col-md-6',
                 'default' => '',
                 'help' => 'اگر انتخاب شود، رنگ پس‌زمینه سفارشی اعمال می‌شود',
             ],

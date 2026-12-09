@@ -14,6 +14,7 @@
             $vitSub = trim((string) vitrin_copt($widget, 'subtitle', ''));
             $vitBtn = trim((string) vitrin_copt($widget, 'button_text', 'عضویت'));
             $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'mail'));
+            $vitLink = trim((string) vitrin_copt($widget, 'link', '#newsletter'));
         @endphp
         <div class="iconline">
             <span class="ico soft-red"><svg class="ic ic20"><use href="#i-{{ $vitIcon }}"/></svg></span>
@@ -21,7 +22,7 @@
                 <div class="t1">{{ $vitTitle }}</div>
                 @if($vitSub)<div class="t2">{{ $vitSub }}</div>@endif
             </div>
-            <a class="btn btn-soft-red btn-sm ms-auto" href="{{ route('front.newsletter.subscribe') }}">{{ $vitBtn }}</a>
+            <a class="btn btn-soft-red btn-sm ms-auto" href="{{ $vitLink }}">{{ $vitBtn }}</a>
         </div>
     </div>
 </section>

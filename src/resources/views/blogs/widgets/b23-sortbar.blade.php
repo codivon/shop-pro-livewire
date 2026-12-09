@@ -11,14 +11,14 @@
 
         @php
             $vitLabel = trim((string) vitrin_copt($widget, 'label', 'مرتب‌سازی:'));
-            $vitCurrentSort = request('sort', 'latest');
-            $vitTotal = $widgets->sum(fn($w) => 0); {{-- placeholder --}}
+            $vitCurrentSort = (string) request('sort', 'latest');
         @endphp
         <div class="sortbar">
             <span class="sl">{{ $vitLabel }}</span>
             <a class="sopt{{ $vitCurrentSort === 'latest' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'latest']) }}">جدیدترین</a>
-            <a class="sopt{{ $vitCurrentSort === 'mostviewed' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'mostviewed']) }}">پربازدید</a>
-            <a class="sopt{{ $vitCurrentSort === 'mostcommented' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'mostcommented']) }}">محبوب‌ترین</a>
+            <a class="sopt{{ $vitCurrentSort === 'most_viewed' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'most_viewed']) }}">پربازدید</a>
+            <a class="sopt{{ $vitCurrentSort === 'most_popular' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'most_popular']) }}">محبوب‌ترین</a>
+            <a class="sopt{{ $vitCurrentSort === 'most_commented' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'most_commented']) }}">پرنظرترین</a>
             <div class="viewtoggle ms-auto">
                 <button class="on" aria-label="نمایش شبکه‌ای"><svg class="ic ic16"><use href="#i-grid"/></svg></button>
                 <button aria-label="نمایش لیستی"><svg class="ic ic16"><use href="#i-list"/></svg></button>

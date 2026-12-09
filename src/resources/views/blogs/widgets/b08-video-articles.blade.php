@@ -20,7 +20,7 @@
                     <a href="{{ vitrin_article_url($vitP) }}" class="videocard">
                         <img src="{{ $vitP->image ? asset($vitP->image) : theme_asset('img/blog/video.jpg') }}" alt="{{ $vitP->title }}" loading="lazy">
                         <span class="play"><svg class="ic ic20"><use href="#i-play"/></svg></span>
-                        <span class="vdur">{{ vitrin_fa_num(vitrin_reading_min($vitP)) }}:{{ vitrin_fa_num(rand(10,59)) }}</span>
+                        <span class="vdur">{{ vitrin_fa_num(vitrin_reading_min($vitP)) }}:{{ vitrin_fa_num(($vitP->id ?? 0) % 50 + 10) }}</span>
                         <div class="vt">{{ $vitP->title }}</div>
                     </a>
                 @endforeach

@@ -11,12 +11,14 @@
 
         @php
             $vitCats = vitrin_widget_blog_categories($widget, max(3, (int) $widget->option('count', 8)));
+            $vitActiveCat = (string) request('cat', '');
         @endphp
         @if($vitCats->count())
             <div class="blogchips">
                 @foreach($vitCats as $vitCat)
-                    <a class="chip{{ $loop->first ? ' on' : '' }}" href="{{ route('front.articles.category', ['slug' => $vitCat->slug]) }}">
-                        {{ $vitCat->title }} <span class="ccnt">{{ vitrin_fa_num($vitCat->posts_count ?? 0) }}</span>
+                    @php $vitChipOn = $vitActiveCat !== '' ? $vitActiveCat === $vitCat->slug : $loop->first; @endphp
+                    <a class="chip{{ $vitChipOn ? ' on' : '' }}" href="{{ route('front.articles.index', ['cat' => $vitCat->slug]) }}">
+                        {{ $vitCat->title }} <span class="ccnt">{{ vitrin_fa_num($vitCat->post_count ?? 0) }}</span>
                     </a>
                 @endforeach
             </div>

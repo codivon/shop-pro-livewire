@@ -16,7 +16,14 @@
             $vitBtn = trim((string) vitrin_copt($widget, 'button_text', 'اطلاعات رویداد'));
             $vitLink = trim((string) vitrin_copt($widget, 'link', '#'));
             $vitGrad = trim((string) vitrin_copt($widget, 'gradient', 'grad-dark'));
-            $vitSeconds = $vitDate ? max(0, \Carbon\Carbon::parse($vitDate)->diffInSeconds(now())) : 0;
+            $vitSeconds = 0;
+            if ($vitDate !== '') {
+                try {
+                    $vitSeconds = max(0, \Carbon\Carbon::parse($vitDate)->diffInSeconds(now()));
+                } catch (\Throwable $vitE) {
+                    $vitSeconds = 0;
+                }
+            }
         @endphp
         <div class="bbox {{ $vitGrad }} row between wrap-f g14">
             <div class="row g14">

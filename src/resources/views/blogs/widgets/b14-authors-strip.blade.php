@@ -18,10 +18,14 @@
         @if($vitAuthors->count())
             <div class="grid gc{{ $vitCols }}">
                 @foreach($vitAuthors as $vitA)
+                    @php
+                        /* جدول admins ستون name ندارد — نام از first_name/last_name */
+                        $vitAName = trim(($vitA->first_name ?? '') . ' ' . ($vitA->last_name ?? '')) ?: ($vitA->username ?? 'نویسنده');
+                    @endphp
                     <div class="card p16 tc col g6">
-                        <span class="avatar av-48 ms-auto me-auto" style="background:{{ vitrin_avatar_color((object)['id' => $vitA->id ?? 0]) }}">{{ mb_substr($vitA->full_name ?? '?', 0, 1) }}</span>
-                        <span class="fs12 fw8">{{ $vitA->full_name ?? $vitA->username }}</span>
-                        <span class="fs10 sub">{{ $vitA->role ?? 'نویسنده' }}</span>
+                        <span class="avatar av-48 ms-auto me-auto" style="background:{{ vitrin_avatar_color((object)['id' => $vitA->id ?? 0]) }}">{{ mb_substr($vitAName, 0, 1) }}</span>
+                        <span class="fs12 fw8">{{ $vitAName }}</span>
+                        <span class="fs10 sub">{{ vitrin_fa_num($vitA->posts_count ?? 0) }} مقاله</span>
                         <button class="btn btn-soft-red btn-sm ms-auto me-auto mt4" data-toggle>{{ $vitFollowText }}</button>
                     </div>
                 @endforeach

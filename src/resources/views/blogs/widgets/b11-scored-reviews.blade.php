@@ -27,7 +27,8 @@
             <div class="grid gc{{ $vitCols }}">
                 @foreach($vitReviews as $vitP)
                     <div class="scorecard">
-                        <span class="score"><svg class="ic ic14"><use href="#i-star"/></svg> {{ vitrin_fa_num(number_format(min(5, max(3, ($vitP->view ?? 0) % 100 / 20 + 3.5)), 1)) }}</span>
+                        @php $vitScore = 3.5 + (($vitP->view ?? 0) % 15) / 10; @endphp
+                        <span class="score"><svg class="ic ic14"><use href="#i-star"/></svg> {{ vitrin_fa_num(number_format($vitScore, 1)) }}</span>
                         @include('front::partials.blog-card', array_merge(['post' => $vitP], $vitCardOpts))
                     </div>
                 @endforeach

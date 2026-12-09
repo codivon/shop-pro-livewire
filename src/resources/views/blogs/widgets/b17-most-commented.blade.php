@@ -25,7 +25,7 @@
                                 <span>
                                     <span class="tt">{{ $vitP->title }}</span>
                                     <span class="tm">
-                                        <span class="m"><svg class="ic ic12"><use href="#i-chat"/></svg> {{ vitrin_fa_num($vitP->comments_count ?? $vitP->comments->count() ?? 0) }} نظر</span>
+                                        <span class="m"><svg class="ic ic12"><use href="#i-chat"/></svg> {{ vitrin_fa_num($vitP->accepted_comments_count ?? $vitP->acceptedComments()->count()) }} نظر</span>
                                         <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ jdate($vitP->created_at)->ago() }}</span>
                                     </span>
                                 </span>

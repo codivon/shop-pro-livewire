@@ -1,49 +1,39 @@
 {{-- ============================================================
-    VITRIN Theme — B-17 پربحث‌ترین‌ها (فول‌عرض دو ستونه)
-    ------------------------------------------------------------
-    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull > stitle + grid gc2 > trendrow
-    داده: مقالات با بیشترین نظر تأییدشده در بازهٔ انتخابی (شمارندهٔ واقعی)
-    گزینه‌ها: show_title/title, stitle_icon/color, period, count, cols, show_time, mt, mb
+    VITRIN Theme — b17-most-commented — ردیف‌های پربحث‌ترین با تعداد نظر
+    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
     ============================================================ --}}
 @php
-    $attrs    = vitrin_section_attrs($widget);
-    $vitCount = max(2, (int) $widget->option('count', 6));
-    $vitCols  = max(1, (int) $widget->option('cols', 2));
-    $vitShowTime = $widget->option('show_time', 'yes') === 'yes';
-    $vitPeriod = (string) $widget->option('period', 'month');
-
-    $vitQuery = \App\Models\Post::query()
-        ->with(['admin', 'categories'])
-        ->published()
-        ->withCount(['acceptedComments' => fn ($q) => $q->where('status', 'accepted')])
-        ->orderByDesc('accepted_comments_count');
-    if ($vitPeriod === 'week') $vitQuery->where('created_at', '>=', now()->subWeek());
-    elseif ($vitPeriod === 'month') $vitQuery->where('created_at', '>=', now()->subMonth());
-    $vitPosts = $vitQuery->take($vitCount)->get()->values();
-
-    /* دو ستون قالب: نصف ردیف‌ها در هر ستون */
-    $vitHalf = (int) ceil($vitPosts->count() / 2);
-    $vitCol1 = $vitPosts->slice(0, $vitHalf)->values();
-    $vitCol2 = $vitPosts->slice($vitHalf)->values();
+    $attrs = vitrin_section_attrs($widget);
+    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
 @endphp
-@if($vitPosts->count())
-<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
-    <div class="wrap">
+<section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+
+        @php
+            $vitMC = vitrin_widget_posts($widget, ['count' => max(3, (int) $widget->option('count', 6))]);
+            $vitCols = (int) $widget->option('grid_cols', 2);
+            $vitHalf = ceil($vitMC->count() / $vitCols);
+        @endphp
         <div class="wfull">
-            {!! vitrin_wfull_head($widget, 'پربحث‌ترین‌های ماه', 'chat', 'teal') !!}
+            <div class="stitle"><svg class="ic ic16 teal"><use href="#i-chat"/></svg> {{ vitrin_copt($widget, 'title', 'پربحث‌ترین‌های ماه') }}</div>
             <div class="grid gc{{ $vitCols }}">
-                <div class="col">
-                    @foreach($vitCol1 as $vitLoop => $vitPost)
-                        @include('front::blogs.widgets._trendrow', ['vitPost' => $vitPost, 'vitNum' => $vitLoop + 1, 'vitShowTime' => $vitShowTime, 'vitMeta' => 'comments'])
-                    @endforeach
-                </div>
-                <div class="col">
-                    @foreach($vitCol2 as $vitLoop => $vitPost)
-                        @include('front::blogs.widgets._trendrow', ['vitPost' => $vitPost, 'vitNum' => $vitHalf + $vitLoop + 1, 'vitShowTime' => $vitShowTime, 'vitMeta' => 'comments'])
-                    @endforeach
-                </div>
+                @for($vitC = 0; $vitC < $vitCols; $vitC++)
+                    <div class="col">
+                        @foreach($vitMC->slice($vitC * $vitHalf, $vitHalf) as $vitP)
+                            <a class="trendrow" href="{{ vitrin_article_url($vitP) }}">
+                                <span class="tnum">{{ vitrin_fa_num($loop->index + 1 + $vitC * $vitHalf) }}</span>
+                                <span>
+                                    <span class="tt">{{ $vitP->title }}</span>
+                                    <span class="tm">
+                                        <span class="m"><svg class="ic ic12"><use href="#i-chat"/></svg> {{ vitrin_fa_num($vitP->comments_count ?? $vitP->comments->count() ?? 0) }} نظر</span>
+                                        <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ jdate($vitP->created_at)->ago() }}</span>
+                                    </span>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endfor
             </div>
         </div>
     </div>
 </section>
-@endif

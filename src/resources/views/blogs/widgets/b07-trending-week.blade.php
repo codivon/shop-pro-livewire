@@ -1,45 +1,41 @@
 {{-- ============================================================
-    VITRIN Theme — B-07 پرخواننده‌ترین‌ها (فول‌عرض دو ستونه)
-    ------------------------------------------------------------
-    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull > stitle + grid gc2 > trendrow
-    داده: مقالات با بیشترین بازدید در بازهٔ انتخابی (ستون view واقعی)
-    گزینه‌ها: show_title/title, stitle_icon/color, period, count, cols,
-              show_reading, mt, mb
+    VITRIN Theme — b07-trending-week — ردیف‌های پرخواننده شماره‌دار ۲ ستونی
+    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
     ============================================================ --}}
 @php
-    $attrs    = vitrin_section_attrs($widget);
-    $vitCount = max(2, (int) $widget->option('count', 6));
-    $vitCols  = max(1, (int) $widget->option('cols', 2));
-    $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
-    $vitPeriod = (string) $widget->option('period', 'week');
-
-    $vitQuery = \App\Models\Post::query()->with(['admin', 'categories'])->published()->orderByDesc('view');
-    if ($vitPeriod === 'week') $vitQuery->where('created_at', '>=', now()->subWeek());
-    elseif ($vitPeriod === 'month') $vitQuery->where('created_at', '>=', now()->subMonth());
-    $vitPosts = $vitQuery->take($vitCount)->get()->values();
-
-    $vitHalf = (int) ceil($vitPosts->count() / 2);
-    $vitCol1 = $vitPosts->slice(0, $vitHalf)->values();
-    $vitCol2 = $vitPosts->slice($vitHalf)->values();
+    $attrs = vitrin_section_attrs($widget);
+    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
 @endphp
-@if($vitPosts->count())
-<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
-    <div class="wrap">
+<section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+
+        @php
+            $vitTrend = vitrin_widget_posts($widget, ['count' => max(3, (int) $widget->option('count', 6))]);
+            $vitCols = (int) $widget->option('grid_cols', 2);
+            $vitShowViews = $widget->option('show_views', 'yes') === 'yes';
+            $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
+            $vitHalf = ceil($vitTrend->count() / $vitCols);
+        @endphp
         <div class="wfull">
-            {!! vitrin_wfull_head($widget, 'پرخواننده‌های هفته', 'trend', 'red') !!}
+            <div class="stitle"><svg class="ic ic16 red"><use href="#i-trend"/></svg> {{ vitrin_copt($widget, 'title', 'پرخواننده‌های هفته') }}</div>
             <div class="grid gc{{ $vitCols }}">
-                <div class="col">
-                    @foreach($vitCol1 as $vitLoop => $vitPost)
-                        @include('front::blogs.widgets._trendrow', ['vitPost' => $vitPost, 'vitNum' => $vitLoop + 1, 'vitShowTime' => $vitShowReading, 'vitMeta' => 'views'])
-                    @endforeach
-                </div>
-                <div class="col">
-                    @foreach($vitCol2 as $vitLoop => $vitPost)
-                        @include('front::blogs.widgets._trendrow', ['vitPost' => $vitPost, 'vitNum' => $vitHalf + $vitLoop + 1, 'vitShowTime' => $vitShowReading, 'vitMeta' => 'views'])
-                    @endforeach
-                </div>
+                @for($vitC = 0; $vitC < $vitCols; $vitC++)
+                    <div class="col">
+                        @foreach($vitTrend->slice($vitC * $vitHalf, $vitHalf) as $vitP)
+                            <a class="trendrow" href="{{ vitrin_article_url($vitP) }}">
+                                <span class="tnum">{{ vitrin_fa_num($loop->index + 1 + $vitC * $vitHalf) }}</span>
+                                <span>
+                                    <span class="tt">{{ $vitP->title }}</span>
+                                    <span class="tm">
+                                        @if($vitShowViews)<span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ vitrin_views_fmt((int)($vitP->view ?? 0)) }}</span>@endif
+                                        @if($vitShowReading)<span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num(vitrin_reading_min($vitP)) }} دقیقه</span>@endif
+                                    </span>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endfor
             </div>
         </div>
     </div>
 </section>
-@endif

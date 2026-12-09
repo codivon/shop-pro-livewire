@@ -1,34 +1,28 @@
 {{-- ============================================================
-    VITRIN Theme — B-29 پرسش و پاسخ خوانندگان
-    ------------------------------------------------------------
-    مارک‌آپ دقیق blog-2.html — sec > wrap > sec-head + grid gc2 > qa-item (q + a)
-    داده: پرسش‌های متداول منتشرشدهٔ پنل (Faq::question/answer)
-    گزینه‌ها: sec-head* (لینک «پرسیدن سوال» = title_link/title_link_text),
-              count, grid_cols, mt, mb
+    VITRIN Theme — b29-qna-strip — کارت‌های پرسش و پاسخ
+    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
     ============================================================ --}}
 @php
-    $attrs    = vitrin_section_attrs($widget);
-    $vitCount = max(1, (int) $widget->option('count', 2));
-    $vitCols  = max(1, (int) $widget->option('grid_cols', 2));
-
-    $vitFaqs = \App\Models\Faq::query()
-        ->where('published', true)
-        ->orderBy('order', 'asc')
-        ->take($vitCount)
-        ->get();
+    $attrs = vitrin_section_attrs($widget);
+    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
 @endphp
-@if($vitFaqs->count())
-<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
-    <div class="wrap">
+<section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+
+        @php
+            $vitFaqs = vitrin_widget_faqs($widget, max(1, (int) $widget->option('count', 2)));
+            $vitCols = (int) $widget->option('grid_cols', 2);
+        @endphp
         {!! vitrin_section_head($widget, 'پرسش و پاسخ خوانندگان', 'پاسخ کارشناسان به سوال‌های پرتکرار', 'chat') !!}
-        <div class="grid gc{{ $vitCols }}">
-            @foreach($vitFaqs as $vitFaq)
-                <div class="qa-item">
-                    <div class="q"><svg class="ic ic16 teal"><use href="#i-help"/></svg> {{ $vitFaq->question }}</div>
-                    <div class="a">{{ $vitFaq->answer }}</div>
-                </div>
-            @endforeach
-        </div>
+        @if($vitFaqs->count())
+            <div class="grid gc{{ $vitCols }}">
+                @foreach($vitFaqs as $vitFaq)
+                    <div class="qa-item">
+                        <div class="q"><svg class="ic ic16 teal"><use href="#i-help"/></svg> {{ $vitFaq->question }}</div>
+                        <div class="a">{{ $vitFaq->answer }}</div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 </section>
-@endif

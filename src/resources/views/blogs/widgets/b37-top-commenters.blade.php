@@ -1,54 +1,38 @@
 {{-- ============================================================
-    VITRIN Theme — B-37 برترین مفسران (فول‌عرض دو ستونه)
-    ------------------------------------------------------------
-    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull > stitle + grid gc2 > authorrow
-    داده: کاربران با بیشترین نظر تأییدشده روی مقالات (واقعی)
-    گزینه‌ها: show_title/title, stitle_icon/color, count, cols,
-              follow_text, show_follow, mt, mb
+    VITRIN Theme — b37-top-commenters — ردیف‌های برترین مفسران با تعداد نظر
+    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
     ============================================================ --}}
 @php
-    $attrs    = vitrin_section_attrs($widget);
-    $vitCount = max(2, (int) $widget->option('count', 4));
-    $vitCols  = max(1, (int) $widget->option('cols', 2));
-    $vitFollowText = trim($widget->option('follow_text', '')) ?: 'دنبال';
-    $vitShowFollow = $widget->option('show_follow', 'yes') === 'yes';
-    $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
-
-    $vitCommenters = \App\Models\Comment::query()
-        ->select('user_id', \DB::raw('COUNT(*) as cnt'))
-        ->where('status', 'accepted')
-        ->where('commentable_type', \App\Models\Post::class)
-        ->whereNotNull('user_id')
-        ->groupBy('user_id')
-        ->orderByDesc('cnt')
-        ->take($vitCount)
-        ->with('user')
-        ->get()
-        ->filter(fn ($vitRow) => $vitRow->user)
-        ->values();
-
-    $vitHalf = (int) ceil($vitCommenters->count() / 2);
-    $vitCol1 = $vitCommenters->slice(0, $vitHalf)->values();
-    $vitCol2 = $vitCommenters->slice($vitHalf)->values();
+    $attrs = vitrin_section_attrs($widget);
+    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
 @endphp
-@if($vitCommenters->count())
-<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
-    <div class="wrap">
+<section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+
+        @php
+            $vitTC = vitrin_widget_top_commenters($widget, max(2, (int) $widget->option('count', 4)));
+            $vitCols = (int) $widget->option('grid_cols', 2);
+            $vitHalf = ceil($vitTC->count() / $vitCols);
+            $vitTitle = trim((string) vitrin_copt($widget, 'title', 'برترین مفسران'));
+        @endphp
         <div class="wfull">
-            {!! vitrin_wfull_head($widget, 'برترین مفسران', 'users', 'green') !!}
+            <div class="stitle"><svg class="ic ic16 green"><use href="#i-users"/></svg> {{ $vitTitle }}</div>
             <div class="grid gc{{ $vitCols }}">
-                <div class="col">
-                    @foreach($vitCol1 as $vitLoop => $vitRow)
-                        @include('front::blogs.widgets._authorrow', ['vitRow' => $vitRow, 'vitLoop' => $vitLoop, 'vitShowFollow' => $vitShowFollow, 'vitFollowText' => $vitFollowText])
-                    @endforeach
-                </div>
-                <div class="col">
-                    @foreach($vitCol2 as $vitLoop => $vitRow)
-                        @include('front::blogs.widgets._authorrow', ['vitRow' => $vitRow, 'vitLoop' => $vitHalf + $vitLoop, 'vitShowFollow' => $vitShowFollow, 'vitFollowText' => $vitFollowText])
-                    @endforeach
-                </div>
+                @for($vitC = 0; $vitC < $vitCols; $vitC++)
+                    <div class="col">
+                        @foreach($vitTC->slice($vitC * $vitHalf, $vitHalf) as $vitUser)
+                            <div class="authorrow">
+                                <span class="avatar av-32" style="background:{{ vitrin_avatar_color((object)['id' => $vitUser->id ?? 0]) }}">{{ mb_substr($vitUser->full_name ?? '?', 0, 1) }}</span>
+                                <div>
+                                    <div class="an">{{ $vitUser->full_name ?? $vitUser->name ?? 'کاربر' }}</div>
+                                    <div class="ar">{{ vitrin_fa_num($vitUser->comments_count ?? 0) }} نظر ثبت‌شده</div>
+                                </div>
+                                <button class="afollow" data-toggle>دنبال</button>
+                            </div>
+                        @endforeach
+                    </div>
+                @endfor
             </div>
         </div>
     </div>
 </section>
-@endif

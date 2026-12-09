@@ -6,15 +6,15 @@
 
 @section('content')
     {{-- ============================================================
-         مجلهٔ تم ویترین — رندر ویجت‌محور (بر اساس blog-2.html)
+         مجلهٔ تم ویترین — رندر ویجت‌محور (فاز ۲۶۴ نسخهٔ ۳)
          ------------------------------------------------------------
-         فاز ۲۶۴ نسخهٔ ۲ — دو حالت چیدمان خودکار:
-         ۱) فقط ابزارک‌های top/main/bottom فعال (blog-2): همهٔ ابزارک‌ها
-            فول‌عرض در جریان صفحه رندر می‌شوند — هر ابزارک خودش sec/wrap دارد.
-         ۲) ابزارک sidebar هم فعال باشد (blog.html): چیدمان ستونی cat-layout
-            با سایدبار + ستون اصلی.
-         تقسیم ناحیه‌ها از متادیتای کانفیگ (config.front.posts-widgets.{key}.area):
-           top / main / sidebar / bottom — ترتیب درون ناحیه = ordering پنل.
+         دو حالت چیدمان خودکار بر اساس ناحیهٔ ویجت‌ها:
+         ۱) ویجتی در ناحیه sidebar نباشد → حالت blog-2:
+            همهٔ ابزارک‌ها فول‌عرض در جریان صفحه رندر می‌شوند.
+         ۲) ویجتی در ناحیه sidebar باشد → حالت blog.html:
+            چیدمان cat-layout با سایدبار راست + ستون اصلی چپ.
+            ویجت‌های sidebar فقط در سایدبار؛ top/main/bottom فول‌عرض.
+         تقسیم ناحیه‌ها از config.front.posts-widgets.{key}.area
          ============================================================ --}}
     @php
         $vitArea = fn ($w) => (string) config('front.posts-widgets.' . $w->key . '.area', 'main');
@@ -24,7 +24,7 @@
         $vitMain    = $widgets->filter(fn ($w) => $vitArea($w) === 'main');
         $vitBottom  = $widgets->filter(fn ($w) => $vitArea($w) === 'bottom');
 
-        /** رندر امن یک ابزارک مجله — ویوی تم + اولویت ویجت‌های ماژول‌ها (HTML برمی‌گرداند) */
+        /** رندر امن یک ابزارک مجله */
         $vitRenderPostWidget = function ($w) {
             $moduleView = \App\Services\WidgetRegistry::getView($w->key);
             if ($moduleView && view()->exists($moduleView)) {
@@ -37,7 +37,7 @@
         };
     @endphp
 
-    {{-- مسیر راهنما — همان crumb بالای blog-2.html --}}
+    {{-- مسیر راهنما --}}
     <div class="wrap">
         @php $vitCrumbs = [['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => null]]; @endphp
         @include('front::partials.vitrin-breadcrumbs')
@@ -51,16 +51,16 @@
         <section class="sec reveal">
             <div class="wrap">
                 <div class="cat-layout">
-                    <aside class="col g16">
-                        @foreach ($vitSidebar as $vitW)
-                            <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
-                        @endforeach
-                    </aside>
                     <div class="col g16">
                         @foreach ($vitMain as $vitW)
                             <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
                         @endforeach
                     </div>
+                    <aside class="col g16">
+                        @foreach ($vitSidebar as $vitW)
+                            <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
+                        @endforeach
+                    </aside>
                 </div>
             </div>
         </section>

@@ -1,29 +1,28 @@
 {{-- ============================================================
-    VITRIN Theme — B-15 ابر برچسب‌ها (فول‌عرض)
-    ------------------------------------------------------------
-    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull > stitle + tagcloud > tg
-    داده: برچسب‌های واقعی مقالات (Tag + تعداد استفاده)
-    گزینه‌ها: show_title/title, stitle_icon/color, count, big_threshold, mt, mb
+    VITRIN Theme — b15-tags-cloud — ابر برچسب‌های داغ
+    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
     ============================================================ --}}
 @php
-    $attrs    = vitrin_section_attrs($widget);
-    $vitCount = max(4, (int) $widget->option('count', 14));
-    $vitBig   = $widget->option('big_threshold', 'yes') === 'yes';
-    $vitTags  = vitrin_widget_tags($widget, $vitCount);
-    $vitMaxUsage = $vitTags->max('posts_count') ?? 1;
+    $attrs = vitrin_section_attrs($widget);
+    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
 @endphp
-@if($vitTags->count())
-<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
-    <div class="wrap">
-        <div class="wfull">
-            {!! vitrin_wfull_head($widget, 'برچسب‌های داغ', 'tag', 'violet') !!}
-            <div class="tagcloud">
-                @foreach($vitTags as $vitTag)
-                    <a class="tg {{ $vitBig && ($vitTag->posts_count / max(1, $vitMaxUsage)) > 0.5 ? 'big' : '' }}"
-                       href="{{ route('front.blog.index', ['tag' => $vitTag->slug ?? $vitTag->id]) }}">{{ $vitTag->name ?? $vitTag->title }}</a>
-                @endforeach
+<section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
+    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+
+        @php
+            $vitTags = vitrin_widget_tags($widget, max(5, (int) $widget->option('count', 14)));
+            $vitTitle = trim((string) vitrin_copt($widget, 'title', 'برچسب‌های داغ'));
+            $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'tag'));
+        @endphp
+        @if($vitTags->count())
+            <div class="wfull">
+                <div class="stitle"><svg class="ic ic16 violet"><use href="#i-{{ $vitIcon }}"/></svg> {{ $vitTitle }}</div>
+                <div class="tagcloud">
+                    @foreach($vitTags as $vitTag)
+                        <a class="tg{{ ($loop->iteration % 5 === 0) ? ' big' : '' }}" href="{{ route('front.articles.index', ['tag' => $vitTag->slug ?? $vitTag->name]) }}">{{ $vitTag->name }}</a>
+                    @endforeach
+                </div>
             </div>
-        </div>
+        @endif
     </div>
 </section>
-@endif

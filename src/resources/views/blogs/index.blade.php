@@ -6,14 +6,20 @@
 
 @section('content')
     {{-- ============================================================
-         مجلهٔ تم ویترین — رندر ویجت‌محور (فاز ۲۶۴ نسخهٔ ۳٫۱)
+         مجلهٔ تم ویترین — رندر ویجت‌محور (فاز ۲۶۴ نسخهٔ ۳٫۲)
          ------------------------------------------------------------
-         چیدمان بر اساس گزینهٔ «نمایش سایدبار» (sidebar_active) ویجت‌های اصلی:
-         • هر گروه متوالی از ویجت‌های اصلی که sidebar_active = yes دارند
-           (به‌شرط وجود ویجت در ناحیه sidebar) داخل cat-layout رندر می‌شود:
-           ستون سایدبار (aside — ستون ۲۸۰px راست در RTL) + ستون اصلی.
+         قواعد چیدمان:
+         • هر ویجتِ اصلی که گزینهٔ «نمایش سایدبار کنار ویجت» (sidebar_active)
+           آن «بله» باشد، در cat-layout رندر می‌شود؛ ستون سایدبار (aside —
+           ۲۸۰px سمت راست در RTL) همیشه و به‌صورت «رزرو» ظاهر می‌شود —
+           چه ویجتی در ناحیهٔ سایدبار تعریف شده باشد، چه نشده باشد.
+         • ویجت‌های ناحیهٔ sidebar فقط داخل ستون سایدبار ظاهر می‌شوند؛ برای
+           جلوگیری از تکرار، آن‌ها کنار «اولین» ویجتِ دارای «بله» رندر می‌شوند
+           و گروه‌های بعدیِ دارای «بله»، ستون سایدبار را خالی نگه می‌دارند.
+         • فالبک: اگر ویجتی در ناحیهٔ سایدبار تعریف شده باشد ولی هیچ ویجت
+           اصلیِ دارای «بله» وجود نداشته باشد، سایدبار کنار اولین گروه
+           ویجت‌های اصلی رندر می‌شود تا ابزارک‌های سایدبار هرگز گم نشوند.
          • ویجت‌های اصلی با sidebar_active = no فول‌عرض رندر می‌شوند.
-         • ویجت‌های ناحیه sidebar فقط داخل ستون سایدبار ظاهر می‌شوند.
          • top و bottom همیشه فول‌عرض‌اند (مثل blog.html).
          ============================================================ --}}
     @php
@@ -36,17 +42,28 @@
             return '';
         };
 
-        /* گروه‌بندی ویجت‌های اصلی بر اساس sidebar_active — گروه‌های متوالی */
+        /* گروه‌بندی ویجت‌های اصلی بر اساس sidebar_active — گروه‌های متوالی.
+         * از نسخهٔ ۳٫۲: شرط «وجود ویجت سایدبار» برداشته شد؛ «بله» به‌تنهایی
+         * ستون سایدبار را حتی وقتی خالی است رزرو می‌کند. */
         $vitGroups = [];
         $vitCur = null;
         foreach ($vitMain as $vitW) {
-            $vitOn = $vitSidebar->count() > 0
-                && (string) $vitW->option('sidebar_active', 'no') === 'yes';
+            $vitOn = (string) $vitW->option('sidebar_active', 'no') === 'yes';
             if ($vitCur === null || $vitCur['on'] !== $vitOn) {
                 $vitCur = ['on' => $vitOn, 'items' => collect()];
                 $vitGroups[] = $vitCur;
             }
             $vitCur['items']->push($vitW);
+        }
+
+        /* فالبک: ویجت سایدبار تعریف شده ولی هیچ ویجت اصلیِ «بله» نیست →
+         * سایدبار کنار اولین گروه اصلی رندر می‌شود تا ابزارک‌ها نمایش داده شوند. */
+        $vitSidebarPlaced = false;
+        if ($vitSidebar->count() > 0) {
+            $vitAnyOn = collect($vitGroups)->contains(fn ($g) => $g['on']);
+            if (! $vitAnyOn && count($vitGroups) > 0) {
+                $vitGroups[0]['on'] = true;
+            }
         }
     @endphp
 
@@ -64,14 +81,18 @@
     {{-- ویجت‌های اصلی — با/بدون سایدبار بر اساس sidebar_active --}}
     @foreach ($vitGroups as $vitGroup)
         @if ($vitGroup['on'])
-            {{-- گروه سایدباردار: aside اول (ستون ۲۸۰px در RTL) سپس ستون اصلی --}}
+            {{-- گروه سایدباردار: aside همیشه رندر می‌شود (حتی خالی)؛
+                 ویجت‌های سایدبار فقط در اولین گروه «بله» نمایش داده می‌شوند --}}
             <section class="sec reveal">
                 <div class="wrap">
                     <div class="cat-layout">
                         <aside class="col g16">
-                            @foreach ($vitSidebar as $vitW)
-                                <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
-                            @endforeach
+                            @unless ($vitSidebarPlaced)
+                                @foreach ($vitSidebar as $vitW)
+                                    <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
+                                @endforeach
+                                @php $vitSidebarPlaced = true; @endphp
+                            @endunless
                         </aside>
                         <div class="col g16">
                             @foreach ($vitGroup['items'] as $vitW)
@@ -88,6 +109,22 @@
             @endforeach
         @endif
     @endforeach
+
+    {{-- فالبک نهایی: فقط ویجت سایدبار وجود دارد و هیچ ویجت اصلی نیست --}}
+    @if (! $vitSidebarPlaced && $vitSidebar->count() > 0)
+        <section class="sec reveal">
+            <div class="wrap">
+                <div class="cat-layout">
+                    <aside class="col g16">
+                        @foreach ($vitSidebar as $vitW)
+                            <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
+                        @endforeach
+                    </aside>
+                    <div class="col g16"></div>
+                </div>
+            </div>
+        </section>
+    @endif
 
     {{-- ناحیهٔ bottom — همیشه فول‌عرض --}}
     @foreach ($vitBottom as $vitW)

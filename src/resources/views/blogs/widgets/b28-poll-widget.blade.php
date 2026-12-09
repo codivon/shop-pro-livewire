@@ -2,37 +2,44 @@
     VITRIN Theme — B-28 نظرسنجی (Poll Widget)
     ------------------------------------------------------------
     مارک‌آپ: blog.html قالب — swidget[data-poll] > pollrow (fill + text + pct)
-    داده:    نظرسنجی از App\Models\Poll یا گزینه‌های دلخواه
-    آپشن‌ها: title, bg_style, bg_custom, mt, mb, poll_id,
-    custom_question, show_results, allow_change, icon_color
+    داده:    فاز ۲۶۴ اصلاحیه ۲ — در هستهٔ سیستم مدل/جدول Poll وجود ندارد؛
+             نظرسنجی از گزینه‌های دلخواهِ خود ویجت ساخته می‌شود
+             (فیلد «poll_options»: هر خط یک گزینه، قالب «عنوان» یا «عنوان|وزن»).
+             رفتار رأی‌گیری همان JS قالب است (theme.js → initPolls):
+             با کلیک روی هر گزینه، نوارها با درصدشان پر می‌شوند.
+    آپشن‌ها: title, bg_style, bg_custom, mt, mb, poll_options,
+    custom_question, show_results, icon_color
     ============================================================ --}}
 @php
-    $vitPollId = $widget->option('poll_id', '');
     $vitQuestion = trim($widget->option('custom_question', ''));
     $vitShowResults = $widget->option('show_results', 'yes') === 'yes';
-    $vitAllowChange = $widget->option('allow_change', 'no') === 'yes';
     $vitIconColor = $widget->option('icon_color', 'orange');
     $vitTitle = trim($widget->option('title', '')) ?: 'نظرسنجی';
 
-    $vitPoll = null;
-    if (class_exists(\App\Models\Poll::class) && $vitPollId) {
-        $vitPoll = \App\Models\Poll::with('options')->find($vitPollId);
+    /* گزینه‌های دلخواه از تنظیمات ویجت — هر خط: «عنوان» یا «عنوان|وزن» */
+    $vitOptions = collect();
+    foreach (preg_split('/\r\n|\r|\n/', (string) $widget->option('poll_options', '')) as $vitLine) {
+        $vitLine = trim($vitLine);
+        if ($vitLine === '') continue;
+        $vitParts = array_map('trim', explode('|', $vitLine, 2));
+        $vitOptions->push([
+            'text'   => $vitParts[0],
+            'weight' => max(1, (int) ($vitParts[1] ?? 1)),
+        ]);
     }
-    if ($vitPoll && !$vitQuestion) $vitQuestion = $vitPoll->question;
-    $vitOptions = $vitPoll ? $vitPoll->options : collect();
-    $vitTotalVotes = $vitOptions->sum('votes_count') ?? 0;
+    $vitTotalWeight = $vitOptions->sum('weight');
 @endphp
 @if($vitQuestion && $vitOptions->count())
-<div class="swidget" data-poll data-poll-id="{{ $vitPoll->id ?? '' }}" data-show-results="{{ $vitShowResults ? '1' : '0' }}" data-allow-change="{{ $vitAllowChange ? '1' : '0' }}">
+<div class="swidget" data-poll>
     <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-target"/></svg> {{ $vitTitle }}</div>
     <div class="fs13 fw8 mb10">{{ $vitQuestion }}</div>
     @foreach($vitOptions as $vitOpt)
         @php
-            $vitPct = $vitTotalVotes > 0 ? round(($vitOpt->votes_count / $vitTotalVotes) * 100) : 0;
+            $vitPct = $vitTotalWeight > 0 ? round(($vitOpt['weight'] / $vitTotalWeight) * 100) : 0;
         @endphp
-        <button class="pollrow mb8" data-option="{{ $vitOpt->id }}">
+        <button type="button" class="pollrow mb8">
             <span class="fill" data-w="{{ $vitPct }}"></span>
-            <span>{{ $vitOpt->text }}</span>
+            <span>{{ $vitOpt['text'] }}</span>
             @if($vitShowResults) <span class="pct">{{ vitrin_fa_num($vitPct) }}٪</span> @endif
         </button>
     @endforeach

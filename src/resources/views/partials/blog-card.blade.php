@@ -44,7 +44,7 @@
     $vitCardViewTxt    = vitrin_fa_num(str_replace('.', '٫', $vitCardViewTxt));
 
     /* زمان مطالعه — همان فرمول قدیمی (۲۰۰ واژه در دقیقه) */
-    $vitCardReadMin    = max(1, (int) ceil(str_word_count(strip_tags((string) (($post->body ?: $post->content) ?? ''))) / 200));
+    $vitCardReadMin    = max(1, (int) ceil(str_word_count(strip_tags((string) ($post->content ?? ''))) / 200));
 
     /* رنگ آواتار نویسنده — چرخش پالت قالب بر اساس شناسهٔ مقاله (هم‌راستا با blogs/index) */
     $vitPalette        = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];

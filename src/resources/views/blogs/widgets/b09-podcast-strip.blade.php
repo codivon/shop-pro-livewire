@@ -22,7 +22,7 @@
         @foreach($vitPosts as $vitLoop => $vitPost)
             @php
                 $vitI = $vitLoop % 5;
-                $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->body ?? '')) / 200));
+                $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->content ?? '')) / 200));
             @endphp
             <div class="podcastrow">
                 <span class="pico {{ $vitGradients[$vitI] }}"><svg class="ic ic20"><use href="#i-{{ $vitIcons[$vitI % 4] }}"/></svg></span>

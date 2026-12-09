@@ -39,7 +39,7 @@
                             <span class="m"><span class="avatar av-24" style="background:{{ $vitPalette[($vitMain->id ?? 0) % 8] }}">{{ mb_substr($vitAu->full_name ?? $vitAu->name ?? '', 0, 1) }}</span> {{ $vitAu->full_name ?? $vitAu->name }}</span>
                         @endif
                         @if($vitShowReading)
-                            <span class="m"><svg class="ic ic14"><use href="#i-clock"/></svg> {{ vitrin_fa_num(max(1, ceil(str_word_count(strip_tags($vitMain->body ?? '')) / 200))) }} دقیقه</span>
+                            <span class="m"><svg class="ic ic14"><use href="#i-clock"/></svg> {{ vitrin_fa_num(max(1, ceil(str_word_count(strip_tags($vitMain->content ?? '')) / 200))) }} دقیقه</span>
                         @endif
                         @if($vitShowViews)
                             <span class="m"><svg class="ic ic14"><use href="#i-eye"/></svg> {{ vitrin_fa_num($vitMain->view ?? 0) }} بازدید</span>

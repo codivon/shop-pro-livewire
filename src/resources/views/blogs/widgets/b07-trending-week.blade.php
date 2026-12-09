@@ -22,7 +22,7 @@
         @php
             $vitViews = $vitPost->view ?? 0;
             $vitViewTxt = $vitViews >= 1000 ? rtrim(rtrim(number_format($vitViews / 1000, 1), '0'), '.') . 'k' : $vitViews;
-            $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->body ?? '')) / 200));
+            $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->content ?? '')) / 200));
         @endphp
         <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}">
             @if($vitShowRank) <span class="tnum">{{ vitrin_fa_num($vitLoop + 1) }}</span> @endif

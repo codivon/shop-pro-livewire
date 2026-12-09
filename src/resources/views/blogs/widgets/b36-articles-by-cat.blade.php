@@ -19,7 +19,8 @@
     $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
     $vitShowExcerpt = $widget->option('show_excerpt', 'yes') === 'yes';
 
-    $vitQuery = \App\Models\Category::query()->whereHas('posts', fn ($q) => $q->published());
+    /* رابطهٔ مقالات روی Category «post» است (تک‌واژه) — فاز ۲۶۴ اصلاحیه ۲ */
+    $vitQuery = \App\Models\Category::query()->whereHas('post', fn ($q) => $q->published());
     if (!empty($vitCatIds)) $vitQuery->whereIn('id', $vitCatIds);
     $vitCats = $vitQuery->orderBy('ordering')->get();
     $vitColors = ['pink', 'teal', 'red', 'violet', 'orange', 'green', 'gold', 'blue'];

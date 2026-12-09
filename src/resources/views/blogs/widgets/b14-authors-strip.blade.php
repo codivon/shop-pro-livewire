@@ -21,7 +21,8 @@
     switch ($vitSortBy) {
         case 'views': $vitQuery->withSum('posts', 'view')->orderByDesc('posts_sum_view'); break;
         case 'recent': $vitQuery->orderByDesc('updated_at'); break;
-        case 'alphabetical': $vitQuery->orderBy('name'); break;
+        /* جدول admins ستون name ندارد (first_name / last_name) — فاز ۲۶۴ اصلاحیه ۲ */
+        case 'alphabetical': $vitQuery->orderBy('first_name')->orderBy('last_name'); break;
         default: $vitQuery->orderByDesc('posts_count'); break;
     }
     $vitAuthors = $vitQuery->take($vitCount)->get();
@@ -32,7 +33,7 @@
     {!! vitrin_section_head($widget, 'نویسندگان مجله', 'تیم تحریریه', 'users') !!}
     <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
         @foreach($vitAuthors as $vitLoop => $vitAuthor)
-            @php $vitName = $vitAuthor->full_name ?? $vitAuthor->name ?? ''; @endphp
+            @php $vitName = trim(($vitAuthor->first_name ?? '') . ' ' . ($vitAuthor->last_name ?? '')) ?: ($vitAuthor->username ?? ''); @endphp
             <div class="card p16 tc col g6">
                 @if($vitShowAvatar)
                     <span class="avatar av-48 ms-auto me-auto" style="background:{{ $vitPalette[$vitLoop % 8] }}">{{ mb_substr($vitName, 0, 1) }}</span>

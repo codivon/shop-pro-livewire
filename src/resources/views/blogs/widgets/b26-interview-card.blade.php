@@ -23,7 +23,7 @@
     @php
         $vitAu = $vitPost->author ?? $vitPost->admin;
         $vitAuName = $vitAu->full_name ?? $vitAu->name ?? '';
-        $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->body ?? '')) / 200));
+        $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->content ?? '')) / 200));
         $vitViews = $vitPost->view ?? 0;
         $vitViewTxt = $vitViews >= 1000 ? rtrim(rtrim(number_format($vitViews / 1000, 1), '0'), '.') . 'k' : $vitViews;
     @endphp

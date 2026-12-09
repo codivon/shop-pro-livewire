@@ -30,7 +30,7 @@
                     $vitImg = $vitPost->image ? asset($vitPost->image) : theme_asset('img/blog/ai.jpg');
                     $vitAu = $vitPost->author ?? $vitPost->admin;
                     $vitAuName = $vitAu->full_name ?? $vitAu->name ?? '';
-                    $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->body ?? '')) / 200));
+                    $vitReadMin = max(1, ceil(str_word_count(strip_tags($vitPost->content ?? '')) / 200));
                 @endphp
                 <a class="col g10" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}">
                     <img class="r14" style="height:120px;width:100%;object-fit:cover" src="{{ $vitImg }}" alt="{{ $vitPost->title }}" loading="lazy">

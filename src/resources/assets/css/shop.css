@@ -327,8 +327,11 @@
 .cat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
 /* فاز ۲۶۲ — وقتی دسته فیلتر ندارد (سایدبار رندر نمی‌شود)، گرید باید تک‌ستونی
    و تمام‌عرض شود؛ قبلاً ستون اول ۲۸۰px خالی باقی می‌ماند و محصولات به ستون دوم
-   محدود می‌شدند. :has روی همه مرورگرهای مدرن (Chrome 105+, Firefox 121+, Safari 15.4+) کار می‌کند. */
-.cat-layout:not(:has(> .filters)) { grid-template-columns: 1fr; }
+   محدود می‌شدند. :has روی همه مرورگرهای مدرن (Chrome 105+, Firefox 121+, Safari 15.4+) کار می‌کند.
+   فاز ۲۶۴ نسخهٔ ۳٫۳ — استثنای صفحهٔ مجله/مقالات: چیدمانی که فرزند aside یا .col
+   دارد (ساختار blog.html و articles) باید دوستونه بماند؛ فقط وقتی هیچ‌کدام از
+   .filters / aside / .col نیست گرید تک‌ستونی شود. */
+.cat-layout:not(:has(> .filters)):not(:has(> aside)):not(:has(> .col)) { grid-template-columns: 1fr; }
 .filters { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; position: sticky; top: calc(var(--vit-top-h, 0px) + 16px); max-height: calc(100vh - var(--vit-top-h, 0px) - 32px); overflow-y: auto; }
 .fgroup { border-bottom: 1px solid var(--line); padding-block: 14px; }
 .fgroup:first-child { padding-top: 0; }

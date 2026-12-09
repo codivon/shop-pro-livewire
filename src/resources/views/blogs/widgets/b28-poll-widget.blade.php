@@ -1,47 +1,47 @@
 {{-- ============================================================
-    VITRIN Theme — B-28 نظرسنجی (Poll Widget)
+    VITRIN Theme — B-28 نظرسنجی هفته (فول‌عرض)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — swidget[data-poll] > pollrow (fill + text + pct)
-    داده:    فاز ۲۶۴ اصلاحیه ۲ — در هستهٔ سیستم مدل/جدول Poll وجود ندارد؛
-             نظرسنجی از گزینه‌های دلخواهِ خود ویجت ساخته می‌شود
-             (فیلد «poll_options»: هر خط یک گزینه، قالب «عنوان» یا «عنوان|وزن»).
-             رفتار رأی‌گیری همان JS قالب است (theme.js → initPolls):
-             با کلیک روی هر گزینه، نوارها با درصدشان پر می‌شوند.
-    آپشن‌ها: title, bg_style, bg_custom, mt, mb, poll_options,
-    custom_question, show_results, icon_color
+    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull[data-poll] > pollrow
+    داده: گزینه‌های دلخواه ویجت (slot1..4_text + weight) — مدل Poll در هسته نیست
+    رفتار رأی: JS قالب (initPolls) — با کلیک، نوارها با درصد پر می‌شوند
+    گزینه‌ها: title, subtitle, badge_text, slot*_text/weight, icon, head_color, mt, mb
     ============================================================ --}}
 @php
-    $vitQuestion = trim($widget->option('custom_question', ''));
-    $vitShowResults = $widget->option('show_results', 'yes') === 'yes';
-    $vitIconColor = $widget->option('icon_color', 'orange');
-    $vitTitle = trim($widget->option('title', '')) ?: 'نظرسنجی';
+    $attrs    = vitrin_section_attrs($widget);
+    $vitTitle = trim($widget->option('title', '')) ?: 'نظرسنجی هفته';
+    $vitSub   = trim(vitrin_copt($widget, 'subtitle', ''));
+    $vitBadge = trim(vitrin_copt($widget, 'badge_text', ''));
+    $vitIcon  = (string) ($widget->option('icon', '') ?: 'target');
+    $vitColor = (string) ($widget->option('head_color', '') ?: 'orange');
 
-    /* گزینه‌های دلخواه از تنظیمات ویجت — هر خط: «عنوان» یا «عنوان|وزن» */
     $vitOptions = collect();
-    foreach (preg_split('/\r\n|\r|\n/', (string) $widget->option('poll_options', '')) as $vitLine) {
-        $vitLine = trim($vitLine);
-        if ($vitLine === '') continue;
-        $vitParts = array_map('trim', explode('|', $vitLine, 2));
-        $vitOptions->push([
-            'text'   => $vitParts[0],
-            'weight' => max(1, (int) ($vitParts[1] ?? 1)),
-        ]);
+    for ($vitI = 1; $vitI <= 4; $vitI++) {
+        $vitText = trim((string) vitrin_copt($widget, 'slot' . $vitI . '_text', ''));
+        if ($vitText === '') continue;
+        $vitOptions->push(['text' => $vitText, 'weight' => max(0, (int) vitrin_copt($widget, 'slot' . $vitI . '_weight', 1))]);
     }
-    $vitTotalWeight = $vitOptions->sum('weight');
+    $vitTotal = max(1, $vitOptions->sum('weight'));
 @endphp
-@if($vitQuestion && $vitOptions->count())
-<div class="swidget" data-poll>
-    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-target"/></svg> {{ $vitTitle }}</div>
-    <div class="fs13 fw8 mb10">{{ $vitQuestion }}</div>
-    @foreach($vitOptions as $vitOpt)
-        @php
-            $vitPct = $vitTotalWeight > 0 ? round(($vitOpt['weight'] / $vitTotalWeight) * 100) : 0;
-        @endphp
-        <button type="button" class="pollrow mb8">
-            <span class="fill" data-w="{{ $vitPct }}"></span>
-            <span>{{ $vitOpt['text'] }}</span>
-            @if($vitShowResults) <span class="pct">{{ vitrin_fa_num($vitPct) }}٪</span> @endif
-        </button>
-    @endforeach
-</div>
+@if($vitOptions->count())
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        <div class="wfull" data-poll>
+            <div class="row between wrap-f g14 mb12">
+                <div class="row g10">
+                    <span class="sec-ico soft-{{ $vitColor }}"><svg class="ic ic18"><use href="#i-{{ $vitIcon }}"/></svg></span>
+                    <div><h2 class="sec-title">{{ $vitTitle }}</h2>@if($vitSub) <div class="sec-sub">{{ $vitSub }}</div> @endif</div>
+                </div>
+                @if($vitBadge) <span class="badge b-soft-ink">{{ $vitBadge }}</span> @endif
+            </div>
+            @foreach($vitOptions as $vitLoop => $vitOpt)
+                @php $vitPct = (int) round(($vitOpt['weight'] / $vitTotal) * 100); @endphp
+                <button type="button" class="pollrow {{ $vitLoop < $vitOptions->count() - 1 ? 'mb8' : '' }}">
+                    <span class="fill" data-w="{{ $vitPct }}"></span>
+                    <span>{{ $vitOpt['text'] }}</span>
+                    <span class="pct">{{ vitrin_fa_num($vitPct) }}٪</span>
+                </button>
+            @endforeach
+        </div>
+    </div>
+</section>
 @endif

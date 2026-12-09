@@ -1,56 +1,52 @@
 {{-- ============================================================
-    VITRIN Theme — B-23 نوار مرتب‌سازی (Sortbar)
+    VITRIN Theme — B-23 نوار مرتب‌سازی (بالای صفحه)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — sortbar (sl + sopt + viewtoggle + count)
-    داده:    تعداد کل مقالات + cat فعال + sort فعال از request
-    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
-    show_sort, default_sort, show_view_toggle, default_view,
-    show_count, show_breadcrumb
+    مارک‌آپ دقیق blog-2.html — sec > wrap > sortbar > sl + sopt + viewtoggle
+    داده: پارامترهای ?sort= و ?view= آدرس صفحه + شمارندهٔ کل مقالات
+    گزینه‌ها: label, default_sort, show_sort, show_view_toggle,
+              default_view, show_count, mt, mb
     ============================================================ --}}
 @php
+    $attrs = vitrin_section_attrs($widget);
     $vitShowSort = $widget->option('show_sort', 'yes') === 'yes';
     $vitShowView = $widget->option('show_view_toggle', 'yes') === 'yes';
     $vitShowCount = $widget->option('show_count', 'yes') === 'yes';
-    $vitShowCrumb = $widget->option('show_breadcrumb', 'yes') === 'yes';
+    $vitLabel = trim($widget->option('label', '')) ?: 'مرتب‌سازی:';
     $vitDefaultSort = $widget->option('default_sort', 'latest');
     $vitDefaultView = $widget->option('default_view', 'grid');
     $vitSort = request('sort', $vitDefaultSort);
     $vitView = request('view', $vitDefaultView);
-    $vitCat = request('cat');
-    $vitTotal = \App\Models\Post::published()
-        ->when($vitCat, fn ($q) => $q->whereHas('categories', fn ($c) => $c->where('slug', $vitCat)))
-        ->count();
-    $vitSorts = [
-        'latest' => 'جدیدترین',
-        'most_viewed' => 'پربازدید',
-        'most_popular' => 'محبوب‌ترین',
-        'most_commented' => 'پرنظرترین',
-        'editor_pick' => 'انتخاب سردبیر',
-    ];
+    $vitTotal = \App\Models\Post::published()->count();
+
+    /* ساخت لینک با حفظ پارامترهای فعلی (cat) و جایگزینی sort/view */
+    $vitQs = request()->query();
+    $vitSortUrl = function ($sort) use ($vitQs) {
+        $vitQs['sort'] = $sort;
+        return route('front.blog.index', $vitQs);
+    };
+    $vitViewUrl = function ($view) use ($vitQs) {
+        $vitQs['view'] = $view;
+        return route('front.blog.index', $vitQs);
+    };
 @endphp
-<div class="sortbar">
-    @if($vitShowCrumb && $vitCat)
-        @php $vitCatObj = \App\Models\Category::where('slug', $vitCat)->first(); @endphp
-        @if($vitCatObj)
-            <span class="fs11 sub fw7">{{ $vitCatObj->title }} ‹</span>
-        @endif
-    @endif
-    @if($vitShowSort)
-        <span class="sl">مرتب‌سازی:</span>
-        @foreach($vitSorts as $vitKey => $vitLabel)
-            @php $vitUrl = route('front.blog.index', array_filter(['cat' => $vitCat, 'sort' => $vitKey, 'view' => $vitView])); @endphp
-            <a class="sopt {{ $vitSort === $vitKey ? 'on' : '' }}" href="{{ $vitUrl }}">{{ $vitLabel }}</a>
-        @endforeach
-    @endif
-    @if($vitShowView)
-        <div class="viewtoggle ms-auto">
-            @php $vitGridUrl = route('front.blog.index', array_filter(['cat' => $vitCat, 'sort' => $vitSort, 'view' => 'grid'])); @endphp
-            @php $vitListUrl = route('front.blog.index', array_filter(['cat' => $vitCat, 'sort' => $vitSort, 'view' => 'list'])); @endphp
-            <a class="{{ $vitView === 'grid' ? 'on' : '' }}" href="{{ $vitGridUrl }}" aria-label="نمایش شبکه‌ای"><svg class="ic ic16"><use href="#i-grid"/></svg></a>
-            <a class="{{ $vitView === 'list' ? 'on' : '' }}" href="{{ $vitListUrl }}" aria-label="نمایش لیستی"><svg class="ic ic16"><use href="#i-list"/></svg></a>
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        <div class="sortbar">
+            @if($vitShowSort)
+                <span class="sl">{{ $vitLabel }}</span>
+                <a class="sopt {{ $vitSort === 'latest' ? 'on' : '' }}" href="{{ $vitSortUrl('latest') }}">جدیدترین</a>
+                <a class="sopt {{ $vitSort === 'most_viewed' ? 'on' : '' }}" href="{{ $vitSortUrl('most_viewed') }}">پربازدید</a>
+                <a class="sopt {{ $vitSort === 'most_popular' ? 'on' : '' }}" href="{{ $vitSortUrl('most_popular') }}">محبوب‌ترین</a>
+            @endif
+            @if($vitShowView)
+                <div class="viewtoggle ms-auto">
+                    <a class="{{ $vitView !== 'list' ? 'on' : '' }}" href="{{ $vitViewUrl('grid') }}" aria-label="نمایش شبکه‌ای"><svg class="ic ic16"><use href="#i-grid"/></svg></a>
+                    <a class="{{ $vitView === 'list' ? 'on' : '' }}" href="{{ $vitViewUrl('list') }}" aria-label="نمایش لیستی"><svg class="ic ic16"><use href="#i-list"/></svg></a>
+                </div>
+            @endif
+            @if($vitShowCount)
+                <span class="fs11 sub fw7">{{ vitrin_fa_num($vitTotal) }} مقاله</span>
+            @endif
         </div>
-    @endif
-    @if($vitShowCount)
-        <span class="fs11 sub fw7">{{ vitrin_fa_num($vitTotal) }} مقاله</span>
-    @endif
-</div>
+    </div>
+</section>

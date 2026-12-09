@@ -6,14 +6,15 @@
 
 @section('content')
     {{-- ============================================================
-         مجلهٔ تم ویترین — رندر ویجت‌محور (B-01..B-42)
+         مجلهٔ تم ویترین — رندر ویجت‌محور (بر اساس blog-2.html)
          ------------------------------------------------------------
-         تقسیم ناحیه‌ها از متادیتای کانفیگ هر ابزارک (config.front.posts-widgets.{key}.area):
-           top     → بخش‌های تمام‌عرض بالای صفحه (B-01/B-02/B-03)
-           sidebar → ستون کناری cat-layout
-           main    → ستون اصلی cat-layout (لیست + بلوک‌های میانی)
-           bottom  → بخش‌های تمام‌عرض پایین صفحه (B-27/B-38/B-39/B-30)
-         ترتیب درون هر ناحیه = ordering خود ابزارک‌ها در پنل.
+         فاز ۲۶۴ نسخهٔ ۲ — دو حالت چیدمان خودکار:
+         ۱) فقط ابزارک‌های top/main/bottom فعال (blog-2): همهٔ ابزارک‌ها
+            فول‌عرض در جریان صفحه رندر می‌شوند — هر ابزارک خودش sec/wrap دارد.
+         ۲) ابزارک sidebar هم فعال باشد (blog.html): چیدمان ستونی cat-layout
+            با سایدبار + ستون اصلی.
+         تقسیم ناحیه‌ها از متادیتای کانفیگ (config.front.posts-widgets.{key}.area):
+           top / main / sidebar / bottom — ترتیب درون ناحیه = ordering پنل.
          ============================================================ --}}
     @php
         $vitArea = fn ($w) => (string) config('front.posts-widgets.' . $w->key . '.area', 'main');
@@ -36,29 +37,25 @@
         };
     @endphp
 
-    {{-- مسیر راهنما --}}
+    {{-- مسیر راهنما — همان crumb بالای blog-2.html --}}
     <div class="wrap">
         @php $vitCrumbs = [['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => null]]; @endphp
         @include('front::partials.vitrin-breadcrumbs')
     </div>
 
-    {{-- بخش‌های تمام‌عرض بالای صفحه --}}
-    @foreach ($vitTop as $vitW)
-        <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
-    @endforeach
-
-    {{-- چیدمان ستونی: سایدبار + ستون اصلی --}}
-    @if ($vitSidebar->count() || $vitMain->count())
+    @if ($vitSidebar->count())
+        {{-- ── حالت blog.html: چیدمان ستونی سایدبار + ستون اصلی --}}
+        @foreach ($vitTop as $vitW)
+            <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
+        @endforeach
         <section class="sec reveal">
             <div class="wrap">
                 <div class="cat-layout">
-                    @if ($vitSidebar->count())
-                        <aside class="col g16">
-                            @foreach ($vitSidebar as $vitW)
-                                <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
-                            @endforeach
-                        </aside>
-                    @endif
+                    <aside class="col g16">
+                        @foreach ($vitSidebar as $vitW)
+                            <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
+                        @endforeach
+                    </aside>
                     <div class="col g16">
                         @foreach ($vitMain as $vitW)
                             <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
@@ -67,10 +64,13 @@
                 </div>
             </div>
         </section>
+        @foreach ($vitBottom as $vitW)
+            <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
+        @endforeach
+    @else
+        {{-- ── حالت blog-2: همهٔ ابزارک‌ها فول‌عرض در جریان صفحه --}}
+        @foreach ($vitTop->concat($vitMain)->concat($vitBottom) as $vitW)
+            <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
+        @endforeach
     @endif
-
-    {{-- بخش‌های تمام‌عرض پایین صفحه --}}
-    @foreach ($vitBottom as $vitW)
-        <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
-    @endforeach
 @endsection

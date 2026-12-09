@@ -1,29 +1,33 @@
 {{-- ============================================================
-    VITRIN Theme — B-25 کارت گفتاورد (Quote Card)
+    VITRIN Theme — B-25 کارت نقل‌قول سردبیر
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — swidget > quotecard (qmark + qtxt + qwho)
-    داده:    متن گفتاورد از آپشن‌های ویجت
-    آپشن‌ها: title, bg_style, bg_custom, mt, mb, quote_text,
-    quote_author, quote_role, author_initial, avatar_color, quote_mark_color
+    مارک‌آپ دقیق blog-2.html — sec > wrap > quotecard > qmark + qtxt + qwho
+    گزینه‌ها: quote_text, author_name, author_role, avatar_text,
+              avatar_color, mt, mb
     ============================================================ --}}
 @php
-    $vitQuote = trim($widget->option('quote_text', '')) ?: 'خوب خرید کردن هنر نیست؛ اطلاعات است.';
-    $vitAuthor = trim($widget->option('quote_author', '')) ?: 'سارا محمدی';
-    $vitRole = trim($widget->option('quote_role', '')) ?: 'سردبیر مجله';
-    $vitInitial = trim($widget->option('author_initial', '')) ?: mb_substr($vitAuthor, 0, 1);
-    $vitAvatarColor = $widget->option('avatar_color', '#e62e4d');
-    $vitMarkColor = $widget->option('quote_mark_color', 'gold');
+    $attrs  = vitrin_section_attrs($widget);
+    $vitQuote = trim(vitrin_copt($widget, 'quote_text', ''));
+    $vitName  = trim(vitrin_copt($widget, 'author_name', ''));
+    $vitRole  = trim(vitrin_copt($widget, 'author_role', ''));
+    $vitAvatarText = trim(vitrin_copt($widget, 'avatar_text', ''));
+    $vitColor = (string) (vitrin_copt($widget, 'avatar_color', '') ?: 'red');
+    $vitColorMap = ['red' => '#e62e4d', 'orange' => '#ff7a1a', 'gold' => '#f2b420', 'green' => '#0e9f6e',
+                    'teal' => '#14b8a6', 'violet' => '#8b5cf6', 'pink' => '#ec4899', 'blue' => '#3b82f6', 'ink' => '#1f2937'];
 @endphp
-<div class="swidget" style="padding:10px">
-    <div class="quotecard">
-        <svg class="ic ic28 qmark {{ $vitMarkColor }}"><use href="#i-quote"/></svg>
-        <div class="qtxt">{{ $vitQuote }}</div>
-        <div class="qwho">
-            <span class="avatar av-32" style="background:{{ $vitAvatarColor }}">{{ $vitInitial }}</span>
-            <div>
-                <div class="qn">{{ $vitAuthor }}</div>
-                <div class="qr">{{ $vitRole }}</div>
-            </div>
+@if($vitQuote)
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        <div class="quotecard">
+            <svg class="ic ic28 qmark gold"><use href="#i-quote"/></svg>
+            <div class="qtxt fs18">«{{ $vitQuote }}»</div>
+            @if($vitName)
+                <div class="qwho">
+                    <span class="avatar av-48" style="background:{{ $vitColorMap[$vitColor] ?? '#e62e4d' }}">{{ mb_substr($vitAvatarText ?: $vitName, 0, 1) }}</span>
+                    <div><div class="qn">{{ $vitName }}</div>@if($vitRole) <div class="qr">{{ $vitRole }}</div> @endif</div>
+                </div>
+            @endif
         </div>
     </div>
-</div>
+</section>
+@endif

@@ -1,32 +1,49 @@
 {{-- ============================================================
-    VITRIN Theme — B-17 پربحث‌ترین‌ها (Most Commented)
+    VITRIN Theme — B-17 پربحث‌ترین‌ها (فول‌عرض دو ستونه)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — swidget > trendrow (tt + tm chat+clock)
-    داده:    vitrin_widget_posts($widget) با source=mostcommented
-    آپشن‌ها: title, bg_style, bg_custom, mt, mb, count, period,
-    post_categories, show_comments, show_date, show_comment_count, icon_color
+    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull > stitle + grid gc2 > trendrow
+    داده: مقالات با بیشترین نظر تأییدشده در بازهٔ انتخابی (شمارندهٔ واقعی)
+    گزینه‌ها: show_title/title, stitle_icon/color, period, count, cols, show_time, mt, mb
     ============================================================ --}}
 @php
-    $vitPosts = vitrin_widget_posts($widget, ['source' => 'mostcommented']);
-    $vitShowComments = $widget->option('show_comments', 'yes') === 'yes';
-    $vitShowDate = $widget->option('show_date', 'yes') === 'yes';
-    $vitIconColor = $widget->option('icon_color', 'teal');
-    $vitTitle = trim($widget->option('title', '')) ?: 'پربحث‌ترین‌ها';
+    $attrs    = vitrin_section_attrs($widget);
+    $vitCount = max(2, (int) $widget->option('count', 6));
+    $vitCols  = max(1, (int) $widget->option('cols', 2));
+    $vitShowTime = $widget->option('show_time', 'yes') === 'yes';
+    $vitPeriod = (string) $widget->option('period', 'month');
+
+    $vitQuery = \App\Models\Post::query()
+        ->with(['admin', 'categories'])
+        ->published()
+        ->withCount(['acceptedComments' => fn ($q) => $q->where('status', 'accepted')])
+        ->orderByDesc('accepted_comments_count');
+    if ($vitPeriod === 'week') $vitQuery->where('created_at', '>=', now()->subWeek());
+    elseif ($vitPeriod === 'month') $vitQuery->where('created_at', '>=', now()->subMonth());
+    $vitPosts = $vitQuery->take($vitCount)->get()->values();
+
+    /* دو ستون قالب: نصف ردیف‌ها در هر ستون */
+    $vitHalf = (int) ceil($vitPosts->count() / 2);
+    $vitCol1 = $vitPosts->slice(0, $vitHalf)->values();
+    $vitCol2 = $vitPosts->slice($vitHalf)->values();
 @endphp
 @if($vitPosts->count())
-<div class="swidget">
-    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-chat"/></svg> {{ $vitTitle }}</div>
-    @foreach($vitPosts as $vitPost)
-        @php $vitCnt = $vitPost->accepted_comments_count ?? $vitPost->acceptedComments()->count(); @endphp
-        <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}">
-            <span>
-                <span class="tt">{{ $vitPost->title }}</span>
-                <span class="tm">
-                    @if($vitShowComments) <span class="m"><svg class="ic ic12"><use href="#i-chat"/></svg> {{ vitrin_fa_num($vitCnt) }} نظر</span> @endif
-                    @if($vitShowDate) <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ jdate($vitPost->created_at)->ago() }}</span> @endif
-                </span>
-            </span>
-        </a>
-    @endforeach
-</div>
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        <div class="wfull">
+            {!! vitrin_wfull_head($widget, 'پربحث‌ترین‌های ماه', 'chat', 'teal') !!}
+            <div class="grid gc{{ $vitCols }}">
+                <div class="col">
+                    @foreach($vitCol1 as $vitLoop => $vitPost)
+                        @include('front::blogs.widgets._trendrow', ['vitPost' => $vitPost, 'vitNum' => $vitLoop + 1, 'vitShowTime' => $vitShowTime, 'vitMeta' => 'comments'])
+                    @endforeach
+                </div>
+                <div class="col">
+                    @foreach($vitCol2 as $vitLoop => $vitPost)
+                        @include('front::blogs.widgets._trendrow', ['vitPost' => $vitPost, 'vitNum' => $vitHalf + $vitLoop + 1, 'vitShowTime' => $vitShowTime, 'vitMeta' => 'comments'])
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 @endif

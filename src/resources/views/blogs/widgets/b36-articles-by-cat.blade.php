@@ -1,61 +1,88 @@
 {{-- ============================================================
-    VITRIN Theme — B-36 مقالات بر اساس دسته (Articles by Category)
+    VITRIN Theme — B-36 مقالات هر دسته (بلوک جدا)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — برای هر دسته: sec-head + grid gc{N} + postcard
-    داده:    دسته‌های انتخاب‌شده + مقالات هر دسته
-    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
-    post_categories, count, grid_cols, block_layout, card_style,
-    image_ratio, show_excerpt, show_author, show_date, show_comments,
-    excerpt_length, title_link, title_link_text
+    مارک‌آپ دقیق blog-2.html — sec > wrap > sec-head + grid gc3 > postcard
+    در blog-2 همین ویجت دو بار با دو دستهٔ مختلف چیده شده؛ اگر چند دسته
+    در گزینه انتخاب شود، برای هر دسته یک بلوک مستقل با عنوان خودش رندر می‌شود.
+    گزینه‌ها: show_title, subtitle, post_categories, count, grid_cols,
+              show_more, show_* (toggleها), mt, mb
     ============================================================ --}}
 @php
-    $vitCatIds = vitrin_widget_category_ids($widget, 'post_categories');
-    $vitPerCat = max(1, (int) $widget->option('count', 4));
-    $vitCols = (int) $widget->option('grid_cols', '4');
-    $vitLayout = $widget->option('block_layout', 'grid');
-    $vitShowCat = $widget->option('show_cat_badge', 'yes') === 'yes';
-    $vitShowAuthor = $widget->option('show_author', 'yes') === 'yes';
-    $vitShowViews = $widget->option('show_views', 'yes') === 'yes';
-    $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
-    $vitShowExcerpt = $widget->option('show_excerpt', 'yes') === 'yes';
+    $attrs    = vitrin_section_attrs($widget);
+    $vitCount = max(1, (int) $widget->option('count', 3));
+    $vitCols  = max(2, (int) $widget->option('grid_cols', 3));
+    $vitShowTitle = $widget->option('show_title', 'yes') === 'yes';
+    $vitSavedSub = trim($widget->option('subtitle', ''));
+    $vitShowMore = $widget->option('show_more', 'yes') === 'yes';
 
-    /* رابطهٔ مقالات روی Category «post» است (تک‌واژه) — فاز ۲۶۴ اصلاحیه ۲ */
-    $vitQuery = \App\Models\Category::query()->whereHas('post', fn ($q) => $q->published());
-    if (!empty($vitCatIds)) $vitQuery->whereIn('id', $vitCatIds);
-    $vitCats = $vitQuery->orderBy('ordering')->get();
-    $vitColors = ['pink', 'teal', 'red', 'violet', 'orange', 'green', 'gold', 'blue'];
-    $vitIcons = ['home', 'book', 'news', 'star', 'layers', 'bulb', 'compass', 'users'];
+    $vitOpt = fn ($k, $d = null) => $widget->option($k, $d);
+    $vitCardOpts = [
+        'showCat'     => $vitOpt('show_cat_badge', 'yes') === 'yes',
+        'showExcerpt' => $vitOpt('show_excerpt', 'yes') === 'yes',
+        'showAuthor'  => $vitOpt('show_author', 'yes') === 'yes',
+        'showDate'    => $vitOpt('show_date', 'no') === 'yes',
+        'showViews'   => $vitOpt('show_views', 'yes') === 'yes',
+        'showReading' => $vitOpt('show_reading', 'yes') === 'yes',
+    ];
+
+    $vitCatIds = vitrin_widget_category_ids($widget, 'post_categories');
+    $vitCats = \App\Models\Category::query()
+        ->where('type', 'postcat')
+        ->when(!empty($vitCatIds), fn ($q) => $q->whereIn('id', $vitCatIds))
+        ->orderBy('ordering')
+        ->get();
+    $vitColors = ['gold', 'teal', 'violet', 'red', 'green', 'orange', 'pink'];
+    $vitIcons  = ['star', 'book', 'compass', 'news', 'bulb', 'video', 'image'];
 @endphp
 @if($vitCats->count())
-<div>
     @foreach($vitCats as $vitLoop => $vitCat)
         @php
-            $vitCatPosts = $vitCat->post()->published()->latest()->take($vitPerCat)->get();
+            $vitCatPosts = \App\Models\Post::query()
+                ->with(['admin', 'categories'])
+                ->published()
+                ->whereHas('categories', fn ($q) => $q->where('categories.id', $vitCat->id))
+                ->latest()->take($vitCount)->get();
             if ($vitCatPosts->isEmpty()) continue;
-            $vitColor = $vitColors[$vitLoop % 8];
-            $vitIcon = $vitIcons[$vitLoop % 8];
+            $vitColor = $vitColors[$vitLoop % 7];
+            $vitIcon = $vitIcons[$vitLoop % 7];
+            $vitCatLink = $vitShowMore ? route('front.blog.index', ['cat' => $vitCat->slug]) : '';
         @endphp
-        <div class="mb20">
-            <div class="sec-head">
-                <div class="row g10">
-                    <span class="sec-ico soft-{{ $vitColor }}"><svg class="ic ic18"><use href="#i-{{ $vitIcon }}"/></svg></span>
-                    <div><h2 class="sec-title">{{ $vitCat->title }}</h2></div>
+        <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+            <div class="wrap">
+                @if($vitShowTitle)
+                    <div class="sec-head">
+                        <div class="row g10">
+                            <span class="sec-ico soft-{{ $vitColor }}"><svg class="ic ic18"><use href="#i-{{ $vitIcon }}"/></svg></span>
+                            <div>
+                                <h2 class="sec-title">{{ $vitCat->title }}</h2>
+                                @if($vitSavedSub !== '') <div class="sec-sub">{{ $vitSavedSub }}</div> @endif
+                            </div>
+                        </div>
+                        @if($vitCatLink)
+                            <a class="sec-more" href="{{ $vitCatLink }}">همه مقالات دسته <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                        @endif
+                    </div>
+                @endif
+                <div class="grid gc{{ $vitCols }}">
+                    @foreach($vitCatPosts as $vitPost)
+                        @include('front::partials.blog-card', array_merge(['post' => $vitPost], $vitCardOpts))
+                    @endforeach
                 </div>
-                <a class="sec-more" href="{{ route('front.blog.index', ['cat' => $vitCat->slug]) }}">همه مقالات دسته <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
             </div>
-            <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
-                @foreach($vitCatPosts as $vitPost)
-                    @include('front::partials.blog-card', [
-                        'post' => $vitPost,
-                        'showCat' => $vitShowCat,
-                        'showAuthor' => $vitShowAuthor,
-                        'showViews' => $vitShowViews,
-                        'showReading' => $vitShowReading,
-                        'showExcerpt' => $vitShowExcerpt,
-                    ])
-                @endforeach
-            </div>
-        </div>
+        </section>
     @endforeach
-</div>
+@else
+    @php $vitPosts = vitrin_widget_posts($widget, ['count' => $vitCount]); @endphp
+    @if($vitPosts->count())
+        <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+            <div class="wrap">
+                {!! vitrin_section_head($widget, 'مقالات دسته‌ها', '', 'star') !!}
+                <div class="grid gc{{ $vitCols }}">
+                    @foreach($vitPosts as $vitPost)
+                        @include('front::partials.blog-card', array_merge(['post' => $vitPost], $vitCardOpts))
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 @endif

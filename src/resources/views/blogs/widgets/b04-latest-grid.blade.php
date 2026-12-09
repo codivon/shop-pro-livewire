@@ -1,77 +1,45 @@
 {{-- ============================================================
-    VITRIN Theme — B-04 شبکه مقالات اصلی (Latest Grid)
+    VITRIN Theme — B-04 گرید تازه‌ترین مقالات (با صفحه‌بندی خودکار)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — sec-head + grid gc{N} + postcard
-    داده:    vitrin_widget_posts_paginated($widget) — صفحه‌بندی خودکار
-    صفحه‌بندی: به‌صورت خودکار زیر شبکه وقتی مقالات > per_page
-             (سبک: numbers/load_more/infinite/prev_next)
-             (موقعیت: top/bottom/both)
-    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
-    paginated, per_page, respect_filters, source, post_type,
-    post_categories, grid_cols, card_style, image_ratio,
-    show_excerpt, show_author, show_date, show_comments,
-    show_cat_badge, show_reading, show_views, show_badge,
-    excerpt_length, pagination_style, pagination_position,
-    title_link, title_link_text
+    مارک‌آپ دقیق blog-2.html — sec > wrap > sec-head + grid gc3 > postcard
+    صفحه‌بندی ویجت نیست: وقتی تعداد مقالات از per_page بیشتر شد،
+    صفحه‌بندی به‌صورت خودکار زیر گرید می‌آید (vitrin-pagination).
+    گزینه‌ها: show_title/title/subtitle/icon/head_color/title_link*,
+    source, post_categories, per_page, grid_cols, paginated,
+    pagination_style, respect_filters, show_* (toggleها), mt, mb
     ============================================================ --}}
 @php
+    $attrs     = vitrin_section_attrs($widget);
+    $vitCols   = max(2, (int) $widget->option('grid_cols', 3));
     $vitPaginated = $widget->option('paginated', 'yes') === 'yes';
-    $vitCols = (int) $widget->option('grid_cols', '3');
-    $vitShowCat = $widget->option('show_cat_badge', 'yes') === 'yes';
-    $vitShowAuthor = $widget->option('show_author', 'yes') === 'yes';
-    $vitShowViews = $widget->option('show_views', 'yes') === 'yes';
-    $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
-    $vitShowExcerpt = $widget->option('show_excerpt', 'yes') === 'yes';
-    $vitShowDate = $widget->option('show_date', 'yes') === 'yes';
-    $vitShowComments = $widget->option('show_comments', 'yes') === 'yes';
-    $vitPagStyle = $widget->option('pagination_style', 'numbers');
-    $vitPagPos = $widget->option('pagination_position', 'bottom');
+    $vitPosts  = $vitPaginated
+        ? vitrin_widget_posts_paginated($widget)
+        : collect(vitrin_widget_posts($widget, ['count' => max(1, (int) $widget->option('per_page', 6))]));
 
-    if ($vitPaginated) {
-        $vitPosts = vitrin_widget_posts_paginated($widget);
-        $vitGridPosts = $vitPosts->items();
-    } else {
-        $vitGridPosts = vitrin_widget_posts($widget);
-    }
-
-    $vitPagTop = $vitPaginated && $vitPosts->hasPages() && in_array($vitPagPos, ['top', 'both']);
-    $vitPagBottom = $vitPaginated && $vitPosts->hasPages() && in_array($vitPagPos, ['bottom', 'both']);
+    $vitOpt = fn ($k, $d = null) => $widget->option($k, $d);
+    $vitCardOpts = [
+        'showCat'     => $vitOpt('show_cat_badge', 'yes') === 'yes',
+        'showExcerpt' => $vitOpt('show_excerpt', 'yes') === 'yes',
+        'showAuthor'  => $vitOpt('show_author', 'yes') === 'yes',
+        'showDate'    => $vitOpt('show_date', 'no') === 'yes',
+        'showViews'   => $vitOpt('show_views', 'yes') === 'yes',
+        'showReading' => $vitOpt('show_reading', 'yes') === 'yes',
+    ];
 @endphp
-@if(!empty($vitGridPosts))
-<div>
-    {!! vitrin_section_head($widget, 'تازه‌ترین مقالات', 'آخرین مطالب منتشرشده در مجله', 'news') !!}
-
-    @if($vitPagTop)
-        @include('front::partials.vitrin-pagination', ['paginator' => $vitPosts])
-    @endif
-
-    <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
-        @foreach($vitGridPosts as $vitPost)
-            @include('front::partials.blog-card', [
-                'post' => $vitPost,
-                'showCat' => $vitShowCat,
-                'showAuthor' => $vitShowAuthor,
-                'showViews' => $vitShowViews,
-                'showReading' => $vitShowReading,
-                'showExcerpt' => $vitShowExcerpt,
-            ])
-        @endforeach
-    </div>
-
-    @if($vitPagBottom)
-        @if($vitPagStyle === 'load_more')
-            @if($vitPosts->hasMorePages())
-                <div class="tc mt16">
-                    <a class="btn btn-soft-red" href="{{ $vitPosts->nextPageUrl() }}" data-load-more>بارگذاری بیشتر</a>
-                </div>
-            @endif
-        @elseif($vitPagStyle === 'infinite')
-            @if($vitPosts->hasMorePages())
-                <div class="tc mt16 sub fs11" data-infinite-scroll data-next="{{ $vitPosts->nextPageUrl() }}">در حال بارگذاری…</div>
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        {!! vitrin_section_head($widget, 'تازه‌ترین مقالات', 'شش مطلب داغ این هفته', 'news') !!}
+        @if($vitPosts->count())
+            <div class="grid gc{{ $vitCols }}">
+                @foreach($vitPosts as $vitPost)
+                    @include('front::partials.blog-card', array_merge(['post' => $vitPost], $vitCardOpts))
+                @endforeach
+            </div>
+            @if($vitPaginated && method_exists($vitPosts, 'hasPages') && $vitPosts->hasPages())
+                @include('front::partials.vitrin-pagination', ['paginator' => $vitPosts])
             @endif
         @else
-            @include('front::partials.vitrin-pagination', ['paginator' => $vitPosts])
+            <div class="fs12 sub p24 tc">مقاله‌ای برای نمایش نیست.</div>
         @endif
-    @endif
-</div>
-@endif
+    </div>
+</section>

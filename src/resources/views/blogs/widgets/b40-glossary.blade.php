@@ -1,47 +1,54 @@
 {{-- ============================================================
-    VITRIN Theme — B-40 واژه‌نامه (Glossary)
+    VITRIN Theme — B-40 واژه‌نامه (فول‌عرض دو ستونه)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — swidget > term (fs12 fw8 + fs11 sub)
-    داده:    فاز ۲۶۴ اصلاحیه ۲ — در هستهٔ سیستم مدل GlossaryTerm
-             وجود ندارد؛ واژه‌ها از گزینهٔ دلخواهِ خود ویجت خوانده
-             می‌شود (فیلد «glossary_terms»: هر خط «واژه|تعریف»).
-    آپشن‌ها: title, bg_style, bg_custom, mt, mb, glossary_terms,
-    count, sort_order (as_entered / alphabetical), as_accordion,
-    max_def_length, icon_color
+    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull > stitle + grid gc2 > واژه/تعریف
+    داده: واژه‌ها از گزینه‌های slot1..4 (واژه/تعریف) — مدل GlossaryTerm در هسته نیست
+    گزینه‌ها: show_title/title, stitle_icon/color, slot*_term/definition,
+              count, cols, mt, mb
     ============================================================ --}}
 @php
-    $vitCount = max(1, (int) $widget->option('count', 5));
-    $vitSort = $widget->option('sort_order', 'as_entered');
-    $vitAccordion = $widget->option('as_accordion', 'no') === 'yes';
-    $vitMaxLen = (int) $widget->option('max_def_length', 120);
-    $vitIconColor = $widget->option('icon_color', 'red');
-    $vitTitle = trim($widget->option('title', '')) ?: 'واژه‌نامه';
+    $attrs    = vitrin_section_attrs($widget);
+    $vitCount = max(2, (int) $widget->option('count', 4));
+    $vitCols  = max(1, (int) $widget->option('cols', 2));
 
-    /* واژه‌نامه از تنظیمات ویجت — هر خط: «واژه|تعریف» */
     $vitTerms = collect();
-    foreach (preg_split('/\r\n|\r|\n/', (string) $widget->option('glossary_terms', '')) as $vitLine) {
-        $vitLine = trim($vitLine);
-        if ($vitLine === '') continue;
-        $vitParts = array_map('trim', explode('|', $vitLine, 2));
+    for ($vitI = 1; $vitI <= 8 && $vitTerms->count() < $vitCount; $vitI++) {
+        $vitTerm = trim((string) vitrin_copt($widget, 'slot' . $vitI . '_term', ''));
+        if ($vitTerm === '') continue;
         $vitTerms->push([
-            'term'       => $vitParts[0],
-            'definition' => $vitParts[1] ?? '',
+            'term' => $vitTerm,
+            'definition' => trim((string) vitrin_copt($widget, 'slot' . $vitI . '_definition', '')),
         ]);
     }
-    if ($vitSort === 'alphabetical') {
-        $vitTerms = $vitTerms->sortBy('term', SORT_NATURAL | SORT_FLAG_CASE)->values();
-    }
-    $vitTerms = $vitTerms->take($vitCount);
+
+    $vitHalf = (int) ceil($vitTerms->count() / 2);
+    $vitCol1 = $vitTerms->slice(0, $vitHalf)->values();
+    $vitCol2 = $vitTerms->slice($vitHalf)->values();
 @endphp
 @if($vitTerms->count())
-<div class="swidget">
-    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-book"/></svg> {{ $vitTitle }}</div>
-    @foreach($vitTerms as $vitLoop => $vitTerm)
-        @php $vitDef = mb_substr($vitTerm['definition'], 0, $vitMaxLen); @endphp
-        <div class="{{ $vitLoop < $vitTerms->count() - 1 ? 'mb10' : '' }}" {{ $vitAccordion ? 'data-accordion' : '' }}>
-            <div class="fs12 fw8 {{ $vitIconColor }}">{{ $vitTerm['term'] }}</div>
-            <div class="fs11 sub">{{ $vitDef }}</div>
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        <div class="wfull">
+            {!! vitrin_wfull_head($widget, 'واژه‌نامه', 'book', 'red') !!}
+            <div class="grid gc{{ $vitCols }}">
+                <div class="col">
+                    @foreach($vitCol1 as $vitLoop => $vitTerm)
+                        <div class="{{ $vitLoop < $vitCol1->count() - 1 ? 'mb10' : '' }}">
+                            <div class="fs12 fw8 red">{{ $vitTerm['term'] }}</div>
+                            <div class="fs11 sub">{{ $vitTerm['definition'] }}</div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="col">
+                    @foreach($vitCol2 as $vitLoop => $vitTerm)
+                        <div class="{{ $vitLoop < $vitCol2->count() - 1 ? 'mb10' : '' }}">
+                            <div class="fs12 fw8 red">{{ $vitTerm['term'] }}</div>
+                            <div class="fs11 sub">{{ $vitTerm['definition'] }}</div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
         </div>
-    @endforeach
-</div>
+    </div>
+</section>
 @endif

@@ -1,34 +1,32 @@
 {{-- ============================================================
-    VITRIN Theme — B-32 شبکه اخبار فشرده (News Grid Compact)
+    VITRIN Theme — B-32 گرید فشرده خبری
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — newscard (img + nt + nd)
-    داده:    vitrin_widget_posts($widget)
-    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
-    source, post_type, count, post_categories, grid_cols, card_style,
-    image_ratio, show_date, show_comments, show_cat_badge,
-    excerpt_length, title_link, title_link_text
+    مارک‌آپ دقیق blog-2.html — sec > wrap > sec-head + grid gc2 > newscard
+    داده: تازه‌ترین مقالات (عکس + عنوان + زمان نسبی)
+    گزینه‌ها: sec-head*, source, post_categories, count, grid_cols, mt, mb
     ============================================================ --}}
 @php
-    $vitPosts = vitrin_widget_posts($widget);
-    $vitCols = (int) $widget->option('grid_cols', '2');
-    $vitShowDate = $widget->option('show_date', 'yes') === 'yes';
+    $attrs    = vitrin_section_attrs($widget);
+    $vitCount = max(2, (int) $widget->option('count', 4));
+    $vitCols  = max(1, (int) $widget->option('grid_cols', 2));
+
+    $vitPosts = vitrin_widget_posts($widget, ['count' => $vitCount]);
 @endphp
 @if($vitPosts->count())
-<div>
-    {!! vitrin_section_head($widget, 'اخبار کوتاه', 'تازه‌ترین خبرهای بازار تکنولوژی', 'news') !!}
-    <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
-        @foreach($vitPosts as $vitPost)
-            @php $vitImg = $vitPost->image ? asset($vitPost->image) : theme_asset('img/blog/news.jpg'); @endphp
-            <a class="newscard" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}">
-                <img src="{{ $vitImg }}" alt="{{ $vitPost->title }}" loading="lazy">
-                <div>
-                    <div class="nt clamp2">{{ $vitPost->title }}</div>
-                    @if($vitShowDate)
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        {!! vitrin_section_head($widget, 'اخبار کوتاه', 'تازه‌ترین خبرهای بازار', 'news') !!}
+        <div class="grid gc{{ $vitCols }}">
+            @foreach($vitPosts as $vitPost)
+                <a class="newscard" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}">
+                    <img src="{{ $vitPost->image ? asset($vitPost->image) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitPost->title }}" loading="lazy" decoding="async">
+                    <div>
+                        <div class="nt clamp2">{{ $vitPost->title }}</div>
                         <div class="nd"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ jdate($vitPost->created_at)->ago() }}</div>
-                    @endif
-                </div>
-            </a>
-        @endforeach
+                    </div>
+                </a>
+            @endforeach
+        </div>
     </div>
-</div>
+</section>
 @endif

@@ -1,51 +1,68 @@
 {{-- ============================================================
-    VITRIN Theme — B-21 شبکه‌های اجتماعی (Sidebar Social)
+    VITRIN Theme — B-21 دنبال‌کردن مجله (فول‌عرض)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — swidget > row > col tc (sharebtn + count)
-    داده:    لینک‌های شبکه‌های اجتماعی از تنظیمات قالب
-    آپشن‌ها: title, bg_style, bg_custom, mt, mb, instagram_url,
-    telegram_url, youtube_url, aparat_url, show_counts, button_style, icon_color
+    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull > sharebtn + زیر هر شبکه
+    داده: شبکه‌های اجتماعی واقعی سایت (گزینه‌های social_* هسته)
+    گزینه‌ها: show_title/title, stitle_icon/color, subtitle, count_labels, mt, mb
     ============================================================ --}}
 @php
-    $vitInsta = $widget->option('instagram_url', '#');
-    $vitTg = $widget->option('telegram_url', '#');
-    $vitYt = $widget->option('youtube_url', '#');
-    $vitAp = $widget->option('aparat_url', '#');
-    $vitShowCounts = $widget->option('show_counts', 'yes') === 'yes';
-    $vitBtnStyle = $widget->option('button_style', 'circle');
-    $vitIconColor = $widget->option('icon_color', 'red');
-    $vitTitle = trim($widget->option('title', '')) ?: 'مجله را دنبال کنید';
-    $vitInstaCount = option('social_instagram_count', '');
-    $vitTgCount = option('social_telegram_count', '');
-    $vitYtCount = option('social_youtube_count', '');
-    $vitApCount = option('social_aparat_count', '');
+    $attrs = vitrin_section_attrs($widget);
+    $vitSubtitle = trim(vitrin_copt($widget, 'subtitle', ''));
+
+    /* متن‌های دلخواه زیر هر شبکه: «instagram:۱۲۰k | telegram:۸۵k» */
+    $vitLabels = collect();
+    foreach (preg_split('/\s*\|\s*/', (string) vitrin_copt($widget, 'count_labels', '')) as $vitPart) {
+        $vitPart = trim($vitPart);
+        if ($vitPart === '') continue;
+        $vitPair = explode(':', $vitPart, 2);
+        if (count($vitPair) === 2) $vitLabels[trim($vitPair[0])] = trim($vitPair[1]);
+    }
+
+    /* شبکه‌های فعال سایت — همان گزینه‌های هسته که فوتر استفاده می‌کند */
+    $vitSocials = collect([
+        ['key' => 'instagram', 'icon' => 'i-instagram', 'label' => 'اینستاگرام', 'cls' => ''],
+        ['key' => 'telegram',  'icon' => 'i-send',      'label' => 'تلگرام',    'cls' => 'tg'],
+        ['key' => 'whatsapp',  'icon' => 'i-message',   'label' => 'واتس‌اپ',   'cls' => 'wa'],
+        ['key' => 'aparat',    'icon' => 'i-video',     'label' => 'آپارات',    'cls' => ''],
+        ['key' => 'youtube',   'icon' => 'i-video',     'label' => 'یوتیوب',    'cls' => ''],
+        ['key' => 'eitaa',     'icon' => 'i-send',      'label' => 'ایتا',      'cls' => 'tg'],
+    ])->filter(fn ($vitS) => trim((string) option('social_' . $vitS['key'], '')) !== '')
+      ->map(function ($vitS) use ($vitLabels) {
+          $vitS['url'] = option('social_' . $vitS['key']);
+          $vitS['label_txt'] = $vitLabels->get($vitS['key'], '');
+          return $vitS;
+      })->values();
+
+    /* همیشه: ایمیل و RSS */
+    $vitEmail = trim((string) option('info_email', ''));
 @endphp
-<div class="swidget">
-    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-share"/></svg> {{ $vitTitle }}</div>
-    <div class="row g10 wrap-f">
-        @if($vitInsta !== '')
-            <div class="col g4 tc">
-                <a class="sharebtn {{ $vitBtnStyle === 'square' ? 'sq' : ($vitBtnStyle === 'pill' ? 'pill' : '') }}" href="{{ $vitInsta }}" aria-label="اینستاگرام" target="_blank" rel="noopener"><svg class="ic ic18"><use href="#i-instagram"/></svg></a>
-                @if($vitShowCounts && $vitInstaCount) <span class="fs10 sub fw7">{{ vitrin_fa_num($vitInstaCount) }}</span> @endif
+@if($vitSocials->count() || $vitEmail)
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        <div class="wfull">
+            <div class="row between wrap-f g14 mb12">
+                {!! vitrin_wfull_head($widget, 'مجله را دنبال کنید', 'share', 'red') !!}
+                @if($vitSubtitle) <span class="fs11 sub fw7">{{ $vitSubtitle }}</span> @endif
             </div>
-        @endif
-        @if($vitTg !== '')
-            <div class="col g4 tc">
-                <a class="sharebtn tg {{ $vitBtnStyle === 'square' ? 'sq' : ($vitBtnStyle === 'pill' ? 'pill' : '') }}" href="{{ $vitTg }}" aria-label="تلگرام" target="_blank" rel="noopener"><svg class="ic ic18"><use href="#i-send"/></svg></a>
-                @if($vitShowCounts && $vitTgCount) <span class="fs10 sub fw7">{{ vitrin_fa_num($vitTgCount) }}</span> @endif
+            <div class="row g10 wrap-f">
+                @foreach($vitSocials as $vitS)
+                    <div class="col g4 tc">
+                        <a class="sharebtn {{ $vitS['cls'] }}" href="{{ $vitS['url'] }}" target="_blank" rel="nofollow noopener" aria-label="{{ $vitS['label'] }}"><svg class="ic ic18"><use href="#{{ $vitS['icon'] }}"/></svg></a>
+                        @if($vitS['label_txt']) <span class="fs10 sub fw7">{{ $vitS['label_txt'] }}</span> @endif
+                    </div>
+                @endforeach
+                @if($vitEmail)
+                    <div class="col g4 tc">
+                        <a class="sharebtn" href="mailto:{{ $vitEmail }}" aria-label="ایمیل"><svg class="ic ic18"><use href="#i-at"/></svg></a>
+                        @if($vitLabels->get('email')) <span class="fs10 sub fw7">{{ $vitLabels->get('email') }}</span> @endif
+                    </div>
+                @endif
+                <div class="col g4 tc">
+                    <a class="sharebtn" href="{{ route('front.blog.index') }}" aria-label="RSS"><svg class="ic ic18"><use href="#i-rss"/></svg></a>
+                    @if($vitLabels->get('rss')) <span class="fs10 sub fw7">{{ $vitLabels->get('rss') }}</span> @endif
+                </div>
             </div>
-        @endif
-        @if($vitYt !== '')
-            <div class="col g4 tc">
-                <a class="sharebtn yt {{ $vitBtnStyle === 'square' ? 'sq' : ($vitBtnStyle === 'pill' ? 'pill' : '') }}" href="{{ $vitYt }}" aria-label="یوتیوب" target="_blank" rel="noopener"><svg class="ic ic18"><use href="#i-youtube"/></svg></a>
-                @if($vitShowCounts && $vitYtCount) <span class="fs10 sub fw7">{{ vitrin_fa_num($vitYtCount) }}</span> @endif
-            </div>
-        @endif
-        @if($vitAp !== '')
-            <div class="col g4 tc">
-                <a class="sharebtn ap {{ $vitBtnStyle === 'square' ? 'sq' : ($vitBtnStyle === 'pill' ? 'pill' : '') }}" href="{{ $vitAp }}" aria-label="آپارات" target="_blank" rel="noopener"><svg class="ic ic18"><use href="#i-video"/></svg></a>
-                @if($vitShowCounts && $vitApCount) <span class="fs10 sub fw7">{{ vitrin_fa_num($vitApCount) }}</span> @endif
-            </div>
-        @endif
+        </div>
     </div>
-</div>
+</section>
+@endif

@@ -1,51 +1,43 @@
 {{-- ============================================================
-    VITRIN Theme — B-41 تقویم محتوایی (Content Calendar)
+    VITRIN Theme — B-41 تقویم محتوایی هفته
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — grid gc4 > card p14 tc (badge + title + sub)
-    داده:    مقالات پیش‌رو + رویدادها
-    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
-    count, range, show_type, post_categories
+    مارک‌آپ دقیق blog-2.html — sec > wrap > sec-head + grid gc4 > card p14 tc
+    داده: برنامهٔ هفته از گزینه‌های slot1..4 (روز/عنوان/زیرعنوان/رنگ)
+    گزینه‌ها: sec-head*, slot*_day/title/sub/color, count, grid_cols, mt, mb
     ============================================================ --}}
 @php
-    $vitCount = max(1, (int) $widget->option('count', 8));
-    $vitRange = $widget->option('range', 'month');
-    $vitShowType = $widget->option('show_type', 'yes') === 'yes';
-    $vitCatIds = vitrin_widget_category_ids($widget, 'post_categories');
+    $attrs    = vitrin_section_attrs($widget);
+    $vitCount = max(2, (int) $widget->option('count', 4));
+    $vitCols  = max(2, (int) $widget->option('grid_cols', 4));
 
-    $vitQuery = \App\Models\Post::query()->published()->latest();
-    if (!empty($vitCatIds)) $vitQuery->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $vitCatIds));
-    switch ($vitRange) {
-        case 'week': $vitQuery->where('created_at', '>=', now()->startOfWeek()); break;
-        case 'next_month': $vitQuery->where('created_at', '>=', now()->startOfMonth()->addMonth()); break;
-        case 'all': break;
-        default: $vitQuery->where('created_at', '>=', now()->startOfMonth()); break;
+    $vitCards = collect();
+    for ($vitI = 1; $vitI <= 8 && $vitCards->count() < $vitCount; $vitI++) {
+        $vitDay = trim((string) vitrin_copt($widget, 'slot' . $vitI . '_day', ''));
+        $vitCardTitle = trim((string) vitrin_copt($widget, 'slot' . $vitI . '_title', ''));
+        if ($vitDay === '' && $vitCardTitle === '') continue;
+        $vitCards->push([
+            'day'   => $vitDay,
+            'title' => $vitCardTitle,
+            'sub'   => trim((string) vitrin_copt($widget, 'slot' . $vitI . '_sub', '')),
+            'color' => (string) (vitrin_copt($widget, 'slot' . $vitI . '_color', '') ?: 'red'),
+        ]);
     }
-    $vitPosts = $vitQuery->take($vitCount)->get();
-    $vitColors = ['red', 'orange', 'gold', 'teal', 'green', 'violet', 'pink', 'blue'];
-    $vitDays = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
 @endphp
-@if($vitPosts->count())
-<div>
-    {!! vitrin_section_head($widget, 'تقویم محتوا', 'بدانید هر روز چه چیزی منتشر می‌شود', 'calendar') !!}
-    <div class="grid gc4" style="grid-template-columns:repeat(4,1fr)">
-        @foreach($vitPosts as $vitLoop => $vitPost)
-            @php
-                $vitColor = $vitColors[$vitLoop % 8];
-                $vitDay = $vitDays[(int) jdate($vitPost->created_at)->format('w')];
-            @endphp
-            <div class="card p14 tc">
-                <span class="badge b-{{ $vitColor }} mb8">{{ $vitDay }}</span>
-                <div class="fs12 fw8 mt6">{{ $vitPost->title }}</div>
-                @if($vitShowType)
-                    <div class="fs11 sub mt4">
-                        @if($vitPost->post_type === 'video') ویدیو
-                        @elseif($vitPost->post_type === 'podcast') پادکست
-                        @else مقاله @endif
-                    </div>
-                @endif
-                <a class="stretched-link" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}"></a>
-            </div>
-        @endforeach
+@if($vitCards->count())
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        {!! vitrin_section_head($widget, 'تقویم محتوایی هفته', 'بدانید هر روز چه چیزی منتشر می‌شود', 'calendar') !!}
+        <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ min($vitCols, $vitCards->count()) }},1fr)">
+            @foreach($vitCards as $vitCard)
+                <div class="card p14 tc">
+                    @if($vitCard['day'])
+                        <span class="badge b-{{ $vitCard['color'] }} mb8">{{ $vitCard['day'] }}</span>
+                    @endif
+                    <div class="fs12 fw8 {{ $vitCard['day'] ? 'mt6' : '' }}">{{ $vitCard['title'] }}</div>
+                    @if($vitCard['sub']) <div class="fs11 sub mt4">{{ $vitCard['sub'] }}</div> @endif
+                </div>
+            @endforeach
+        </div>
     </div>
-</div>
+</section>
 @endif

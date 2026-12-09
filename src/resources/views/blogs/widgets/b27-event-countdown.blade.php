@@ -1,46 +1,43 @@
 {{-- ============================================================
-    VITRIN Theme — B-27 شمارش معکوس رویداد (Event Countdown)
+    VITRIN Theme — B-27 شمارش معکوس رویداد
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — bbox grad-dark > timer[data-countdown]
-    داده:    تاریخ رویداد از option event_date
-    آپشن‌ها: title, subtitle, bg_style, bg_custom, container, mt, mb,
-    event_date, event_desc, event_url, show_units
+    مارک‌آپ دقیق blog-2.html — sec > wrap > bbox grad-dark > timer[data-countdown]
+    داده: تاریخ رویداد از گزینهٔ ویجت (شمارش واقعی با JS قالب)
+    گزینه‌ها: event_title, event_subtitle, event_date, event_link,
+              event_link_text, show_button, bg_style, bg_custom, mt, mb
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $vitDate = trim($widget->option('event_date', ''));
-    $vitDesc = trim($widget->option('event_desc', ''));
-    $vitUrl = trim($widget->option('event_url', ''));
-    $vitUnits = $widget->option('show_units', 'all');
-    $vitTitle = trim($widget->option('title', '')) ?: 'رویداد پیش‌رو';
-    $vitSubtitle = trim($widget->option('subtitle', ''));
-    if (!$vitSubtitle) $vitSubtitle = $vitDesc ?: '';
+    $attrs      = vitrin_section_attrs($widget);
+    $vitTitle   = trim(vitrin_copt($widget, 'event_title', '')) ?: 'رویداد بعدی مجله';
+    $vitSub     = trim(vitrin_copt($widget, 'event_subtitle', ''));
+    $vitLink    = trim(vitrin_copt($widget, 'event_link', ''));
+    $vitLinkText = trim(vitrin_copt($widget, 'event_link_text', '')) ?: 'اطلاعات رویداد';
+    $vitShowBtn = $widget->option('show_button', 'yes') === 'yes';
+    $vitDateRaw = trim((string) vitrin_copt($widget, 'event_date', ''));
 
-    // Compute seconds remaining
+    /* ثانیهٔ باقی‌مانده تا رویداد — از دیروز/گذشته = مخفی شدن تایمر */
     $vitSeconds = 0;
-    if ($vitDate) {
-        try { $vitTs = \Carbon\Carbon::parse($vitDate)->timestamp; $vitSeconds = max(0, $vitTs - time()); } catch (\Exception $e) {}
+    $vitHasTimer = false;
+    if ($vitDateRaw !== '') {
+        try { $vitTs = \Carbon\Carbon::parse($vitDateRaw)->timestamp; $vitSeconds = max(0, $vitTs - time()); $vitHasTimer = true; } catch (\Exception $e) {}
     }
+    $vitH = intdiv($vitSeconds, 3600); $vitM = intdiv($vitSeconds % 3600, 60); $vitS = $vitSeconds % 60;
 @endphp
-@if($vitDate)
+@if($vitTitle !== '')
 <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
-    <div class="{{ $widget->option('container', 'wrap') === 'full' ? '' : 'wrap' }}">
+    <div class="wrap">
         <div class="bbox grad-dark row between wrap-f g14">
             <div class="row g14">
                 <span class="sec-ico" style="background:rgba(255,255,255,.12)"><svg class="ic ic20 white"><use href="#i-calendar"/></svg></span>
-                <div>
-                    <div class="btitle">{{ $vitTitle }}</div>
-                    @if($vitSubtitle) <div class="bsub">{{ $vitSubtitle }}</div> @endif
-                </div>
+                <div><div class="btitle">{{ $vitTitle }}</div>@if($vitSub) <div class="bsub">{{ $vitSub }}</div> @endif</div>
             </div>
             <div class="row g14">
-                <div class="timer" data-countdown="{{ $vitSeconds }}" dir="ltr">
-                    @if(in_array($vitUnits, ['all', 'dhm', 'dh'])) <span class="cd cd-d">۰</span><i>:</i> @endif
-                    @if(in_array($vitUnits, ['all', 'dhm', 'hm'])) <span class="cd cd-h">۰۰</span><i>:</i> @endif
-                    @if(in_array($vitUnits, ['all', 'dhm', 'hm'])) <span class="cd cd-m">۰۰</span> @endif
-                    @if($vitUnits === 'all') <i>:</i><span class="cd cd-s">۰۰</span> @endif
-                </div>
-                @if($vitUrl) <a class="btn btn-white btn-sm" href="{{ $vitUrl }}">اطلاعات رویداد</a> @endif
+                @if($vitHasTimer)
+                    <div class="timer" data-countdown="{{ $vitSeconds }}" dir="ltr"><span class="cd cd-h">{{ vitrin_fa_num($vitH) }}</span><i>:</i><span class="cd cd-m">{{ vitrin_fa_num($vitM) }}</span><i>:</i><span class="cd cd-s">{{ vitrin_fa_num($vitS) }}</span></div>
+                @endif
+                @if($vitShowBtn && $vitLink)
+                    <a class="btn btn-white btn-sm" href="{{ $vitLink }}">{{ $vitLinkText }}</a>
+                @endif
             </div>
         </div>
     </div>

@@ -1,42 +1,43 @@
 {{-- ============================================================
-    VITRIN Theme — B-33 هاب موضوعی (Topic Hub)
+    VITRIN Theme — B-33 هاب‌های موضوعی
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — card p20 (sec-ico + title + fitem links)
-    داده:    دسته‌های مجله + مقالات هر دسته
-    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
-    topic_slug, count, grid_cols, card_style, image_ratio,
-    show_excerpt, show_author, show_date, show_comments,
-    title_link, title_link_text
+    مارک‌آپ دقیق blog-2.html — sec > wrap > sec-head + grid gc3 > card p20 > fitem
+    داده: هر دستهٔ انتخاب‌شده = یک کارت؛ لینک‌ها = تازه‌ترین مقالات همان دسته
+    گزینه‌ها: sec-head*, post_categories, per_cat, count, mt, mb
     ============================================================ --}}
 @php
-    $vitCats = vitrin_widget_blog_categories($widget, (int) $widget->option('count', 6));
-    $vitCols = (int) $widget->option('grid_cols', '3');
-    $vitPerCat = max(1, (int) $widget->option('count', 4));
-    $vitColors = ['red', 'violet', 'teal', 'orange', 'green', 'pink', 'gold', 'blue'];
-    $vitIcons = ['smartphone', 'laptop', 'headphones', 'watch', 'camera', 'gaming', 'home', 'book'];
+    $attrs   = vitrin_section_attrs($widget);
+    $vitPerCat = max(2, (int) $widget->option('per_cat', 3));
+    $vitMax  = max(2, (int) $widget->option('count', 3));
+
+    $vitCatIds = vitrin_widget_category_ids($widget, 'post_categories');
+    $vitQuery = \App\Models\Category::query()->where('type', 'postcat');
+    if (!empty($vitCatIds)) $vitQuery->whereIn('id', $vitCatIds);
+    $vitCats = $vitQuery->orderBy('ordering')->take($vitMax)->get();
+    $vitColors = ['red', 'violet', 'green', 'orange', 'teal', 'pink'];
+    $vitIcons  = ['smartphone', 'laptop', 'home', 'headphones', 'camera', 'game'];
 @endphp
 @if($vitCats->count())
-<div>
-    {!! vitrin_section_head($widget, 'هاب‌های موضوعی', 'همه مطالب هر موضوع در یک صفحه', 'compass') !!}
-    <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
-        @foreach($vitCats as $vitLoop => $vitCat)
-            @php
-                $vitColor = $vitColors[$vitLoop % 8];
-                $vitIcon = $vitIcons[$vitLoop % 8];
-                $vitCatPosts = $vitCat->post()->published()->latest()->take($vitPerCat)->get();
-            @endphp
-            <div class="card p20">
-                <div class="row g10 mb12">
-                    <span class="sec-ico soft-{{ $vitColor }}"><svg class="ic ic18"><use href="#i-{{ $vitIcon }}"/></svg></span>
-                    <span class="fs15 fw9">{{ $vitCat->title }}</span>
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        {!! vitrin_section_head($widget, 'هاب‌های موضوعی', 'دسترسی سریع به کلکسیون مطالب هر موضوع', 'compass') !!}
+        <div class="grid gc{{ min(4, $vitCats->count()) }}">
+            @foreach($vitCats as $vitLoop => $vitCat)
+                @php
+                    $vitColor = $vitColors[$vitLoop % 6];
+                    $vitIcon = $vitIcons[$vitLoop % 6];
+                    $vitHubPosts = \App\Models\Post::query()->published()
+                        ->whereHas('categories', fn ($q) => $q->where('categories.id', $vitCat->id))
+                        ->latest()->take($vitPerCat)->get();
+                @endphp
+                <div class="card p20">
+                    <div class="row g10 mb12"><span class="sec-ico soft-{{ $vitColor }}"><svg class="ic ic18"><use href="#i-{{ $vitIcon }}"/></svg></span><span class="fs15 fw9">{{ $vitCat->title }}</span></div>
+                    @foreach($vitHubPosts as $vitHubPost)
+                        <a class="fitem" href="{{ route('front.articles.show', ['slug' => $vitHubPost->slug]) }}"><svg class="ic ic12 {{ $vitColor }}"><use href="#i-chevl"/></svg> {{ $vitHubPost->title }}</a>
+                    @endforeach
                 </div>
-                @foreach($vitCatPosts as $vitPost)
-                    <a class="fitem" href="{{ route('front.articles.show', ['slug' => $vitPost->slug]) }}">
-                        <svg class="ic ic12 {{ $vitColor }}"><use href="#i-chevl"/></svg> {{ $vitPost->title }}
-                    </a>
-                @endforeach
-            </div>
-        @endforeach
+            @endforeach
+        </div>
     </div>
-</div>
+</section>
 @endif

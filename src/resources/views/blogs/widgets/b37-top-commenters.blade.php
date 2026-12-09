@@ -1,19 +1,18 @@
 {{-- ============================================================
-    VITRIN Theme — B-37 برترین مفسران (Top Commenters)
+    VITRIN Theme — B-37 برترین مفسران (فول‌عرض دو ستونه)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — swidget > authorrow (avatar + an + ar + afollow)
-    داده:    کاربران با بیشترین تعداد نظرات
-    آپشن‌ها: title, bg_style, bg_custom, mt, mb, count, period,
-    show_avatar, show_rank, show_count, show_follow, icon_color
+    مارک‌آپ دقیق blog-2.html — sec > wrap > wfull > stitle + grid gc2 > authorrow
+    داده: کاربران با بیشترین نظر تأییدشده روی مقالات (واقعی)
+    گزینه‌ها: show_title/title, stitle_icon/color, count, cols,
+              follow_text, show_follow, mt, mb
     ============================================================ --}}
 @php
-    $vitCount = max(1, (int) $widget->option('count', 5));
-    $vitShowAvatar = $widget->option('show_avatar', 'yes') === 'yes';
-    $vitShowRank = $widget->option('show_rank', 'yes') === 'yes';
-    $vitShowCount = $widget->option('show_count', 'yes') === 'yes';
+    $attrs    = vitrin_section_attrs($widget);
+    $vitCount = max(2, (int) $widget->option('count', 4));
+    $vitCols  = max(1, (int) $widget->option('cols', 2));
+    $vitFollowText = trim($widget->option('follow_text', '')) ?: 'دنبال';
     $vitShowFollow = $widget->option('show_follow', 'yes') === 'yes';
-    $vitIconColor = $widget->option('icon_color', 'green');
-    $vitTitle = trim($widget->option('title', '')) ?: 'برترین مفسران';
+    $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
 
     $vitCommenters = \App\Models\Comment::query()
         ->select('user_id', \DB::raw('COUNT(*) as cnt'))
@@ -24,28 +23,32 @@
         ->orderByDesc('cnt')
         ->take($vitCount)
         ->with('user')
-        ->get();
-    $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
+        ->get()
+        ->filter(fn ($vitRow) => $vitRow->user)
+        ->values();
+
+    $vitHalf = (int) ceil($vitCommenters->count() / 2);
+    $vitCol1 = $vitCommenters->slice(0, $vitHalf)->values();
+    $vitCol2 = $vitCommenters->slice($vitHalf)->values();
 @endphp
 @if($vitCommenters->count())
-<div class="swidget">
-    <div class="stitle"><svg class="ic ic16 {{ $vitIconColor }}"><use href="#i-users"/></svg> {{ $vitTitle }}</div>
-    @foreach($vitCommenters as $vitLoop => $vitRow)
-        @php $vitUser = $vitRow->user; @endphp
-        @if(!$vitUser) @continue @endif
-        @php $vitName = $vitUser->full_name ?? $vitUser->name ?? $vitUser->username ?? ''; @endphp
-        <div class="authorrow">
-            @if($vitShowAvatar)
-                <span class="avatar av-32" style="background:{{ $vitPalette[$vitLoop % 8] }}">{{ mb_substr($vitName, 0, 1) }}</span>
-            @endif
-            <div>
-                <div class="an">{{ $vitName }}</div>
-                @if($vitShowCount) <div class="ar">{{ vitrin_fa_num($vitRow->cnt) }} نظر ثبت‌شده</div> @endif
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        <div class="wfull">
+            {!! vitrin_wfull_head($widget, 'برترین مفسران', 'users', 'green') !!}
+            <div class="grid gc{{ $vitCols }}">
+                <div class="col">
+                    @foreach($vitCol1 as $vitLoop => $vitRow)
+                        @include('front::blogs.widgets._authorrow', ['vitRow' => $vitRow, 'vitLoop' => $vitLoop, 'vitShowFollow' => $vitShowFollow, 'vitFollowText' => $vitFollowText])
+                    @endforeach
+                </div>
+                <div class="col">
+                    @foreach($vitCol2 as $vitLoop => $vitRow)
+                        @include('front::blogs.widgets._authorrow', ['vitRow' => $vitRow, 'vitLoop' => $vitHalf + $vitLoop, 'vitShowFollow' => $vitShowFollow, 'vitFollowText' => $vitFollowText])
+                    @endforeach
+                </div>
             </div>
-            @if($vitShowFollow)
-                <button class="afollow" data-toggle data-user="{{ $vitUser->id }}">دنبال</button>
-            @endif
         </div>
-    @endforeach
-</div>
+    </div>
+</section>
 @endif

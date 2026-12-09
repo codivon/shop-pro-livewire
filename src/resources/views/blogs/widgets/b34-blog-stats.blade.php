@@ -1,36 +1,41 @@
 {{-- ============================================================
-    VITRIN Theme — B-34 آمار مجله (Blog Stats)
+    VITRIN Theme — B-34 آمار مجله (اعداد واقعی)
     ------------------------------------------------------------
-    مارک‌آپ: blog.html قالب — grid gc4 > stat (num + lbl)
-    داده:    vitrin_widget_blog_stats($widget)
-             کلیدها: posts | authors | views | comments
-    آپشن‌ها: title, subtitle, show_title, bg_style, container, mt, mb,
-    show_total_posts, show_total_authors, show_total_comments,
-    show_total_categories, show_avg_views, grid_cols
+    مارک‌آپ دقیق blog-2.html — sec > wrap > grid gc4 > stat > num + lbl
+    داده واقعی: تعداد مقاله، نویسندهٔ فعال، مجموع بازدید، تعداد نظر تأییدشده
+    گزینه‌ها: stat_posts/authors/views/comments, lbl_*, mt, mb
     ============================================================ --}}
 @php
-    $vitStats = vitrin_widget_blog_stats($widget);
-    $vitColsOpt = (int) $widget->option('grid_cols', '4');
-    $vitItems = [];
-    if ($widget->option('show_total_posts', 'yes') === 'yes' && ($vitStats['posts'] ?? null) !== null)
-        $vitItems[] = ['num' => vitrin_fa_num($vitStats['posts']), 'lbl' => 'مقاله منتشرشده', 'color' => 'red'];
-    if ($widget->option('show_total_authors', 'yes') === 'yes' && ($vitStats['authors'] ?? null) !== null)
-        $vitItems[] = ['num' => vitrin_fa_num($vitStats['authors']), 'lbl' => 'نویسنده فعال', 'color' => 'violet'];
-    if ($widget->option('show_avg_views', 'yes') === 'yes' && ($vitStats['views'] ?? null) !== null)
-        $vitItems[] = ['num' => vitrin_fa_num(number_format($vitStats['views'])), 'lbl' => 'بازدید مقالات', 'color' => 'teal'];
-    if ($widget->option('show_total_comments', 'yes') === 'yes' && ($vitStats['comments'] ?? null) !== null)
-        $vitItems[] = ['num' => vitrin_fa_num($vitStats['comments']), 'lbl' => 'نظر ثبت‌شده', 'color' => 'orange'];
-    $vitCols = min($vitColsOpt, max(2, count($vitItems)));
+    $attrs = vitrin_section_attrs($widget);
+    $vitStats = collect();
+
+    if ($widget->option('stat_posts', 'yes') === 'yes') {
+        $vitStats->push(['num' => vitrin_fa_num(\App\Models\Post::published()->count()), 'lbl' => $widget->option('lbl_posts', 'مقاله منتشرشده'), 'color' => 'red']);
+    }
+    if ($widget->option('stat_authors', 'yes') === 'yes') {
+        $vitAuthorsCnt = \App\Models\Admin::query()->whereHas('posts', fn ($q) => $q->published())->count();
+        $vitStats->push(['num' => vitrin_fa_num($vitAuthorsCnt), 'lbl' => $widget->option('lbl_authors', 'نویسنده فعال'), 'color' => 'violet']);
+    }
+    if ($widget->option('stat_views', 'yes') === 'yes') {
+        $vitViews = (int) \App\Models\Post::published()->sum('view');
+        $vitViewsTxt = $vitViews >= 1000000
+            ? rtrim(rtrim(number_format($vitViews / 1000000, 1, '.', ''), '0'), '.') . 'M'
+            : ($vitViews >= 1000 ? rtrim(rtrim(number_format($vitViews / 1000, 1, '.', ''), '0'), '.') . 'k' : (string) $vitViews);
+        $vitStats->push(['num' => vitrin_fa_num(str_replace('.', '٫', $vitViewsTxt)), 'lbl' => $widget->option('lbl_views', 'بازدید مقالات'), 'color' => 'green']);
+    }
+    if ($widget->option('stat_comments', 'yes') === 'yes') {
+        $vitCommentsCnt = \App\Models\Comment::query()->where('status', 'accepted')->where('commentable_type', \App\Models\Post::class)->count();
+        $vitStats->push(['num' => vitrin_fa_num($vitCommentsCnt), 'lbl' => $widget->option('lbl_comments', 'نظر ثبت‌شده'), 'color' => 'orange']);
+    }
 @endphp
-@if(!empty($vitItems))
-<div>
-    <div class="grid gc{{ $vitCols }}" style="grid-template-columns:repeat({{ $vitCols }},1fr)">
-        @foreach($vitItems as $vitStat)
-            <div class="stat">
-                <div class="num {{ $vitStat['color'] }}">{{ $vitStat['num'] }}</div>
-                <div class="lbl">{{ $vitStat['lbl'] }}</div>
-            </div>
-        @endforeach
+@if($vitStats->count())
+<section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+    <div class="wrap">
+        <div class="grid gc{{ min(4, $vitStats->count()) }}" style="grid-template-columns:repeat({{ $vitStats->count() }},1fr)">
+            @foreach($vitStats as $vitStat)
+                <div class="stat"><div class="num {{ $vitStat['color'] }}">{{ $vitStat['num'] }}</div><div class="lbl">{{ $vitStat['lbl'] }}</div></div>
+            @endforeach
+        </div>
     </div>
-</div>
+</section>
 @endif

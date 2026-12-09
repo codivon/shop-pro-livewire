@@ -201,12 +201,13 @@ if (!function_exists('vitrin_section_attrs')) {
  */
 function vitrin_section_attrs($widget): array
 {
-    $bg      = (string) $widget->option('bg_style', 'none');
-    $bgCustom = (string) $widget->option('bg_custom', '');
-    $wrap    = $widget->option('container', 'wrap') !== 'full';
+    /* فاز ۲۶۴ نسخهٔ ۲ — خواندن با فالبک به پیش‌فرض کانفیگ (نصب‌های موجود) */
+    $bg      = (string) vitrin_copt($widget, 'bg_style', 'none');
+    $bgCustom = (string) vitrin_copt($widget, 'bg_custom', '');
+    $wrap    = (string) vitrin_copt($widget, 'container', 'wrap') !== 'full';
     /* فاز ۲۵۶ — فاصلهٔ اضافی از بالا (mt) و از پایین (mb) بر حسب پیکسل */
-    $mt      = (int) $widget->option('mt', 0);
-    $mb      = (int) $widget->option('mb', 0);
+    $mt      = (int) vitrin_copt($widget, 'mt', 0);
+    $mb      = (int) vitrin_copt($widget, 'mb', 0);
 
     $class  = ['sec', 'reveal'];
     $style  = [];
@@ -262,19 +263,21 @@ if (!function_exists('vitrin_head_data')) {
  */
 function vitrin_head_data($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star')
 {
-    if ($widget->option('show_title', 'yes') !== 'yes') {
+    if (vitrin_copt($widget, 'show_title', 'yes') !== 'yes') {
         return false;
     }
 
-    $title    = trim((string) $widget->option('title', ''));
-    $subtitle = trim((string) $widget->option('subtitle', ''));
+    $title    = trim((string) vitrin_copt($widget, 'title', ''));
+    $subtitle = trim((string) vitrin_copt($widget, 'subtitle', ''));
 
     return [
         'title'     => $title !== '' ? $title : $fallbackTitle,
         'subtitle'  => $subtitle !== '' ? $subtitle : $fallbackSubtitle,
-        'icon'      => (string) ($widget->option('icon', '') ?: $fallbackIcon),
-        'link'      => (string) $widget->option('title_link', ''),
-        'link_text' => (string) ($widget->option('title_link_text', '') ?: 'مشاهده همه'),
+        'icon'      => (string) (vitrin_copt($widget, 'icon', '') ?: $fallbackIcon),
+        /* فاز ۲۶۴ نسخهٔ ۲ — رنگ مستقل سرصفحه (soft-*)؛ اگر خالی بود = نام آیکون */
+        'color'     => trim((string) vitrin_copt($widget, 'head_color', '')),
+        'link'      => (string) vitrin_copt($widget, 'title_link', ''),
+        'link_text' => (string) (vitrin_copt($widget, 'title_link_text', '') ?: 'مشاهده همه'),
     ];
 }
 }
@@ -285,7 +288,7 @@ if (!function_exists('vitrin_slot')) {
  */
 function vitrin_slot($widget, int $i, string $key, $default = null)
 {
-    $v = $widget->option('slot' . $i . '_' . $key, $default);
+    $v = vitrin_copt($widget, 'slot' . $i . '_' . $key, $default);
     if (is_string($v)) {
         $v = trim($v);
     }
@@ -1095,7 +1098,7 @@ function vitrin_section_head($widget, string $fallbackTitle = '', string $fallba
 
     $out  = '<div class="sec-head">';
     $out .= '<div class="row g10">';
-    $out .= '<span class="sec-ico soft-' . e($head['icon']) . '"><svg class="ic ic18"><use href="#i-' . e($head['icon']) . '"/></svg></span>';
+    $out .= '<span class="sec-ico soft-' . e($head['color'] !== '' ? $head['color'] : $head['icon']) . '"><svg class="ic ic18"><use href="#i-' . e($head['icon']) . '"/></svg></span>';
     $out .= '<div>';
     $out .= '<h2 class="sec-title">' . e($head['title']) . '</h2>';
     if ($head['subtitle'] !== '') {
@@ -1110,6 +1113,118 @@ function vitrin_section_head($widget, string $fallbackTitle = '', string $fallba
     $out .= '</div>';
 
     return $out;
+}
+}
+
+if (!function_exists('vitrin_wfull_head')) {
+/**
+ * خواندن گزینهٔ ابزارک با فالبک به «پیش‌فرض کانفیگ» — فاز ۲۶۴ نسخهٔ ۲
+ * روی نصب‌های موجود، رکوردهای ابزارک قدیمی گزینه‌های جدید را ندارند؛
+ * این helper به‌جای خالی، پیش‌فرض کاتالوگ (config.front.posts-widgets.{key})
+ * را برمی‌گرداند تا ظاهر قالب بدون ذخیرهٔ مجدد در پنل درست باشد.
+ */
+function vitrin_copt($widget, string $optionKey, $fallback = '')
+{
+    try {
+        $stored = $widget->option($optionKey, null);
+    } catch (\Throwable $e) {
+        $stored = null;
+    }
+    if ($stored !== null && $stored !== '' && $stored !== []) {
+        return $stored;
+    }
+
+    $vitOptions = config('front.posts-widgets.' . ($widget->key ?? '') . '.options', []);
+    foreach ((array) $vitOptions as $vitOpt) {
+        if (($vitOpt['key'] ?? null) === $optionKey) {
+            return $vitOpt['default'] ?? $fallback;
+        }
+    }
+    return $fallback;
+}
+}
+
+if (!function_exists('vitrin_wfull_head')) {
+/**
+ * سرصفحهٔ ویجت‌های فول‌عرض blog-2 (کلاس wfull > stitle) — فاز ۲۶۴ نسخهٔ ۲
+ * مارک‌آپ قالب: <div class="stitle"><svg class="ic ic16 {color}"><use href="#i-{icon}"/></svg> {title}</div>
+ * گزینه‌ها: show_title / title / stitle_icon / stitle_color
+ */
+function vitrin_wfull_head($widget, string $fallbackTitle = '', string $fallbackIcon = 'star', string $fallbackColor = 'red'): string
+{
+    if (vitrin_copt($widget, 'show_title', 'yes') !== 'yes') {
+        return '';
+    }
+
+    $title = trim((string) vitrin_copt($widget, 'title', ''));
+    if ($title === '') $title = $fallbackTitle;
+    if ($title === '') return '';
+
+    $icon  = (string) (vitrin_copt($widget, 'stitle_icon', '') ?: $fallbackIcon);
+    $color = (string) (vitrin_copt($widget, 'stitle_color', '') ?: $fallbackColor);
+
+    return '<div class="stitle"><svg class="ic ic16 ' . e($color) . '"><use href="#i-' . e($icon) . '"/></svg> ' . e($title) . '</div>';
+}
+}
+
+if (!function_exists('vitrin_price_index')) {
+/**
+ * شاخص قیمت بازار (b13) — فاز ۲۶۴ اصلاحیه ۲
+ * جدول products ستون price ندارد؛ میانگین «قیمت مؤثر» ردیف‌های قابل‌فروش
+ * از جدول prices (فرمول syncStockAndMinPrice مدل Product) به‌ازای هر دسته.
+ * تغییر٪ = مقایسه با میانگین جدول price_changes در بازهٔ چند روز گذشته.
+ * خروجی: ['now' => Collection(cid=>avg), 'past' => Collection(cid=>avg)]
+ */
+function vitrin_price_index($widget, int $count = 8, int $periodDays = 7, bool $withPast = true)
+{
+    return vitrin_widget_remember($widget, 'priceidx.' . $count . '.' . $periodDays, function () use ($widget, $count, $periodDays, $withPast) {
+        $vitCats = \App\Models\Category::query()
+            ->where('type', 'productcat')
+            ->take(max(1, $count))
+            ->get();
+
+        $vitAvgNow = collect();
+        $vitAvgPast = collect();
+
+        if ($vitCats->count()) {
+            $vitCatIdList = $vitCats->pluck('id');
+
+            $vitProductIds = \App\Models\Product::query()
+                ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $vitCatIdList))
+                ->published()
+                ->pluck('id');
+
+            if ($vitProductIds->count()) {
+                $vitAvgNow = \Illuminate\Support\Facades\DB::table('prices')
+                    ->join('category_product', 'category_product.product_id', '=', 'prices.product_id')
+                    ->whereIn('prices.product_id', $vitProductIds)
+                    ->whereIn('category_product.category_id', $vitCatIdList)
+                    ->where('prices.published', 1)
+                    ->whereNull('prices.deleted_at')
+                    ->where('prices.stock', '>', 0)
+                    ->groupBy('category_product.category_id')
+                    ->selectRaw("category_product.category_id as cid, AVG(IF(prices.discount_expire_at IS NULL OR DATE(prices.discount_expire_at) > NOW(), prices.discount_price, prices.regular_price)) as avg_price")
+                    ->pluck('avg_price', 'cid');
+
+                if ($withPast) {
+                    $vitAvgPast = \Illuminate\Support\Facades\DB::table('price_changes')
+                        ->join('category_product', 'category_product.product_id', '=', 'price_changes.product_id')
+                        ->whereIn('price_changes.product_id', $vitProductIds)
+                        ->whereIn('category_product.category_id', $vitCatIdList)
+                        ->where('price_changes.created_at', '>=', now()->subDays(max(1, $periodDays)))
+                        ->groupBy('category_product.category_id')
+                        ->selectRaw("category_product.category_id as cid, AVG(price_changes.price) as avg_price")
+                        ->pluck('avg_price', 'cid');
+                }
+            }
+        }
+
+        return [
+            'cats' => $vitCats,
+            'now'  => $vitAvgNow,
+            'past' => $vitAvgPast,
+        ];
+    });
 }
 }
 
@@ -1502,19 +1617,24 @@ function widget_seeder()
         'w39-stats-numbers', 'w18-newsletter',
     ];
 
-    /* ترتیب منطقی بخش‌های blog.html: بالای صفحه → ستون اصلی → سایدبار → پایین */
+    /* فاز ۲۶۴ نسخهٔ ۲ — ترتیب منطقی بخش‌های blog-2.html (نسخهٔ فول‌عرض مجله):
+       بالای صفحه (تیکر، هیرو، تراشه‌ها، مرتب‌سازی) → ستون اصلی → پایین (خبرنامه).
+       صفحه‌بندی ویجت نیست (زیر گرید b04 خودکار می‌آید)؛ سایدبار فایل blog.html
+       در بازبینی بعدی اضافه می‌شود. */
     $postsOrder = [
-        'b01-featured-hero', 'b02-news-ticker', 'b03-category-chips',
-        'b23-sortbar', 'b04-latest-grid', 'b22-pagination',
-        'b05-list-rows', 'b06-editors-pick', 'b07-trending-week', 'b08-video-articles',
-        'b09-podcast-strip', 'b10-guides-cards', 'b11-scored-reviews', 'b12-comparison-teaser',
-        'b13-price-watch', 'b14-authors-strip', 'b15-tags-cloud', 'b16-newsletter-mini',
-        'b17-most-commented', 'b18-sidebar-search', 'b19-sidebar-categories', 'b20-sidebar-banner',
-        'b21-sidebar-social', 'b24-infographics', 'b25-quote-card', 'b26-interview-card',
-        'b27-event-countdown', 'b28-poll-widget', 'b29-qna-strip', 'b30-daily-digest',
-        'b31-gallery-post', 'b32-news-grid-compact', 'b33-topic-hub', 'b34-blog-stats',
-        'b35-follow-strip', 'b36-articles-by-cat', 'b37-top-commenters', 'b38-ebook-cta',
-        'b39-course-cta', 'b40-glossary', 'b41-content-calendar', 'b42-comments-preview',
+        'b02-news-ticker', 'b01-featured-hero', 'b03-category-chips',
+        'b23-sortbar', 'b04-latest-grid',
+        'b06-editors-pick', 'b08-video-articles', 'b27-event-countdown',
+        'b11-scored-reviews', 'b05-list-rows', 'b24-infographics',
+        'b33-topic-hub', 'b09-podcast-strip', 'b13-price-watch',
+        'b14-authors-strip', 'b10-guides-cards', 'b12-comparison-teaser',
+        'b29-qna-strip', 'b28-poll-widget', 'b36-articles-by-cat',
+        'b31-gallery-post', 'b32-news-grid-compact', 'b26-interview-card',
+        'b30-daily-digest', 'b41-content-calendar', 'b34-blog-stats',
+        'b15-tags-cloud', 'b17-most-commented', 'b07-trending-week',
+        'b21-sidebar-social', 'b35-follow-strip', 'b42-comments-preview',
+        'b37-top-commenters', 'b40-glossary', 'b25-quote-card',
+        'b43-newsletter-cta',
     ];
 
     vitrin_seed_widget_page($theme, 'home', $homeOrder);

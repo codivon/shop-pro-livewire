@@ -38,7 +38,7 @@
                     <span class="avatar av-48 ms-auto me-auto" style="background:{{ $vitPalette[$vitLoop % 8] }}">{{ mb_substr($vitName, 0, 1) }}</span>
                 @endif
                 <span class="fs12 fw8">{{ $vitName }}</span>
-                @if($vitAuthor->role) <span class="fs10 sub">{{ $vitAuthor->role }}</span> @endif
+                @if(($vitAuthor->roles->first()->name ?? null)) <span class="fs10 sub">{{ $vitAuthor->roles->first()->name }}</span> @endif
                 @if($vitShowCount)
                     <span class="fs10 sub">{{ vitrin_fa_num($vitAuthor->posts_count) }} مقاله</span>
                 @endif

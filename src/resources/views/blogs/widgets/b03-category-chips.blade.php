@@ -25,7 +25,7 @@
                 @if($vitShowCount) <span class="ccnt">{{ vitrin_fa_num($vitTotal) }}</span> @endif
             </a>
             @foreach($vitCats as $vitCat)
-                @php $vitCnt = $vitCat->posts_count ?? $vitCat->posts()->published()->count(); @endphp
+                @php $vitCnt = $vitCat->post_count ?? $vitCat->post()->published()->count(); @endphp
                 <a class="chip {{ $vitActiveCat === $vitCat->slug ? 'on' : '' }}" href="{{ route('front.blog.index', ['cat' => $vitCat->slug]) }}">
                     @if($vitShowIcon) <svg class="ic ic14"><use href="#i-{{ $vitCat->icon ?? 'book' }}"/></svg> @endif
                     {{ $vitCat->title }}

@@ -13,7 +13,7 @@
     $vitIconColor = $widget->option('icon_color', 'gold');
     $vitTitle = trim($widget->option('title', '')) ?: 'شاخص قیمت بازار';
 
-    $vitQuery = \App\Models\Category::query()->where('type', 'product');
+    $vitQuery = \App\Models\Category::query()->where('type', 'productcat');
     if (!empty($vitCatIds)) $vitQuery->whereIn('id', $vitCatIds);
     $vitCats = $vitQuery->take($vitCount)->get();
 @endphp

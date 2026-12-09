@@ -23,7 +23,7 @@
             @php
                 $vitColor = $vitColors[$vitLoop % 8];
                 $vitIcon = $vitIcons[$vitLoop % 8];
-                $vitCatPosts = $vitCat->posts()->published()->latest()->take($vitPerCat)->get();
+                $vitCatPosts = $vitCat->post()->published()->latest()->take($vitPerCat)->get();
             @endphp
             <div class="card p20">
                 <div class="row g10 mb12">

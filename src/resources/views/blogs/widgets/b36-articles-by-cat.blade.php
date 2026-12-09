@@ -29,7 +29,7 @@
 <div>
     @foreach($vitCats as $vitLoop => $vitCat)
         @php
-            $vitCatPosts = $vitCat->posts()->published()->latest()->take($vitPerCat)->get();
+            $vitCatPosts = $vitCat->post()->published()->latest()->take($vitPerCat)->get();
             if ($vitCatPosts->isEmpty()) continue;
             $vitColor = $vitColors[$vitLoop % 8];
             $vitIcon = $vitIcons[$vitLoop % 8];

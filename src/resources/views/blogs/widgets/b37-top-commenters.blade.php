@@ -18,6 +18,7 @@
     $vitCommenters = \App\Models\Comment::query()
         ->select('user_id', \DB::raw('COUNT(*) as cnt'))
         ->where('status', 'accepted')
+        ->where('commentable_type', \App\Models\Post::class)
         ->whereNotNull('user_id')
         ->groupBy('user_id')
         ->orderByDesc('cnt')

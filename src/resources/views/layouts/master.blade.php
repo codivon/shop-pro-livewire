@@ -187,10 +187,20 @@
         }
     </style>
 
+    {{-- فاز ۲۶۵ — کدهای سئو/آنالیتیکس مدیر (تنظیمات کلی: GTM، GA4،
+         Meta Pixel، کدهای تأیید وب‌مسترها، کدهای هدر و اسکیمای JSON-LD)
+         بعد از پوستهٔ رنگی تا CSS دلخواه مدیر آخرین حرف را بزند --}}
+    @include('front::partials.seo-head')
+
     @stack('styles')
 </head>
 
 <body data-vitrin-page="{{ request()->route() ? request()->route()->getName() : '' }}">
+
+    {{-- فاز ۲۶۵ — noscript گوگل تگ منیجر (درست بعد از باز شدن body) --}}
+    @if (trim((string) option('info_gtm_id', '')) !== '')
+        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ trim(option('info_gtm_id')) }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    @endif
 
     {{-- هدر فروشگاه (سفارشی: صفحهٔ چک‌اوت و احراز هویت لایهٔ خودشان را دارند) --}}
     @include('front::partials.header')

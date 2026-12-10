@@ -230,13 +230,13 @@
                             <h3 class="text-[13px] font-bold">آنالیتیکس و تأیید مالکیت</h3>
                         </div>
                         <p class="mb-3 text-[11px] text-ink-3 dark:text-night-ink-2">
-                            شناسه‌ها به‌صورت خودکار در تگ <code class="font-mono">&lt;head&gt;</code> همهٔ تم‌ها تزریق می‌شوند؛ کافی است شناسه را وارد کنید (بدون کد کامل).
+                            شناسه‌ها به‌صورت خودکار در تگ <code class="font-mono">&lt;head&gt;</code> همهٔ تم‌ها تزریق می‌شوند؛ می‌توانید فقط شناسه (مثل <code class="font-mono">G-XXXXXXXXXX</code>) یا کل اسکریپت را وارد کنید.
                         </p>
                     </div>
-                    <div>
-                        <label class="mb-1.5 block text-xs font-semibold">شناسهٔ Google Analytics 4</label>
-                        <input type="text" dir="ltr" wire:model="info_ga_id" class="ap-input font-mono" placeholder="G-XXXXXXXXXX">
-                        <p class="mt-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">اسنیپت gtag.js خودکار اضافه می‌شود</p>
+                    <div class="sm:col-span-2">
+                        <label class="mb-1.5 block text-xs font-semibold">Google Analytics 4 — شناسه یا اسکریپت کامل</label>
+                        <textarea rows="4" dir="ltr" wire:model="info_ga_id" class="ap-input font-mono text-xs" placeholder="G-XXXXXXXXXX&#10;&#10;یا کل اسکریپت:&#10;&lt;script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX&quot;&gt;&lt;/script&gt;&#10;&lt;script&gt;&#10;  window.dataLayer = window.dataLayer || [];&#10;  function gtag(){dataLayer.push(arguments);}&#10;  gtag('js', new Date());&#10;  gtag('config', 'G-XXXXXXXXXX');&#10;&lt;/script&gt;"></textarea>
+                        <p class="mt-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">اگر فقط شناسه وارد شود، اسنیپت gtag.js خودکار ساخته می‌شود؛ در غیر این صورت کل اسکریپت دست‌نخورده در head قرار می‌گیرد.</p>
                     </div>
                     <div>
                         <label class="mb-1.5 block text-xs font-semibold">کد تأیید Google Search Console</label>
@@ -250,6 +250,16 @@
                     <div>
                         <label class="mb-1.5 block text-xs font-semibold">کد تأیید Bing Webmaster</label>
                         <input type="text" dir="ltr" wire:model="info_bing_code" class="ap-input font-mono" placeholder="محتوای msvalidate.01">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="mb-1.5 block text-xs font-semibold">Google Tag Manager — شناسه یا اسکریپت کامل</label>
+                        <textarea rows="4" dir="ltr" wire:model="info_gtm_id" class="ap-input font-mono text-xs" placeholder="GTM-XXXXXXX&#10;&#10;یا کل اسکریپت:&#10;&lt;script&gt;(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':&#10;new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],&#10;j=d.createElement(s),dl=l!='dataLayer'?'&amp;l='+l:'';j.async=true;j.src=&#10;'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);&#10;})(window,document,'script','dataLayer','GTM-XXXXXXX');&lt;/script&gt;"></textarea>
+                        <p class="mt-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">اگر فقط شناسه وارد شود، اسنیپت استاندارد GTM خودکار ساخته می‌شود؛ در غیر این صورت کل اسکریپت دست‌نخورده در head قرار می‌گیرد.</p>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="mb-1.5 block text-xs font-semibold">Meta Pixel (Facebook) — شناسه یا اسکریپت کامل</label>
+                        <textarea rows="3" dir="ltr" wire:model="info_meta_pixel" class="ap-input font-mono text-xs" placeholder="000000000000000&#10;&#10;یا کل اسکریپت fbq"></textarea>
+                        <p class="mt-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">اگر فقط شناسه وارد شود، اسنیپت استاندارد Meta Pixel خودکار ساخته می‌شود.</p>
                     </div>
                     <div class="sm:col-span-2">
                         <label class="mb-1.5 block text-xs font-semibold">اسکیمای سفارشی (JSON-LD)</label>
@@ -423,13 +433,9 @@
             {{-- ============ تب اسکریپت‌ها ============ --}}
             <div x-show="tab === 'scripts'" x-cloak class="animate-fade-in space-y-4 p-5 sm:p-6">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                        <label class="mb-1.5 block text-xs font-semibold">شناسه Google Tag Manager</label>
-                        <input type="text" dir="ltr" wire:model="info_gtm_id" class="ap-input font-mono" placeholder="GTM-XXXXXXX">
-                    </div>
-                    <div>
-                        <label class="mb-1.5 block text-xs font-semibold">شناسه Meta Pixel (Facebook)</label>
-                        <input type="text" dir="ltr" wire:model="info_meta_pixel" class="ap-input font-mono" placeholder="000000000000000">
+                    <div class="sm:col-span-2 rounded-xl border border-info-300/40 bg-info-50/40 p-3 text-[11px] text-ink-3 dark:border-night-line dark:bg-night-3/40 dark:text-night-ink-2">
+                        <x-admin-panel::icon name="info" class="size-3.5 -mt-0.5 text-info-500" />
+                        شناسهٔ Google Tag Manager و Meta Pixel به تب «سئو و متا» منتقل شده‌اند (پذیرندهٔ کل اسکریپت نیز هستند).
                     </div>
                     <div class="sm:col-span-2">
                         <label class="mb-1.5 block text-xs font-semibold">کدهای هدر</label>

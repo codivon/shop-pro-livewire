@@ -88,7 +88,7 @@
             <div class="col g16">
 
                 {{-- sortbar — همان مرتب‌سازی قدیمی (پارامتر sort) --}}
-                <div class="sortbar">
+                <div class="sortbar" id="articles-sortbar">
                     <span class="sl">مرتب‌سازی:</span>
                     <button type="button" class="sopt {{ $vitSort === 'latest' ? 'on' : '' }}" data-sort="latest">جدیدترین</button>
                     <button type="button" class="sopt {{ $vitSort === 'most_viewed' ? 'on' : '' }}" data-sort="most_viewed">پربازدید</button>
@@ -144,5 +144,19 @@
                 window.location.href = url.toString();
             });
         });
+
+        {{-- اگر sort در URL هست، بعد از بارگذاری اسکرول بیاید روی شروع گرید مقالات --}}
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            if (params.has('sort')) {
+                window.addEventListener('load', function () {
+                    var target = document.getElementById('articles-sortbar');
+                    if (!target) { return; }
+                    var rect = target.getBoundingClientRect();
+                    var offset = window.pageYOffset + rect.top - 16;
+                    window.scrollTo({ top: offset, behavior: 'smooth' });
+                });
+            }
+        })();
     </script>
 @endpush

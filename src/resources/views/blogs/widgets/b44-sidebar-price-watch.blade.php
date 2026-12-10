@@ -15,12 +15,14 @@
     if ((int) vitrin_copt($widget, 'mb', 0) > 0) {
         $vitSStyle[] = 'margin-bottom:' . (int) vitrin_copt($widget, 'mb', 0) . 'px';
     }
+    $vitStyleAttr = count($vitSStyle) ? ' style="' . implode(';', $vitSStyle) . '"' : '';
 
     $vitPI = vitrin_price_index($widget, max(2, (int) $widget->option('count', 4)), (int) $widget->option('change_period', 7), true);
     $vitTitle = trim((string) vitrin_copt($widget, 'title', 'شاخص قیمت بازار'));
     $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'coins'));
 @endphp
-<div class="swidget{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}"@if(count($vitSStyle)) style="{{ implode(';', $vitSStyle) }}"@endif>
+@if(!empty($vitPI))
+<div class="swidget{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}"{!! $vitStyleAttr !!}>
     <div class="stitle"><svg class="ic ic16 gold"><use href="#i-{{ $vitIcon }}"/></svg> {{ $vitTitle }}</div>
     @foreach($vitPI as $vitItem)
         <div class="priceidx">
@@ -36,3 +38,4 @@
         </div>
     @endforeach
 </div>
+@endif

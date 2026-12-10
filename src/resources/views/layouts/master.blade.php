@@ -198,8 +198,12 @@
 <body data-vitrin-page="{{ request()->route() ? request()->route()->getName() : '' }}">
 
     {{-- فاز ۲۶۵ — noscript گوگل تگ منیجر (درست بعد از باز شدن body) --}}
-    @if (trim((string) option('info_gtm_id', '')) !== '')
-        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ trim(option('info_gtm_id')) }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    @php
+        $vitGtmVal = trim((string) option('info_gtm_id', ''));
+        $vitGtmIsId = $vitGtmVal !== '' && !preg_match('/<(script|iframe|noscript)|function\s*\(|gtm\.js/i', $vitGtmVal);
+    @endphp
+    @if ($vitGtmIsId)
+        <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $vitGtmVal }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     @endif
 
     {{-- هدر فروشگاه (سفارشی: صفحهٔ چک‌اوت و احراز هویت لایهٔ خودشان را دارند) --}}

@@ -1169,11 +1169,17 @@ function vitrin_wfull_head($widget, string $fallbackTitle = '', string $fallback
 
 if (!function_exists('vitrin_price_index')) {
 /**
- * شاخص قیمت بازار (b13) — فاز ۲۶۴ اصلاحیه ۲
+ * شاخص قیمت بازار (b13 / b44) — فاز ۲۶۴ اصلاحیه ۲ + فاز ۲۶۵ اصلاحیهٔ ۱
  * جدول products ستون price ندارد؛ میانگین «قیمت مؤثر» ردیف‌های قابل‌فروش
  * از جدول prices (فرمول syncStockAndMinPrice مدل Product) به‌ازای هر دسته.
  * تغییر٪ = مقایسه با میانگین جدول price_changes در بازهٔ چند روز گذشته.
- * خروجی: ['now' => Collection(cid=>avg), 'past' => Collection(cid=>avg)]
+ *
+ * خروجی: فهرست مسطح از ردیف‌ها با کلیدهای label/price/change
+ *  [
+ *      ['label' => 'موبایل', 'price' => 12000000, 'change' => 5],
+ *      ...
+ *  ]
+ *  change: درصد عدد صحیح (مثبت = افزایش، منفی = کاهش، صفر = ثابت)
  */
 function vitrin_price_index($widget, int $count = 8, int $periodDays = 7, bool $withPast = true)
 {
@@ -1219,11 +1225,26 @@ function vitrin_price_index($widget, int $count = 8, int $periodDays = 7, bool $
             }
         }
 
-        return [
-            'cats' => $vitCats,
-            'now'  => $vitAvgNow,
-            'past' => $vitAvgPast,
-        ];
+        /* ساخت ردیف‌های مسطح با label/price/change — ترتیب دسته‌ها حفظ می‌شود */
+        $vitRows = [];
+        foreach ($vitCats as $vitCat) {
+            $vitNow = (float) ($vitAvgNow[$vitCat->id] ?? 0);
+            $vitPast = (float) ($vitAvgPast[$vitCat->id] ?? 0);
+            if ($vitNow <= 0) {
+                continue;
+            }
+            $vitChange = 0;
+            if ($vitPast > 0) {
+                $vitChange = (int) round(($vitNow - $vitPast) / $vitPast * 100);
+            }
+            $vitRows[] = [
+                'label'  => $vitCat->title ?: $vitCat->name,
+                'price'  => (int) round($vitNow),
+                'change' => $vitChange,
+            ];
+        }
+
+        return $vitRows;
     });
 }
 }

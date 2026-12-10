@@ -266,7 +266,7 @@
                         <p class="mb-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">
                             کد JSON را بدون تگ <code class="font-mono">&lt;script&gt;</code> وارد کنید؛ خودکار داخل <code class="font-mono">application/ld+json</code> در head قرار می‌گیرد
                         </p>
-                        <textarea rows="5" dir="ltr" wire:model="info_schema_json" class="ap-input font-mono text-xs" placeholder='{ "@context": "https://schema.org", "@type": "Organization", "name": "..." }'></textarea>
+                        <textarea rows="5" dir="ltr" wire:model="info_schema_json" class="ap-input font-mono text-xs" placeholder='مثال: {"@@context":"https://schema.org","@@type":"Organization","name":"..."}'></textarea>
                     </div>
                 </div>
             </div>

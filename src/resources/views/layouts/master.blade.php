@@ -591,7 +591,8 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin
           href="{{ theme_asset('plugin/iran-yekan/IRANSansWeb-FaNum-Black.woff2') }}">
 
-    {!! option('info_header_codes', '') !!}
+    {{-- فاز ۲۲۶ — info_header_codes به پارشیال seo-head منتقل شد تا همهٔ کدهای
+         سئو/آنالیتیکس در یکجا متمرکز باشند و دوبار لود نشوند. --}}
 
     @if(auth('adminPanel')->check())
         <link rel="stylesheet" href="{{ theme_asset('css/admin-loggedin-navbar.css') }}?v=3">
@@ -607,26 +608,14 @@
 
     @stack('styles')
 
-    {{-- GTM & Meta Pixel --}}
-    @php
-        $gtm_id = option('info_gtm_id', '');
-        $meta_pixel_id = option('info_meta_pixel', '');
-    @endphp
-
-    @if(!empty($gtm_id))
-        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $gtm_id }}');</script>
-    @endif
-
-    @if(!empty($meta_pixel_id))
-        <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{{ $meta_pixel_id }}');fbq('track','PageView');</script>
-        <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ $meta_pixel_id }}&ev=PageView&noscript=1"/></noscript>
-    @endif
+    {{-- فاز ۲۲۶ — GTM/Pixel/header_codes/JSON-LD همه در یک پارشیال: front::partials.seo-head
+         (قبلاً اینجا inline بودند و با seo-head تداخل ایجاد می‌کردند) --}}
 
     @if(function_exists('module_is_active') && module_is_active('SeoAudit'))
         {!! app(\Modules\SeoAudit\Services\BreadcrumbsService::class)->render() !!}
     @endif
 
-    {{-- فاز ۲۶۵ — کدهای سئوی تازهٔ تنظیمات کلی (GA4، تأیید وب‌مسترها، JSON-LD) --}}
+    {{-- فاز ۲۶۵ — کدهای سئوی تازهٔ تنظیمات کلی (GA4، GTM، Pixel، تأیید وب‌مسترها، JSON-LD، header_codes) --}}
     @include('front::partials.seo-head')
 
 </head>

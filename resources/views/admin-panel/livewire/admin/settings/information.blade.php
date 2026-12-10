@@ -222,6 +222,42 @@
                         <label class="mb-1.5 block text-xs font-semibold">Robots.txt</label>
                         <textarea rows="5" dir="ltr" wire:model="info_robots_txt" class="ap-input font-mono" placeholder="User-agent: *&#10;Allow: /"></textarea>
                     </div>
+
+                    {{-- فاز ۲۶۵ — آنالیتیکس و تأیید مالکیت ابزارهای وب‌مستر --}}
+                    <div class="sm:col-span-2">
+                        <div class="mb-2 flex items-center gap-2 border-t border-line pt-4 dark:border-night-line">
+                            <x-admin-panel::icon name="chart-line" class="size-4 text-brand-600 dark:text-brand-400" />
+                            <h3 class="text-[13px] font-bold">آنالیتیکس و تأیید مالکیت</h3>
+                        </div>
+                        <p class="mb-3 text-[11px] text-ink-3 dark:text-night-ink-2">
+                            شناسه‌ها به‌صورت خودکار در تگ <code class="font-mono">&lt;head&gt;</code> همهٔ تم‌ها تزریق می‌شوند؛ کافی است شناسه را وارد کنید (بدون کد کامل).
+                        </p>
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-xs font-semibold">شناسهٔ Google Analytics 4</label>
+                        <input type="text" dir="ltr" wire:model="info_ga_id" class="ap-input font-mono" placeholder="G-XXXXXXXXXX">
+                        <p class="mt-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">اسنیپت gtag.js خودکار اضافه می‌شود</p>
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-xs font-semibold">کد تأیید Google Search Console</label>
+                        <input type="text" dir="ltr" wire:model="info_gsc_code" class="ap-input font-mono" placeholder="محتوای google-site-verification">
+                        <p class="mt-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">فقط مقدار content متا — نه کل تگ</p>
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-xs font-semibold">کد تأیید Yandex Webmaster</label>
+                        <input type="text" dir="ltr" wire:model="info_yandex_code" class="ap-input font-mono" placeholder="محتوای yandex-verification">
+                    </div>
+                    <div>
+                        <label class="mb-1.5 block text-xs font-semibold">کد تأیید Bing Webmaster</label>
+                        <input type="text" dir="ltr" wire:model="info_bing_code" class="ap-input font-mono" placeholder="محتوای msvalidate.01">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="mb-1.5 block text-xs font-semibold">اسکیمای سفارشی (JSON-LD)</label>
+                        <p class="mb-1.5 text-[11px] text-ink-3 dark:text-night-ink-2">
+                            کد JSON را بدون تگ <code class="font-mono">&lt;script&gt;</code> وارد کنید؛ خودکار داخل <code class="font-mono">application/ld+json</code> در head قرار می‌گیرد
+                        </p>
+                        <textarea rows="5" dir="ltr" wire:model="info_schema_json" class="ap-input font-mono text-xs" placeholder='{ "@context": "https://schema.org", "@type": "Organization", "name": "..." }'></textarea>
+                    </div>
                 </div>
             </div>
 

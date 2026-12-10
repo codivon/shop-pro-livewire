@@ -98,6 +98,23 @@ class Information extends Component
 
     public string $info_samandehi = '';
 
+    /* ---------------- سئو و متا (فاز ۲۶۵ — آنالیتیکس و تأیید وب‌مسترها) ---------------- */
+
+    /** شناسهٔ اندازه‌گیری Google Analytics 4 (G-XXXXXXXXXX) — اسنیپت gtag در فرانت خودکار تزریق می‌شود */
+    public string $info_ga_id = '';
+
+    /** کد تأیید مالکیت Google Search Console (محتوای متا google-site-verification) */
+    public string $info_gsc_code = '';
+
+    /** کد تأیید مالکیت Yandex Webmaster */
+    public string $info_yandex_code = '';
+
+    /** کد تأیید مالکیت Bing Webmaster */
+    public string $info_bing_code = '';
+
+    /** اسکیمای سفارشی JSON-LD (خام؛ داخل تگ script type=application/ld+json در head رندر می‌شود) */
+    public string $info_schema_json = '';
+
     /* ---------------- مجوزها (فاز ۲۰۷ — تب «مجوزها») ---------------- */
 
     /**
@@ -165,6 +182,13 @@ class Information extends Component
         $this->info_robots_txt = (string) option('info_robots_txt', "User-agent: *\nAllow: /");
         $this->info_enamad = (string) option('info_enamad');
         $this->info_samandehi = (string) option('info_samandehi');
+
+        // فاز ۲۶۵ — فیلدهای سئو/آنالیتیکس
+        $this->info_ga_id = (string) option('info_ga_id');
+        $this->info_gsc_code = (string) option('info_gsc_code');
+        $this->info_yandex_code = (string) option('info_yandex_code');
+        $this->info_bing_code = (string) option('info_bing_code');
+        $this->info_schema_json = (string) option('info_schema_json');
 
         // فاز ۲۰۷ — بارگذاری مجوزها؛ فالبک: مهاجرت خودکار از دو فیلد قدیمی (اینماد/ساماندهی)
         $this->info_licenses = $this->loadLicensesFromOption();
@@ -480,6 +504,7 @@ class Information extends Component
             'multi_language_enabled',
             'info_tags', 'info_canonical', 'info_short_description', 'info_footer_text',
             'info_robots_txt', 'info_enamad', 'info_samandehi',
+            'info_ga_id', 'info_gsc_code', 'info_yandex_code', 'info_bing_code', 'info_schema_json',
             'info_gtm_id', 'info_meta_pixel', 'info_header_codes', 'info_scripts',
             'info_latitude', 'info_Longitude', 'info_map_zoom', 'map_api', 'info_map_type',
         ];
@@ -588,6 +613,11 @@ class Information extends Component
             'info_scripts' => 'اسکریپت‌های اضافه',
             'info_enamad' => 'اسکریپت نماد اعتماد',
             'info_samandehi' => 'کد ساماندهی',
+            'info_ga_id' => 'شناسهٔ Google Analytics 4',
+            'info_gsc_code' => 'کد تأیید Google Search Console',
+            'info_yandex_code' => 'کد تأیید Yandex Webmaster',
+            'info_bing_code' => 'کد تأیید Bing Webmaster',
+            'info_schema_json' => 'اسکیمای سفارشی JSON-LD',
             'info_latitude' => 'عرض جغرافیایی (Latitude)',
             'info_Longitude' => 'طول جغرافیایی (Longitude)',
             'info_map_zoom' => 'سطح زوم نقشه',

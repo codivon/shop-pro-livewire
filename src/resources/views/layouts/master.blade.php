@@ -626,6 +626,9 @@
         {!! app(\Modules\SeoAudit\Services\BreadcrumbsService::class)->render() !!}
     @endif
 
+    {{-- فاز ۲۶۵ — کدهای سئوی تازهٔ تنظیمات کلی (GA4، تأیید وب‌مسترها، JSON-LD) --}}
+    @include('front::partials.seo-head')
+
 </head>
 
 <body>

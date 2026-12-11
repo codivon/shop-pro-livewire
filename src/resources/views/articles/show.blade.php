@@ -46,17 +46,30 @@
     /* اشتراک‌گذاری واقعی — همان لینک‌های قدیمی */
     $vitShareUrl = urlencode(request()->url());
 
-    /* فاز ۲۴۴ — ابزارک‌های سایدبار چپ (ویوهای واقعی مجله با شیء سبک) */
+    /* فاز ۲۶۹ — ابزارک‌های سایدبار چپ (بدون بنر حذف‌شده b20) */
     $vitSideWidgets = [
         'b18-sidebar-search',
         'b19-sidebar-categories',
-        'b07-trending-week',
-        'b17-most-commented',
         'b15-tags-cloud',
         'b16-newsletter-mini',
-        'b20-sidebar-banner',
         'b21-sidebar-social',
     ];
+
+    /* فاز ۲۶۹ — پربحث‌ترین‌ها + آخرین مقالات با تصویر (ساخت سفارشی برای سایدبار تک‌مقاله) */
+    $vitShowMostCommented = \App\Models\Post::query()
+        ->published()
+        ->withCount(['acceptedComments' => fn ($q) => $q->where('status', 'accepted')])
+        ->having('accepted_comments_count', '>', 0)
+        ->orderByDesc('accepted_comments_count')
+        ->limit(5)
+        ->get();
+
+    $vitShowLatest = \App\Models\Post::query()
+        ->published()
+        ->where('id', '!=', $post->id)
+        ->latest()
+        ->limit(5)
+        ->get();
 @endphp
 
 {{-- نوار پیشرفت مطالعه (رفتار در theme.js قالب) --}}
@@ -249,6 +262,41 @@
                     @endunless
                 @endif
             @endforeach
+
+            {{-- فاز ۲۶۹ — پربحث‌ترین‌ها (لیست مدرن با شماره) --}}
+            @if($vitShowMostCommented->isNotEmpty())
+                <div class="swidget">
+                    <div class="stitle"><svg class="ic ic16 teal"><use href="#i-chat"/></svg> پربحث‌ترین‌ها</div>
+                    @foreach($vitShowMostCommented as $vitMC)
+                        <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitMC->slug]) }}">
+                            <span class="tnum">{{ vitrin_fa_num($loop->iteration) }}</span>
+                            <span>
+                                <span class="tt">{{ $vitMC->title }}</span>
+                                <span class="tm">
+                                    <span class="m"><svg class="ic ic12"><use href="#i-chat"/></svg> {{ vitrin_fa_num($vitMC->accepted_comments_count) }} نظر</span>
+                                </span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- فاز ۲۶۹ — آخرین مقالات با تصویر (لیست مدرن) --}}
+            @if($vitShowLatest->isNotEmpty())
+                <div class="swidget">
+                    <div class="stitle"><svg class="ic ic16 orange"><use href="#i-news"/></svg> تازه‌ترین مقالات</div>
+                    @foreach($vitShowLatest as $vitLP)
+                        <a class="miniblog" href="{{ route('front.articles.show', ['slug' => $vitLP->slug]) }}">
+                            <img src="{{ $vitLP->image ? asset($vitLP->image) : theme_asset('img/blog/news.jpg') }}"
+                                 alt="{{ $vitLP->title }}" loading="lazy">
+                            <span>
+                                <span class="mbt">{{ $vitLP->title }}</span>
+                                <span class="mbm">{{ jdate($vitLP->created_at)->format('d F Y') }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
         </aside>
     </div>
 </div>

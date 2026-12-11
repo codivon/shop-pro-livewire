@@ -98,6 +98,16 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ option('info_icon', theme_asset('img/logo.png')) }}">
     <link rel="apple-touch-icon" sizes="144x144" href="{{ option('info_icon', theme_asset('img/logo.png')) }}">
 
+    {{-- PWA (فاز ۲۶۹) --}}
+    <link rel="manifest" href="{{ route('front.pwa.manifest') }}">
+    <meta name="theme-color" content="{{ option('info_primary_color', '#6366f1') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ option('info_site_title', 'فروشگاه') }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" sizes="192x192" href="{{ option('info_icon', theme_asset('img/logo.png')) }}">
+    <link rel="apple-touch-icon" sizes="512x512" href="{{ option('info_icon', theme_asset('img/logo.png')) }}">
+
     {{-- SEO & Robots --}}
     <meta name="robots" content="{{ $robots ?? 'index, follow' }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -277,6 +287,16 @@
     @endif
 
     @include('front::partials.popup-message')
+
+    {{-- فاز ۲۶۹ — PWA Service Worker Registration --}}
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('{{ route("front.pwa.sw") }}', { scope: '/' })
+                    .catch(function (e) { /* بی‌صدا */ });
+            });
+        }
+    </script>
 
     {{-- فاز ۲۳۳ — زیرمجموعهٔ داینامیک گلیف‌های MDI استفاده‌شده در صفحه
          (آیکون‌های منوها/پکیج‌ها برای همهٔ کاربران، مهمان هم) --}}

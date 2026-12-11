@@ -132,13 +132,6 @@
         </div>
     @endif
 
-    {{-- B-20 : sidebar banner --}}
-    <a class="swidget grad-deep" href="{{ route('front.index') }}" style="color:#fff;border:0">
-        <div class="row g8"><svg class="ic ic18 gold"><use href="#i-crown"/></svg><span class="fs14 fw9">باشگاه مشتریان</span></div>
-        <div class="fs11 fw6 mt6" style="color:rgba(255,255,255,.75)">امتیاز بگیر، با تخفیف خرید کن</div>
-        <span class="btn btn-white btn-sm mt12" style="width:fit-content">مشاهده</span>
-    </a>
-
     {{-- B-16 : newsletter mini — کامپوننت لایووایر تم داخل ویجت قالب --}}
     <div class="swidget">
         <div class="stitle"><svg class="ic ic16 red"><use href="#i-mail"/></svg> خبرنامه {{ option('info_site_title', 'اوپاشاپ') }}</div>

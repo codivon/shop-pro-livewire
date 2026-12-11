@@ -32,6 +32,14 @@ use Themes\VitrinTheme\src\Controllers\WalletController;
 // ------------------ Front Part Routes
 
 Route::group(['as' => 'front.'], function () {
+    // ------------------ PWA (فاز ۲۶۹)
+    Route::get('/manifest.json', function () {
+        return response()->view('front::pwa.manifest')->header('Content-Type', 'application/json');
+    })->name('pwa.manifest');
+    Route::get('/sw.js', function () {
+        return response()->view('front::pwa.sw')->header('Content-Type', 'application/javascript; charset=utf-8');
+    })->name('pwa.sw');
+
     // ------------------ MainController
     Route::get('/', [MainController::class, 'index'])->name('index');
 

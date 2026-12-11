@@ -386,21 +386,27 @@ class ArticleController extends Controller
         }
 
         if ($request->ajax()) {
+            /* فاز ۲۶۹ — رندر HTML دیدگاه جدید برای درج AJAX در بالای فهرست */
+            $vitCommentName = function ($vitC) {
+                if ($vitC->user) return $vitC->user->full_name ?? 'ناشناس';
+                return $vitC->admin->full_name ?? ($vitC->name ?? 'ناشناس');
+            };
+            $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
+            $vitAvColor = fn ($vitC) => $vitPalette[($vitC->id ?? 0) % count($vitPalette)];
+            $vitLikedComments = json_decode(request()->cookie('comment_likes', '[]'), true);
+
+            $html = view('front::articles.partials.comment-item', [
+                'comment' => $comment,
+                'vitCommentName' => $vitCommentName,
+                'vitAvColor' => $vitAvColor,
+                'vitLikedComments' => $vitLikedComments,
+                'vitPalette' => $vitPalette,
+            ])->render();
+
             return response()->json([
                 'success' => true,
-                'message' => 'دیدگاه شما با موفقیت ثبت شد و بعد از تایید در سایت نمایش داده میشود.',
-                'comment' => [
-                    'id' => $comment->id,
-                    'body' => $comment->body,
-                    'created_at' => jdate($comment->created_at)->format('d F Y'),
-                    /* فاز ۲۰۲ پیوست — نام نمایشی: عضو → نام فرم (مهمان) → «شما» */
-                    'user' => auth()->check() ? [
-                        'full_name' => auth()->user()->full_name,
-                        'image_url' => auth()->user()->image_url
-                    ] : null,
-                    'name' => auth()->check() ? (auth()->user()->full_name ?? null) : ($comment->name ?: 'شما'),
-                    'is_pending' => true
-                ]
+                'message' => 'دیدگاه شما ثبت شد و در انتظار تایید مدیر است.',
+                'html' => $html,
             ]);
         }
 
@@ -477,22 +483,27 @@ class ArticleController extends Controller
             ->log($description);
 
         if ($request->ajax()) {
+            /* فاز ۲۶۹ — رندر HTML پاسخ جدید برای درج AJAX */
+            $vitCommentName = function ($vitC) {
+                if ($vitC->user) return $vitC->user->full_name ?? 'ناشناس';
+                return $vitC->admin->full_name ?? ($vitC->name ?? 'ناشناس');
+            };
+            $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
+            $vitAvColor = fn ($vitC) => $vitPalette[($vitC->id ?? 0) % count($vitPalette)];
+            $vitLikedComments = json_decode(request()->cookie('comment_likes', '[]'), true);
+
+            $html = view('front::articles.partials.comment-item', [
+                'comment' => $comment,
+                'vitCommentName' => $vitCommentName,
+                'vitAvColor' => $vitAvColor,
+                'vitLikedComments' => $vitLikedComments,
+                'vitPalette' => $vitPalette,
+            ])->render();
+
             return response()->json([
                 'success' => true,
-                'message' => 'پاسخ شما به ' . $parentCommentUserName . ' با موفقیت ثبت شد و بعد از تایید در سایت نمایش داده میشود.',
-                'comment' => [
-                    'parent_id' => $parentComment->id,
-                    'id' => $comment->id,
-                    'body' => $comment->body,
-                    'created_at' => jdate($comment->created_at)->format('d F Y'),
-                    'user' => auth()->check() ? [
-                        'full_name' => auth()->user()->full_name,
-                        'image_url' => auth()->user()->image_url
-                    ] : null,
-                    /* فاز ۲۰۲ پیوست — نام نمایشی پاسخ مهمان */
-                    'name' => auth()->check() ? (auth()->user()->full_name ?? null) : ($comment->name ?: 'شما'),
-                    'is_pending' => true
-                ]
+                'message' => 'پاسخ شما ثبت شد و در انتظار تایید مدیر است.',
+                'html' => $html,
             ]);
         }
 

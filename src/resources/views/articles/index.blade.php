@@ -159,11 +159,14 @@
             }
         })();
 
-        {{-- فاز ۲۶۷ — viewtoggle: تغییر نما بین شبکه‌ای و لیستی --}}
+        {{-- فاز ۲۶۹ — viewtoggle: تغییر نما بین شبکه‌ای و لیستی --}}
+        {{-- data-view روی .articles-list-container (عنصر درونی) ست می‌شود چون CSS به آن targeting دارد --}}
         (function () {
-            var container = document.getElementById('articles-container');
+            var outer = document.getElementById('articles-container');
             var toggle = document.getElementById('articles-viewtoggle');
-            if (!container || !toggle) { return; }
+            if (!outer || !toggle) { return; }
+            var container = outer.querySelector('.articles-list-container');
+            if (!container) { container = outer; }
             var buttons = toggle.querySelectorAll('button[data-view]');
 
             function applyView(view) {
@@ -180,7 +183,11 @@
             applyView(saved);
 
             buttons.forEach(function (b) {
-                b.addEventListener('click', function () { applyView(b.dataset.view); });
+                b.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    applyView(b.dataset.view);
+                });
             });
         })();
     </script>

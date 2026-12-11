@@ -143,6 +143,22 @@
                             <td class="px-3 py-3 fa-digits whitespace-nowrap">{{ $this->jdate($comment->created_at) }}</td>
                             <td class="px-3 py-3">
                                 <div class="flex items-center gap-0.5">
+                                    @if($comment->status !== 'accepted')
+                                        <button type="button" wire:click="quickApprove({{ $comment->id }})"
+                                                wire:loading.attr.class="opacity-50 pointer-events-none"
+                                                class="rounded-lg p-1.5 text-emerald-600 transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
+                                                title="تایید سریع" aria-label="تایید">
+                                            <x-admin-panel::icon name="check" class="size-4" />
+                                        </button>
+                                    @endif
+                                    @if($comment->status !== 'rejected')
+                                        <button type="button" wire:click="quickReject({{ $comment->id }})"
+                                                wire:loading.attr.class="opacity-50 pointer-events-none"
+                                                class="rounded-lg p-1.5 text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-500/10"
+                                                title="رد سریع" aria-label="رد">
+                                            <x-admin-panel::icon name="x" class="size-4" />
+                                        </button>
+                                    @endif
                                     <button type="button" wire:click="openDetail({{ $comment->id }})"
                                             class="rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-500/10"
                                             title="مشاهده جزئیات" aria-label="مشاهده جزئیات">
@@ -229,10 +245,26 @@
                     <x-admin-panel::icon name="message-square" class="size-5 text-brand-600 dark:text-brand-400" />
                     جزئیات دیدگاه
                 </h3>
-                <button type="button" wire:click="closeDetail"
-                        class="rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-surface-2 dark:hover:bg-night-3" aria-label="بستن">
-                    <x-admin-panel::icon name="x" class="size-4" />
-                </button>
+                <div class="flex items-center gap-2">
+                    @if($this->detailComment && $this->detailComment->status !== 'accepted')
+                        <button type="button" wire:click="quickApprove({{ $this->detailComment->id }})"
+                                class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100 dark:bg-emerald-500/12 dark:text-emerald-400 dark:hover:bg-emerald-500/20">
+                            <x-admin-panel::icon name="check" class="size-3.5" />
+                            تایید
+                        </button>
+                    @endif
+                    @if($this->detailComment && $this->detailComment->status !== 'rejected')
+                        <button type="button" wire:click="quickReject({{ $this->detailComment->id }})"
+                                class="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-600 transition-colors hover:bg-red-100 dark:bg-red-500/12 dark:text-red-400 dark:hover:bg-red-500/20">
+                            <x-admin-panel::icon name="x" class="size-3.5" />
+                            رد
+                        </button>
+                    @endif
+                    <button type="button" wire:click="closeDetail"
+                            class="rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-surface-2 dark:hover:bg-night-3" aria-label="بستن">
+                        <x-admin-panel::icon name="x" class="size-4" />
+                    </button>
+                </div>
             </div>
 
             @if ($this->detailComment)

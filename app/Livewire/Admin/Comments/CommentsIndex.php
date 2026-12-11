@@ -165,6 +165,80 @@ class CommentsIndex extends Component
 
     /* ---------------- مودال جزئیات (پورت show قدیمی) ---------------- */
 
+    /**
+     * فاز ۲۶۹ — تایید/رد سریع دیدگاه بدون باز کردن فرم ویرایش.
+     * قابل استفاده هم در لیست و هم در مودال جزئیات.
+     */
+    public function quickApprove(int $id): void
+    {
+        $this->authorizeType();
+
+        $comment = Comment::find($id);
+        if (! $comment || $comment->commentable_type !== $this->commentableClass()) {
+            $this->dispatch('toast', message: 'دیدگاه یافت نشد.', type: 'error');
+            return;
+        }
+
+        if ($comment->status === 'accepted') {
+            $this->dispatch('toast', message: 'این دیدگاه قبلاً تایید شده است.', type: 'info');
+            return;
+        }
+
+        $oldStatus = $comment->status;
+        $commentText = mb_substr($comment->body ?? '', 0, 50);
+        $commentType = $this->commentTypeLabel();
+        $commentableTitle = $comment->commentable->title ?? $comment->commentable->name ?? 'نامشخص';
+
+        $comment->update(['status' => 'accepted']);
+
+        activity()
+            ->performedOn($comment)
+            ->causedBy(auth('adminPanel')->user())
+            ->withProperties([
+                'action'     => 'quick_approve',
+                'old_status' => $oldStatus,
+                'new_status' => 'accepted',
+            ])
+            ->log("وضعیت نظر «{$commentText}» را در {$commentType} «{$commentableTitle}» تایید کرد");
+
+        $this->dispatch('toast', message: 'دیدگاه تایید شد.', type: 'success');
+    }
+
+    public function quickReject(int $id): void
+    {
+        $this->authorizeType();
+
+        $comment = Comment::find($id);
+        if (! $comment || $comment->commentable_type !== $this->commentableClass()) {
+            $this->dispatch('toast', message: 'دیدگاه یافت نشد.', type: 'error');
+            return;
+        }
+
+        if ($comment->status === 'rejected') {
+            $this->dispatch('toast', message: 'این دیدگاه قبلاً رد شده است.', type: 'info');
+            return;
+        }
+
+        $oldStatus = $comment->status;
+        $commentText = mb_substr($comment->body ?? '', 0, 50);
+        $commentType = $this->commentTypeLabel();
+        $commentableTitle = $comment->commentable->title ?? $comment->commentable->name ?? 'نامشخص';
+
+        $comment->update(['status' => 'rejected']);
+
+        activity()
+            ->performedOn($comment)
+            ->causedBy(auth('adminPanel')->user())
+            ->withProperties([
+                'action'     => 'quick_reject',
+                'old_status' => $oldStatus,
+                'new_status' => 'rejected',
+            ])
+            ->log("وضعیت نظر «{$commentText}» را در {$commentType} «{$commentableTitle}» رد کرد");
+
+        $this->dispatch('toast', message: 'دیدگاه رد شد.', type: 'success');
+    }
+
     public function openDetail(int $id): void
     {
         $this->authorizeType();

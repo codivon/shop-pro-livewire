@@ -1,6 +1,6 @@
 {{-- ============================================================
     VITRIN Theme — b27-event-countdown — بنر رویداد با تایمر شمارش معکوس
-    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
+    فاز ۲۶۸ — تاریخ و زمان جداگانه + شخصی‌سازی بیشتر
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -10,16 +10,21 @@
     <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
 
         @php
-            $vitTitle = trim((string) vitrin_copt($widget, 'title', 'رویداد'));
+            $vitTitle = trim((string) vitrin_copt($widget, 'title', ''));
+            $vitShowTitle = vitrin_copt($widget, 'show_title', 'yes') === 'yes';
             $vitSub = trim((string) vitrin_copt($widget, 'subtitle', ''));
-            $vitDate = trim((string) vitrin_copt($widget, 'event_date', ''));
+            $vitEventDate = trim((string) vitrin_copt($widget, 'event_date', ''));
+            $vitEventTime = trim((string) vitrin_copt($widget, 'event_time', ''));
             $vitBtn = trim((string) vitrin_copt($widget, 'button_text', 'اطلاعات رویداد'));
             $vitLink = trim((string) vitrin_copt($widget, 'link', '#'));
             $vitGrad = trim((string) vitrin_copt($widget, 'gradient', 'grad-dark'));
+            $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'calendar'));
+
+            $vitDateTime = trim($vitEventDate . ' ' . $vitEventTime);
             $vitSeconds = 0;
-            if ($vitDate !== '') {
+            if ($vitDateTime !== '') {
                 try {
-                    $vitSeconds = max(0, \Carbon\Carbon::parse($vitDate)->diffInSeconds(now()));
+                    $vitSeconds = max(0, \Carbon\Carbon::parse($vitDateTime)->diffInSeconds(now()));
                 } catch (\Throwable $vitE) {
                     $vitSeconds = 0;
                 }
@@ -27,9 +32,11 @@
         @endphp
         <div class="bbox {{ $vitGrad }} row between wrap-f g14">
             <div class="row g14">
-                <span class="sec-ico" style="background:rgba(255,255,255,.12)"><svg class="ic ic20 white"><use href="#i-calendar"/></svg></span>
+                <span class="sec-ico" style="background:rgba(255,255,255,.12)"><svg class="ic ic20 white"><use href="#i-{{ $vitIcon }}"/></svg></span>
                 <div>
-                    <div class="btitle">{{ $vitTitle }}</div>
+                    @if($vitShowTitle && $vitTitle !== '')
+                        <div class="btitle">{{ $vitTitle }}</div>
+                    @endif
                     @if($vitSub)<div class="bsub">{{ $vitSub }}</div>@endif
                 </div>
             </div>
@@ -41,7 +48,9 @@
                         <span class="cd cd-s">{{ vitrin_fa_num($vitSeconds % 60) }}</span>
                     </div>
                 @endif
-                <a class="btn btn-white btn-sm" href="{{ $vitLink }}">{{ $vitBtn }}</a>
+                @if($vitBtn)
+                    <a class="btn btn-white btn-sm" href="{{ $vitLink }}">{{ $vitBtn }}</a>
+                @endif
             </div>
         </div>
     </div>

@@ -10,11 +10,16 @@
     <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
 
         @php
+            $vitTitle = trim((string) vitrin_copt($widget, 'title', ''));
+            $vitShowTitle = vitrin_copt($widget, 'show_title', 'yes') === 'yes';
             $vitQuote = trim((string) vitrin_copt($widget, 'quote_text', ''));
             $vitName = trim((string) vitrin_copt($widget, 'speaker_name', ''));
             $vitRole = trim((string) vitrin_copt($widget, 'speaker_role', ''));
             $vitCardColor = trim((string) vitrin_copt($widget, 'card_color', 'none'));
         @endphp
+        @if($vitShowTitle && $vitTitle !== '')
+            <div class="sec-head"><h2 class="sec-title">{{ $vitTitle }}</h2></div>
+        @endif
         <div class="quotecard{{ $vitCardColor !== 'none' ? ' vit-bg-soft' : '' }}"@if($vitCardColor !== 'none') style="background:var(--{{ str_replace('soft-', '', $vitCardColor) }}-soft)"@endif>
             <svg class="ic ic28 qmark gold"><use href="#i-quote"/></svg>
             <div class="qtxt fs18">{{ $vitQuote }}</div>

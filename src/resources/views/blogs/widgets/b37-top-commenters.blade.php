@@ -1,6 +1,6 @@
 {{-- ============================================================
-    VITRIN Theme — b37-top-commenters — ردیف‌های برترین مفسران با تعداد نظر
-    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
+    VITRIN Theme — b37-top-commenters — ردیف‌های برترین مفسران
+    فاز ۲۶۸ — عنوان پویا
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -13,16 +13,19 @@
             $vitTC = vitrin_widget_top_commenters($widget, max(2, (int) $widget->option('count', 4)));
             $vitCols = (int) $widget->option('grid_cols', 2);
             $vitHalf = ceil($vitTC->count() / $vitCols);
-            $vitTitle = trim((string) vitrin_copt($widget, 'title', 'برترین مفسران'));
+            $vitTitle = trim((string) vitrin_copt($widget, 'title', ''));
+            $vitShowTitle = vitrin_copt($widget, 'show_title', 'yes') === 'yes';
+            $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'users'));
         @endphp
         <div class="wfull">
-            <div class="stitle"><svg class="ic ic16 green"><use href="#i-users"/></svg> {{ $vitTitle }}</div>
+            @if($vitShowTitle && $vitTitle !== '')
+                <div class="stitle"><svg class="ic ic16 green"><use href="#i-{{ $vitIcon }}"/></svg> {{ $vitTitle }}</div>
+            @endif
             <div class="grid gc{{ $vitCols }}">
                 @for($vitC = 0; $vitC < $vitCols; $vitC++)
                     <div class="col">
                         @foreach($vitTC->slice($vitC * $vitHalf, $vitHalf) as $vitUser)
                             @php
-                                /* نام کاربر از first_name/last_name */
                                 $vitUName = trim(($vitUser->first_name ?? '') . ' ' . ($vitUser->last_name ?? '')) ?: 'کاربر';
                             @endphp
                             <div class="authorrow">

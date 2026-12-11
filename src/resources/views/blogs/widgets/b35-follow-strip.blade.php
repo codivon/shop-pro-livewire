@@ -1,6 +1,6 @@
 {{-- ============================================================
     VITRIN Theme — b35-follow-strip — کارت‌های رنگی شبکه اجتماعی
-    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
+    فاز ۲۶۸ — عنوان پویا
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -9,6 +9,13 @@
 <section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
     <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
 
+        @php
+            $vitTitle = trim((string) vitrin_copt($widget, 'title', ''));
+            $vitShowTitle = vitrin_copt($widget, 'show_title', 'yes') === 'yes';
+        @endphp
+        @if($vitShowTitle && $vitTitle !== '')
+            <div class="sec-head"><h2 class="sec-title">{{ $vitTitle }}</h2></div>
+        @endif
         <div class="grid gc4">
             <a class="bbox grad-red" href="{{ vitrin_copt($widget, 'instagram_url', '#') }}" style="min-height:100px">
                 <div class="row g10"><svg class="ic ic24"><use href="#i-instagram"/></svg><div><div class="btitle fs14">اینستاگرام</div><div class="bsub">{{ vitrin_copt($widget, 'instagram_sub', 'دنبال‌کننده') }}</div></div></div>

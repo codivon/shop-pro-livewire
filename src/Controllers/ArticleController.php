@@ -623,5 +623,43 @@ class ArticleController extends Controller
         return $comments;
     }
 
+    /**
+     * فاز ۲۶۸ — ثبت رأی نظرسنجی (AJAX)
+     * روت: POST blog/poll/{widget}/vote
+     * ذخیره در widget option: poll_results = JSON {option_id: count}
+     */
+    public function pollVote(Request $request, $widget)
+    {
+        $widgetModel = \App\Models\Widget::find($widget);
+        if (!$widgetModel) {
+            return response()->json(['success' => false, 'message' => 'ویجت یافت نشد'], 404);
+        }
 
+        $optionId = trim((string) $request->input('option_id', ''));
+        if ($optionId === '') {
+            return response()->json(['success' => false, 'message' => 'گزینه انتخاب نشده'], 422);
+        }
+
+        $resultsRaw = (string) $widgetModel->option('poll_results', '');
+        $results = [];
+        if ($resultsRaw !== '') {
+            $decoded = json_decode($resultsRaw, true);
+            if (is_array($decoded)) { $results = $decoded; }
+        }
+
+        $results[$optionId] = (int) ($results[$optionId] ?? 0) + 1;
+
+        $widgetModel->options()->updateOrCreate(
+            ['key' => 'poll_results'],
+            ['value' => json_encode($results)]
+        );
+
+        $total = array_sum($results);
+
+        return response()->json([
+            'success' => true,
+            'results' => $results,
+            'total' => $total,
+        ]);
+    }
 }

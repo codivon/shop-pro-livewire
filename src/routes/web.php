@@ -60,6 +60,9 @@ Route::group(['as' => 'front.'], function () {
         // ─── استوری‌ها (ویجت main-story تمپلیت ویترین) ───
         // لایک استوری = همان لایک پست (Post با تریت HasLikes)
         Route::post('stories/like', [ArticleController::class, 'likeToggle'])->name('setStoryLike');
+
+        // فاز ۲۶۸ — رأی‌گیری نظرسنجی (AJAX)
+        Route::post('poll/{widget}/vote', [ArticleController::class, 'pollVote'])->name('blog.poll.vote');
         // ردیابی «دیده‌شدن» و تعامل استوری — endpoint سبک JSON (بدون دیتابیس)
         Route::post('stories/seen', fn () => response()->json(['status' => 'ok']))->name('setStorySeen');
         Route::post('stories/interaction', fn () => response()->json(['status' => 'ok']))->name('setStoryInteraction');

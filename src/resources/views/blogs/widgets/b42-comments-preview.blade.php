@@ -1,6 +1,6 @@
 {{-- ============================================================
-    VITRIN Theme — b42-comments-preview — پیش‌نمایش آخرین نظرات کاربران
-    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
+    VITRIN Theme — b42-comments-preview — پیش‌نمایش آخرین نظرات
+    فاز ۲۶۸ — عنوان پویا
     ============================================================ --}}
 @php
     $attrs = vitrin_section_attrs($widget);
@@ -10,7 +10,6 @@
     <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
 
         @php
-            /* نظرات تأییدشدهٔ مقالات (جدول comments) — نه Reviewهای محصولات */
             $vitComments = \App\Models\Comment::query()
                 ->where('commentable_type', \App\Models\Post::class)
                 ->where('status', 'accepted')
@@ -19,11 +18,15 @@
                 ->take(max(1, (int) $widget->option('count', 3)))
                 ->get();
             $vitCols = max(2, (int) $widget->option('grid_cols', 3));
-            $vitTitle = trim((string) vitrin_copt($widget, 'title', 'آخرین نظرات خوانندگان'));
+            $vitTitle = trim((string) vitrin_copt($widget, 'title', ''));
+            $vitShowTitle = vitrin_copt($widget, 'show_title', 'yes') === 'yes';
+            $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'chat'));
         @endphp
         @if($vitComments->count())
             <div class="wfull">
-                <div class="stitle"><svg class="ic ic16 green"><use href="#i-chat"/></svg> {{ $vitTitle }}</div>
+                @if($vitShowTitle && $vitTitle !== '')
+                    <div class="stitle"><svg class="ic ic16 green"><use href="#i-{{ $vitIcon }}"/></svg> {{ $vitTitle }}</div>
+                @endif
                 <div class="grid gc{{ $vitCols }}">
                     @foreach($vitComments as $vitCmt)
                         @php

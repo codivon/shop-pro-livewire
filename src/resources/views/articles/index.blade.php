@@ -95,9 +95,9 @@
                     <button type="button" class="sopt {{ $vitSort === 'most_popular' ? 'on' : '' }}" data-sort="most_popular">محبوب‌ترین</button>
                     <button type="button" class="sopt {{ $vitSort === 'most_commented' ? 'on' : '' }}" data-sort="most_commented">پربحث‌ترین</button>
                     <button type="button" class="sopt {{ $vitSort === 'editor_pick' ? 'on' : '' }}" data-sort="editor_pick">انتخاب سردبیر</button>
-                    <div class="viewtoggle ms-auto">
-                        <button type="button" class="on" aria-label="نمایش شبکه‌ای"><svg class="ic ic16"><use href="#i-grid"/></svg></button>
-                        <button type="button" aria-label="نمایش لیستی"><svg class="ic ic16"><use href="#i-list"/></svg></button>
+                    <div class="viewtoggle ms-auto" id="articles-viewtoggle">
+                        <button type="button" class="on" data-view="grid" aria-label="نمایش شبکه‌ای"><svg class="ic ic16"><use href="#i-grid"/></svg></button>
+                        <button type="button" data-view="list" aria-label="نمایش لیستی"><svg class="ic ic16"><use href="#i-list"/></svg></button>
                     </div>
                     <span class="fs11 sub fw7">{{ vitrin_fa_num($posts->total()) }} مقاله</span>
                 </div>
@@ -112,7 +112,7 @@
                                 <div class="sec-sub">آخرین مطالب منتشرشده در مجله</div>
                             </div>
                         </div>
-                        <a class="sec-more" href="{{ route('front.blog.index') }}">مجله <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                        <a class="sec-more" href="{{ route('front.blog.index') }}">نمایش همه <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
                     </div>
 
                     <div id="articles-container">
@@ -157,6 +157,31 @@
                     window.scrollTo({ top: offset, behavior: 'smooth' });
                 });
             }
+        })();
+
+        {{-- فاز ۲۶۷ — viewtoggle: تغییر نما بین شبکه‌ای و لیستی --}}
+        (function () {
+            var container = document.getElementById('articles-container');
+            var toggle = document.getElementById('articles-viewtoggle');
+            if (!container || !toggle) { return; }
+            var buttons = toggle.querySelectorAll('button[data-view]');
+
+            function applyView(view) {
+                if (view !== 'grid' && view !== 'list') { view = 'grid'; }
+                container.setAttribute('data-view', view);
+                buttons.forEach(function (b) {
+                    b.classList.toggle('on', b.dataset.view === view);
+                });
+                try { localStorage.setItem('articles-view', view); } catch (e) {}
+            }
+
+            var saved = 'grid';
+            try { saved = localStorage.getItem('articles-view') || 'grid'; } catch (e) {}
+            applyView(saved);
+
+            buttons.forEach(function (b) {
+                b.addEventListener('click', function () { applyView(b.dataset.view); });
+            });
         })();
     </script>
 @endpush

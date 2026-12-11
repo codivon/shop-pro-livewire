@@ -293,3 +293,16 @@
 .grad-dark .procon li, .grad-deep .procon li { color: rgba(255,255,255,.82); }
 .grad-dark .procon li::before, .grad-deep .procon li::before { background: var(--gold); }
 .card.grad-dark .clamp1, .card.grad-dark .clamp2, .wfull.grad-dark .clamp1, .wfull.grad-dark .clamp2 { color: rgba(255,255,255,.85); }
+
+/* =============== فاز ۲۶۷ — حالت نمایش لیستی articles-list =============== */
+/* data-view="list" روی articles-list-container → کارت‌ها به‌جای گرید، ردیفی */
+.articles-list-container[data-view="list"] .grid { display: flex !important; flex-direction: column; gap: 12px; }
+.articles-list-container[data-view="list"] .postcard { flex-direction: row; align-items: stretch; }
+.articles-list-container[data-view="list"] .postcard .pimg { width: 220px; height: auto; flex-shrink: 0; }
+.articles-list-container[data-view="list"] .postcard .pbody { flex: 1; }
+.articles-list-container[data-view="list"] .postcard .ptitle { height: auto; line-height: 1.7; font-size: 15.5px; }
+.articles-list-container[data-view="list"] .postcard .pdesc { height: auto; line-height: 1.9; }
+@media (max-width: 640px) {
+    .articles-list-container[data-view="list"] .postcard { flex-direction: column; }
+    .articles-list-container[data-view="list"] .postcard .pimg { width: 100%; height: 160px; }
+}

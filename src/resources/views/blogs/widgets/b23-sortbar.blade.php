@@ -19,10 +19,6 @@
             <a class="sopt{{ $vitCurrentSort === 'most_viewed' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'most_viewed']) }}">پربازدید</a>
             <a class="sopt{{ $vitCurrentSort === 'most_popular' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'most_popular']) }}">محبوب‌ترین</a>
             <a class="sopt{{ $vitCurrentSort === 'most_commented' ? ' on' : '' }}" href="{{ request()->fullUrlWithQuery(['sort' => 'most_commented']) }}">پرنظرترین</a>
-            <div class="viewtoggle ms-auto">
-                <button class="on" aria-label="نمایش شبکه‌ای"><svg class="ic ic16"><use href="#i-grid"/></svg></button>
-                <button aria-label="نمایش لیستی"><svg class="ic ic16"><use href="#i-list"/></svg></button>
-            </div>
         </div>
     </div>
 </section>

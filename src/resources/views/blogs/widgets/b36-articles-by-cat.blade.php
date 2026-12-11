@@ -27,7 +27,7 @@
                 if ($vitFirstCat) { $vitFallbackTitle = $vitFirstCat->title; }
             }
         @endphp
-        {!! vitrin_section_head($widget, $vitFallbackTitle, 'تست عملی، بدون تعارف', 'star') !!}
+        {!! vitrin_section_head($widget, $vitFallbackTitle, 'تست عملی، بدون تعارف', 'star', route('front.articles.index'), 'نمایش همه') !!}
         @if($vitABC->count())
             <div class="grid gc{{ $vitCols }}">
                 @foreach($vitABC as $vitPost)

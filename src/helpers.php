@@ -261,23 +261,34 @@ if (!function_exists('vitrin_head_data')) {
  * دادهٔ سربرگ بخش (sec-head) از گزینه‌های ابزارک.
  * اگر show_title != yes باشد false برمی‌گرداند (ویو سربرگ نمی‌سازد).
  */
-function vitrin_head_data($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star')
+function vitrin_head_data($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star', string $defaultLink = '', string $defaultLinkText = 'نمایش همه')
 {
     if (vitrin_copt($widget, 'show_title', 'yes') !== 'yes') {
         return false;
     }
 
+    /* فاز ۲۶۷ — اگر عنوان خالی باشد، کل سربرگ حذف می‌شود (بدون فالبک) */
     $title    = trim((string) vitrin_copt($widget, 'title', ''));
+    if ($title === '') {
+        return false;
+    }
+
     $subtitle = trim((string) vitrin_copt($widget, 'subtitle', ''));
 
+    /* فاز ۲۶۷ — اگر title_link خالی باشد ولی defaultLink تنظیم شده باشد،
+       از defaultLink استفاده کن (برای ویجت‌های لیست مقالات → /blog/articles) */
+    $link      = (string) vitrin_copt($widget, 'title_link', '');
+    $link      = $link !== '' ? $link : $defaultLink;
+    $link_text = (string) (vitrin_copt($widget, 'title_link_text', '') ?: $defaultLinkText);
+
     return [
-        'title'     => $title !== '' ? $title : $fallbackTitle,
+        'title'     => $title,
         'subtitle'  => $subtitle !== '' ? $subtitle : $fallbackSubtitle,
         'icon'      => (string) (vitrin_copt($widget, 'icon', '') ?: $fallbackIcon),
         /* فاز ۲۶۴ نسخهٔ ۲ — رنگ مستقل سرصفحه (soft-*)؛ اگر خالی بود = نام آیکون */
         'color'     => trim((string) vitrin_copt($widget, 'head_color', '')),
-        'link'      => (string) vitrin_copt($widget, 'title_link', ''),
-        'link_text' => (string) (vitrin_copt($widget, 'title_link_text', '') ?: 'مشاهده همه'),
+        'link'      => $link,
+        'link_text' => $link_text,
     ];
 }
 }
@@ -1088,9 +1099,9 @@ if (!function_exists('vitrin_section_head')) {
 /**
  * خروجی HTML سربرگ استاندارد بخش (sec-head قالب ویترین) — استفاده در همهٔ ویوها
  */
-function vitrin_section_head($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star'): string
+function vitrin_section_head($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star', string $defaultLink = '', string $defaultLinkText = 'نمایش همه'): string
 {
-    $head = vitrin_head_data($widget, $fallbackTitle, $fallbackSubtitle, $fallbackIcon);
+    $head = vitrin_head_data($widget, $fallbackTitle, $fallbackSubtitle, $fallbackIcon, $defaultLink, $defaultLinkText);
 
     if ($head === false || $head['title'] === '') {
         return '';
@@ -1156,9 +1167,11 @@ function vitrin_wfull_head($widget, string $fallbackTitle = '', string $fallback
         return '';
     }
 
+    /* فاز ۲۶۷ — اگر عنوان خالی باشد، کل سربرگ حذف می‌شود (بدون فالبک) */
     $title = trim((string) vitrin_copt($widget, 'title', ''));
-    if ($title === '') $title = $fallbackTitle;
-    if ($title === '') return '';
+    if ($title === '') {
+        return '';
+    }
 
     $icon  = (string) (vitrin_copt($widget, 'stitle_icon', '') ?: $fallbackIcon);
     $color = (string) (vitrin_copt($widget, 'stitle_color', '') ?: $fallbackColor);

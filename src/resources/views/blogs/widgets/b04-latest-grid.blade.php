@@ -25,7 +25,7 @@
                 'showReading' => $vitOpt('show_reading', 'yes') === 'yes',
             ];
         @endphp
-        {!! vitrin_section_head($widget, 'تازه‌ترین مقالات', 'شش مطلب داغ این هفته', 'news') !!}
+        {!! vitrin_section_head($widget, 'تازه‌ترین مقالات', 'شش مطلب داغ این هفته', 'news', route('front.articles.index'), 'نمایش همه') !!}
         @if($vitPosts->count())
             <div class="grid gc{{ $vitCols }}">
                 @foreach($vitPosts as $vitPost)

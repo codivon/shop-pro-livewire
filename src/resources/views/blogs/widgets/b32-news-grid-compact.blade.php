@@ -13,7 +13,7 @@
             $vitNews = vitrin_widget_posts($widget, ['count' => max(2, (int) $widget->option('count', 4))]);
             $vitCols = max(2, (int) $widget->option('grid_cols', 2));
         @endphp
-        {!! vitrin_section_head($widget, 'اخبار کوتاه', 'تازه‌ترین خبرهای بازار', 'news') !!}
+        {!! vitrin_section_head($widget, 'اخبار کوتاه', 'تازه‌ترین خبرهای بازار', 'news', route('front.articles.index'), 'نمایش همه') !!}
         @if($vitNews->count())
             <div class="grid gc{{ $vitCols }}">
                 @foreach($vitNews as $vitP)

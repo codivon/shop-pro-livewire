@@ -13,12 +13,13 @@
             $vitEP = vitrin_widget_posts($widget, ['count' => max(1, (int) $widget->option('count', 3))]);
             $vitBadge = trim((string) vitrin_copt($widget, 'badge_text', 'انتخاب سردبیر'));
             $vitArchLink = trim((string) vitrin_copt($widget, 'archive_link', ''));
+            $vitMoreLink = $vitArchLink !== '' ? $vitArchLink : route('front.articles.index');
         @endphp
         @if($vitEP->count())
             <div class="grad-dark r24 p24">
                 <div class="row between mb16 wrap-f g10">
                     <span class="badge b-gold"><svg class="ic ic12"><use href="#i-crown"/></svg> {{ $vitBadge }}</span>
-                    @if($vitArchLink)<a class="sec-more" href="{{ $vitArchLink }}" style="color:#fff">آرشیو انتخاب‌ها</a>@endif
+                    <a class="sec-more" href="{{ $vitMoreLink }}" style="color:#fff">نمایش همه <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
                 </div>
                 <div class="grid gc3">
                     @foreach($vitEP as $vitP)

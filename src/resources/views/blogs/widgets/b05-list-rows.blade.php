@@ -20,7 +20,7 @@
                 'showDate' => $vitOpt('show_date', 'no') === 'yes',
             ];
         @endphp
-        {!! vitrin_section_head($widget, 'مقالات ویژه', 'روایت‌های مفصل هفته', 'list') !!}
+        {!! vitrin_section_head($widget, 'مقالات ویژه', 'روایت‌های مفصل هفته', 'list', route('front.articles.index'), 'نمایش همه') !!}
         @if($vitListPosts->count())
             <div class="col g14">
                 @foreach($vitListPosts as $vitPost)

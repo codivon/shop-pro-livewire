@@ -12,7 +12,7 @@
         @php
             $vitPods = vitrin_widget_posts($widget, ['count' => max(1, (int) $widget->option('count', 2))]);
         @endphp
-        {!! vitrin_section_head($widget, 'پادکست', 'شنیدن‌های هر هفته', 'headphones') !!}
+        {!! vitrin_section_head($widget, 'پادکست', 'شنیدن‌های هر هفته', 'headphones', route('front.articles.index'), 'نمایش همه') !!}
         @if($vitPods->count())
             <div class="grid gc2">
                 @foreach($vitPods as $vitP)

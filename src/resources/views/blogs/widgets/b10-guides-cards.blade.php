@@ -22,7 +22,7 @@
                 'showDate' => $vitOpt('show_date', 'no') === 'yes',
             ];
         @endphp
-        {!! vitrin_section_head($widget, 'راهنماهای خرید', 'قبل از پرداخت، این‌ها را بخوانید', 'book') !!}
+        {!! vitrin_section_head($widget, 'راهنماهای خرید', 'قبل از پرداخت، این‌ها را بخوانید', 'book', route('front.articles.index'), 'نمایش همه') !!}
         @if($vitGuides->count())
             <div class="grid gc{{ $vitCols }}">
                 @foreach($vitGuides as $vitPost)

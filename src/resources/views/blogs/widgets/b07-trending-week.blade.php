@@ -16,8 +16,18 @@
             $vitShowReading = $widget->option('show_reading', 'yes') === 'yes';
             $vitHalf = ceil($vitTrend->count() / $vitCols);
         @endphp
+        @php
+            $vitTrendTitle = trim((string) vitrin_copt($widget, 'title', ''));
+            $vitTrendShowTitle = vitrin_copt($widget, 'show_title', 'yes') === 'yes';
+            $vitTrendIcon = (string) (vitrin_copt($widget, 'stitle_icon', '') ?: 'trend');
+            $vitTrendColor = (string) (vitrin_copt($widget, 'stitle_color', '') ?: 'red');
+        @endphp
         <div class="wfull">
-            <div class="stitle"><svg class="ic ic16 red"><use href="#i-trend"/></svg> {{ vitrin_copt($widget, 'title', 'پرخواننده‌های هفته') }}</div>
+            @if($vitTrendShowTitle && $vitTrendTitle !== '')
+                <div class="stitle"><svg class="ic ic16 {{ $vitTrendColor }}"><use href="#i-{{ $vitTrendIcon }}"/></svg> {{ $vitTrendTitle }}
+                    <a class="sec-more fs11" href="{{ route('front.articles.index') }}" style="margin-inline-start:auto">نمایش همه <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                </div>
+            @endif
             <div class="grid gc{{ $vitCols }}">
                 @for($vitC = 0; $vitC < $vitCols; $vitC++)
                     <div class="col">

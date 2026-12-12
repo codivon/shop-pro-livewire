@@ -569,15 +569,18 @@
             if (!document.getElementById('neshan-leaflet-css')) {
                 var css = document.createElement('link');
                 css.id = 'neshan-leaflet-css'; css.rel = 'stylesheet';
-                css.href = 'https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.css';
+                css.href = 'https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.css';
                 document.head.appendChild(css);
             }
             var s = document.createElement('script');
-            s.src = 'https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.neshan.js';
+            s.src = 'https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.js';
             s.onload = function () {
                 try {
-                    vitCheckoutMap = new L.Neshan.Map({
-                        elem: canvas, key: key,
+                    vitCheckoutMap = new L.Map(canvas, {
+                        key: key,
+                        maptype: 'dreamy',
+                        poi: true,
+                        traffic: false,
                         center: [35.6997, 51.338], zoom: 15
                     });
                     setTimeout(function () {
@@ -609,7 +612,7 @@
                     }, 350);
                 } catch (e) { /* fallback */ }
             };
-            if (!window.L || !window.L.Neshan) { document.head.appendChild(s); }
+            if (!window.L || !window.L.Map) { document.head.appendChild(s); }
             else { s.onload(); }
         }
 

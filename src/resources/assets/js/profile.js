@@ -355,20 +355,21 @@
   }
 
   /* --- try Neshan SDK first, fall back to demo map --- */
-  /* فاز ۲۷۱ — کلید از settings + جستجو + geolocation + reverse geocode کامل */
-  var NESHAN_KEY = (typeof window !== 'undefined' && window.NESHAN_WEB_KEY) ? window.NESHAN_WEB_KEY : '';
-  var NESHAN_SERVICE_KEY = (typeof window !== 'undefined' && window.NESHAN_SERVICE_KEY) ? window.NESHAN_SERVICE_KEY : '';
+  /* فاز ۲۷۱ — کلید از settings خوانده می‌شود (dynamic، نه یک‌بار در load) */
+  function getNeshanKey() { return (typeof window !== 'undefined' && window.NESHAN_WEB_KEY) ? window.NESHAN_WEB_KEY : ''; }
+  function getNeshanServiceKey() { return (typeof window !== 'undefined' && window.NESHAN_SERVICE_KEY) ? window.NESHAN_SERVICE_KEY : ''; }
   function tryNeshan(cb) {
+    var NESHAN_KEY = getNeshanKey();
     if (!NESHAN_KEY || NESHAN_KEY.indexOf("YOUR_API") > -1) return cb(false);
     if (!document.getElementById("neshan-leaflet-css")) {
       var css = document.createElement("link");
       css.id = "neshan-leaflet-css"; css.rel = "stylesheet";
-      css.href = "https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.css";
+      css.href = "https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.css";
       document.head.appendChild(css);
     }
-    if (window.L && window.L.Neshan) { cb(true); return; }
+    if (window.L && window.L.Map) { cb(true); return; }
     var s = document.createElement("script");
-    s.src = "https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.neshan.js";
+    s.src = "https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.js";
     var done = false;
     var to = setTimeout(function () { if (!done) { done = true; cb(false); } }, 5000);
     s.onload = function () { if (!done) { done = true; clearTimeout(to); cb(true); } };
@@ -378,6 +379,7 @@
 
   /* فاز ۲۷۱ — reverse geocoding: کل شی برمی‌گردد (آدرس + استان + شهر) */
   function neshanReverseGeocode(lat, lng, cb) {
+    var NESHAN_SERVICE_KEY = getNeshanServiceKey();
     if (!NESHAN_SERVICE_KEY) return cb(null);
     var url = 'https://api.neshan.org/v5/reverse?lat=' + lat + '&lng=' + lng;
     fetch(url, { headers: { 'Api-Key': NESHAN_SERVICE_KEY } })
@@ -388,6 +390,7 @@
 
   /* فاز ۲۷۱ — جستجوی آدرس */
   function neshanSearch(term, lat, lng, cb) {
+    var NESHAN_SERVICE_KEY = getNeshanServiceKey();
     if (!NESHAN_SERVICE_KEY || !term) return cb([]);
     var url = 'https://api.neshan.org/v1/search?term=' + encodeURIComponent(term) + '&lat=' + (lat || 35.6997) + '&lng=' + (lng || 51.338);
     fetch(url, { headers: { 'Api-Key': NESHAN_SERVICE_KEY } })
@@ -414,13 +417,16 @@
     var el = host.querySelector(".aw-map");
     var canvas = el.querySelector("[data-map-canvas]");
     if (!canvas) return;
+    var NESHAN_KEY = getNeshanKey();
     canvas.style.height = '100%';
     canvas.style.width = '100%';
     el.style.minHeight = '300px';
     try {
-      var map = new L.Neshan.Map({
-        elem: canvas,
+      var map = new L.Map(canvas, {
         key: NESHAN_KEY,
+        maptype: 'dreamy',
+        poi: true,
+        traffic: false,
         center: [35.6997, 51.338],
         zoom: 15,
         dragging: true,
@@ -575,7 +581,27 @@
     }
     setStep(1);
 
-    if (to2) to2.addEventListener("click", function () { setStep(2); });
+    if (to2) to2.addEventListener("click", function () {
+      /* فاز ۲۷۱ — تا موقعیت انتخاب نشده، به مرحله بعد نرو */
+      var latEl = scope.querySelector("[data-lat]");
+      var lngEl = scope.querySelector("[data-lng]");
+      var latVal = latEl ? latEl.textContent.trim() : '';
+      var lngVal = lngEl ? lngEl.textContent.trim() : '';
+      var latInput = scope.querySelector(".js-lat");
+      var lngInput = scope.querySelector(".js-lng");
+      if (latInput && latInput.value) latVal = latInput.value;
+      if (lngInput && lngInput.value) lngVal = lngInput.value;
+      /* اگر مختصات仍是 پیش‌فرض یا خالی */
+      if (!latVal || !lngVal || latVal === '۳۵٫۶۹۹۷۴' || latVal === '35.69974') {
+        if (window.vitrinToast) {
+          window.vitrinToast('لطفاً ابتدا موقعیت خود را روی نقشه انتخاب کنید');
+        } else {
+          alert('لطفاً ابتدا موقعیت خود را روی نقشه انتخاب کنید');
+        }
+        return;
+      }
+      setStep(2);
+    });
     if (back1) back1.addEventListener("click", function () { setStep(1); });
 
     /* save → prepend a live address card */

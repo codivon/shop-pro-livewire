@@ -414,6 +414,8 @@
         @if (count($tplList))
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" wire:key="market-tpl-grid">
                 @foreach ($tplList as $tpl)
+                    {{-- فاز ۲۸۰ — آیتم غیر آرایه‌ای (اسنپ‌شات خراب/کش خراب) ⇒ رندر را نمی‌ترکاند --}}
+                    @continue(! is_array($tpl))
                     @php
                         $tSlug      = $tpl['slug'] ?? '';
                         // گاردهای اسکالر: فیلد آبجکتی نباید رندر را بترکاند
@@ -629,6 +631,8 @@
         @endphp
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" wire:key="market-pkg-grid">
             @foreach ($visiblePackages as $pkg)
+                {{-- فاز ۲۸۰ — آیتم غیر آرایه‌ای (اسنپ‌شات خراب/کش خراب) ⇒ رندر را نمی‌ترکاند --}}
+                @continue(! is_array($pkg))
                 @php
                     $slug = $pkg['slug'] ?? '';
                     // خرید محلی + خرید ثبت‌شده روی سرور بازار (خرید مستقیم از سایت بازار رکورد محلی ندارد)

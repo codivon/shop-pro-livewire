@@ -489,8 +489,29 @@ class PackageIndex extends Component
                 return $this->api()->listTemplates($query);
             });
 
-            $this->templates = $data['data'] ?? $data['templates'] ?? [];
-            $this->templateMeta = $data['meta'] ?? $data['pagination'] ?? [];
+            // فاز ۲۸۰ — guard: اگر API یا کش string برگرداند (نه array) کرش نکند
+            // (هم‌قرارداد با گاردهای loadPackages — ریشهٔ خطای
+            // «templateFinalPrice(): Argument #1 ($tpl) must be of type array, string given»
+            // بعد از حذف پکیج که cache:clear کش بازار را خالی می‌کند)
+            if (! is_array($data)) {
+                Log::warning('PKG-API: listTemplates returned non-array', ['type' => gettype($data)]);
+                $data = [];
+            }
+
+            $templates = $data['data'] ?? $data['templates'] ?? [];
+
+            // guard: templates باید array of arrays باشد — آیتم‌های غیر آرایه‌ای حذف می‌شوند
+            if (! is_array($templates)) {
+                Log::warning('PKG-API: listTemplates data is non-array', ['type' => gettype($templates)]);
+                $templates = [];
+            }
+
+            $templates = array_values(array_filter($templates, fn ($t) => is_array($t)));
+
+            $this->templates = $templates;
+            $this->templateMeta = is_array($data['meta'] ?? $data['pagination'] ?? null)
+                ? ($data['meta'] ?? $data['pagination'])
+                : [];
 
             $this->syncTemplateState();
         } catch (RuntimeException $e) {
@@ -555,8 +576,12 @@ class PackageIndex extends Component
         }
     }
 
-    /** برچسب قیمت قالب برای کارت‌ها — با احتساب تخفیف درصدی (فاز ۲۴۶) */
-    public static function templatePriceLabel(array $tpl): string
+    /**
+     * برچسب قیمت قالب برای کارت‌ها — با احتساب تخفیف درصدی (فاز ۲۴۶)
+     * فاز ۲۸۰ — ورودی mixed: اگر آیتم قالب از API/کش به‌صورت غیر آرایه‌ای
+     * (مثلاً string) برگردد، TypeError کل صفحه بازار را نمی‌ترکاند.
+     */
+    public static function templatePriceLabel(mixed $tpl): string
     {
         $price = self::templateFinalPrice($tpl);
 
@@ -575,9 +600,18 @@ class PackageIndex extends Component
      * مبلغِ واقعیِ درگاه (خرید با مبلغ نهایی) همیشه برابر باشد.
      * =================================================================== */
 
-    /** قیمت نهایی قالب (خرید عادی) با اعمال تخفیف درصدی */
-    public static function templateFinalPrice(array $tpl): int
+    /**
+     * قیمت نهایی قالب (خرید عادی) با اعمال تخفیف درصدی
+     * فاز ۲۸۰ — گارد ورودی: «Argument #1 ($tpl) must be of type array, string
+     * given» بعد از حذف پکیج/بارگذاری مجدد بازار رخ می‌داد چون آیتم قالب
+     * می‌توانست غیر آرایه‌ای باشد (پاسخ/کش خراب API بعد از cache:clear حذف).
+     */
+    public static function templateFinalPrice(mixed $tpl): int
     {
+        if (! is_array($tpl)) {
+            return 0;
+        }
+
         $price = (int) ($tpl['price'] ?? 0);
 
         // سازگاری با ساختار قدیمی discount_price مطلق (اگر روزی API برگرداند):
@@ -602,9 +636,13 @@ class PackageIndex extends Component
         return (int) max(0, round($price * (100 - $discount) / 100));
     }
 
-    /** درصد تخفیف فعال قالب (۰ = بدون تخفیف نمایشی) */
-    public static function templateDiscountPercent(array $tpl): int
+    /** درصد تخفیف فعال قالب (۰ = بدون تخفیف نمایشی) — فاز ۲۸۰: ورودی mixed امن */
+    public static function templateDiscountPercent(mixed $tpl): int
     {
+        if (! is_array($tpl)) {
+            return 0;
+        }
+
         $price = (int) ($tpl['price'] ?? 0);
 
         if ($price <= 0) {
@@ -621,9 +659,16 @@ class PackageIndex extends Component
         return ($discount > 0 && $discount < 100) ? $discount : 0;
     }
 
-    /** قیمت نهایی خرید اختصاصی قالب با اعمال درصد exclusive_discount */
-    public static function templateExclusiveFinalPrice(array $tpl): int
+    /**
+     * قیمت نهایی خرید اختصاصی قالب با اعمال درصد exclusive_discount
+     * فاز ۲۸۰ — گارد ورودی mixed (نام آرایه‌ای از API/کش صفحه را نمی‌ترکاند)
+     */
+    public static function templateExclusiveFinalPrice(mixed $tpl): int
     {
+        if (! is_array($tpl)) {
+            return 0;
+        }
+
         $price = (int) ($tpl['exclusive_price'] ?? 0);
 
         if ($price <= 0) {
@@ -643,9 +688,16 @@ class PackageIndex extends Component
         return (int) max(0, round($price * (100 - $discount) / 100));
     }
 
-    /** آدرس معتبر پیش‌نمایش قالب (demo_url) — فقط http/https، خالی → null */
-    public static function templateDemoUrl(array $tpl): ?string
+    /**
+     * آدرس معتبر پیش‌نمایش قالب (demo_url) — فقط http/https، خالی → null
+     * فاز ۲۸۰ — گارد ورودی mixed
+     */
+    public static function templateDemoUrl(mixed $tpl): ?string
     {
+        if (! is_array($tpl)) {
+            return null;
+        }
+
         $raw = $tpl['demo_url'] ?? null;
 
         if (! is_string($raw)) {
@@ -871,9 +923,14 @@ class PackageIndex extends Component
      * پلن رایگانِ یک‌ماهه در فیلتر «رایگان» بیایند و فیلتر «پولی» خالی بماند.)
      * این متد مشترکِ فیلتر رایگان/پولی و شمارنده‌ی کارت آماری است تا هر دو با
      * نشانِ (badge) کارت‌ها که از is_free ساخته می‌شود هم‌خوان بماند.
+     * فاز ۲۸۰ — گارد ورودی mixed (آیتم پکیجِ خراب از API/کش ⇒ غیر رایگان، نه کرش)
      */
-    public static function isEffectivelyFree(array $pkg): bool
+    public static function isEffectivelyFree(mixed $pkg): bool
     {
+        if (! is_array($pkg)) {
+            return false;
+        }
+
         return self::normalizeIsFree($pkg['is_free'] ?? null);
     }
 
@@ -1663,8 +1720,13 @@ class PackageIndex extends Component
 
     /* ---------------- کمکی‌های پلن‌ها (پورت index.js قدیمی) ---------------- */
 
-    public static function planFinalPrice(array $plan): int
+    /** فاز ۲۸۰ — گارد ورودی mixed (پلن‌های خوانده‌شده از API هم می‌توانند خراب باشند) */
+    public static function planFinalPrice(mixed $plan): int
     {
+        if (! is_array($plan)) {
+            return 0;
+        }
+
         $price = (int) ($plan['price'] ?? 0);
 
         /*
@@ -1681,8 +1743,13 @@ class PackageIndex extends Component
         return $price;
     }
 
-    public static function planDurationLabel(array $plan): string
+    /** فاز ۲۸۰ — گارد ورودی mixed */
+    public static function planDurationLabel(mixed $plan): string
     {
+        if (! is_array($plan)) {
+            return '';
+        }
+
         $months = (int) ($plan['duration_months'] ?? 0);
         if ($months === 0) {
             return 'نامحدود';
@@ -1695,15 +1762,23 @@ class PackageIndex extends Component
         return ($years === floor($years) ? floor($years) : $years).' سال';
     }
 
-    /** ارزان‌ترین پلن (برای انتخاب پیش‌فرض مودال تأیید نصب) */
-    public static function cheapestPlanId(array $plans): ?int
+    /**
+     * ارزان‌ترین پلن (برای انتخاب پیش‌فرض مودال تأیید نصب)
+     * فاز ۲۸۰ — گارد ورودی mixed + نادیده‌گرفتن پلن‌های غیر آرایه‌ای
+     */
+    public static function cheapestPlanId(mixed $plans): ?int
     {
-        if (empty($plans)) {
+        if (! is_array($plans) || $plans === []) {
             return null;
         }
 
         $cheapest = null;
+
         foreach ($plans as $plan) {
+            if (! is_array($plan)) {
+                continue;
+            }
+
             if ($cheapest === null || self::planFinalPrice($plan) < self::planFinalPrice($cheapest)) {
                 $cheapest = $plan;
             }
@@ -1712,10 +1787,13 @@ class PackageIndex extends Component
         return $cheapest ? (int) ($cheapest['id'] ?? 0) ?: null : null;
     }
 
-    /** وضعیت آپدیت هر پکیج — برای دکمه «آپدیت» کارت (پورت hasUpdate قدیمی) */
-    public function hasUpdate(string $slug, array $pkg, $installedVersion): bool
+    /**
+     * وضعیت آپدیت هر پکیج — برای دکمه «آپدیت» کارت (پورت hasUpdate قدیمی)
+     * فاز ۲۸۰ — گارد ورودی mixed برای $pkg
+     */
+    public function hasUpdate(string $slug, mixed $pkg, $installedVersion): bool
     {
-        if ($installedVersion === null) {
+        if ($installedVersion === null || ! is_array($pkg)) {
             return false;
         }
 
@@ -1810,8 +1888,13 @@ class PackageIndex extends Component
 
     /* ---------------- ابزار ویو ---------------- */
 
-    public static function priceLabel(array $pkg): string
+    /** فاز ۲۸۰ — گارد ورودی mixed */
+    public static function priceLabel(mixed $pkg): string
     {
+        if (! is_array($pkg)) {
+            return '';
+        }
+
         if (! empty($pkg['is_free'])) {
             return 'رایگان';
         }

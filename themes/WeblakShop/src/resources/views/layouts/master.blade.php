@@ -56,7 +56,7 @@
     <link rel="stylesheet" href="{{ theme_asset('js/plugins/toastr/toastr.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/bootstrap.css') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/owl.carousel.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v=277">
 
     {!! option('info_header_codes', '') !!}
 
@@ -557,8 +557,54 @@
     var imgWalt = jQuery('.image-data-src img').get().map(function(el) {
         el.src = el.dataset.src;
     });
+</script>
 
-
+{{-- فاز ۲۷۷ — Story modal media stop + rack audio mute --}}
+<script>
+(function () {
+    /* وقتی مودال استوری/رگال بسته می‌شود، ویدیو/صدا متوقف شود */
+    function stopModalMedia(modal) {
+        if (!modal) return;
+        modal.querySelectorAll('video').forEach(function (v) { v.pause(); v.currentTime = 0; });
+        modal.querySelectorAll('audio').forEach(function (a) { a.pause(); a.currentTime = 0; });
+        if (window.Plyr) {
+            modal.querySelectorAll('.plyr').forEach(function (el) { if (el.plyr) el.plyr.stop(); });
+        }
+    }
+    /* بستن مودال با کلیک روی backdrop */
+    document.addEventListener('click', function (e) {
+        if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+            var modal = document.querySelector('.modal.show');
+            if (modal) {
+                stopModalMedia(modal);
+                if (window.jQuery) { jQuery(modal).modal('hide'); }
+                else { modal.classList.remove('show'); modal.style.display = 'none'; }
+                e.target.remove();
+                document.body.classList.remove('modal-open');
+            }
+        }
+    });
+    /* بستن با data-dismiss */
+    document.addEventListener('click', function (e) {
+        var dis = e.target.closest ? e.target.closest('[data-dismiss="modal"], [data-bs-dismiss="modal"]') : null;
+        if (dis) { var m = dis.closest('.modal'); if (m) stopModalMedia(m); }
+    });
+    /* ESC */
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal.show').forEach(function (m) { stopModalMedia(m); });
+        }
+    });
+    /* رگال لباس — صدا را قطع کن */
+    function muteRackAudio() {
+        document.querySelectorAll('.crw audio, .crw-frame audio').forEach(function (a) {
+            a.muted = true; a.volume = 0;
+        });
+    }
+    setTimeout(muteRackAudio, 1000);
+    setTimeout(muteRackAudio, 3000);
+    window.addEventListener('load', function () { setTimeout(muteRackAudio, 500); });
+})();
 </script>
 @if(session('toast-success'))
     <script>

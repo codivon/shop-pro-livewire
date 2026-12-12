@@ -327,6 +327,22 @@
     })();
     </script>
 
+    {{-- فاز ۲۷۵ — Lazy load برای تصاویر استوری (data-src → src) --}}
+    <script>
+    (function () {
+        function loadStoryImages() {
+            document.querySelectorAll('.storyItem img[data-src]').forEach(function (img) {
+                if (!img.src || img.src.indexOf('600-600') > -1 || img.src.indexOf('placeholder') > -1) {
+                    img.src = img.getAttribute('data-src');
+                }
+            });
+        }
+        if (document.readyState !== 'loading') { setTimeout(loadStoryImages, 100); }
+        else { document.addEventListener('DOMContentLoaded', function () { setTimeout(loadStoryImages, 100); }); }
+        window.addEventListener('load', loadStoryImages);
+    })();
+    </script>
+
     @stack('scripts-top-js')
     @stack('scripts')
 

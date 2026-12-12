@@ -1323,73 +1323,70 @@ html[data-theme="dark"] .vms-banner { background: var(--night-card, var(--card))
 .page-widget-body .shortcode-widget:first-child { margin-top: 0; }
 .page-widget-body .shortcode-widget:last-child { margin-bottom: 0; }
 
-/* =============== فاز ۲۷۲ — Story Widget (پکیج استوری) =============== */
-/* Owl Carousel replacement: flexbox horizontal scroll */
-.product-carousel-story.owl-carousel { display: flex !important; gap: 12px; overflow-x: auto; padding: 10px 0; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
-.product-carousel-story.owl-carousel .owl-stage-outer { overflow: visible !important; }
-.product-carousel-story.owl-carousel .owl-stage { display: flex !important; flex-wrap: nowrap !important; gap: 12px; }
-.product-carousel-story.owl-carousel .owl-item { width: auto !important; float: none !important; flex-shrink: 0; scroll-snap-align: start; }
-.product-carousel-story .storyItem { width: 90px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-.product-carousel-story .storyItem .image-data-src { display: block; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; border: 3px solid var(--red); padding: 2px; transition: border-color 0.2s; }
-.product-carousel-story .storyItem:hover .image-data-src { border-color: var(--gold); }
-.product-carousel-story .storyItem img { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; }
-.product-carousel-story .storyItem span { font-size: 11px; font-weight: 700; color: var(--ink); text-align: center; line-height: 1.4; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.product-carousel-story .storyItem.unActive .image-data-src { border-color: var(--line); opacity: 0.6; }
-.widget.widget-product.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 16px; }
-.widget.widget-product .widget-title { font-size: 14px; font-weight: 900; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 
-/* =============== فاز ۲۷۲ — Rack Widget (رگال لباس) =============== */
-.rack-widget-container { overflow: hidden; position: relative; }
-.rack-widget-track { display: flex; gap: 16px; transition: transform 0.3s ease; will-change: transform; }
-.rack-item { flex-shrink: 0; width: 200px; }
-.rack-item img { width: 100%; border-radius: 12px; object-fit: cover; }
-.rack-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; background: rgba(255,255,255,.9); border: none; border-radius: 50%; width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); color: var(--ink); }
-.rack-nav-btn.prev { inset-inline-start: 8px; }
-.rack-nav-btn.next { inset-inline-end: 8px; }
-@media (max-width: 640px) {
-    .rack-item { width: 150px; }
-}
+/* ================================================================
+   فاز ۲۷۵ — پکیج‌ها: استوری + رگال لباس + Bootstrap Modal/Grid shim
+   ================================================================ */
 
-/* =============== فاز ۲۷۳ — Bootstrap Modal shim CSS (برای پکیج استوری و ...) =============== */
-.modal { position: fixed; top: 0; inset-inline-start: 0; width: 100%; height: 100%; z-index: 9999; display: none; overflow: hidden; outline: 0; }
+/* ---- Bootstrap Modal CSS (شیم کامل) ---- */
+.modal { position: fixed !important; top: 0 !important; inset-inline-start: 0 !important; width: 100% !important; height: 100vh !important; z-index: 9999; display: none; overflow: hidden auto; outline: 0; }
 .modal.show { display: flex !important; align-items: center; justify-content: center; }
-.modal-backdrop { position: fixed; top: 0; inset-inline-start: 0; width: 100vw; height: 100vh; z-index: 9998; background: rgba(0,0,0,.6); }
-.modal-dialog { max-width: 90vw; max-height: 90vh; margin: auto; position: relative; z-index: 10000; }
-.modal-content { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
-.modal.fade { opacity: 0; transition: opacity .15s linear; }
+.modal-backdrop { position: fixed; top: 0; inset-inline-start: 0; width: 100vw; height: 100vh; z-index: 9998; background: rgba(0,0,0,.65); }
+.modal.fade { opacity: 0; transition: opacity .2s; }
 .modal.fade.show { opacity: 1; }
-body.modal-open { overflow: hidden; }
+.modal-dialog { position: relative; z-index: 10000; margin: auto; max-width: 90vw; max-height: 90vh; width: auto; }
+.modal-lg { max-width: 900px; width: 90vw; }
+.modal-dialog-centered { display: flex; align-items: center; min-height: calc(100vh - 2rem); }
+.modal-content { background: var(--card, #fff); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.3); max-height: 85vh; overflow-y: auto; position: relative; }
+.modal-body { padding: 20px; }
+body.modal-open { overflow: hidden !important; }
 
-/* =============== فاز ۲۷۳ — Rack Widget (رگال لباس) overflow fix =============== */
-.crw { max-width: 100% !important; overflow: hidden !important; }
-.crw-frame { max-width: 100% !important; overflow: hidden !important; }
-.crw-track { max-width: 100% !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: thin; }
+/* ---- Bootstrap Grid shim (برای مودال رگال لباس) ---- */
+.row { display: flex; flex-wrap: wrap; margin: 0 -8px; }
+.row.g-0 { margin: 0; }
+.col-12 { flex: 0 0 100%; max-width: 100%; padding: 0 8px; }
+.col-lg-6 { flex: 0 0 50%; max-width: 50%; padding: 0 8px; }
+@media (max-width: 991px) { .col-lg-6 { flex: 0 0 100%; max-width: 100%; } }
+
+/* ---- Story Widget (استوری) ---- */
+.widget.widget-product.card { position: relative; z-index: 1; overflow: hidden; }
+.product-carousel-story { display: flex !important; gap: 14px; overflow-x: auto; padding: 12px 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.product-carousel-story .owl-stage-outer { overflow: visible !important; }
+.product-carousel-story .owl-stage { display: flex !important; flex-wrap: nowrap !important; gap: 14px; }
+.product-carousel-story .owl-item { width: auto !important; float: none !important; flex-shrink: 0; }
+.product-carousel-story .storyItem { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; width: 80px; }
+.product-carousel-story .storyItem .image-data-src { display: block; width: 68px; height: 68px; border-radius: 50%; overflow: hidden; padding: 3px; background: linear-gradient(135deg, #e62e4d, #f2b420); transition: transform .2s; }
+.product-carousel-story .storyItem:hover .image-data-src { transform: scale(1.08); }
+.product-carousel-story .storyItem img { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; border: 2px solid var(--card, #fff); }
+.product-carousel-story .storyItem span { font-size: 10.5px; font-weight: 700; color: var(--ink); text-align: center; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-carousel-story .storyItem.unActive .image-data-src { background: var(--line); opacity: .5; }
+
+/* Story Modal */
+#story-modal { z-index: 9999; }
+#story-modal .modal-dialog { max-width: 400px; width: 92vw; }
+#story-modal .modal-content { background: #000; border-radius: 20px; overflow: hidden; max-height: 80vh; }
+#story-modal .modal-body { padding: 0; }
+#story-modal .story-item { position: relative; }
+#story-modal img { max-width: 100%; height: auto; }
+#story-modal .story-header { position: absolute; top: 0; inset-inline: 0; z-index: 5; background: linear-gradient(180deg, rgba(0,0,0,.6), transparent); }
+#story-modal .story-progress-bars { display: flex; gap: 4px; padding: 8px; }
+#story-modal .progress-bar-item { flex: 1; height: 3px; background: rgba(255,255,255,.3); border-radius: 2px; overflow: hidden; }
+#story-modal .progress-bar-fill { height: 100%; background: #fff; border-radius: 2px; }
+
+/* ---- Rack Widget (رگال لباس) ---- */
+.crw, .crw-frame, .crw-track { max-width: 100% !important; box-sizing: border-box; }
+.crw { overflow: hidden !important; }
+.crw-frame { overflow: hidden !important; }
+.crw-track { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: thin; }
 .crw-track::-webkit-scrollbar { height: 4px; }
 .crw-track::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
-.crw-item { scroll-snap-align: start; }
+.crw-items { display: flex; gap: 12px; }
+.crw-item { flex-shrink: 0; scroll-snap-align: start; }
 
-/* =============== فاز ۲۷۳ — Story Widget z-index =============== */
-.widget.widget-product.card { position: relative; z-index: 1; }
-#story-modal { z-index: 9999; }
-#story-modal .modal-dialog { max-width: 420px; }
-#story-modal .modal-content { background: #000; border-radius: 20px; overflow: hidden; }
-
-/* =============== فاز ۲۷۴ — Rack Widget Modal sizing =============== */
-.crw-modal { z-index: 10000; }
-.crw-modal .modal-dialog { max-width: 900px; width: 90vw; }
-.crw-modal .crw-modal-inner { max-height: 85vh; overflow-y: auto; border-radius: 20px; }
-
-/* =============== فاز ۲۷۴ — Story Modal sizing =============== */
-#story-modal .modal-dialog { max-width: 400px; width: 90vw; }
-#story-modal .modal-content { background: #000; border-radius: 20px; overflow: hidden; max-height: 85vh; }
-#story-modal .modal-body { padding: 0; }
-
-/* Story items — استایل دایره‌ای با حاشیه رنگی (مثل اینستاگرام) */
-.product-carousel-story .storyItem .image-data-src {
-    display: block; width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
-    border: 3px solid; border-image: linear-gradient(135deg, #e62e4d, #f2b420) 1;
-    padding: 2px; box-sizing: border-box; transition: transform 0.2s;
-}
-.product-carousel-story .storyItem:hover .image-data-src { transform: scale(1.08); }
-.product-carousel-story .storyItem img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.product-carousel-story .storyItem span { font-size: 11px; font-weight: 700; color: var(--ink); text-align: center; display: block; margin-top: 6px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Rack Modal */
+#rack-widget-modal { z-index: 10000; }
+#rack-widget-modal .modal-dialog { max-width: 900px; width: 92vw; }
+#rack-widget-modal .modal-content { max-height: 88vh; overflow-y: auto; }
+.crw-modal-close { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 10; background: rgba(255,255,255,.9); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; cursor: pointer; color: #333; }
+.crw-modal-close:hover { background: #fff; }
+.crw-gallery img { border-radius: 12px; }

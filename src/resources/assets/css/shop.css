@@ -1373,3 +1373,23 @@ body.modal-open { overflow: hidden; }
 #story-modal { z-index: 9999; }
 #story-modal .modal-dialog { max-width: 420px; }
 #story-modal .modal-content { background: #000; border-radius: 20px; overflow: hidden; }
+
+/* =============== فاز ۲۷۴ — Rack Widget Modal sizing =============== */
+.crw-modal { z-index: 10000; }
+.crw-modal .modal-dialog { max-width: 900px; width: 90vw; }
+.crw-modal .crw-modal-inner { max-height: 85vh; overflow-y: auto; border-radius: 20px; }
+
+/* =============== فاز ۲۷۴ — Story Modal sizing =============== */
+#story-modal .modal-dialog { max-width: 400px; width: 90vw; }
+#story-modal .modal-content { background: #000; border-radius: 20px; overflow: hidden; max-height: 85vh; }
+#story-modal .modal-body { padding: 0; }
+
+/* Story items — استایل دایره‌ای با حاشیه رنگی (مثل اینستاگرام) */
+.product-carousel-story .storyItem .image-data-src {
+    display: block; width: 72px; height: 72px; border-radius: 50%; overflow: hidden;
+    border: 3px solid; border-image: linear-gradient(135deg, #e62e4d, #f2b420) 1;
+    padding: 2px; box-sizing: border-box; transition: transform 0.2s;
+}
+.product-carousel-story .storyItem:hover .image-data-src { transform: scale(1.08); }
+.product-carousel-story .storyItem img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.product-carousel-story .storyItem span { font-size: 11px; font-weight: 700; color: var(--ink); text-align: center; display: block; margin-top: 6px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

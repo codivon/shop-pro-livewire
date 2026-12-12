@@ -1700,20 +1700,318 @@ body.modal-open { overflow: hidden !important; }
     }
 }
 
-/* مودال دیدگاه‌ها — سفید گرد، دکمهٔ آبی ارسال؛ همیشه بالای مودال استوری */
-#storyCommentsModal, .story-comments-modal { z-index: 10001 !important; }
-.story-comments-modal .modal-dialog { max-width: 420px !important; width: 92vw !important; }
-.story-comments-modal .modal-content { background: #fff !important; }
-.story-comments-modal .modal-header { display: flex !important; align-items: center !important; justify-content: space-between !important; border-bottom: 1px solid #eee !important; padding: 14px 18px !important; }
-.story-comments-modal .modal-footer { display: flex !important; align-items: center !important; border-top: 1px solid #eee !important; padding: 12px 18px !important; }
-.story-comments-modal .modal-header .modal-title { font-size: 15px; font-weight: 700; }
-.story-comments-modal .modal-header .btn-close, .story-comments-modal .modal-header .close-comments-modal { background: #f1f2f4; border-radius: 8px; }
-.story-comments-modal .story-comment-input { border-radius: 0 10px 10px 0 !important; }
-.story-comments-modal .story-comment-submit {
+/* ═══════════════════════════════════════════════════════════════
+   فاز ۲۸۰ — بازطراحی کامل مودال دیدگاه‌های استوری
+   نیاز محصول: مودال دیدگاه‌ها باید «روی خودِ استوری» و «هم‌اندازهٔ
+   قاب استوری» باز شود + دکمهٔ بستن داشته باشد + طراحی مدرن سفید با
+   دکمهٔ آبی «ارسال» مطابق نمونهٔ کاربر.
+   همهٔ قواعد با #storyCommentsModal + !important نوشته شده‌اند تا از
+   main-story.css پکیج (که بعد از CSS تم لود می‌شود) برنده شود.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* همیشه روی مودال استوری (#story-modal → z-index:9999) */
+#storyCommentsModal { z-index: 10070 !important; }
+
+/* ── قاب = دقیقاً هم‌اندازه و هم‌موقعیت قاب استوری ── */
+#storyCommentsModal .modal-dialog {
+    max-width: none !important;
+    width: min(400px, 92vw, calc(88vh * 0.5625)) !important;
+    margin: 0 auto !important;
+    height: auto !important;
+}
+#storyCommentsModal .modal-content {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 9 / 16 !important;
+    max-height: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #fff !important;
+    border: none !important;
+    border-radius: 22px !important;
+    overflow: hidden !important;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .55) !important;
+    padding: 0 !important;
+}
+
+/* انیمیشن ورود نرم پنل + آیتم‌ها */
+#storyCommentsModal.show .modal-content {
+    animation: storyCommentsIn .32s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes storyCommentsIn {
+    from { opacity: 0; transform: translateY(22px) scale(.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes storyCommentIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── هدر: «دیدگاه‌ها (N)» + دکمهٔ بستن ── */
+#storyCommentsModal .modal-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-shrink: 0 !important;
+    padding: 14px 16px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(15, 23, 42, .08) !important;
+    background: #fff !important;
+}
+#storyCommentsModal .modal-header .modal-title {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    color: #0f172a !important;
+    font-size: 14.5px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+}
+#storyCommentsModal .modal-header .modal-title i { color: #1a6dfa !important; font-size: 15px !important; }
+
+/* دکمهٔ بستن: مربع گردِ خاکستری روشن — آیکن fa-times داخلش */
+#storyCommentsModal .modal-header .btn-close,
+#storyCommentsModal .modal-header .close-comments-modal {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #f1f3f7 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    color: #0f172a !important;
+    opacity: 1 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    float: none !important;
+    cursor: pointer !important;
+    transition: background .18s ease, transform .18s ease;
+}
+#storyCommentsModal .modal-header .btn-close:hover,
+#storyCommentsModal .modal-header .close-comments-modal:hover {
+    background: #e6eaf2 !important;
+    transform: rotate(90deg);
+}
+#storyCommentsModal .modal-header .close-comments-modal i { color: #0f172a !important; font-size: 14px !important; }
+
+/* ── بدنه: لیست اسکرول‌شونده داخل قاب ── */
+#storyCommentsModal .modal-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    max-height: none !important;
+}
+#storyCommentsModal .story-comments-list {
+    height: 100% !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding: 4px 0 10px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+#storyCommentsModal .story-comments-list::-webkit-scrollbar { width: 5px !important; }
+#storyCommentsModal .story-comments-list::-webkit-scrollbar-thumb { background: #dbe1ea !important; border-radius: 8px !important; }
+#storyCommentsModal .story-comments-list::-webkit-scrollbar-track { background: transparent !important; }
+#storyCommentsModal .comments-list {
+    padding: 0 10px !important;
+    max-height: none !important;
+}
+
+/* ── آیتم دیدگاه: آواتار گرد + نام/زمان + متن در حباب نرم ── */
+#storyCommentsModal .comment-item {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 11px !important;
+    padding: 13px 6px !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(15, 23, 42, .06) !important;
+    animation: storyCommentIn .3s ease both;
+}
+#storyCommentsModal .comment-item:last-child { border-bottom: none !important; }
+#storyCommentsModal .comment-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    border-radius: 50% !important;
+}
+#storyCommentsModal .comment-avatar img {
+    width: 40px !important;
+    height: 40px !important;
+    max-width: none !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    background: #eef2f8;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(26, 109, 250, .22);
+}
+#storyCommentsModal .comment-content { flex: 1 1 auto !important; min-width: 0 !important; }
+#storyCommentsModal .comment-header {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    margin: 0 0 5px !important;
+}
+#storyCommentsModal .comment-user {
+    color: #0f172a !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+#storyCommentsModal .comment-time { color: #94a3b8 !important; font-size: 11px !important; }
+#storyCommentsModal .comment-text {
+    color: #334155 !important;
+    font-size: 13px !important;
+    line-height: 1.9 !important;
+    background: #f4f6fa !important;
+    border-radius: 16px 6px 16px 16px !important; /* RTL: دنبالهٔ حباب سمت آواتار */
+    padding: 9px 13px !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+/* نشان ادمین و دکمهٔ حذف (اگر پکیج رندر کند) — هماهنگ با طراحی تیره/آبی */
+#storyCommentsModal .admin-badge {
     background: #1a6dfa !important;
-    border-color: #1a6dfa !important;
     color: #fff !important;
-    border-radius: 10px 0 0 10px !important;
+    font-size: 9px !important;
+    padding: 2px 5px !important;
+}
+#storyCommentsModal .delete-comment-btn {
+    color: #e11d48 !important;
+    background: #fff1f2 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    cursor: pointer;
+}
+
+/* حالت‌های بارگذاری/خطا/خالی */
+#storyCommentsModal .story-comments-list .text-center {
+    color: #64748b !important;
+    padding: 48px 16px !important;
+    font-size: 13px !important;
+}
+#storyCommentsModal .story-comments-list .text-center i { color: #1a6dfa !important; }
+#storyCommentsModal .story-comments-list .text-danger { color: #e11d48 !important; }
+
+/* دکمهٔ «دیدگاه‌های بیشتر» */
+#storyCommentsModal .story-comments-list button,
+#storyCommentsModal .load-more-comments {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 8px auto 4px !important;
+    background: #f1f3f7 !important;
+    color: #1a6dfa !important;
+    border: none !important;
+    border-radius: 18px !important;
+    padding: 8px 20px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: background .15s ease;
+}
+#storyCommentsModal .story-comments-list button:hover,
+#storyCommentsModal .load-more-comments:hover { background: #e6eaf2 !important; }
+
+/* ── فوتر: ورودی گرد + دکمهٔ آبی «ارسال» ── */
+#storyCommentsModal .modal-footer {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 12px 14px !important;
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    border: none !important;
+    border-top: 1px solid rgba(15, 23, 42, .08) !important;
+    background: #fff !important;
+}
+#storyCommentsModal .story-comment-form { width: 100% !important; margin: 0 !important; }
+#storyCommentsModal .story-comment-form .d-flex {
+    display: flex !important;
+    gap: 9px !important;
+    align-items: center !important;
+}
+#storyCommentsModal .story-comment-input {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    background: #f4f6fa !important;
+    border: 1.5px solid transparent !important;
+    border-radius: 22px !important;
+    color: #0f172a !important;
+    font-size: 13px !important;
+    padding: 0 16px !important;
+    box-shadow: none !important;
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+#storyCommentsModal .story-comment-input::placeholder { color: #94a3b8 !important; }
+#storyCommentsModal .story-comment-input:focus {
+    background: #fff !important;
+    border-color: #1a6dfa !important;
+    box-shadow: 0 0 0 4px rgba(26, 109, 250, .12) !important;
+    outline: none !important;
+}
+#storyCommentsModal .story-comment-submit {
+    flex: 0 0 auto !important;
+    height: 44px !important;
+    min-width: 92px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    background: linear-gradient(135deg, #2f7bff 0%, #1657e6 100%) !important;
+    border: none !important;
+    border-radius: 22px !important;
+    color: #fff !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    padding: 0 18px !important;
+    box-shadow: 0 8px 20px rgba(26, 109, 250, .32) !important;
+    transition: transform .12s ease, box-shadow .18s ease, filter .18s ease;
+}
+#storyCommentsModal .story-comment-submit:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 10px 24px rgba(26, 109, 250, .4) !important;
+}
+#storyCommentsModal .story-comment-submit:active { transform: scale(.96); }
+#storyCommentsModal .story-comment-submit:disabled { opacity: .75 !important; cursor: not-allowed; }
+
+/* ── موبایل (≤695px): دقیقاً مثل قاب استوری تمام‌صفحه ── */
+@media (max-width: 695px) {
+    #storyCommentsModal .modal-dialog {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    #storyCommentsModal .modal-dialog.modal-dialog-centered {
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+        align-items: stretch !important;
+    }
+    #storyCommentsModal .modal-content {
+        aspect-ratio: auto !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100vh !important;
+        max-height: 100dvh !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+        border-radius: 0 !important;
+    }
 }
 
 /* ---- Rack Widget — اندازه مطابق قالب ---- */

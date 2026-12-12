@@ -1349,3 +1349,27 @@ html[data-theme="dark"] .vms-banner { background: var(--night-card, var(--card))
 @media (max-width: 640px) {
     .rack-item { width: 150px; }
 }
+
+/* =============== فاز ۲۷۳ — Bootstrap Modal shim CSS (برای پکیج استوری و ...) =============== */
+.modal { position: fixed; top: 0; inset-inline-start: 0; width: 100%; height: 100%; z-index: 9999; display: none; overflow: hidden; outline: 0; }
+.modal.show { display: flex !important; align-items: center; justify-content: center; }
+.modal-backdrop { position: fixed; top: 0; inset-inline-start: 0; width: 100vw; height: 100vh; z-index: 9998; background: rgba(0,0,0,.6); }
+.modal-dialog { max-width: 90vw; max-height: 90vh; margin: auto; position: relative; z-index: 10000; }
+.modal-content { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal.fade { opacity: 0; transition: opacity .15s linear; }
+.modal.fade.show { opacity: 1; }
+body.modal-open { overflow: hidden; }
+
+/* =============== فاز ۲۷۳ — Rack Widget (رگال لباس) overflow fix =============== */
+.crw { max-width: 100% !important; overflow: hidden !important; }
+.crw-frame { max-width: 100% !important; overflow: hidden !important; }
+.crw-track { max-width: 100% !important; overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: thin; }
+.crw-track::-webkit-scrollbar { height: 4px; }
+.crw-track::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+.crw-item { scroll-snap-align: start; }
+
+/* =============== فاز ۲۷۳ — Story Widget z-index =============== */
+.widget.widget-product.card { position: relative; z-index: 1; }
+#story-modal { z-index: 9999; }
+#story-modal .modal-dialog { max-width: 420px; }
+#story-modal .modal-content { background: #000; border-radius: 20px; overflow: hidden; }

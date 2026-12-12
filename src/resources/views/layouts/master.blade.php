@@ -260,6 +260,59 @@
          window.vitrinProfileSpaBoot این موتور را دوباره مسلح می‌کند --}}
     <script src="{{ theme_asset('js/profile-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 
+    {{-- فاز ۲۷۳ — Bootstrap Modal shim برای پکیج‌ها (استوری، رگال لباس، ...)
+         data-toggle="modal" + data-target="#id" را هندل می‌کند --}}
+    <script>
+    (function () {
+        'use strict';
+        if (window.bootstrap && window.bootstrap.Modal) return;
+        function Modal(el) { this._el = el; this._backdrop = null; }
+        Modal.prototype.show = function () {
+            var el = this._el; if (!el) return;
+            if (!this._backdrop) {
+                var bd = document.createElement('div'); bd.className = 'modal-backdrop';
+                document.body.appendChild(bd);
+                var self = this;
+                bd.addEventListener('click', function () { self.hide(); });
+                this._backdrop = bd;
+            }
+            el.classList.add('show'); el.style.display = 'flex';
+            document.body.classList.add('modal-open');
+        };
+        Modal.prototype.hide = function () {
+            var el = this._el; if (!el) return;
+            el.classList.remove('show'); el.style.display = 'none';
+            if (this._backdrop && this._backdrop.parentNode) this._backdrop.parentNode.removeChild(this._backdrop);
+            this._backdrop = null;
+            if (!document.querySelector('.modal.show')) document.body.classList.remove('modal-open');
+        };
+        Modal.getInstance = function (el) { return el && el._vitModal || null; };
+        Modal.getOrCreateInstance = function (el) {
+            if (!el._vitModal) el._vitModal = new Modal(el);
+            return el._vitModal;
+        };
+        window.bootstrap = window.bootstrap || {};
+        window.bootstrap.Modal = Modal;
+        /* بازکردن با data-toggle="modal" و data-bs-toggle="modal" */
+        document.addEventListener('click', function (e) {
+            var tog = e.target.closest ? e.target.closest('[data-toggle="modal"], [data-bs-toggle="modal"]') : null;
+            if (tog) {
+                var target = tog.getAttribute('data-target') || tog.getAttribute('data-bs-target') || tog.getAttribute('href') || '';
+                if (target) { var t = document.querySelector(target); if (t) Modal.getOrCreateInstance(t).show(); }
+                return;
+            }
+            var dis = e.target.closest ? e.target.closest('[data-dismiss="modal"], [data-bs-dismiss="modal"]') : null;
+            if (dis) { var m = dis.closest('.modal'); if (m) Modal.getOrCreateInstance(m).hide(); return; }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                var modals = document.querySelectorAll('.modal.show');
+                if (modals.length) Modal.getOrCreateInstance(modals[modals.length - 1]).hide();
+            }
+        });
+    })();
+    </script>
+
     @stack('scripts-top-js')
     @stack('scripts')
 

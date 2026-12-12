@@ -1406,8 +1406,10 @@ body.modal-open { overflow: hidden !important; }
 .widget-product .product-carousel-story .storyItem { cursor: pointer; width: auto !important; height: auto !important; padding: 0 !important; }
 .widget-product .product-carousel-story .storyItem .image-data-src {
     display: block;
-    width: 72px;
-    height: 72px;
+    /* فاز ۲۷۹ — درخواست کاربر: width/height از حالت ثابت ۷۲px به unset تغییر کرد؛
+       اندازهٔ دایره از خود محتوا (تصویر ۶۶px داخل .owl-item + padding ۳px) می‌آید */
+    width: unset;
+    height: unset;
     border-radius: 50%;
     overflow: hidden;
     padding: 3px;
@@ -1662,13 +1664,39 @@ body.modal-open { overflow: hidden !important; }
     backdrop-filter: blur(3px);
 }
 
-/* موبایل: تمام‌صفحه مثل اینستاگرام (ادامهٔ رسپانسیو خود پکیج) */
+/* موبایل: تمام‌صفحهٔ واقعی مثل اینستاگرام — قاب از لبه تا لبهٔ نمایشگر
+   (فاز ۲۷۹: قبلاً فقط aspect-ratio خنثی می‌شد ولی زنجیرهٔ ارتفاع dialog می‌شکست؛
+   اکنون dialog هم دقیقاً ۱۰۰٪ viewport است. 100dvh برای آدرس‌بار موبایل) */
 @media (max-width: 695px) {
+    #story-modal .modal-dialog,
+    #story-modal .modal-dialog.modal-lg {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    #story-modal .modal-dialog.modal-dialog-centered {
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+        align-items: stretch !important;
+    }
     #story-modal .modal-dialog .modal-content {
-        aspect-ratio: auto;
-        height: 100% !important;
-        max-height: 100% !important;
+        aspect-ratio: auto !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100vh !important;
+        max-height: 100dvh !important;
+        min-height: 100vh !important;
         border-radius: 0 !important;
+    }
+    /* پاک‌سازی لبه‌های shim عمومی در حالت تمام‌صفحه */
+    #story-modal .modal-dialog .modal-content,
+    #story-modal .modal-dialog .modal-content * {
+        -webkit-tap-highlight-color: transparent;
     }
 }
 

@@ -740,6 +740,20 @@ function vitrin_widget_banners($widget, ?string $group = null, ?int $count = nul
             $banners = $query->take($count)->get();
         }
 
+        /* فاز ۲۷۹ — ریشه‌کنی خطای کنسول 404 تصویر بنر:
+           رکوردی که فایل تصویرش روی سرور نیست (مثلاً پس از پاک‌سازی uploads/ckeditor)
+           از خروجی حذف می‌شود تا <img> شکسته رندر نشود (نمونهٔ واقعی:
+           uploads/ckeditor/ig-charging-pad.webp در ویجت اینستاگرام) */
+        $banners = $banners->filter(function ($vitBanner) {
+            $vitImage = trim((string) $vitBanner->image);
+
+            if ($vitImage === '' || str_starts_with($vitImage, 'http') || str_starts_with($vitImage, '//')) {
+                return true;
+            }
+
+            return file_exists(public_path($vitImage));
+        })->values();
+
         return $banners;
     });
 }

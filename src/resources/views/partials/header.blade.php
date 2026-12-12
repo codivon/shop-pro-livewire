@@ -333,7 +333,9 @@
                     @foreach($vitMega as $vitM)
                         <details>
                             <summary>
-                                <span class="cic"><svg class="ic ic16"><use href="{{ $vitM['icon'] ?: '#i-grid' }}"/></svg></span>
+                                {{-- فاز ۲۷۹ — آیکون همیشه با پیشوند #i- رندر شود؛ خروجی vitrin_cat_icon نام لخت است
+                                     و بدون پیشوند، مرورگر آن را URL نسبی می‌خواند (GET /grid → 404 در کنسول) --}}
+                                <span class="cic"><svg class="ic ic16"><use href="#i-{{ $vitM['icon'] ?: 'grid' }}"/></svg></span>
                                 {{ $vitM['t'] }}
                                 <svg class="ic ic14 chev"><use href="#i-chevl"/></svg>
                             </summary>

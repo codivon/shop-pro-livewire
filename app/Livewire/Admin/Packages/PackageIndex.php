@@ -703,7 +703,7 @@ class PackageIndex extends Component
 
             // فاز ۲۷۰ — guard: اگر API یا کش string برگرداند (نه array) کرش نکند
             if (!is_array($data)) {
-                \App\Facades\Log::warning('PKG-API: listPackages returned non-array', ['type' => gettype($data)]);
+                Log::warning('PKG-API: listPackages returned non-array', ['type' => gettype($data)]);
                 $data = [];
             }
 

@@ -471,7 +471,7 @@
                     </div>
                     <div class="sm:col-span-2">
                         <label class="mb-1.5 block text-xs font-semibold">نوع نقشه</label>
-                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors has-checked:border-brand-500 has-checked:bg-brand-50/60 dark:has-checked:bg-brand-500/10"
                                    @class(['border-line dark:border-night-line', 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' => $info_map_type === 'google'])>
                                 <input type="radio" value="google" wire:model="info_map_type" class="size-4 text-brand-600">
@@ -484,7 +484,7 @@
                                 </span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors has-checked:border-brand-500 has-checked:bg-brand-50/60 dark:has-checked:bg-brand-500/10"
-                                   @class(['border-line dark:border-night-line', 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' => $info_map_type !== 'google'])>
+                                   @class(['border-line dark:border-night-line', 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' => $info_map_type === 'mapir'])>
                                 <input type="radio" value="mapir" wire:model="info_map_type" class="size-4 text-brand-600">
                                 <span class="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                                     <x-admin-panel::icon name="map-pin" class="size-4.5" />
@@ -494,8 +494,36 @@
                                     <span class="block text-[11px] text-ink-3">map.ir</span>
                                 </span>
                             </label>
+                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors has-checked:border-brand-500 has-checked:bg-brand-50/60 dark:has-checked:bg-brand-500/10"
+                                   @class(['border-line dark:border-night-line', 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' => $info_map_type === 'neshan'])>
+                                <input type="radio" value="neshan" wire:model="info_map_type" class="size-4 text-brand-600">
+                                <span class="flex size-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                                    <x-admin-panel::icon name="map-pin" class="size-4.5" />
+                                </span>
+                                <span>
+                                    <span class="block text-[13px] font-bold">نقشه نشان</span>
+                                    <span class="block text-[11px] text-ink-3">Neshan Maps</span>
+                                </span>
+                            </label>
                         </div>
                     </div>
+
+                    @if($info_map_type === 'neshan')
+                        <div class="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/5">
+                            <h4 class="text-[13px] font-bold text-emerald-700 dark:text-emerald-400">کلیدهای API نقشه نشان</h4>
+                            <p class="mt-1 text-[11px] text-ink-3 dark:text-night-ink-2">کلیدها را از <a href="https://platform.neshan.org" target="_blank" class="text-emerald-600 underline">پلتفرم نشان</a> دریافت کنید.</p>
+                            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="mb-1.5 block text-xs font-semibold">کلید API وب (Web SDK)</label>
+                                    <input type="text" dir="ltr" wire:model="neshan_web_api" class="ap-input font-mono" placeholder="web.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                                </div>
+                                <div>
+                                    <label class="mb-1.5 block text-xs font-semibold">کلید API سرویس (REST)</label>
+                                    <input type="text" dir="ltr" wire:model="neshan_service_api" class="ap-input font-mono" placeholder="service.xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
 

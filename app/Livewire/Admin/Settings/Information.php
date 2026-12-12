@@ -148,6 +148,11 @@ class Information extends Component
 
     public string $info_map_type = 'mapir';
 
+    /* فاز ۲۷۰ — نقشه نشان */
+    public string $neshan_web_api = '';
+
+    public string $neshan_service_api = '';
+
     public function mount(): void
     {
         auth('adminPanel')->user()?->can('settings.information') ?: abort(403);
@@ -507,6 +512,7 @@ class Information extends Component
             'info_ga_id', 'info_gsc_code', 'info_yandex_code', 'info_bing_code', 'info_schema_json',
             'info_gtm_id', 'info_meta_pixel', 'info_header_codes', 'info_scripts',
             'info_latitude', 'info_Longitude', 'info_map_zoom', 'map_api', 'info_map_type',
+            'neshan_web_api', 'neshan_service_api',
         ];
 
         $optionChanges = [];
@@ -623,6 +629,8 @@ class Information extends Component
             'info_map_zoom' => 'سطح زوم نقشه',
             'map_api' => 'کلید API نقشه (map.ir)',
             'info_map_type' => 'نوع نقشه',
+            'neshan_web_api' => 'کلید API وب نقشه نشان',
+            'neshan_service_api' => 'کلید API سرویس نقشه نشان',
             'admin_route_prefix' => 'پیشوند آدرس ورود به بخش مدیریت',
             'multi_language_enabled' => 'فعال کردن سایت چند زبانه',
             'info_copyright_text' => 'متن کپی‌رایت',

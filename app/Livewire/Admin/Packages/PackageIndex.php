@@ -701,8 +701,19 @@ class PackageIndex extends Component
                 return $this->api()->listPackages($query);
             });
 
+            // فاز ۲۷۰ — guard: اگر API یا کش string برگرداند (نه array) کرش نکند
+            if (!is_array($data)) {
+                \App\Facades\Log::warning('PKG-API: listPackages returned non-array', ['type' => gettype($data)]);
+                $data = [];
+            }
+
             $packages = $data['data'] ?? $data['packages'] ?? [];
             $pagination = $data['meta'] ?? $data['pagination'] ?? [];
+
+            // guard: packages باید array of arrays باشد
+            if (!is_array($packages)) {
+                $packages = [];
+            }
 
             $packages = $this->enrichPackages($packages);
 
@@ -778,7 +789,10 @@ class PackageIndex extends Component
                     return $this->api()->listPackages($query);
                 });
 
+                // فاز ۲۷۰ — guard
+                if (!is_array($data)) { $data = []; }
                 $packages = $data['data'] ?? $data['packages'] ?? [];
+                if (!is_array($packages)) { $packages = []; }
                 $pagination = $data['meta'] ?? $data['pagination'] ?? [];
 
                 if ($subscriptionSummary === null) {
@@ -890,6 +904,10 @@ class PackageIndex extends Component
     protected function enrichPackages(array $packages): array
     {
         return array_map(function ($pkg) {
+            // فاز ۲۷۰ — guard: اگر $pkg string باشد کرش نکند
+            if (!is_array($pkg)) {
+                return ['name' => (string) $pkg, 'plans' => [], 'min_price' => 0, 'is_free' => true, 'has_free_plan' => true];
+            }
             $plans = $pkg['active_pricing_plans'] ?? $pkg['pricing_plans'] ?? $pkg['plans'] ?? [];
 
             // محاسبه قیمت نهایی هر پلن (با احتساب تخفیف)

@@ -109,6 +109,13 @@
                     </div>
 
                     <div class="aw-pane on" data-aw-pane="1">
+                        {{-- فاز ۲۷۱ — جستجوی آدرس --}}
+                        <div class="row g8 mb8">
+                            <div class="grow pos-rel">
+                                <input autocomplete="off" type="text" class="inp js-map-search" style="width:100%" placeholder="جستجوی آدرس (مثلاً: میدان آزادی تهران)">
+                            </div>
+                        </div>
+                        <div class="js-map-search-results" hidden style="border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;max-height:200px;overflow-y:auto;margin-bottom:8px"></div>
                         <div class="aw-map" data-aw-map>
                             <div class="nmap-demo"></div>
                             <div class="aw-pin"><span class="mark"><svg class="ic"><use href="#i-pin"/></svg></span><span class="pulse"></span></div>

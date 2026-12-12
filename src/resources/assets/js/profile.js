@@ -355,7 +355,7 @@
   }
 
   /* --- try Neshan SDK first, fall back to demo map --- */
-  /* فاز ۲۷۰ — کلید از settings خوانده می‌شود (window.NESHAN_WEB_KEY) */
+  /* فاز ۲۷۱ — کلید از settings + جستجو + geolocation + reverse geocode کامل */
   var NESHAN_KEY = (typeof window !== 'undefined' && window.NESHAN_WEB_KEY) ? window.NESHAN_WEB_KEY : '';
   var NESHAN_SERVICE_KEY = (typeof window !== 'undefined' && window.NESHAN_SERVICE_KEY) ? window.NESHAN_SERVICE_KEY : '';
   function tryNeshan(cb) {
@@ -366,54 +366,106 @@
       css.href = "https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.css";
       document.head.appendChild(css);
     }
+    if (window.L && window.L.Neshan) { cb(true); return; }
     var s = document.createElement("script");
     s.src = "https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.neshan.js";
     var done = false;
-    var to = setTimeout(function () { if (!done) { done = true; cb(false); } }, 3500);
+    var to = setTimeout(function () { if (!done) { done = true; cb(false); } }, 5000);
     s.onload = function () { if (!done) { done = true; clearTimeout(to); cb(true); } };
     s.onerror = function () { if (!done) { done = true; clearTimeout(to); cb(false); } };
     document.head.appendChild(s);
   }
 
-  /* فاز ۲۷۰ — reverse geocoding با Neshan API */
+  /* فاز ۲۷۱ — reverse geocoding: کل شی برمی‌گردد (آدرس + استان + شهر) */
   function neshanReverseGeocode(lat, lng, cb) {
     if (!NESHAN_SERVICE_KEY) return cb(null);
     var url = 'https://api.neshan.org/v5/reverse?lat=' + lat + '&lng=' + lng;
     fetch(url, { headers: { 'Api-Key': NESHAN_SERVICE_KEY } })
       .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (data && data.formatted_address) cb(data.formatted_address);
-        else cb(null);
-      })
+      .then(function (data) { cb(data || null); })
       .catch(function () { cb(null); });
+  }
+
+  /* فاز ۲۷۱ — جستجوی آدرس */
+  function neshanSearch(term, lat, lng, cb) {
+    if (!NESHAN_SERVICE_KEY || !term) return cb([]);
+    var url = 'https://api.neshan.org/v1/search?term=' + encodeURIComponent(term) + '&lat=' + (lat || 35.6997) + '&lng=' + (lng || 51.338);
+    fetch(url, { headers: { 'Api-Key': NESHAN_SERVICE_KEY } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) { cb((data && data.items) || []); })
+      .catch(function () { cb([]); });
+  }
+
+  /* فاز ۲۷۱ — تطبیق نام استان با optionهای select */
+  function matchProvinceByName(select, name) {
+    if (!select || !name) return;
+    var normalized = name.replace(/استان\s*/, '').trim();
+    for (var i = 0; i < select.options.length; i++) {
+      var optText = select.options[i].textContent.replace(/استان\s*/, '').trim();
+      if (optText === normalized || select.options[i].textContent.indexOf(name) > -1 || name.indexOf(select.options[i].textContent) > -1) {
+        select.value = select.options[i].value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+    }
   }
 
   function initNeshanReal(host, onMove) {
     var el = host.querySelector(".aw-map");
     var canvas = el.querySelector("[data-map-canvas]");
     if (!canvas) return;
+    canvas.style.height = '100%';
+    canvas.style.width = '100%';
+    el.style.minHeight = '300px';
     try {
       var map = new L.Neshan.Map({
         elem: canvas,
         key: NESHAN_KEY,
         center: [35.6997, 51.338],
-        zoom: 15
+        zoom: 15,
+        dragging: true,
+        scrollWheelZoom: true,
+        zoomControl: true,
+        touchZoom: true,
+        doubleClickZoom: true,
+        boxZoom: true,
+        keyboard: true
       });
       el.classList.add("sdk-on");
+      host.__neshanMap = map;
       setTimeout(function () {
+        try { map.invalidateSize(); } catch (e) {}
         try {
           var marker = L.marker([35.6997, 51.338], { draggable: true }).addTo(map);
+          host.__neshanMarker = marker;
           function push(lat, lng) {
             host.parentElement.querySelector("[data-lat]").textContent = lat.toFixed(5);
             host.parentElement.querySelector("[data-lng]").textContent = lng.toFixed(5);
-            /* فاز ۲۷۰ — reverse geocode → پر کردن فیلد آدرس */
-            neshanReverseGeocode(lat, lng, function (addr) {
-              if (addr) {
-                var scope = host.closest('.js-addr-form') || host.closest('.rv-ov') || document;
+            neshanReverseGeocode(lat, lng, function (data) {
+              if (!data) return;
+              var scope = host.closest('.js-addr-form') || host.closest('.rv-ov') || document;
+              if (data.formatted_address) {
                 var addrField = scope.querySelector('.js-address');
-                if (addrField && (!addrField.value || addrField.value.trim() === '')) {
-                  addrField.value = addr;
-                }
+                if (addrField) addrField.value = data.formatted_address;
+              }
+              var provName = data.state || data.province || '';
+              if (provName) {
+                var provSelect = scope.querySelector('.js-province');
+                matchProvinceByName(provSelect, provName);
+              }
+              var cityName = data.city || data.county || '';
+              if (cityName) {
+                setTimeout(function () {
+                  var citySel = scope.querySelector('.js-city');
+                  if (citySel) {
+                    for (var i = 0; i < citySel.options.length; i++) {
+                      if (citySel.options[i].textContent.indexOf(cityName) > -1 || cityName.indexOf(citySel.options[i].textContent) > -1) {
+                        citySel.value = citySel.options[i].value;
+                        break;
+                      }
+                    }
+                  }
+                }, 300);
               }
             });
             if (onMove) onMove(lat, lng);
@@ -421,8 +473,67 @@
           push(35.6997, 51.338);
           marker.on("dragend", function () { var p = marker.getLatLng(); push(p.lat, p.lng); });
           map.on("click", function (e) { marker.setLatLng(e.latlng); push(e.latlng.lat, e.latlng.lng); });
+
+          /* دکمه «موقعیت من» */
+          var locBtn = document.createElement('button');
+          locBtn.type = 'button';
+          locBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+          locBtn.title = 'موقعیت من';
+          locBtn.style.cssText = 'position:absolute;bottom:20px;inset-inline-end:10px;z-index:1000;background:#fff;border:none;border-radius:8px;padding:8px;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer;color:#e62e4d';
+          el.appendChild(locBtn);
+          locBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) return;
+            locBtn.disabled = true;
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              var lat = pos.coords.latitude, lng = pos.coords.longitude;
+              map.setView([lat, lng], 16);
+              marker.setLatLng([lat, lng]);
+              push(lat, lng);
+              locBtn.disabled = false;
+            }, function () { locBtn.disabled = false; }, { enableHighAccuracy: true, timeout: 5000 });
+          });
+
+          /* جستجو */
+          var scope2 = host.closest('.js-addr-form') || host.closest('.rv-ov') || document;
+          var searchInput = scope2.querySelector('.js-map-search');
+          if (searchInput && !searchInput.__vitBound) {
+            searchInput.__vitBound = true;
+            var resultsBox = scope2.querySelector('.js-map-search-results');
+            var searchTimer = null;
+            searchInput.addEventListener('input', function () {
+              clearTimeout(searchTimer);
+              var term = searchInput.value.trim();
+              if (term.length < 3) { if (resultsBox) resultsBox.hidden = true; return; }
+              searchTimer = setTimeout(function () {
+                var center = map.getCenter();
+                neshanSearch(term, center.lat, center.lng, function (items) {
+                  if (!resultsBox) return;
+                  resultsBox.innerHTML = '';
+                  if (!items.length) { resultsBox.hidden = true; return; }
+                  items.slice(0, 5).forEach(function (item) {
+                    var div = document.createElement('div');
+                    div.style.cssText = 'padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:12px';
+                    div.innerHTML = '<b>' + (item.title || '') + '</b><br><span style="color:var(--sub);font-size:11px">' + (item.address || '') + '</span>';
+                    div.addEventListener('click', function () {
+                      var loc = item.location || {};
+                      var lat = loc.y || loc.lat, lng = loc.x || loc.lng;
+                      if (lat && lng) {
+                        map.setView([lat, lng], 16);
+                        marker.setLatLng([lat, lng]);
+                        push(lat, lng);
+                      }
+                      searchInput.value = item.title || '';
+                      resultsBox.hidden = true;
+                    });
+                    resultsBox.appendChild(div);
+                  });
+                  resultsBox.hidden = false;
+                });
+              }, 400);
+            });
+          }
         } catch (e) { /* marker optional */ }
-      }, 350);
+      }, 500);
     } catch (e) {
       initDemoMap(host, onMove);
     }

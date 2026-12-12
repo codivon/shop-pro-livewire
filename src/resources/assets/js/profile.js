@@ -414,7 +414,8 @@
   }
 
   function initNeshanReal(host, onMove) {
-    var el = host.querySelector(".aw-map");
+    var el = host.classList.contains("aw-map") ? host : host.querySelector(".aw-map");
+    if (!el) return;
     var canvas = el.querySelector("[data-map-canvas]");
     if (!canvas) return;
     var NESHAN_KEY = getNeshanKey();

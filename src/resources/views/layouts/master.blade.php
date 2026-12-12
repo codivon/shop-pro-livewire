@@ -248,6 +248,8 @@
     {{-- اسکریپت‌های قالب ویترین + زیرساخت اعلان‌ها/ویجت شناور --}}
     {{-- فاز ۲۳۹ — اسکریپت‌های سراسری data-navigate-once دارند تا با هر ناوبری
          SPA دوباره اجرا نشوند؛ اتصال مجدد اجزا با window.vitrinReinit انجام می‌شود --}}
+    {{-- فاز ۲۷۲ — jQuery برای پکیج‌ها (استوری، رگال لباس، ...) که به $ نیاز دارند --}}
+    <script src="{{ theme_asset('js/jquery.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     <script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     <script src="{{ theme_asset('js/floating-widget.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/popup-notifications.js') }}?v={{ config('front.version') }}"></script>

@@ -1322,3 +1322,30 @@ html[data-theme="dark"] .vms-banner { background: var(--night-card, var(--card))
 .shortcode-widget > .alert { border-radius: 16px; padding: 14px 18px; }
 .page-widget-body .shortcode-widget:first-child { margin-top: 0; }
 .page-widget-body .shortcode-widget:last-child { margin-bottom: 0; }
+
+/* =============== فاز ۲۷۲ — Story Widget (پکیج استوری) =============== */
+/* Owl Carousel replacement: flexbox horizontal scroll */
+.product-carousel-story.owl-carousel { display: flex !important; gap: 12px; overflow-x: auto; padding: 10px 0; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.product-carousel-story.owl-carousel .owl-stage-outer { overflow: visible !important; }
+.product-carousel-story.owl-carousel .owl-stage { display: flex !important; flex-wrap: nowrap !important; gap: 12px; }
+.product-carousel-story.owl-carousel .owl-item { width: auto !important; float: none !important; flex-shrink: 0; scroll-snap-align: start; }
+.product-carousel-story .storyItem { width: 90px; height: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+.product-carousel-story .storyItem .image-data-src { display: block; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; border: 3px solid var(--red); padding: 2px; transition: border-color 0.2s; }
+.product-carousel-story .storyItem:hover .image-data-src { border-color: var(--gold); }
+.product-carousel-story .storyItem img { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; }
+.product-carousel-story .storyItem span { font-size: 11px; font-weight: 700; color: var(--ink); text-align: center; line-height: 1.4; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-carousel-story .storyItem.unActive .image-data-src { border-color: var(--line); opacity: 0.6; }
+.widget.widget-product.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 16px; }
+.widget.widget-product .widget-title { font-size: 14px; font-weight: 900; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+/* =============== فاز ۲۷۲ — Rack Widget (رگال لباس) =============== */
+.rack-widget-container { overflow: hidden; position: relative; }
+.rack-widget-track { display: flex; gap: 16px; transition: transform 0.3s ease; will-change: transform; }
+.rack-item { flex-shrink: 0; width: 200px; }
+.rack-item img { width: 100%; border-radius: 12px; object-fit: cover; }
+.rack-nav-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; background: rgba(255,255,255,.9); border: none; border-radius: 50%; width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); color: var(--ink); }
+.rack-nav-btn.prev { inset-inline-start: 8px; }
+.rack-nav-btn.next { inset-inline-end: 8px; }
+@media (max-width: 640px) {
+    .rack-item { width: 150px; }
+}

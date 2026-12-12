@@ -230,6 +230,8 @@
 
 {{-- اسکریپت قالب ویترین (اسپرایت آیکون‌ها + vitrinToast + toggle تم نوار چک‌اوت)
      فاز ۲۳۹ — data-navigate-once + نسخه‌دار مثل master تا اجرای مجدد/کش درست باشد --}}
+{{-- فاز ۲۷۲ — jQuery برای پکیج‌ها --}}
+<script src="{{ theme_asset('js/jquery.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 <script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 
 {{-- ═══ فاز ۲۳۹ — شیمِ Bootstrap-Modal برای پکیج‌های پرداخت اقساطی/اعتباری ═══

@@ -355,7 +355,9 @@
   }
 
   /* --- try Neshan SDK first, fall back to demo map --- */
-  var NESHAN_KEY = "web.YOUR_API_KEY"; /* ← کلید وب‌سرویس نشان را اینجا قرار دهید (console.neshan.org) */
+  /* فاز ۲۷۰ — کلید از settings خوانده می‌شود (window.NESHAN_WEB_KEY) */
+  var NESHAN_KEY = (typeof window !== 'undefined' && window.NESHAN_WEB_KEY) ? window.NESHAN_WEB_KEY : '';
+  var NESHAN_SERVICE_KEY = (typeof window !== 'undefined' && window.NESHAN_SERVICE_KEY) ? window.NESHAN_SERVICE_KEY : '';
   function tryNeshan(cb) {
     if (!NESHAN_KEY || NESHAN_KEY.indexOf("YOUR_API") > -1) return cb(false);
     if (!document.getElementById("neshan-leaflet-css")) {
@@ -371,6 +373,19 @@
     s.onload = function () { if (!done) { done = true; clearTimeout(to); cb(true); } };
     s.onerror = function () { if (!done) { done = true; clearTimeout(to); cb(false); } };
     document.head.appendChild(s);
+  }
+
+  /* فاز ۲۷۰ — reverse geocoding با Neshan API */
+  function neshanReverseGeocode(lat, lng, cb) {
+    if (!NESHAN_SERVICE_KEY) return cb(null);
+    var url = 'https://api.neshan.org/v5/reverse?lat=' + lat + '&lng=' + lng;
+    fetch(url, { headers: { 'Api-Key': NESHAN_SERVICE_KEY } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.formatted_address) cb(data.formatted_address);
+        else cb(null);
+      })
+      .catch(function () { cb(null); });
   }
 
   function initNeshanReal(host, onMove) {
@@ -391,6 +406,16 @@
           function push(lat, lng) {
             host.parentElement.querySelector("[data-lat]").textContent = lat.toFixed(5);
             host.parentElement.querySelector("[data-lng]").textContent = lng.toFixed(5);
+            /* فاز ۲۷۰ — reverse geocode → پر کردن فیلد آدرس */
+            neshanReverseGeocode(lat, lng, function (addr) {
+              if (addr) {
+                var scope = host.closest('.js-addr-form') || host.closest('.rv-ov') || document;
+                var addrField = scope.querySelector('.js-address');
+                if (addrField && (!addrField.value || addrField.value.trim() === '')) {
+                  addrField.value = addr;
+                }
+              }
+            });
             if (onMove) onMove(lat, lng);
           }
           push(35.6997, 51.338);

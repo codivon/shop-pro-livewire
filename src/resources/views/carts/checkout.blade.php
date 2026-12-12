@@ -283,6 +283,8 @@
 
     {{-- نقشهٔ استان → شهرها برای مودال آدرس (دیتای واقعی) --}}
     <script>window.VITRIN_CITIES = @js($vitCityMap);</script>
+    <script>window.NESHAN_WEB_KEY = @js(option('neshan_web_api', ''));</script>
+    <script>window.NESHAN_SERVICE_KEY = @js(option('neshan_service_api', ''));</script>
 
     {{-- ============================================================
          منطق چک‌اوت — جایگزین اسکریپت‌های حذف‌شدهٔ قدیمی
@@ -542,6 +544,7 @@
         function openAddrModal() {
             addrModal.hidden = false;
             document.body.style.overflow = 'hidden';
+            initCheckoutNeshan();
         }
         function closeAddrModal() {
             addrModal.hidden = true;
@@ -552,6 +555,62 @@
         function showPane(map) {
             if (paneMap) paneMap.hidden = !map;
             if (paneForm) paneForm.hidden = map;
+        }
+
+        /* فاز ۲۷۰ — Neshan map برای checkout */
+        var vitCheckoutMap = null;
+        var vitCheckoutMarker = null;
+        function initCheckoutNeshan() {
+            if (vitCheckoutMap) { setTimeout(function(){ vitCheckoutMap.invalidateSize(); }, 100); return; }
+            var key = window.NESHAN_WEB_KEY || '';
+            if (!key || key.indexOf('YOUR_API') > -1) return;
+            var canvas = document.getElementById('map-element');
+            if (!canvas) return;
+            if (!document.getElementById('neshan-leaflet-css')) {
+                var css = document.createElement('link');
+                css.id = 'neshan-leaflet-css'; css.rel = 'stylesheet';
+                css.href = 'https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.css';
+                document.head.appendChild(css);
+            }
+            var s = document.createElement('script');
+            s.src = 'https://static.neshan.org/sdk/leaflet/1.4.2/leaflet.neshan.js';
+            s.onload = function () {
+                try {
+                    vitCheckoutMap = new L.Neshan.Map({
+                        elem: canvas, key: key,
+                        center: [35.6997, 51.338], zoom: 15
+                    });
+                    setTimeout(function () {
+                        vitCheckoutMarker = L.marker([35.6997, 51.338], { draggable: true }).addTo(vitCheckoutMap);
+                        function push(lat, lng) {
+                            var latEl = document.getElementById('map-coords-lat');
+                            var lngEl = document.getElementById('map-coords-lng');
+                            if (latEl) latEl.textContent = lat.toFixed(5);
+                            if (lngEl) lngEl.textContent = lng.toFixed(5);
+                            var latInput = document.getElementById('lat');
+                            var lngInput = document.getElementById('lng');
+                            if (latInput) latInput.value = lat;
+                            if (lngInput) lngInput.value = lng;
+                            var sKey = window.NESHAN_SERVICE_KEY || '';
+                            if (sKey) {
+                                fetch('https://api.neshan.org/v5/reverse?lat=' + lat + '&lng=' + lng, { headers: { 'Api-Key': sKey } })
+                                    .then(function (r) { return r.json(); })
+                                    .then(function (d) {
+                                        if (d && d.formatted_address) {
+                                            var addr = document.getElementById('address');
+                                            if (addr && (!addr.value || addr.value.trim() === '')) addr.value = d.formatted_address;
+                                        }
+                                    }).catch(function () {});
+                            }
+                        }
+                        push(35.6997, 51.338);
+                        vitCheckoutMarker.on('dragend', function () { var p = vitCheckoutMarker.getLatLng(); push(p.lat, p.lng); });
+                        vitCheckoutMap.on('click', function (e) { vitCheckoutMarker.setLatLng(e.latlng); push(e.latlng.lat, e.latlng.lng); });
+                    }, 350);
+                } catch (e) { /* fallback */ }
+            };
+            if (!window.L || !window.L.Neshan) { document.head.appendChild(s); }
+            else { s.onload(); }
         }
 
         function fillCities(provinceId, selectedId) {

@@ -84,6 +84,8 @@
     @endphp
     <script>window.VITRIN_CITIES = @js($vitCityMap);</script>
     <script>window.VITRIN_ADDR_STORE_URL = @js(route('front.addresses.store'));</script>
+    <script>window.NESHAN_WEB_KEY = @js(option('neshan_web_api', ''));</script>
+    <script>window.NESHAN_SERVICE_KEY = @js(option('neshan_service_api', ''));</script>
 
     {{-- ═══ مودال دو مرحله‌ای آدرس (نقشهٔ نشان → فرم) با فرم واقعی store/update ═══
         فرم با کلاس js-addr-form؛ بازکردن مودال و ویزارد نقشه با data-open-aw قالب (profile.js) --}}

@@ -118,7 +118,8 @@
                                 {{ \App\Livewire\Admin\Packages\PackageInstalled::jdate($module->installed_at, 'Y/m/d') }}
                             </td>
                             <td class="px-4 py-3">
-                                <div class="flex flex-wrap items-center gap-1.5">
+                                {{-- فاز ۲۷۹ — flex-wrap حذف شد (درخواست کاربر) --}}
+                                <div class="flex items-center gap-1.5">
                                     <button type="button" wire:click="toggleActivation({{ \Illuminate\Support\Js::from($module->slug)->toHtml() }})"
                                             wire:loading.attr="disabled" wire:target="toggleActivation"
                                             class="rounded-lg p-1.5 {{ $module->is_active ? 'text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10' : 'text-ink-3 hover:bg-surface-3 dark:hover:bg-night-3' }}"
@@ -234,11 +235,13 @@
                 با حذف ماژول <b class="ltr">{{ \App\Models\InstalledModule::where('slug', $confirmingUninstall)->first()?->displayName() ?? $confirmingUninstall }}</b> فایل‌ها و تنظیمات آن از پروژه پاک می‌شود و قابل بازگشت نیست.
             </p>
             <div class="mt-5 flex gap-2.5">
-                <button type="button" wire:click="uninstall" wire:loading.attr="disabled"
-                        class="ap-btn flex-1 bg-red-600 text-white hover:bg-red-700">
+                <button type="button" wire:click="uninstall" wire:loading.attr="disabled" wire:target="uninstall"
+                        class="ap-btn flex-1 bg-red-600 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">
+                    <svg wire:loading wire:target="uninstall" class="inline size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round" /></svg>
                     بله حذف شود
                 </button>
-                <button type="button" x-on:click="open=false" class="ap-btn-ghost flex-1">انصراف</button>
+                <button type="button" x-on:click="open=false" wire:loading.attr="disabled" wire:target="uninstall"
+                        class="ap-btn-ghost flex-1 disabled:cursor-not-allowed disabled:opacity-60">انصراف</button>
             </div>
         </div>
     </div>

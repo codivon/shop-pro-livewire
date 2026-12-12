@@ -1178,10 +1178,15 @@
     {{-- ====================== --}}
     {{-- مودال جزئیات پکیج (پورت package-detail-modal + modal.js قدیمی) --}}
     {{-- ====================== --}}
+    {{-- فاز ۲۷۹ — بستن فوری مودال با Alpine: نمایش/مخفی‌سازی سمت کلاینت بدون رفت‌وبرگشت سرور؛
+         closeDetail() در پس‌زمینه برای همگام‌سازی state سرور فراخوانی می‌شود.
+         __livewire_ignore_self روی بستن: تا رسیدن پاسخ closeDetail، هیچ re-render (مثل poll)
+         نمی‌تواند استایل مخفی‌سازی را پاک کند و مودال را برگرداند (رفع مشکل «بستن کند» + بدون فلش) --}}
     @if ($detailOpen)
         <div class="fixed inset-0 z-[90] flex items-center justify-center p-4"
-             x-on:keydown.escape.window="$wire.closeDetail()" role="dialog" aria-modal="true" aria-label="جزئیات پکیج">
-            <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" wire:click="closeDetail" aria-hidden="true"></div>
+             x-data="{ vitOpen: true, vitConfirm: false }" x-show="vitOpen"
+             x-on:keydown.escape.window="vitOpen = false; $el.__livewire_ignore_self = true; $wire.closeDetail()" role="dialog" aria-modal="true" aria-label="جزئیات پکیج">
+            <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" x-on:click="vitOpen = false; $el.parentElement.__livewire_ignore_self = true; $wire.closeDetail()" aria-hidden="true"></div>
 
             {{-- : مثل مودال پنل قدیمی (modal-xl) — عرض ۱۱۵۲px --}}
             <div class="relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-pop dark:border-night-line dark:bg-night-2">
@@ -1196,7 +1201,7 @@
                             {{ $detail['name'] ?? ($detailLoading ? 'در حال دریافت اطلاعات…' : 'جزئیات پکیج') }}
                         </span>
                     </h3>
-                    <button type="button" wire:click="closeDetail" class="ap-btn-ghost !p-2" title="بستن (Esc)">
+                    <button type="button" x-on:click="vitOpen = false; $el.closest('[role=dialog]').__livewire_ignore_self = true; $wire.closeDetail()" class="ap-btn-ghost !p-2" title="بستن (Esc)">
                         <x-admin-panel::icon name="x" class="size-4.5" />
                     </button>
                 </div>
@@ -1217,7 +1222,7 @@
                             </span>
                             <p class="text-sm font-bold">خطا در دریافت اطلاعات پکیج</p>
                             <code class="ltr max-w-lg overflow-auto whitespace-pre-wrap rounded-lg bg-red-50 p-2 text-[11px] text-red-700 dark:bg-red-500/10 dark:text-red-300">{{ $detailError }}</code>
-                            <button type="button" wire:click="closeDetail" class="ap-btn-outline mt-1 !py-2">بستن</button>
+                            <button type="button" x-on:click="vitOpen = false; $el.closest('[role=dialog]').__livewire_ignore_self = true; $wire.closeDetail()" class="ap-btn-outline mt-1 !py-2">بستن</button>
                         </div>
                     @elseif ($detail)
                         @php
@@ -1694,24 +1699,34 @@
                                     </span>
                                 @endif
 
-                                @if ($detailConfirmingUninstall && \App\Support\MarketplaceSettings::allowUninstall())
-                                    <span class="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-[12px] font-bold text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-400">
-                                        مطمئنید؟
-                                        <button type="button" wire:click="uninstallFromDetail" class="rounded-lg bg-red-600 px-2 py-1 text-white hover:bg-red-700">بله، حذف شود</button>
-                                        <button type="button" wire:click="cancelDetailUninstall" class="rounded-lg px-2 py-1 hover:bg-red-100 dark:hover:bg-red-500/20">انصراف</button>
-                                    </span>
-                                @else
-                                    <button type="button" wire:click="toggleFromDetail" class="ap-btn-outline !py-2">
-                                        <x-admin-panel::icon name="{{ $dInstalled['is_active'] ? 'eye-off' : 'eye' }}" class="size-4" />
-                                        {{ $dInstalled['is_active'] ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}
+                                {{-- فاز ۲۷۹ — تأیید حذف فوری با Alpine (بدون رفت‌وبرگشت سرور)؛
+                                     تا پایان حذف، دکمه‌ها بلاک می‌مانند (wire:loading روی uninstallFromDetail) --}}
+                                <button type="button" wire:click="toggleFromDetail" class="ap-btn-outline !py-2"
+                                        wire:loading.attr="disabled" wire:target="toggleFromDetail, uninstallFromDetail">
+                                    <x-admin-panel::icon name="{{ $dInstalled['is_active'] ? 'eye-off' : 'eye' }}" class="size-4" />
+                                    {{ $dInstalled['is_active'] ? 'غیرفعال‌سازی' : 'فعال‌سازی' }}
+                                </button>
+                                {{-- گیت حذف: با خاموشی allow_uninstall دکمهٔ حذف مخفی --}}
+                                @if (\App\Support\MarketplaceSettings::allowUninstall())
+                                    <button type="button" x-show="!vitConfirm" x-on:click="vitConfirm = true"
+                                            class="ap-btn-ghost !py-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-500/10">
+                                        <x-admin-panel::icon name="trash-2" class="size-4" />
+                                        حذف
                                     </button>
-                                    {{-- گیت حذف: با خاموشی allow_uninstall دکمهٔ حذف مخفی --}}
-                                    @if (\App\Support\MarketplaceSettings::allowUninstall())
-                                        <button type="button" wire:click="confirmDetailUninstall" class="ap-btn-ghost !py-2 !text-red-600 hover:!bg-red-50 dark:hover:!bg-red-500/10">
-                                            <x-admin-panel::icon name="trash-2" class="size-4" />
-                                            حذف
+                                    {{-- بدون x-cloak: استایل اولیه سمت سرور مقدم است تا morph نتواند وضعیت را برگرداند --}}
+                                    <span style="display: none" x-show="vitConfirm"
+                                          class="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-[12px] font-bold text-red-700 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-400">
+                                        مطمئنید؟
+                                        <button type="button" wire:click="uninstallFromDetail"
+                                                wire:loading.attr="disabled" wire:target="uninstallFromDetail"
+                                                class="flex items-center gap-1 rounded-lg bg-red-600 px-2 py-1 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">
+                                            <svg wire:loading wire:target="uninstallFromDetail" class="size-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round" /></svg>
+                                            بله، حذف شود
                                         </button>
-                                    @endif
+                                        <button type="button" x-on:click="vitConfirm = false"
+                                                wire:loading.attr="disabled" wire:target="uninstallFromDetail"
+                                                class="rounded-lg px-2 py-1 hover:bg-red-100 dark:hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-60">انصراف</button>
+                                    </span>
                                 @endif
                             @endif
                         </div>
@@ -1847,16 +1862,18 @@
     {{-- ====================== --}}
     {{-- مودال جزئیات قالب (بازطراحی مدرن: هیروی تصویری + فوتر چسبان + گالری +
          خطای خودتشخیص‌دهنده با تلاش دوباره — بدنهٔ مودال دیگر هیچ‌وقت خالی نمی‌ماند) --}}
+    {{-- فاز ۲۷۹ — بستن فوری مودال قالب با Alpine (بدون رفت‌وبرگشت سرور) --}}
     @if ($tDetailOpen)
     <div class="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4"
-         x-on:keydown.escape.window="$wire.closeTemplateDetail()" role="dialog" aria-modal="true" aria-label="جزئیات قالب">
-        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" wire:click="closeTemplateDetail" aria-hidden="true"></div>
+         x-data="{ vitTOpen: true }" x-show="vitTOpen"
+         x-on:keydown.escape.window="vitTOpen = false; $el.__livewire_ignore_self = true; $wire.closeTemplateDetail()" role="dialog" aria-modal="true" aria-label="جزئیات قالب">
+        <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" x-on:click="vitTOpen = false; $el.parentElement.__livewire_ignore_self = true; $wire.closeTemplateDetail()" aria-hidden="true"></div>
 
         {{-- فاز ۲۴۷ — مودال جزئیات قالب بزرگ‌تر شد (هم‌اندازهٔ مودال پکیج‌ها: max-w-6xl) --}}
         <div class="relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-pop dark:border-night-line dark:bg-night-2">
 
             {{-- دکمهٔ بستن شناور --}}
-            <button type="button" wire:click="closeTemplateDetail"
+            <button type="button" x-on:click="vitTOpen = false; $el.closest('[role=dialog]').__livewire_ignore_self = true; $wire.closeTemplateDetail()"
                     class="absolute end-3.5 top-3.5 z-20 flex size-9 items-center justify-center rounded-full bg-slate-950/35 text-white shadow-lg backdrop-blur transition-all hover:scale-105 hover:bg-slate-950/55"
                     aria-label="بستن" title="بستن (Esc)">
                 <x-admin-panel::icon name="x" class="size-4.5" />
@@ -1888,7 +1905,7 @@
                             <x-admin-panel::icon name="refresh-cw" class="size-4" />
                             تلاش دوباره
                         </button>
-                        <button type="button" wire:click="closeTemplateDetail" class="ap-btn-outline !py-2.5">بستن</button>
+                        <button type="button" x-on:click="vitTOpen = false; $wire.closeTemplateDetail()" class="ap-btn-outline !py-2.5">بستن</button>
                     </div>
                 </div>
 
@@ -2036,7 +2053,8 @@
                                     {{-- گیت حذف قالب --}}
                                     @if (\App\Support\MarketplaceSettings::allowUninstall())
                                         <button type="button" wire:click="uninstallTemplate('{{ $tDetail['slug'] ?? '' }}')" wire:confirm="این قالب حذف شود؟ این عمل قابل بازگشت نیست."
-                                                class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-bold text-red-600 transition-colors hover:bg-red-100 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-400">
+                                                wire:loading.attr="disabled" wire:target="uninstallTemplate"
+                                                class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-[11px] font-bold text-red-600 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-500/25 dark:bg-red-500/10 dark:text-red-400">
                                             <x-admin-panel::icon name="trash-2" class="me-1 inline size-3.5" />
                                             حذف
                                         </button>
@@ -2241,7 +2259,7 @@
                             </a>
                         @endif
                         @if ($tSold || ($tInstalled && ($tInstalled['status'] ?? '') === 'installed'))
-                            <button type="button" wire:click="closeTemplateDetail" class="ap-btn-outline !py-2.5">بستن</button>
+                            <button type="button" x-on:click="vitTOpen = false; $el.closest('[role=dialog]').__livewire_ignore_self = true; $wire.closeTemplateDetail()" class="ap-btn-outline !py-2.5">بستن</button>
                         @elseif (! ($tInstalled && ($tInstalled['status'] ?? '') === 'updating') && \App\Support\MarketplaceSettings::allowInstall())
                             <button type="button" wire:click="startTemplatePurchase" wire:loading.attr="disabled" wire:target="startTemplatePurchase"
                                     class="ap-btn-primary min-w-40 !py-2.5">

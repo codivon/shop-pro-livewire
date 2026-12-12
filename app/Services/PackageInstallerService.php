@@ -245,7 +245,15 @@ class PackageInstallerService
      * =================================================================== */
     public function uninstall(string $slug, ?int $adminId = null): bool
     {
-        $installed = InstalledModule::where('slug', $slug)->firstOrFail();
+        $installed = InstalledModule::where('slug', $slug)->first();
+
+        if (! $installed) {
+            // فاز ۲۷۹ — رکوردی در جدول نیست؛ اگر پوشهٔ ماژولی با همین نام مانده، پاک می‌شود (idempotent)
+            $this->cleanupOrphanModuleFolder($slug);
+            Log::info('Uninstall: no DB record — orphan folder cleanup only', ['slug' => $slug]);
+
+            return true;
+        }
 
         $log = $this->startLog(
             ModuleInstallLog::ACTION_UNINSTALL,
@@ -254,42 +262,56 @@ class PackageInstallerService
             $installed->version
         );
 
-        try {
-            $moduleName = $installed->name;
+        $moduleName = (string) ($installed->name ?: $slug);
+        $modulePath = config('packages.modules.path').'/'.$moduleName;
 
+        /*
+         * فاز ۲۷۹ — حذف مقاوم (Resilient uninstall):
+         * قبلاً اگر پوشهٔ ماژول وجود نداشت (یا هر مرحلهٔ پاک‌سازی خطا می‌داد)، کل حذف شکست
+         * می‌خورد و رکورد در جدول می‌ماند. اکنون هر مرحلهٔ پاک‌سازی best-effort است؛
+         * خطا فقط log می‌شود و رکورد «همیشه» حذف می‌شود — ملاکِ نصب‌بودن، رکورد دیتابیس است.
+         */
+        try {
             // حذف پرمیژن‌ها
-            $this->removeModulePermissions($moduleName);
+            $this->safeUninstallStep('remove_permissions', 'حذف پرمیژن‌های ماژول', $moduleName, function () use ($moduleName) {
+                $this->removeModulePermissions($moduleName);
+            });
 
             // رول‌بک migrationها
-            $this->step('rollback_migrations', 'حذف جداول ماژول');
-            $this->rollbackMigrations($moduleName);
+            $this->safeUninstallStep('rollback_migrations', 'حذف جداول ماژول', $moduleName, function () use ($moduleName) {
+                $this->rollbackMigrations($moduleName);
+            });
 
             // حذف assetها
-            $this->step('remove_assets', 'حذف فایل‌های استاتیک ماژول');
-            $this->removePublishedAssets($moduleName);
+            $this->safeUninstallStep('remove_assets', 'حذف فایل‌های استاتیک ماژول', $moduleName, function () use ($moduleName) {
+                $this->removePublishedAssets($moduleName);
+            });
 
             // پیش از حذف فایل‌ها، ماژول غیرفعال شود تا
             // ① بوت بعدی، پرووایدر/شنونده‌های ماژول را ثبت نکند
             // ② modules_statuses.json همگام شود (بدون آن ماژولِ حذف‌شده
             //     هنوز «فعال» است و بوتِ درخواست بعدی به کلاس‌های حذف‌شده برخورد می‌کند)
-            try {
+            $this->safeUninstallStep('disable_module', 'غیرفعال‌سازی ماژول', $moduleName, function () use ($moduleName) {
                 Artisan::call('module:disable', ['module' => $moduleName]);
-            } catch (\Throwable $e) {
-                Log::warning('module:disable before uninstall failed', [
+            });
+
+            // حذف پوشه ماژول
+            if (File::exists($modulePath)) {
+                $this->safeUninstallStep('remove_files', 'حذف فایل‌های ماژول', $moduleName, function () use ($modulePath) {
+                    File::deleteDirectory($modulePath);
+                });
+            } else {
+                Log::warning('Uninstall: module folder already missing — record will still be removed', [
+                    'slug' => $slug,
                     'module' => $moduleName,
-                    'error' => $e->getMessage(),
+                    'path' => $modulePath,
                 ]);
             }
 
-            // حذف پوشه ماژول
-            $this->step('remove_files', 'حذف فایل‌های ماژول');
-            $modulePath = config('packages.modules.path').'/'.$moduleName;
-            if (File::exists($modulePath)) {
-                File::deleteDirectory($modulePath);
-            }
-
             // رفرش کش
-            $this->refreshCaches();
+            $this->safeUninstallStep('refresh_caches', 'پاک‌سازی کش‌ها', $moduleName, function () {
+                $this->refreshCaches();
+            });
 
             // تازه‌سازی classmap پس از حذف فایل‌ها: روی هاست‌های
             // با autoload بهینه (composer install -o / classmap-authoritative)
@@ -297,7 +319,7 @@ class PackageInstallerService
             // هر class_exists روی آن‌ها warning «Failed to open stream» می‌دهد که
             // لاراول به ErrorException تبدیل می‌کند. composer در دسترس نبود،
             // روش جایگزین (پاک‌سازی کش‌های autoload) اجرا می‌شود — هر دو non-fatal.
-            try {
+            $this->safeUninstallStep('dump_autoload', 'تازه‌سازی autoload', $moduleName, function () {
                 $composer = $this->findComposerPath();
 
                 if ($composer !== null) {
@@ -308,21 +330,106 @@ class PackageInstallerService
                 } else {
                     $this->runComposerDumpAutoloadAlternative();
                 }
-            } catch (\Throwable $e) {
-                Log::warning('⚠️ autoload refresh after uninstall failed', ['error' => $e->getMessage()]);
-            }
-
-            // حذف رکورد
-            $installed->delete();
+            });
 
             $this->finishLog($log, ModuleInstallLog::STATUS_SUCCESS, null, 'ماژول با موفقیت حذف شد');
-
-            $this->restartQueueWorker();
 
             return true;
         } catch (Exception $e) {
             $this->failLog($log, $e, $slug);
             throw $e;
+        } finally {
+            // فاز ۲۷۹ — رکورد حتی در صورت نبودِ پوشه یا شکستِ مراحل نیز حذف می‌شود
+            $this->forgetModulesStatusesEntry($moduleName);
+
+            try {
+                $installed->delete();
+                Log::info('InstalledModule record deleted', ['slug' => $slug, 'module' => $moduleName]);
+            } catch (\Throwable $e) {
+                Log::error('Deleting InstalledModule record failed', [
+                    'slug' => $slug,
+                    'module' => $moduleName,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            $this->restartQueueWorker();
+        }
+    }
+
+    /**
+     * فاز ۲۷۹ — اجرای یک مرحلهٔ حذف به‌صورت best-effort:
+     * خطا failLog را همیشه موفق نگه می‌دارد و حذف رکورد را مسدود نمی‌کند.
+     */
+    private function safeUninstallStep(string $name, string $label, string $moduleName, callable $callback): void
+    {
+        $this->step($name, $label);
+
+        try {
+            $callback();
+        } catch (\Throwable $e) {
+            Log::warning('Uninstall step failed (continuing)', [
+                'step' => $name,
+                'module' => $moduleName,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * فاز ۲۷۹ — حذف ورودی ماژول از modules_statuses.json (best-effort).
+     * وقتی پوشهٔ ماژول وجود ندارد module:disable نمی‌تواند فایل را همگام کند؛
+     * ورودی یتیم اینجا پاک می‌شود تا بوت بعدی روی آن چرخ نزند.
+     */
+    private function forgetModulesStatusesEntry(string $moduleName): void
+    {
+        try {
+            $statusesPath = base_path('modules_statuses.json');
+
+            if (! file_exists($statusesPath)) {
+                return;
+            }
+
+            $statuses = json_decode((string) file_get_contents($statusesPath), true);
+
+            if (! is_array($statuses) || ! array_key_exists($moduleName, $statuses)) {
+                return;
+            }
+
+            unset($statuses[$moduleName]);
+
+            file_put_contents(
+                $statusesPath,
+                json_encode($statuses, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
+            );
+
+            Log::info('modules_statuses.json entry removed', ['module' => $moduleName]);
+        } catch (\Throwable $e) {
+            Log::warning('modules_statuses.json cleanup failed (non-fatal)', [
+                'module' => $moduleName,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * فاز ۲۷۹ — پاک‌سازی پوشهٔ ماژولِ یتیم (رکورد دیتابیس نیست ولی پوشه مانده).
+     * نام پوشه دقیقاً برابر اسلاگ نیست؛ فقط در صورت تطابق کامل پاک می‌شود.
+     */
+    private function cleanupOrphanModuleFolder(string $slug): void
+    {
+        try {
+            $modulePath = config('packages.modules.path').'/'.$slug;
+
+            if (File::exists($modulePath)) {
+                File::deleteDirectory($modulePath);
+                Log::info('Orphan module folder removed', ['slug' => $slug]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Orphan module folder cleanup failed (non-fatal)', [
+                'slug' => $slug,
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 

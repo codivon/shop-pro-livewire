@@ -1791,10 +1791,12 @@ function vitrin_variants_payload($product): array
             return [];
         }
 
+        /* فاز ۲۸۶.۱ — attribute_group_id هم می‌آید تا رنگِ هر ردیف (گروه type=color)
+           برای فالبکِ «N فروشنده دیگر» شناسایی شود */
         $attributeRows = \Illuminate\Support\Facades\DB::table('attribute_price')
             ->join('attributes', 'attributes.id', '=', 'attribute_price.attribute_id')
             ->whereIn('attribute_price.price_id', $priceRows->pluck('id'))
-            ->get(['attribute_price.price_id', 'attribute_price.seller_id', 'attributes.id', 'attributes.name']);
+            ->get(['attribute_price.price_id', 'attribute_price.seller_id', 'attributes.id', 'attributes.name', 'attributes.attribute_group_id']);
 
         $attributesByPrice = $attributeRows->groupBy('price_id');
 
@@ -1870,6 +1872,14 @@ function vitrin_variants_payload($product): array
          * هر ردیف = prices.seller_id با فالبک pivot (هم‌قرارداد بلوک بالا).
          * ۰ = فروشگاه خودِ سایت. خروجی هر ردیف: others = متمایز − ۱
          * (فروشندهٔ فعلی). یکفروشندگی (۰ رقیب) یعنی نشان مخفی می‌ماند.
+         *
+         * فاز ۲۸۶.۱ — فالبک «رنگ‌محور» مطابق get_stores_helper:
+         * باگ کاربر (A07 مشکی): فروشندهٔ رقیب همان رنگ را «بدون گارانتی» می‌فروشد
+         * ⇒ امضای دقیقِ دو ردیف یکی نیست (۲۰٫۲۳ مقابل ۲۰) ⇒ شمارش دقیق ۰ می‌شد
+         * در حالی که بخش «فروشندگان این کالا» با فالبک رنگی ۲ فروشنده نشان می‌داد.
+         * اکنون وقتی شمارشِ دقیقِ یک ردیف < ۲ است، شمارشِ فروشندگانِ «همان رنگ»
+         * (هر گارانتی/ویژگیِ دیگر) ملاک می‌شود — دقیقاً همان قاعدهٔ
+         * exactStocked → colorStocked در get_stores_helper (رفتار دیجی‌کالایی).
          */
         $vitSellerKeyByPrice = [];
         foreach ($priceRows as $priceRow) {
@@ -1890,11 +1900,50 @@ function vitrin_variants_payload($product): array
             $vitVariantSellerSets[$vitSig][(string) $vitSellerKeyByPrice[$priceRow->id]] = true;
         }
 
+        /* فاز ۲۸۶.۱ — مجموعهٔ فروشندگان «همان رنگ» (هر گارانتی/ویژگیِ دیگر)
+           رنگِ هر ردیف = اولین ویژگی ردیف که گروهش type=color است؛
+           محصولات بدون ویژگی رنگی اصلاً فالبک رنگی نمی‌گیرند. */
+        $vitColorGroupIds = collect();
+        try {
+            $vitColorGroupIds = \Illuminate\Support\Facades\DB::table('attribute_groups')
+                ->where('type', 'color')->pluck('id')->map(fn ($v) => (int) $v)->flip();
+        } catch (\Throwable $vitColorGroupException) {
+            $vitColorGroupIds = collect();
+        }
+
+        $vitColorAttrByPrice = [];
+        foreach ($priceRows as $priceRow) {
+            $vitColorAttr = $attributesByPrice->get($priceRow->id, collect())
+                ->first(fn ($a) => $vitColorGroupIds->has((int) ($a->attribute_group_id ?? 0)));
+            $vitColorAttrByPrice[$priceRow->id] = $vitColorAttr ? (int) $vitColorAttr->id : 0;
+        }
+
+        $vitColorSellerSets = [];
+        foreach ($priceRows as $priceRow) {
+            if ((int) $priceRow->stock <= 0) {
+                continue;
+            }
+            $vitColorAttr = $vitColorAttrByPrice[$priceRow->id] ?? 0;
+            if (! $vitColorAttr) {
+                continue;
+            }
+            $vitColorSellerSets[$vitColorAttr][(string) $vitSellerKeyByPrice[$priceRow->id]] = true;
+        }
+
         $vitOthersByPrice = [];
         foreach ($priceRows as $priceRow) {
             $vitSig = $attributesByPrice->get($priceRow->id, collect())
                 ->pluck('id')->map(fn ($v) => (int) $v)->sort()->values()->implode(',');
-            $vitOthersByPrice[$priceRow->id] = max(0, count($vitVariantSellerSets[$vitSig] ?? []) - 1);
+            /* قاعدهٔ get_stores_helper: شمارشِ دقیق ≥ ۲ ⇒ ملاک؛ وگرنه رنگ‌محور ≥ ۲ */
+            $vitExactSellers = count($vitVariantSellerSets[$vitSig] ?? []);
+            $vitOthers = max(0, $vitExactSellers - 1);
+            if ($vitOthers < 1) {
+                $vitColorSellers = count($vitColorSellerSets[$vitColorAttrByPrice[$priceRow->id] ?? 0] ?? []);
+                if ($vitColorSellers >= 2) {
+                    $vitOthers = $vitColorSellers - 1;
+                }
+            }
+            $vitOthersByPrice[$priceRow->id] = $vitOthers;
         }
 
         /* گردکردن قیمت — بازتولید Price::toRoundPrice */

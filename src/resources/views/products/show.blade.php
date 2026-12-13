@@ -792,14 +792,15 @@
                                 </a>
                             @endauth
                             @if ($similar_products_count)
+                                {{-- فاز ۲۸۶.۱ — آیکون‌های مقایسه/اشتراک بزرگ‌تر تا جلب‌توجه کنند (خواستهٔ کاربر) --}}
                                 <a href="{{ route('front.products.compare', ['product1' => $product->id]) }}"
-                                   class="btn btn-ghost" style="width:52px" aria-label="مقایسه محصول" title="مقایسه محصول">
-                                    <svg class="ic ic16"><use href="#i-arrowl"/></svg>
+                                   class="btn btn-ghost" style="width:62px" aria-label="مقایسه محصول" title="مقایسه محصول">
+                                    <svg class="ic ic24"><use href="#i-arrowl"/></svg>
                                 </a>
                             @endif
                             @if (option('show_product_share_links', 1) == 1)
-                                <button type="button" class="btn btn-ghost" style="width:52px" data-vit-share aria-label="اشتراک‌گذاری">
-                                    <svg class="ic ic16"><use href="#i-share"/></svg>
+                                <button type="button" class="btn btn-ghost" style="width:62px" data-vit-share aria-label="اشتراک‌گذاری">
+                                    <svg class="ic ic24"><use href="#i-share"/></svg>
                                 </button>
                             @endif
                         </div>

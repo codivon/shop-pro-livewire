@@ -219,27 +219,28 @@
                             </button>
 
                             @if ($similar_products_count)
+                                {{-- فاز ۲۸۶.۱ — آیکون‌های مقایسه/نمودار/اشتراک بزرگ‌تر (هم‌قرارداد صفحهٔ فیزیکی) --}}
                                 <a href="{{ route('front.products.compare', ['product1' => $product->id]) }}"
-                                   class="btn btn-ghost" style="width:52px" aria-label="مقایسه محصول" title="مقایسه محصول">
-                                    <svg class="ic ic16"><use href="#i-layers"/></svg>
+                                   class="btn btn-ghost" style="width:62px" aria-label="مقایسه محصول" title="مقایسه محصول">
+                                    <svg class="ic ic24"><use href="#i-layers"/></svg>
                                 </a>
                             @endif
 
                             @if ($show_prices_chart)
-                                <button type="button" class="btn btn-ghost" style="width:52px"
+                                <button type="button" class="btn btn-ghost" style="width:62px"
                                         data-vit-ov-open="price-changes-modal"
                                         data-toggle="modal" data-target="#price-changes-modal"
                                         aria-label="نمودار قیمت" title="نمودار قیمت">
-                                    <svg class="ic ic16"><use href="#i-trend"/></svg>
+                                    <svg class="ic ic24"><use href="#i-trend"/></svg>
                                 </button>
                             @endif
 
                             @if (option('show_product_share_links', 1) == 1)
-                                <button type="button" class="btn btn-ghost" style="width:52px"
+                                <button type="button" class="btn btn-ghost" style="width:62px"
                                         data-vit-ov-open="shareproduct"
                                         data-toggle="modal" data-target="#shareproduct"
                                         aria-label="اشتراک‌گذاری" title="اشتراک‌گذاری">
-                                    <svg class="ic ic16"><use href="#i-share"/></svg>
+                                    <svg class="ic ic24"><use href="#i-share"/></svg>
                                 </button>
                             @endif
                         </div>

@@ -976,12 +976,32 @@ class ProductController extends Controller
             'color_id' => 'required|integer'
         ]);
 
-        $attributePrices = DB::table('attribute_price')
-            ->where([
-                'product_id' => $request->product_id,
-                'attribute_id' => $request->color_id
-            ])
-            ->get();
+        /* فاز ۲۸۵ — pivot با price_id های واقعی محصول (نه product_idِ nullable؛
+           ردیف‌های قدیمی‌تر از این نسخهٔ کد product_id را نمی‌نوشتند ⇒ تنوع فروشنده
+           غایب می‌شد و رقابت ۲+ فروشنده پیدا نمی‌شد) + ترمیم خودکار داده */
+        $pricesMap = Price::where('product_id', $request->product_id)->get()->keyBy('id');
+        $productPriceIds = $pricesMap->keys()->map(fn ($v) => (int) $v)->all();
+
+        $attributePrices = $productPriceIds
+            ? DB::table('attribute_price')
+                ->where('attribute_id', $request->color_id)
+                ->whereIn('price_id', $productPriceIds)
+                ->get()
+            : collect();
+
+        try {
+            if ($productPriceIds && DB::table('attribute_price')
+                ->whereIn('price_id', $productPriceIds)
+                ->where(function ($q) use ($request) {
+                    $q->whereNull('product_id')->orWhere('product_id', '!=', (int) $request->product_id);
+                })->exists()) {
+                DB::table('attribute_price')
+                    ->whereIn('price_id', $productPriceIds)
+                    ->update(['product_id' => (int) $request->product_id, 'updated_at' => now()]);
+            }
+        } catch (\Throwable $pivotRepairException) {
+            /* ترمیم داده هرگز رندر را نباید بشکند */
+        }
 
         if ($attributePrices->isEmpty()) {
             // قرارداد این هلپر «آرایه» است (خروجی برای رندر سمت‌سرور صفحهٔ محصول، نه AJAX).
@@ -999,10 +1019,8 @@ class ProductController extends Controller
             ];
         }
 
-        // Get all price IDs in one query
-        $priceIds = Price::where('product_id', $request->product_id)
-            ->pluck('id')
-            ->toArray();
+        // Get all price IDs in one query — فاز ۲۸۵: از نقشهٔ قیمت‌های واقعی محصول
+        $priceIds = $pricesMap->keys()->all();
 
         // Get site attribute price
         $attributePricesSite = DB::table('attribute_price')
@@ -1028,8 +1046,9 @@ class ProductController extends Controller
             }
         }
 
-        // Eager load all related data
-        $productIds = $attributePrices->pluck('product_id')->unique();
+        /* فاز ۲۸۵ — نقشهٔ محصول همیشه شامل خودِ محصول (product_id ردیف pivot می‌تواند خالی باشد) */
+        $productIds = $attributePrices->pluck('product_id')->filter()->map(fn ($v) => (int) $v)
+            ->push((int) $request->product_id)->unique();
         $sellerIds = $attributePrices->pluck('seller_id')->filter()->unique();
         $priceIdsFromAttr = $attributePrices->pluck('price_id')->unique();
 
@@ -1037,10 +1056,9 @@ class ProductController extends Controller
         $sellers = SellerInfo::whereIn('seller_id', $sellerIds)->get()->keyBy('seller_id');
         $prices = Price::whereIn('id', $priceIdsFromAttr)->get()->keyBy('id');
 
-        // Get all attributes at once
+        // Get all attributes at once — فاز ۲۸۵: فقط با price_id (نه product_idِ nullable)
         $allAttributeIds = DB::table('attribute_price')
             ->whereIn('price_id', $priceIdsFromAttr)
-            ->whereIn('product_id', $productIds)
             ->pluck('attribute_id')
             ->unique();
 
@@ -1073,21 +1091,37 @@ class ProductController extends Controller
             'color_id' => 'required|integer'
         ]);
 
-        $attributePrices = DB::table('attribute_price')
-            ->where([
-                'product_id' => $request->product_id,
-                'attribute_id' => $request->color_id
-            ])
-            ->get();
+        /* فاز ۲۸۵ — pivot با price_id های واقعی محصول (نه product_idِ nullable) */
+        $pricesMap = Price::where('product_id', $request->product_id)->get()->keyBy('id');
+        $productPriceIds = $pricesMap->keys()->map(fn ($v) => (int) $v)->all();
+
+        $attributePrices = $productPriceIds
+            ? DB::table('attribute_price')
+                ->where('attribute_id', $request->color_id)
+                ->whereIn('price_id', $productPriceIds)
+                ->get()
+            : collect();
+
+        try {
+            if ($productPriceIds && DB::table('attribute_price')
+                ->whereIn('price_id', $productPriceIds)
+                ->where(function ($q) use ($request) {
+                    $q->whereNull('product_id')->orWhere('product_id', '!=', (int) $request->product_id);
+                })->exists()) {
+                DB::table('attribute_price')
+                    ->whereIn('price_id', $productPriceIds)
+                    ->update(['product_id' => (int) $request->product_id, 'updated_at' => now()]);
+            }
+        } catch (\Throwable $pivotRepairException) {
+            /* ترمیم داده هرگز رندر را نباید بشکند */
+        }
 
         if ($attributePrices->isEmpty()) {
             return response()->json(['html' => '']);
         }
 
-        // Get all price IDs in one query
-        $priceIds = Price::where('product_id', $request->product_id)
-            ->pluck('id')
-            ->toArray();
+        // Get all price IDs in one query — فاز ۲۸۵: از نقشهٔ قیمت‌های واقعی محصول
+        $priceIds = $pricesMap->keys()->all();
 
         // Get site attribute price
         $attributePricesSite = DB::table('attribute_price')
@@ -1113,8 +1147,9 @@ class ProductController extends Controller
             }
         }
 
-        // Eager load all related data
-        $productIds = $attributePrices->pluck('product_id')->unique();
+        /* فاز ۲۸۵ — نقشهٔ محصول همیشه شامل خودِ محصول (product_id ردیف pivot می‌تواند خالی باشد) */
+        $productIds = $attributePrices->pluck('product_id')->filter()->map(fn ($v) => (int) $v)
+            ->push((int) $request->product_id)->unique();
         $sellerIds = $attributePrices->pluck('seller_id')->filter()->unique();
         $priceIdsFromAttr = $attributePrices->pluck('price_id')->unique();
 
@@ -1122,10 +1157,9 @@ class ProductController extends Controller
         $sellers = SellerInfo::whereIn('seller_id', $sellerIds)->get()->keyBy('seller_id');
         $prices = Price::whereIn('id', $priceIdsFromAttr)->get()->keyBy('id');
 
-        // Get all attributes at once
+        // Get all attributes at once — فاز ۲۸۵: فقط با price_id (نه product_idِ nullable)
         $allAttributeIds = DB::table('attribute_price')
             ->whereIn('price_id', $priceIdsFromAttr)
-            ->whereIn('product_id', $productIds)
             ->pluck('attribute_id')
             ->unique();
 

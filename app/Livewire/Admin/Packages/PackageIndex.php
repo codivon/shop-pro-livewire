@@ -484,19 +484,9 @@ class PackageIndex extends Component
         $cacheKey = 'templates.list.'.md5(json_encode($query));
 
         try {
-            // فاز ۲۸۲ — خواندن پاکت قالب‌ها با تشخیص خرابی + دور زدن کش خراب
-            $data = $this->readMarketEnvelope($query, $cacheKey);
-
-            // اندپوینت قالب‌ها روی کلید «templates» هم می‌فرستد — هلپر فقط data/packages را می‌بیند
-            $rawTemplates = $data['templates'] ?? null;
-            if (is_array($rawTemplates) && ! self::envelopeItemsLookValid($rawTemplates)) {
-                Cache::forget($cacheKey);
-
-                $data = $this->api()->listTemplates($query);
-                if (is_array($data)) {
-                    Cache::put($cacheKey, $data, now()->addMinutes(config('packages.cache.list_ttl')));
-                }
-            }
+            // فاز ۲۸۲/۲۸۳ — خواندن پاکت قالب‌ها با تشخیص خرابی + دور زدن کش خراب
+            // ($kind='templates' ⇒ اندپوینت /api/v1/templates، نه پاکت پکیج‌ها)
+            $data = $this->readMarketEnvelope($query, $cacheKey, 'templates');
 
             // فاز ۲۸۰ — guard: اگر API یا کش string برگرداند (نه array) کرش نکند
             // (هم‌قرارداد با گاردهای loadPackages — ریشهٔ خطای
@@ -1040,17 +1030,30 @@ class PackageIndex extends Component
      * صفحه را تمیز نگه می‌دارند (لیست خالی/کم‌آیتم، نه کارت خیالی).
      * =================================================================== */
 
-    protected function readMarketEnvelope(array $query, string $cacheKey): array
+    /**
+     * فاز ۲۸۳ — پارامتر $kind: پیش‌تر این هلپر همیشه listPackages را صدا می‌زد؛
+     * loadTemplates هم از همان استفاده می‌کرد ⇒ تب قالب‌ها پاکتِ «پکیج‌ها» را
+     * می‌گرفت و قالب واقعی هرگز رندر نمی‌شد (شکست CI در
+     * MarketplaceSettingsTest::defaults_preserve_pre_phase99_behavior —
+     * «قالب تست بازارچه» در پاسخ نبود و به‌جایش کارت پکیج در بخش قالب‌ها
+     * نمایش داده می‌شد). اکنون هر تب اندپوینت خودش را می‌خواند.
+     */
+    protected function readMarketEnvelope(array $query, string $cacheKey, string $kind = 'packages'): array
     {
         $ttl = now()->addMinutes(config('packages.cache.list_ttl'));
 
-        $data = Cache::remember($cacheKey, $ttl, fn () => $this->api()->listPackages($query));
+        $fetch = $kind === 'templates'
+            ? fn () => $this->api()->listTemplates($query)
+            : fn () => $this->api()->listPackages($query);
+
+        $data = Cache::remember($cacheKey, $ttl, $fetch);
 
         if (! is_array($data)) {
             return [];
         }
 
-        $items = $data['data'] ?? $data['packages'] ?? [];
+        $items = $data['data']
+            ?? ($kind === 'templates' ? ($data['templates'] ?? []) : ($data['packages'] ?? []));
 
         if (self::envelopeItemsLookValid($items)) {
             return $data;
@@ -1059,7 +1062,7 @@ class PackageIndex extends Component
         // پاکت خراب ⇒ کش محلی دور زده می‌شود و یک واکشی مستقیم انجام می‌گیرد
         Cache::forget($cacheKey);
 
-        $data = $this->api()->listPackages($query);
+        $data = $fetch();
 
         if (is_array($data)) {
             Cache::put($cacheKey, $data, $ttl);

@@ -17201,7 +17201,7 @@ footer .footer-form form .btn-footer-post:disabled {
     #story-modal.modal {
         height: 100vh !important;
         height: 100dvh !important;
-        height: 100svh !important;
+        height: var(--vit-vvp, 100svh) !important;
         padding: 0 !important;
         align-items: stretch !important;
         justify-content: center !important;
@@ -17212,7 +17212,7 @@ footer .footer-form form .btn-footer-post:disabled {
         max-width: 100vw !important;
         height: 100vh !important;
         height: 100dvh !important;
-        height: 100svh !important;
+        height: var(--vit-vvp, 100svh) !important;
         margin: 0 !important;
         padding: 0 !important;
     }
@@ -17220,7 +17220,7 @@ footer .footer-form form .btn-footer-post:disabled {
         width: 100vw !important;
         height: 100vh !important;
         height: 100dvh !important;
-        height: 100svh !important;
+        height: var(--vit-vvp, 100svh) !important;
         border-radius: 0 !important;
         overflow: hidden !important;
     }
@@ -17233,12 +17233,12 @@ footer .footer-form form .btn-footer-post:disabled {
     #storyCommentsModal.modal {
         height: 100vh !important;
         height: 100dvh !important;
-        height: 100svh !important;
+        height: var(--vit-vvp, 100svh) !important;
         align-items: center !important;
     }
     .story-comments-modal .modal-content,
     #storyCommentsModal .modal-content {
-        max-height: 100svh !important;
+        max-height: var(--vit-vvp, 100svh) !important;
         display: flex !important;
         flex-direction: column !important;
         overflow: hidden !important;

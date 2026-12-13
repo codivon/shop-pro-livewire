@@ -69,7 +69,7 @@
                   @endif
                 </div>
                 @if($banner->image)
-                  <img class="bimg" src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
+                  <img class="bimg" src="{{ vitrin_img($banner->image, 640, 640) }}" loading="lazy" decoding="async"
                        alt="{{ $banner->title ?: 'کالکشن' }}">
                 @endif
               </a>

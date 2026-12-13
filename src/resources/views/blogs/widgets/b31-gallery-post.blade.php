@@ -19,7 +19,7 @@
             <div class="grid gc{{ $vitCols }}">
                 @foreach($vitGallery as $vitP)
                     <a class="ugc" href="{{ vitrin_article_url($vitP) }}">
-                        <img src="{{ $vitP->image ? asset($vitP->image) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitP->title }}" loading="lazy">
+                        <img src="{{ $vitP->image ? vitrin_img($vitP->image, 320, 320) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitP->title }}" loading="lazy">
                         <span class="ulike"><svg class="ic ic12"><use href="#i-heart"/></svg> {{ vitrin_views_fmt((int)($vitP->view ?? 0)) }}</span>
                     </a>
                 @endforeach

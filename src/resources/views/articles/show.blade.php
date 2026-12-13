@@ -129,14 +129,14 @@
                 <figure class="ahero art-heromedia">
                     <video controls preload="metadata"
                            style="width:100%;max-height:460px;display:block;background:#000"
-                           poster="{{ $post->image ? asset($post->image) : theme_asset('img/logo.png') }}">
+                           poster="{{ $post->image ? vitrin_img($post->image, 1200, 1200) : theme_asset('img/logo.png') }}">
                         <source src="{{ asset($mediaUrl) }}" type="video/mp4">
                         مرورگر شما از ویدیو پشتیبانی نمی‌کند.
                     </video>
                 </figure>
             @elseif($post->image)
                 <figure class="ahero art-heromedia">
-                    <img src="{{ asset($post->image) }}" alt="{{ $post->title }}" loading="eager" decoding="async">
+                    <img src="{{ vitrin_img($post->image, 1200, 1200) }}" alt="{{ $post->title }}" loading="eager" decoding="async">
                 </figure>
             @endif
 
@@ -287,7 +287,7 @@
                     <div class="stitle"><svg class="ic ic16 orange"><use href="#i-news"/></svg> تازه‌ترین مقالات</div>
                     @foreach($vitShowLatest as $vitLP)
                         <a class="miniblog" href="{{ route('front.articles.show', ['slug' => $vitLP->slug]) }}">
-                            <img src="{{ $vitLP->image ? asset($vitLP->image) : theme_asset('img/blog/news.jpg') }}"
+                            <img src="{{ $vitLP->image ? vitrin_img($vitLP->image, 320, 320) : theme_asset('img/blog/news.jpg') }}"
                                  alt="{{ $vitLP->title }}" loading="lazy">
                             <span>
                                 <span class="mbt">{{ $vitLP->title }}</span>

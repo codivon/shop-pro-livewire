@@ -16,7 +16,7 @@
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w04) */
     $vitFallback = vitrin_fallback_image($widget);
-    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? vitrin_img($vitFallback, 1280, 1280) : null;
 
     /* مارک‌آپ CTA خودِ قالب — آخرین فال‌بک (بدون هیچ داده‌ای هم رندر می‌شود) */
     $vitCtaTitle    = trim((string) $widget->option('cta_title', '')) ?: 'فروشنده شوید';
@@ -43,7 +43,7 @@
           <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
              style="{{ $vitBoxStyle }}"
              aria-label="{{ $banner->title ?: 'فروشنده شوید' }}">
-            <img src="{{ asset($banner->image) }}"
+            <img src="{{ vitrin_img($banner->image, 1280, 1280) }}"
                  @if(!$loop->first) loading="lazy" @endif decoding="async"
                  alt="{{ $banner->image_alt ?: ($banner->title ?: 'فروشنده شوید') }}"
                  style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">

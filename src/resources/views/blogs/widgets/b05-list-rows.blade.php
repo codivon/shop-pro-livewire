@@ -26,7 +26,7 @@
                 @foreach($vitListPosts as $vitPost)
                     <article class="postrow">
                         <a href="{{ vitrin_article_url($vitPost) }}" class="pimg">
-                            <img src="{{ $vitPost->image ? asset($vitPost->image) : theme_asset('img/blog/guide.jpg') }}" alt="{{ $vitPost->title }}" loading="lazy">
+                            <img src="{{ $vitPost->image ? vitrin_img($vitPost->image, 320, 320) : theme_asset('img/blog/guide.jpg') }}" alt="{{ $vitPost->title }}" loading="lazy">
                             @if($vitPost->categories->first())
                                 <span class="badge" style="position:absolute;top:12px;inset-inline-end:12px;background:var(--violet)">{{ $vitPost->categories->first()->title }}</span>
                             @endif

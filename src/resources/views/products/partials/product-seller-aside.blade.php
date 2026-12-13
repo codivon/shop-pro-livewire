@@ -72,7 +72,7 @@
                     <a class="aside-value table-name lts-05 fw-bold d-inline-flex align-items-center gap-1"
                        href="{{ route('front.showSellerStore', $selected_price->seller) }}">
                         @if($selected_price->seller->seller_info->logo)
-                            <img src="{{ asset($selected_price->seller->seller_info->logo) }}"
+                            <img src="{{ vitrin_img($selected_price->seller->seller_info->logo, 96, 96, true) }}"
                                  class="rounded-circle object-fit-cover" width="22" height="22" alt="seller" loading="lazy" decoding="async">
                         @else
                             <i class="bi bi-patch-check-fill main-color-one-color"></i>

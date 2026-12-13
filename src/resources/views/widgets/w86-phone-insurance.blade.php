@@ -30,7 +30,7 @@
           <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
              style="{{ $vitBoxStyle }}"
              aria-label="{{ $banner->title ?: 'بیمه گوشی' }}">
-            <img src="{{ asset($banner->image) }}"
+            <img src="{{ vitrin_img($banner->image, 1280, 1280) }}"
                  @if(!$loop->first) loading="lazy" @endif decoding="async"
                  alt="{{ $banner->image_alt ?: ($banner->title ?: 'بیمه گوشی') }}"
                  style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">

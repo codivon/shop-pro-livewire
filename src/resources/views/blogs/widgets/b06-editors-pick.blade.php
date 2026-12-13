@@ -24,7 +24,7 @@
                 <div class="grid gc3">
                     @foreach($vitEP as $vitP)
                         <a class="col g10" href="{{ vitrin_article_url($vitP) }}">
-                            <img class="r14" style="height:120px;width:100%;object-fit:cover" src="{{ $vitP->image ? asset($vitP->image) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitP->title }}" loading="lazy">
+                            <img class="r14" style="height:120px;width:100%;object-fit:cover" src="{{ $vitP->image ? vitrin_img($vitP->image, 320, 320) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitP->title }}" loading="lazy">
                             <div class="fs13 fw8 white clamp2">{{ $vitP->title }}</div>
                             @php $vitA = $vitP->author ?? $vitP->admin; @endphp
                             <div class="fs10" style="color:rgba(255,255,255,.5)">{{ $vitA->full_name ?? '' }} · {{ vitrin_fa_num(vitrin_reading_min($vitP)) }} دقیقه</div>

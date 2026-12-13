@@ -100,7 +100,7 @@
                                         data-group-id="{{ $groupId }}" {{ $vitCarrierChecked ? 'checked' : '' }}>
                                     <span class="pico soft-red">
                                         @if ($carrier['image'])
-                                            <img src="{{ asset($carrier['image']) }}" alt="{{ $carrier['title'] }}" style="max-width:24px;max-height:24px;object-fit:contain">
+                                            <img src="{{ vitrin_img($carrier['image'], 64, 64) }}" alt="{{ $carrier['title'] }}" style="max-width:24px;max-height:24px;object-fit:contain">
                                         @else
                                             <svg class="ic ic20"><use href="#i-truck"/></svg>
                                         @endif

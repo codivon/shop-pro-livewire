@@ -228,6 +228,11 @@
 .buybox .price-now small { font-size: 11px; color: var(--sub); font-weight: 700; }
 .sellerline { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 14px; padding: 10px 12px; }
 .sellerline .sscore { font-size: 12px; font-weight: 900; color: var(--green); display: flex; align-items: center; gap: 3px; }
+/* فاز ۲۸۶ — نشان «N فروشنده دیگر» زیر نام فروشنده در باکس خرید؛ لینک به بخش «فروشندگان این کالا» */
+.sellerline .grow { display: flex; flex-direction: column; align-items: flex-start; }
+.js-vit-others { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: var(--red); background: var(--red-soft); border-radius: 8px; padding: 3px 8px; transition: filter .15s ease; }
+.js-vit-others:hover { filter: brightness(.94); }
+.js-vit-others[hidden] { display: none; }
 .variant-label { font-size: 12px; font-weight: 800; margin-bottom: 8px; }
 .variant-label b { color: var(--ink); }
 .variant-row { display: flex; gap: 8px; flex-wrap: wrap; }

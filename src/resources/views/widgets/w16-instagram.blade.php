@@ -26,7 +26,7 @@
        بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
     /* فاز ۲۵۸ — تصویر فال‌بک خودکارِ قالب حذف شد؛ فقط «تصویر فال‌بک» ست‌شدهٔ مدیر */
     $vitFallback = trim((string) (vitrin_fallback_image($widget)));
-    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? vitrin_img($vitFallback, 640, 640) : null;
 
     /* رنگ پس‌زمینهٔ sec-ico بر اساس کلید آیکون (پیش‌فرض قالب: اینستاگرام/صورتی) */
     $vitSoft = [
@@ -62,7 +62,7 @@
               <a class="ugc" href="{{ $banner->link ?: ($vitMoreLink ?: '#') }}"{!! $vitTarget !!}
                  @if($vitHeight > 0) style="height:{{ $vitHeight }}px;aspect-ratio:auto" @endif
                  aria-label="{{ $banner->title ?: 'پست اینستاگرام' }}">
-                <img src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
+                <img src="{{ vitrin_img($banner->image, 640, 640) }}" loading="lazy" decoding="async"
                      alt="{{ $banner->image_alt ?: ($banner->title ?: 'پست اینستاگرام') }}"
                      style="object-fit:{{ $vitFit }}">
                 <span class="ulike"><svg class="ic ic12"><use href="#i-heart"/></svg></span>

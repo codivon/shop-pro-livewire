@@ -15,7 +15,7 @@
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w04) */
     $vitFallback = vitrin_fallback_image($widget);
-    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? vitrin_img($vitFallback, 1280, 1280) : null;
 
     $vitRadius = (int) $widget->option('banner_radius', 16);
     $vitHeight = (int) $widget->option('banner_height', 0);
@@ -30,7 +30,7 @@
           <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
              style="{{ $vitBoxStyle }}"
              aria-label="{{ $banner->title ?: 'اجاره به‌جای خرید' }}">
-            <img src="{{ asset($banner->image) }}"
+            <img src="{{ vitrin_img($banner->image, 1280, 1280) }}"
                  @if(!$loop->first) loading="lazy" @endif decoding="async"
                  alt="{{ $banner->image_alt ?: ($banner->title ?: 'اجاره به‌جای خرید') }}"
                  style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">

@@ -22,7 +22,7 @@
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
         <div class="postrow">
           <a href="{{ $vitLink ?: '#' }}" class="pimg" style="width:320px;min-height:200px">
-            <img src="{{ $vitImage !== '' ? asset($vitImage) : theme_asset('img/blog/home.jpg') }}" alt="{{ $vitTitle }}">
+            <img src="{{ $vitImage !== '' ? vitrin_img($vitImage, 640, 640) : theme_asset('img/blog/home.jpg') }}" alt="{{ $vitTitle }}">
           </a>
           <div class="pbody">
             <span class="badge b-soft-ink" style="width:fit-content">پشت صحنه</span>

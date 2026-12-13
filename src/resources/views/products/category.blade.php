@@ -54,7 +54,7 @@
                        aria-label="همه محصولات {{ $category->title }}">
                         <span class="cimg soft-ink">
                             @if($category->image)
-                                <img src="{{ asset($category->image) }}" alt="{{ $category->title }}"
+                                <img src="{{ vitrin_img($category->image, 300, 300) }}" alt="{{ $category->title }}"
                                      loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain">
                             @else
                                 <svg class="ic ic20"><use href="#i-basket"/></svg>
@@ -68,7 +68,7 @@
                            aria-label="{{ $cat->title }}">
                             <span class="cimg {{ $vitSofts[($loop->index + 1) % count($vitSofts)] }}">
                                 @if($cat->image)
-                                    <img src="{{ asset($cat->image) }}" alt="{{ $cat->title }}"
+                                    <img src="{{ vitrin_img($cat->image, 300, 300) }}" alt="{{ $cat->title }}"
                                          loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:contain">
                                 @else
                                     <svg class="ic ic20"><use href="#i-{{ vitrin_cat_icon($cat->icon ?? '') }}"/></svg>

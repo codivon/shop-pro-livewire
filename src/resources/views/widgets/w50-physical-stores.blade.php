@@ -75,7 +75,7 @@
             </div>
             @if($vitCardImage)
               <div class="card r16 pos-rel ov-h shrink0" style="width:320px;height:200px">
-                <img src="{{ asset($vitCardImage['image']) }}" loading="lazy" decoding="async"
+                <img src="{{ vitrin_img($vitCardImage['image'], 640, 640) }}" loading="lazy" decoding="async"
                      alt="{{ $vitCardImage['title'] ?: 'نقطهٔ تحویل حضوری' }}"
                      style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
                 <div class="stripes" style="position:absolute;inset:0"></div>

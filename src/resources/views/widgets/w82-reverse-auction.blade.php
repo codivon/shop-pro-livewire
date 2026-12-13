@@ -22,7 +22,7 @@
       <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
         {!! vitrin_section_head($widget, 'حراج معکوس اوپا', 'پیشنهاد بده، کمترین قیمت برنده‌است', 'timer') !!}
         <div class="card p16 col g10 pos-rel"
-             @if($vitImage !== '') style="background:url({{ asset($vitImage) }}) center/cover no-repeat;min-height:200px" @endif>
+             @if($vitImage !== '') style="background:url({{ vitrin_img($vitImage, 1280, 1280) }}) center/cover no-repeat;min-height:200px" @endif>
           <span class="badge b-violet" style="position:absolute;top:14px;inset-inline-start:14px">حراج</span>
           @if($vitText !== '')
             <p class="fs13 sub" style="line-height:2.2;margin-top:10px">{{ $vitText }}</p>

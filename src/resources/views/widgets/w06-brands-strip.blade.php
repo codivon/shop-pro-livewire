@@ -56,7 +56,7 @@
               @foreach($brands as $brand)
                 <a class="brandcard" href="{{ route('front.brands.show', ['brand' => $brand]) }}">
                   @if($brand->image)
-                    <img src="{{ asset($brand->image) }}" alt="{{ $brand->name }}" loading="lazy" decoding="async">
+                    <img src="{{ vitrin_img($brand->image, 200, 200) }}" alt="{{ $brand->name }}" loading="lazy" decoding="async">
                   @endif
                   @if($vitShowName || !$brand->image)
                     <span class="bname">{{ $brand->name }}</span>

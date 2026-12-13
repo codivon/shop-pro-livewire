@@ -38,7 +38,7 @@
                            aria-label="{{ $category->title }}">
                             <span class="cimg {{ $vitSofts[$loop->index % count($vitSofts)] }}">
                                 @if($category->image)
-                                    <img src="{{ asset($category->image) }}" alt="{{ $category->title }}"
+                                    <img src="{{ vitrin_img($category->image, 300, 300) }}" alt="{{ $category->title }}"
                                          loading="lazy" decoding="async"
                                          style="width:100%;height:100%;object-fit:contain">
                                 @else

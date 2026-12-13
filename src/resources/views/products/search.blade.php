@@ -114,7 +114,7 @@
                            aria-label="{{ $category->title }}">
                             <span class="cimg soft-violet">
                                 @if($category->image)
-                                    <img src="{{ asset($category->image) }}" alt="{{ $category->title }}"
+                                    <img src="{{ vitrin_img($category->image, 300, 300) }}" alt="{{ $category->title }}"
                                          loading="lazy" decoding="async"
                                          style="width:100%;height:100%;object-fit:contain">
                                 @else
@@ -144,7 +144,7 @@
                         <a class="brandcard" href="{{ route('front.brands.show', $brand->slug ?? $brand->id) }}"
                            aria-label="{{ $vitBrandName }}">
                             @if($brand->image)
-                                <img src="{{ asset($brand->image) }}" alt="{{ $vitBrandName }}" loading="lazy" decoding="async">
+                                <img src="{{ vitrin_img($brand->image, 200, 200) }}" alt="{{ $vitBrandName }}" loading="lazy" decoding="async">
                             @else
                                 <span class="avatar av-48" style="background:var(--soft);color:var(--red)">{{ mb_substr(trim($vitBrandName), 0, 1) }}</span>
                             @endif

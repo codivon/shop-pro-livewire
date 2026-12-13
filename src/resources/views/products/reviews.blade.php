@@ -84,7 +84,7 @@
                 <aside class="rev-side" aria-label="مشخصات محصول">
                     <div class="rev-side-in">
                         <a class="card r14 p10 tc" href="{{ route('front.products.show', ['product' => $product]) }}">
-                            <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
+                            <img src="{{ $product->image ? vitrin_img($product->image, 320, 320) : asset('/no-image-product.svg') }}"
                                  alt="{{ $product->title }}" loading="lazy" decoding="async"
                                  style="width:100%;max-width:180px;aspect-ratio:1;object-fit:contain;margin-inline:auto">
                             <div class="fs13 fw8 mt12 clamp2">{{ $product->title }}</div>

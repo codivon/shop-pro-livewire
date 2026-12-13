@@ -227,11 +227,13 @@
            ========================================================== */
         $vitGallerySlides = collect();
         if ($product->image) {
-            $vitGallerySlides->push(['src' => asset($product->image), 'alt' => $product->image_alt ?: $product->title]);
+            /* فاز ۲۸۶ — تصویر گالری از خط لولهٔ /img/WebP؛ عکس خام اغلب ۱–۳MB است
+               و اولین اسلاید خودِ LCP صفحهٔ محصول است */
+            $vitGallerySlides->push(['src' => vitrin_img($product->image, 1200, 1200), 'alt' => $product->image_alt ?: $product->title]);
         }
         foreach ($product->gallery()->orderBy('ordering')->get() as $vitGalleryItem) {
             $vitGallerySlides->push([
-                'src' => $vitGalleryItem->image ? asset($vitGalleryItem->image) : asset('/no-image-product.svg'),
+                'src' => $vitGalleryItem->image ? vitrin_img($vitGalleryItem->image, 1200, 1200) : asset('/no-image-product.svg'),
                 'alt' => $product->title,
             ]);
         }
@@ -271,6 +273,20 @@
             $vitWarranty = $vitAttrNames->diff($vitColorNames)->implode(' ، ');
         }
         $vitWarranty = $vitWarranty ?: 'ضمانت اصالت و سلامت فیزیکی کالا';
+
+        /* ---------- فاز ۲۸۶ — جزیرهٔ تنوع‌ها یک‌بار و زودتر ساخته می‌شود ----------
+           هم JSON تگ جزیره و هم شمارندهٔ «N فروشنده دیگر» باکس خرید از همین
+           آرایه تغذیه می‌شوند (یک منبع واحد؛ جلوگیری از محاسبهٔ دوباره). */
+        $vitVariantsPayload = vitrin_variants_payload($product);
+        $vitOtherSellers = 0;
+        if ($selected_price) {
+            foreach ($vitVariantsPayload as $vitPayloadRow) {
+                if (($vitPayloadRow['id'] ?? 0) === (int) $selected_price->id) {
+                    $vitOtherSellers = (int) ($vitPayloadRow['others'] ?? 0);
+                    break;
+                }
+            }
+        }
 
         /* ---------- فروشندگان (دیتای واقعی get_stores — همان خمیرِ stores-template قدیمی) ---------- */
         $vitMultiVendor = option('multi_vendor_system_status', 'false') == 'true';
@@ -637,7 +653,7 @@
 
                         {{-- جزیرهٔ دادهٔ تنوع‌ها (vitrin_variants_payload) — همان قرارداد product-info قدیمی؛
                              تعویض تنوع تا رسیدن پاسخ AJAX لحظه‌ای از همین داده اعمال می‌شود --}}
-                        <script type="application/json" id="js-product-variants-data" aria-hidden="true">{!! json_encode(vitrin_variants_payload($product), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+                        <script type="application/json" id="js-product-variants-data" aria-hidden="true">{!! json_encode($vitVariantsPayload, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 
                         @if ($product->sizeType)
                             <div class="mt14">
@@ -665,7 +681,7 @@
                                 {{-- فاز ۲۸۴ — ظرف لوگو برای همگام‌سازی JS با تغییر تنوع --}}
                                 <span class="js-vit-seller-avatar">
                                 @if ($vitSellerLogo)
-                                    <img src="{{ asset($vitSellerLogo) }}" alt="{{ $vitSellerName }}" width="32" height="32" style="border-radius:50%;object-fit:cover">
+                                    <img src="{{ vitrin_img($vitSellerLogo, 96, 96, true) }}" alt="{{ $vitSellerName }}" width="32" height="32" style="border-radius:50%;object-fit:cover">
                                 @else
                                     <span class="avatar av-32" style="background:#e62e4d">{{ mb_substr($vitSellerName, 0, 1) }}</span>
                                 @endif
@@ -684,6 +700,17 @@
                                         <span class="js-vit-seller-sat">{{ vitrin_fa_num(number_format($selected_price->seller?->seller_info?->satisfaction ?? 4.8, 1)) }}</span>
                                         <span class="fs11 fw7">| عملکرد: عالی</span>
                                     </div>
+                                    {{-- فاز ۲۸۶ — «N فروشنده دیگر» (مثل دیجی‌کالا)؛ با تعویض تنوع
+                                         همان لحظه از جزیرهٔ داده به‌روز می‌شود و به بخش
+                                         «فروشندگان این کالا» اسکرول می‌کند --}}
+                                    @if ($vitMultiVendor)
+                                        <a href="#sec-stores" class="js-vit-others mt4" @if($vitOtherSellers <= 0) hidden @endif>
+                                            <svg class="ic ic12"><use href="#i-store"/></svg>
+                                            <span class="js-vit-others-count">{{ vitrin_fa_num($vitOtherSellers) }}</span>
+                                            فروشنده دیگر
+                                            <svg class="ic ic12"><use href="#i-chevd"/></svg>
+                                        </a>
+                                    @endif
                                 </div>
                                 <span class="badge b-soft-green">تأییدشده</span>
                             </div>
@@ -843,7 +870,7 @@
                                 <div class="seller-row {{ $vitStoreIndex > 2 ? 'vit-store-hidden' : '' }}">
                                     <div class="s-id">
                                         @if (!$vitStore['isSite'] && $vitStore['sellerInfo']->logo)
-                                            <img src="{{ asset($vitStore['sellerInfo']->logo) }}" alt="{{ $vitStoreSellerName }}" width="40" height="40" style="border-radius:50%;object-fit:cover">
+                                            <img src="{{ vitrin_img($vitStore['sellerInfo']->logo, 120, 120, true) }}" alt="{{ $vitStoreSellerName }}" width="40" height="40" style="border-radius:50%;object-fit:cover">
                                         @else
                                             <span class="avatar av-40" style="background:{{ ['#e62e4d', '#8b5cf6', '#0e9f6e', '#f97316'][$vitStoreIndex % 4] }}">{{ mb_substr($vitStoreSellerName, 0, 1) }}</span>
                                         @endif
@@ -1875,6 +1902,15 @@
                 if (row.is_seller !== undefined && row.seller_name) {
                     vitApplySellerIdentity(row);
                 }
+                /* فاز ۲۸۶ — نشان «N فروشنده دیگر» با تعویض تنوع همان لحظه از
+                   ردیف جزیره (row.others) به‌روز می‌شود؛ صفر ⇒ مخفی */
+                var vitOthers = +row.others || 0;
+                document.querySelectorAll('.js-vit-others').forEach(function (el) {
+                    var cnt = el.querySelector('.js-vit-others-count');
+                    if (cnt) { cnt.textContent = fa(vitOthers); }
+                    if (vitOthers > 0) { el.hidden = false; el.style.display = ''; }
+                    else { el.hidden = true; el.style.display = 'none'; }
+                });
                 /* سربرگ گروه‌ها: نام تنوع انتخاب‌شده */
                 root.querySelectorAll('.vit-vg').forEach(function (grp) {
                     var checked = grp.querySelector('input.variant-selector:checked');

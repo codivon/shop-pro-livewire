@@ -143,7 +143,7 @@
         /* ---------- گالری — آرایهٔ window.VITRIN_GALLERY (initGallery قالب) ---------- */
         $vitGallerySlides = collect();
         if ($product->image) {
-            $vitGallerySlides->push(['src' => asset($product->image), 'alt' => $product->title]);
+            $vitGallerySlides->push(['src' => vitrin_img($product->image, 1200, 1200), 'alt' => $product->title]);
         }
         foreach ($product->gallery()->orderBy('ordering')->get() as $vitGalleryItem) {
             $vitGallerySlides->push([

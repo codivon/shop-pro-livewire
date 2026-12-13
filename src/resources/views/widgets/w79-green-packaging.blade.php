@@ -21,7 +21,7 @@
         <div class="iconline">
           <span class="ico soft-green"@if($vitImage !== '') style="overflow:hidden" @endif>
             @if($vitImage !== '')
-              <img src="{{ asset($vitImage) }}" alt="{{ $vitTitle }}" loading="lazy" decoding="async"
+              <img src="{{ vitrin_img($vitImage, 640, 640) }}" alt="{{ $vitTitle }}" loading="lazy" decoding="async"
                    style="width:26px;height:26px;object-fit:contain">
             @else
               <svg class="ic ic20"><use href="#i-{{ $vitIcon }}"/></svg>

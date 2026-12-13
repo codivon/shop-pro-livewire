@@ -41,7 +41,7 @@
                 <div class="row g14 wrap-f">
                     @if($seller->seller_info->logo)
                         <span class="avatar av-64" style="background:var(--soft)">
-                            <img src="{{ asset($seller->seller_info->logo) }}" alt="{{ $seller->business_name }}"
+                            <img src="{{ vitrin_img($seller->seller_info->logo, 120, 120, true) }}" alt="{{ $seller->business_name }}"
                                  loading="eager" decoding="async"
                                  style="width:100%;height:100%;object-fit:contain">
                         </span>

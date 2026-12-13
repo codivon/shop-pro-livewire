@@ -39,7 +39,7 @@
         <div class="pmeta-row mt14">
             <a href="{{ route('front.brands.show', ['brand' => $product->brand]) }}" class="m">
                 @if ($product->brand->image)
-                    <img src="{{ asset($product->brand->image) }}" alt="{{ $product->brand->name }}"
+                    <img src="{{ vitrin_img($product->brand->image, 120, 120) }}" alt="{{ $product->brand->name }}"
                          width="20" height="20" style="border-radius:6px;object-fit:cover"
                          loading="lazy" decoding="async">
                 @else

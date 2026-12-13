@@ -24,7 +24,7 @@
        بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
     /* فاز ۲۵۸ — تصویر فال‌بک خودکارِ قالب حذف شد؛ فقط «تصویر فال‌بک» ست‌شدهٔ مدیر */
     $vitFallback = trim((string) (vitrin_fallback_image($widget)));
-    $vitFallbackUrl = ($vitBanners->isEmpty() && $vitFallback !== '') ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($vitBanners->isEmpty() && $vitFallback !== '') ? vitrin_img($vitFallback, 1280, 1280) : null;
 @endphp
 @if(count($vitBanners) || $vitFallbackUrl)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

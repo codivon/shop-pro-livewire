@@ -44,7 +44,7 @@
               @if($banner->image)
                 <div class="row g8">
                   <img class="r12" style="width:64px;height:64px;object-fit:contain;background:var(--soft);padding:6px"
-                       src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
+                       src="{{ vitrin_img($banner->image, 1280, 1280) }}" loading="lazy" decoding="async"
                        alt="{{ $banner->title ?: 'پک اقتصادی' }}">
                 </div>
               @endif

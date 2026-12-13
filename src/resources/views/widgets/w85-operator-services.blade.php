@@ -41,7 +41,7 @@
             <div class="svc">
               @if($slot['image'] !== '')
                 <span class="ico {{ $slot['color'] }}" style="overflow:hidden">
-                  <img src="{{ asset($slot['image']) }}" alt="{{ $slot['title'] }}" loading="lazy" decoding="async"
+                  <img src="{{ vitrin_img($slot['image'], 320, 320) }}" alt="{{ $slot['title'] }}" loading="lazy" decoding="async"
                        style="width:26px;height:26px;object-fit:contain">
                 </span>
               @else

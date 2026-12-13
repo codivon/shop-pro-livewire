@@ -56,7 +56,7 @@
                 <div class="row g10">
                   @if($slot['image'] !== '')
                     <span class="avatar av-48" style="overflow:hidden">
-                      <img src="{{ asset($slot['image']) }}" alt="{{ $slot['title'] }}" loading="lazy" decoding="async"
+                      <img src="{{ vitrin_img($slot['image'], 320, 320) }}" alt="{{ $slot['title'] }}" loading="lazy" decoding="async"
                            style="width:100%;height:100%;object-fit:cover">
                     </span>
                   @else

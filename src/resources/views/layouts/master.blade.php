@@ -148,6 +148,10 @@
     <meta name="vitrin-login" content="{{ route('login') }}">
 
     {{-- Styles — ترتیب دقیق مطابق قالب ویترین --}}
+    {{-- فاز ۲۸۶ — پیش‌بارگذاری دو وزن پرکاربرد وزیرمتن؛ چون font-display:swap است،
+         متن با فونت جایگزین بلافاصله رندر می‌شود و این preload تعویض را جلو می‌اندازد --}}
+    <link rel="preload" href="{{ theme_asset('fonts/vazirmatn/Vazirmatn-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ theme_asset('fonts/vazirmatn/Vazirmatn-Black.woff2') }}" as="font" type="font/woff2" crossorigin>
     {{-- فونت وزیرمتن — میزبانی محلی (بدون وابستگی به CDN خارجی که روی برخی شبکه‌ها قطع می‌شود) --}}
     <link rel="stylesheet" href="{{ theme_asset('css/vazirmatn.css') }}?v={{ config('front.version') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/base.min.css') }}?v={{ config('front.version') }}">

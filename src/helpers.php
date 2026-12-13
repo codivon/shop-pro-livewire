@@ -1292,7 +1292,11 @@ function vitrin_widget_banner_box($widget, $banner, int $index = 1): string
         $style .= 'height:' . $height . 'px;';
     }
 
-    $src = $banner->image ? asset($banner->image) : '';
+    /* فاز ۲۸۶ — بنر از خط لولهٔ /img/WebP عبور می‌کند؛ عکس‌های خامِ
+       ckeditor (تا ۱٫۳MB) پیش از این دست‌نخورده به مرورگر می‌رسیدند و
+       «Avoid enormous network payloads» PageSpeed را منفجر می‌کردند.
+       1280×1280 scaleDown = پوشش کامل عرض دسکتاپ + رتینای سلول‌های ربع‌عرض. */
+    $src = $banner->image ? vitrin_img($banner->image, 1280, 1280) : '';
     if ($src === '') {
         return '';
     }
@@ -1858,6 +1862,41 @@ function vitrin_variants_payload($product): array
             $sellerIdentityByPrice = [];
         }
 
+        /*
+         * فاز ۲۸۶ — «N فروشنده دیگر» در باکس خرید
+         *
+         * برای هر ترکیب تنوع (امضای مرتب‌شدهٔ id ویژگی‌ها) تعداد فروشندگانِ
+         * متمایزی که ردیفِ موجود (stock>0) دارند شمرده می‌شود؛ هویتِ فروشندهٔ
+         * هر ردیف = prices.seller_id با فالبک pivot (هم‌قرارداد بلوک بالا).
+         * ۰ = فروشگاه خودِ سایت. خروجی هر ردیف: others = متمایز − ۱
+         * (فروشندهٔ فعلی). یکفروشندگی (۰ رقیب) یعنی نشان مخفی می‌ماند.
+         */
+        $vitSellerKeyByPrice = [];
+        foreach ($priceRows as $priceRow) {
+            $vitSid = (int) ($priceRow->seller_id ?? 0);
+            if (! $vitSid) {
+                $vitSid = (int) ($sellerFallbackByPrice[$priceRow->id] ?? 0);
+            }
+            $vitSellerKeyByPrice[$priceRow->id] = $vitSid;
+        }
+
+        $vitVariantSellerSets = [];
+        foreach ($priceRows as $priceRow) {
+            if ((int) $priceRow->stock <= 0) {
+                continue;
+            }
+            $vitSig = $attributesByPrice->get($priceRow->id, collect())
+                ->pluck('id')->map(fn ($v) => (int) $v)->sort()->values()->implode(',');
+            $vitVariantSellerSets[$vitSig][(string) $vitSellerKeyByPrice[$priceRow->id]] = true;
+        }
+
+        $vitOthersByPrice = [];
+        foreach ($priceRows as $priceRow) {
+            $vitSig = $attributesByPrice->get($priceRow->id, collect())
+                ->pluck('id')->map(fn ($v) => (int) $v)->sort()->values()->implode(',');
+            $vitOthersByPrice[$priceRow->id] = max(0, count($vitVariantSellerSets[$vitSig] ?? []) - 1);
+        }
+
         /* گردکردن قیمت — بازتولید Price::toRoundPrice */
         $roundingAmount = $product->rounding_amount ?? 'default';
         if ($roundingAmount == 'default') {
@@ -1912,6 +1951,8 @@ function vitrin_variants_payload($product): array
                     'sale'       => number_format($sale),
                     'discount'   => $hasDiscount ? (int) $row->discount : 0,
                     'stock'      => (int) $row->stock,
+                    /* فاز ۲۸۶ — تعداد فروشندگان دیگرِ همین تنوع (نشان باکس خرید) */
+                    'others'     => (int) ($vitOthersByPrice[$row->id] ?? 0),
                 ];
 
                 if (is_array($identity)) {

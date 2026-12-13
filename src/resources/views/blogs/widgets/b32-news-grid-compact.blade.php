@@ -18,7 +18,7 @@
             <div class="grid gc{{ $vitCols }}">
                 @foreach($vitNews as $vitP)
                     <a class="newscard" href="{{ vitrin_article_url($vitP) }}">
-                        <img src="{{ $vitP->image ? asset($vitP->image) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitP->title }}" loading="lazy">
+                        <img src="{{ $vitP->image ? vitrin_img($vitP->image, 320, 320) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitP->title }}" loading="lazy">
                         <div>
                             <div class="nt clamp2">{{ $vitP->title }}</div>
                             <div class="nd"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ jdate($vitP->created_at)->ago() }}</div>

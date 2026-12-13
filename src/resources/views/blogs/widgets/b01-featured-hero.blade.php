@@ -18,7 +18,7 @@
         @if($vitMain)
             <div class="feat-hero">
                 <a href="{{ vitrin_article_url($vitMain) }}" class="feat-main">
-                    <img src="{{ $vitMain->image ? asset($vitMain->image) : theme_asset('img/blog/hero1.jpg') }}" alt="{{ $vitMain->title }}">
+                    <img src="{{ $vitMain->image ? vitrin_img($vitMain->image, 800, 800) : theme_asset('img/blog/hero1.jpg') }}" alt="{{ $vitMain->title }}">
                     <span class="shade"></span>
                     <div class="fbody">
                         <div class="ftags">
@@ -39,7 +39,7 @@
                     <div class="feat-side">
                         @foreach($vitMinis as $vitMini)
                             <a href="{{ vitrin_article_url($vitMini) }}" class="feat-mini">
-                                <img src="{{ $vitMini->image ? asset($vitMini->image) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitMini->title }}">
+                                <img src="{{ $vitMini->image ? vitrin_img($vitMini->image, 320, 320) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitMini->title }}">
                                 <span class="shade"></span>
                                 <div class="ft">{{ $vitMini->title }}</div>
                             </a>

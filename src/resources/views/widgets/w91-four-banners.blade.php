@@ -22,7 +22,7 @@
        نمایش داده می‌شد. الان فقط وقتی مدیر خودش «تصویر فال‌بک» را در تنظیمات
        ابزارک ست کرده باشد نمایش داده می‌شود وگرنه بخش بدون بنر رندر نمی‌شود. */
     $vitFallback = trim((string) (vitrin_fallback_image($widget)));
-    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? vitrin_img($vitFallback, 1280, 1280) : null;
 @endphp
 @if(count($banners) || $vitFallbackUrl)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>

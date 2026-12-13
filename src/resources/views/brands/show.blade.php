@@ -25,7 +25,7 @@
             <div class="card r20 p16 mb16">
                 <div class="row g14 wrap-f">
                     @if ($brand->image)
-                        <img src="{{ asset($brand->image) }}" alt="{{ $brandName }}"
+                        <img src="{{ vitrin_img($brand->image, 200, 200) }}" alt="{{ $brandName }}"
                              loading="eager" decoding="async"
                              style="height:56px;max-width:150px;object-fit:contain">
                     @else

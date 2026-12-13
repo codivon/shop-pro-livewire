@@ -100,7 +100,7 @@
                                     </a>
                                 @endif
                                 <a href="{{ route('front.products.show', ['product' => $product]) }}" class="cimg">
-                                    <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
+                                    <img src="{{ $product->image ? vitrin_img($product->image, 320, 320) : asset('/no-image-product.svg') }}"
                                          loading="lazy" decoding="async" alt="{{ $product->title }}">
                                 </a>
                                 <a href="{{ route('front.products.show', ['product' => $product]) }}" class="ctitle">{{ $product->title }}</a>

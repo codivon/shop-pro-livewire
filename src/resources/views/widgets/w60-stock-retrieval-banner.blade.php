@@ -28,7 +28,7 @@
               <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
                  style="border-radius:{{ $vitRadius }}px{{ $vitHeight > 0 ? ';height:' . $vitHeight . 'px' : '' }}"
                  aria-label="{{ $banner->title ?: 'استوک‌برد' }}">
-                <img src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
+                <img src="{{ vitrin_img($banner->image, 1280, 1280) }}" loading="lazy" decoding="async"
                      alt="{{ $banner->title ?: 'استوک‌برد و تحویل دستگاه' }}"
                      style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
               </a>

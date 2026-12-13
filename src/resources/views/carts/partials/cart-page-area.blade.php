@@ -86,7 +86,7 @@
                                 @endphp
                                 <div class="cartline" data-pivot-id="{{ $product->pivot->id }}">
                                     <a href="{{ route('front.products.show', ['product' => $product]) }}">
-                                        <img src="{{ $product->image ? asset($product->image) : asset('empty.svg') }}"
+                                        <img src="{{ $product->image ? vitrin_img($product->image, 160, 160) : asset('empty.svg') }}"
                                             alt="{{ $product->title }}" loading="lazy" decoding="async">
                                     </a>
                                     <div class="grow">

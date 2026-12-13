@@ -14,7 +14,7 @@
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست */
     $vitFallback = vitrin_fallback_image($widget);
-    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? vitrin_img($vitFallback, 1280, 1280) : null;
 
     $vitRadius = (int) $widget->option('banner_radius', 16);
     $vitFit    = $widget->option('banner_fit', 'cover') === 'contain' ? 'contain' : 'cover';

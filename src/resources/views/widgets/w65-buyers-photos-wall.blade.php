@@ -23,7 +23,7 @@
        بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
     /* فاز ۲۵۸ — تصویر فال‌بک خودکارِ قالب حذف شد؛ فقط «تصویر فال‌بک» ست‌شدهٔ مدیر */
     $vitFallback = trim((string) (vitrin_fallback_image($widget)));
-    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? asset($vitFallback) : null;
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? vitrin_img($vitFallback, 640, 640) : null;
 @endphp
 @if(count($banners) || $vitFallbackUrl)
     <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
@@ -35,7 +35,7 @@
               <a class="ugc" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
                  style="border-radius:{{ $vitRadius }}px;@if($vitHeight > 0) height:{{ $vitHeight }}px;@endif"
                  aria-label="{{ $banner->title ?: 'عکس خریدار' }}">
-                <img src="{{ asset($banner->image) }}"
+                <img src="{{ vitrin_img($banner->image, 640, 640) }}"
                      @if(!$loop->first) loading="lazy" @endif decoding="async"
                      alt="{{ $banner->image_alt ?: ($banner->title ?: 'عکس خریدار') }}"
                      style="object-fit:{{ $vitFit }}">

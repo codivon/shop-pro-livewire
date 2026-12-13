@@ -61,7 +61,7 @@
           </div>
           <span class="floaty" style="position:absolute;inset-inline-end:9%;top:calc(50% - 46px);width:92px;height:92px;border-radius:28px;background:rgba(255,255,255,.1);display:grid;place-items:center;overflow:hidden">
             @if($vitImage !== '')
-              <img src="{{ asset($vitImage) }}" loading="lazy" decoding="async" alt="{{ $vitTitle ?: 'اپلیکیشن' }}"
+              <img src="{{ vitrin_img($vitImage, 640, 640) }}" loading="lazy" decoding="async" alt="{{ $vitTitle ?: 'اپلیکیشن' }}"
                    style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
             @else
               <svg class="ic ic40 white"><use href="#i-smartphone"/></svg>

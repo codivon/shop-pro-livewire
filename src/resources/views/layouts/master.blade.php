@@ -202,7 +202,7 @@
     <link rel="stylesheet" href="{{ theme_asset('plugin/bootstrap-touchspin/jquery.bootstrap-touchspin.min.css') }}"
           media="print" onload="this.media='all'; this.onload=null;">
     <noscript><link rel="stylesheet" href="{{ theme_asset('plugin/bootstrap-touchspin/jquery.bootstrap-touchspin.min.css') }}"></noscript>
-    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v=193">
+    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v=194">
     <link rel="stylesheet" href="{{ theme_asset('css/responsive.css') }}?v=178">
 
     {{-- اسلایدر owl در ویجت‌های پنل کاربری استفاده می‌شود؛

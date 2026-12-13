@@ -260,16 +260,32 @@
          window.vitrinProfileSpaBoot این موتور را دوباره مسلح می‌کند --}}
     <script src="{{ theme_asset('js/profile-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 
-    {{-- فاز ۲۷۳ — Bootstrap Modal shim برای پکیج‌ها (استوری، رگال لباس، ...)
+    {{-- فاز ۲۷۳/۲۷۴ — Bootstrap Modal shim برای پکیج‌ها (استوری، رگال لباس، ...)
          data-toggle="modal" + data-target="#id" را هندل می‌کند
          + $.fn.modal برای کدهایی که jQuery().modal() صدا می‌زنند --}}
+    {{-- فاز ۲۸۱ — شیم حالا چرخهٔ کامل رویدادهای استاندارد بوت‌استرپ را هم منتشر می‌کند
+         (show/shown/hide/hidden.bs.modal با قابلیت cancel). پکیج استوری ادامهٔ پخش را
+         روی hidden.bs.modal مودال دیدگاه‌ها سوار کرده بود و چون شیم قبلی هیچ رویدادی
+         منتشر نمی‌کرد، بعد از بستن نظرات، استوری برای همیشه متوقف می‌ماند. --}}
     <script>
     (function () {
         'use strict';
         if (window.bootstrap && window.bootstrap.Modal && window.bootstrap._vitShim) return;
+
+        /* انتشار رویداد استاندارد بوت‌استرپ روی عنصر مودال (از مسیر jQuery تا
+           هندلرهای .on('hidden.bs.modal') پکیج‌ها دقیقاً مثل بوت‌استرپ واقعی اجرا شوند) */
+        function fireModalEvent(el, type, extra) {
+            if (!window.jQuery) return true;
+            var e = window.jQuery.Event(type, extra || {});
+            window.jQuery(el).trigger(e);
+            return !e.isDefaultPrevented();
+        }
+
         function Modal(el) { this._el = el; this._backdrop = null; }
-        Modal.prototype.show = function () {
+        Modal.prototype.show = function (relatedTarget) {
             var el = this._el; if (!el) return;
+            if (el.classList.contains('show')) return; /* idempotent */
+            if (!fireModalEvent(el, 'show.bs.modal', { relatedTarget: relatedTarget })) return;
             if (!this._backdrop) {
                 var bd = document.createElement('div'); bd.className = 'modal-backdrop fade show';
                 document.body.appendChild(bd);
@@ -279,13 +295,17 @@
             }
             el.classList.add('show'); el.style.display = 'flex';
             document.body.classList.add('modal-open'); document.body.style.overflow = 'hidden';
+            fireModalEvent(el, 'shown.bs.modal', { relatedTarget: relatedTarget });
         };
         Modal.prototype.hide = function () {
             var el = this._el; if (!el) return;
+            if (!el.classList.contains('show')) return; /* idempotent */
+            if (!fireModalEvent(el, 'hide.bs.modal')) return;
             el.classList.remove('show'); el.style.display = 'none';
             if (this._backdrop && this._backdrop.parentNode) this._backdrop.parentNode.removeChild(this._backdrop);
             this._backdrop = null;
             if (!document.querySelector('.modal.show')) { document.body.classList.remove('modal-open'); document.body.style.overflow = ''; }
+            fireModalEvent(el, 'hidden.bs.modal');
         };
         Modal.getInstance = function (el) { return el && el._vitModal || null; };
         Modal.getOrCreateInstance = function (el) {
@@ -324,6 +344,38 @@
                 if (modals.length) Modal.getOrCreateInstance(modals[modals.length - 1]).hide();
             }
         });
+    })();
+    </script>
+
+    {{-- فاز ۲۸۱ — ترمیم «ادامهٔ پخش استوری» بعد از بستن مودال دیدگاه‌ها
+         پکیج استوری در hidden.bs.modal عرض نوار پیشرفت را «پیکسلی» می‌خواند
+         و با عدد ۹۸ مقایسه می‌کند (در قاب ~۴۰۰px یعنی فقط ~۲۵٪ پیشرفت)؛
+         بعد از آن ادامهٔ پخش بدون دلیل رد می‌شود. چون منطق پکیج داخل closure است،
+         هنگام hide شدن مودال دیدگاه‌ها عرض fill موقتاً ۱٪ می‌شود تا چکِ پکیج پاس
+         شود و خودِ پکیج پخش را از سر بگیرد (تصویر: تایمر، ویدیو: play). نوار
+         پیشرفت در همان tick بعدی توسط خود پکیج به مقدار واقعی برمی‌گردد و
+         چون مودال بدون انیمیشن بسته می‌شود، هیچ پرشی دیده نمی‌شود. --}}
+    <script>
+    (function () {
+        'use strict';
+        function bindVitStoryResumePatch() {
+            if (!window.jQuery) return;
+            var $ = window.jQuery;
+            $('#storyCommentsModal').off('hide.bs.modal.vitStoryResume').on('hide.bs.modal.vitStoryResume', function () {
+                try {
+                    if (!$('#story-modal').hasClass('show')) return;
+                    var item = document.querySelector('#story-container .progress-bar-item');
+                    var fill = document.querySelector('#story-container .progress-bar-fill');
+                    if (!item || !fill) return;
+                    var itemW = item.getBoundingClientRect().width;
+                    if (!itemW) return;
+                    var pct = (fill.getBoundingClientRect().width / itemW) * 100;
+                    if (pct < 98) { fill.style.width = '1%'; }
+                } catch (err) { /* noop */ }
+            });
+        }
+        if (document.readyState !== 'loading') { bindVitStoryResumePatch(); }
+        else { document.addEventListener('DOMContentLoaded', bindVitStoryResumePatch); }
     })();
     </script>
 

@@ -297,8 +297,14 @@
                     $vitGuarAttr = $vitStoresAttrs[$vitPa->attribute_id] ?? null;
                     if ($vitGuarAttr) { $vitGuarantees[] = $vitGuarAttr->name; }
                 }
-                $vitIsSite = ($vitAp->seller_id ? ($vitStoresSellers[$vitAp->seller_id] ?? null) : null) === null;
-                $vitStoreSeller = $vitIsSite ? null : ($vitStoresSellers[$vitAp->seller_id] ?? null);
+                /* فاز ۲۸۴ — هویت فروشندهٔ ردیف با فالبک pivot ?: prices.seller_id
+                   (هم‌قرارداد با get_stores_helper) — ردیف‌های قدیمی با pivot خالی
+                   قبلاً به‌اشتباه «فروشگاه اصلی» حساب می‌شدند */
+                $vitEffectiveSellerId = filled($vitAp->seller_id ?? null)
+                    ? (int) $vitAp->seller_id
+                    : (filled($vitStorePrice->seller_id ?? null) ? (int) $vitStorePrice->seller_id : null);
+                $vitStoreSeller = $vitEffectiveSellerId ? ($vitStoresSellers[$vitEffectiveSellerId] ?? null) : null;
+                $vitIsSite = $vitStoreSeller === null;
                 if (!$vitIsSite) { $vitDisplayedStoresCount++; }
                 $vitStoreRows->push([
                     'isSite'     => $vitIsSite,
@@ -655,11 +661,14 @@
                     <div class="buybox" data-buybox>
                         @if ($vitBuyable)
                             <div class="sellerline">
+                                {{-- فاز ۲۸۴ — ظرف لوگو برای همگام‌سازی JS با تغییر تنوع --}}
+                                <span class="js-vit-seller-avatar">
                                 @if ($vitSellerLogo)
                                     <img src="{{ asset($vitSellerLogo) }}" alt="{{ $vitSellerName }}" width="32" height="32" style="border-radius:50%;object-fit:cover">
                                 @else
                                     <span class="avatar av-32" style="background:#e62e4d">{{ mb_substr($vitSellerName, 0, 1) }}</span>
                                 @endif
+                                </span>
                                 <div class="grow">
                                     <div class="fs12 fw8">
                                         فروشنده:
@@ -671,7 +680,7 @@
                                     </div>
                                     <div class="sscore mt4">
                                         <svg class="ic ic12" style="fill:var(--gold);color:var(--gold)"><use href="#i-star"/></svg>
-                                        {{ vitrin_fa_num(number_format($selected_price->seller?->seller_info?->satisfaction ?? 4.8, 1)) }}
+                                        <span class="js-vit-seller-sat">{{ vitrin_fa_num(number_format($selected_price->seller?->seller_info?->satisfaction ?? 4.8, 1)) }}</span>
                                         <span class="fs11 fw7">| عملکرد: عالی</span>
                                     </div>
                                 </div>
@@ -1770,6 +1779,59 @@
                         : (stock > 0 ? '<span class="green fw8">موجود در انبار</span>' : '<span class="red fw8">ناموجود</span>');
                 }
             }
+            /* فاز ۲۸۴ — اعمال هویت فروشندهٔ یک ردیف جزیره روی همهٔ نقاط صفحه:
+               خط فروشندهٔ باکس خرید (نام/لینک/لوگو/امتیاز)، ردیف ارسال،
+               باکس خرید سریع (qbm-value + مارکر نوع فروشنده) و کارت شناور. */
+            function vitAssetUrl(p) {
+                if (!p) return '';
+                var s = String(p);
+                if (s.indexOf('http') === 0 || s.indexOf('//') === 0) return s;
+                return (window.BASE_URL || '').replace(/\/$/, '') + '/' + s.replace(/^\//, '');
+            }
+            function vitApplySellerIdentity(row) {
+                var isSeller = !!row.is_seller;
+                var name = row.seller_name || '';
+                var url = row.seller_url || (window.BASE_URL || '/');
+
+                /* نام + لینک فروشنده (باکس خرید و هر جای دیگری از صفحه) */
+                document.querySelectorAll('.js-vit-seller').forEach(function (el) {
+                    el.textContent = name;
+                    el.setAttribute('href', url);
+                });
+
+                /* لوگو/آواتار خط فروشنده */
+                document.querySelectorAll('.js-vit-seller-avatar').forEach(function (box) {
+                    if (row.seller_logo) {
+                        box.innerHTML = '<img src="' + vitAssetUrl(row.seller_logo) + '" alt="' + name + '" width="32" height="32" style="border-radius:50%;object-fit:cover">';
+                    } else {
+                        var initial = (name || 'ف').charAt(0);
+                        box.innerHTML = '<span class="avatar av-32" style="background:#e62e4d">' + initial + '</span>';
+                    }
+                });
+
+                /* امتیاز رضایت فروشنده (فالبک ۴.۸ مثل رندر سرور) */
+                var sat = (row.satisfaction === null || row.satisfaction === undefined || row.satisfaction === '') ? 4.8 : (+row.satisfaction || 0);
+                document.querySelectorAll('.js-vit-seller-sat').forEach(function (el) {
+                    el.textContent = fa(sat.toFixed(1));
+                });
+
+                /* ردیف ارسال: فروشندهٔ خارجی / انبار فروشگاه */
+                document.querySelectorAll('.js-vit-shipping').forEach(function (el) {
+                    var t = isSeller ? el.getAttribute('data-vit-ship-seller') : el.getAttribute('data-vit-ship-site');
+                    if (t == null) { t = isSeller ? 'توسط فروشنده' : 'از انبار فروشگاه'; }
+                    var icon = el.querySelector('.ic');
+                    el.textContent = t;
+                    if (icon) { el.insertBefore(icon, el.firstChild); }
+                });
+
+                /* باکس خرید سریع: مارکر نوع فروشنده + لینک + نام */
+                var qbm = root.querySelector('.js-mini-buy-box .qbm-value');
+                if (qbm) {
+                    qbm.textContent = name;
+                    qbm.setAttribute('data-vit-is-seller', isSeller ? 'seller' : 'site');
+                    qbm.setAttribute('data-vit-seller-url', url);
+                }
+            }
             function applyRow(row) {
                 if (!row) return;
                 /* فاز ۲۵۹ — فقط نود متنیِ عدد عوض می‌شود تا تگ smallِ «تومان»
@@ -1805,6 +1867,15 @@
                 document.querySelectorAll('.ff-dot[data-vit-color-id]').forEach(function (dot) {
                     dot.classList.toggle('on', (row.attrs || []).map(String).indexOf(dot.getAttribute('data-vit-color-id')) !== -1);
                 });
+                /* فاز ۲۸۴ — همگام‌سازی هویت فروشندهٔ تنوع از جزیرهٔ داده.
+                   ریشهٔ باگ «قیمتِ تنوع فروشنده می‌آمد ولی نامِ فروشنده نامِ خودِ
+                   سایت می‌ماند»: تا پیش از این نام فروشنده فقط از پاسخ AJAX
+                   prices می‌آمد که ارزان‌ترین ردیفِ ابرمجموعه را انتخاب می‌کرد،
+                   نه دقیقاً همان تنوع؛ حالا ردیف جزیره خودش هویت فروشنده را
+                   حمل می‌کند و قیمت و نام همیشه از یک ردیف واحد اعمال می‌شوند. */
+                if (row.is_seller !== undefined && row.seller_name) {
+                    vitApplySellerIdentity(row);
+                }
                 /* سربرگ گروه‌ها: نام تنوع انتخاب‌شده */
                 root.querySelectorAll('.vit-vg').forEach(function (grp) {
                     var checked = grp.querySelector('input.variant-selector:checked');

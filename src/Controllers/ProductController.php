@@ -545,9 +545,24 @@ class ProductController extends Controller
                 $selectedAttributeIds = [];
             }
 
+            /* فاز ۲۸۴ — color_id باید «رنگِ» تنوع باشد نه اولین ویژگی pivot؛
+               اگر گارانتی/اندازه قبل از رنگ در pivot باشد، فیلتر فروشندگان
+               به‌جای رنگ روی گارانتی می‌افتد و رقابت ۲+ فروشنده پیدا نمی‌شد */
+            $vitrColorGroupId = $attributeGroups->where('type', 'color')->first()?->id;
+            $vitrColorAttrId = null;
+            try {
+                $vitrColorAttrId = $selected_price->attributes()
+                    ->where('attribute_group_id', $vitrColorGroupId)
+                    ->first()?->id
+                    ?? $selected_price->attributes()->first()->id
+                    ?? null;
+            } catch (\Throwable $vitrColorException) {
+                $vitrColorAttrId = null;
+            }
+
             $request->merge([
                 'product_id' => $product->id,
-                'color_id' => @$selected_price->attributes()->first()->id
+                'color_id' => $vitrColorAttrId
             ]);
             if ($request->color_id){
                 $get_stores=$this->get_stores_helper($request, $selectedAttributeIds);
@@ -801,7 +816,31 @@ class ProductController extends Controller
             $count++;
         } while (true);
 
-        $selected_price = $query->first();
+        /*
+         * فاز ۲۸۴ — هم‌قرادسازی رزولوشن سرور با جزیرهٔ تنوع‌های فرانت
+         *
+         * ریشهٔ باگ «قیمت تنوع فروشنده + نام فروشندهٔ سایت»: first() ارزان‌ترین
+         * ردیفِ «ابرمجموعه» را برمی‌داشت؛ یعنی برای [مشکی] ردیف سایتِ
+         * [مشکی + گارانتی] را انتخاب می‌کرد در حالی که جزیرهٔ فرانت با
+         * تطبیق دقیق، ردیف فروشندهٔ [مشکی] را نشان می‌داد ⇒ قیمت و نام از
+         * دو ردیف متفاوت می‌آمدند. اکنون اول «تطبیق دقیقِ همان ترکیب» و در
+         * نبودش همان رفتار قبلی (ارزان‌ترین ابرمجموعه) معیار است — همان
+         * ترتیبِ findRow() در show.blade.php.
+         */
+        $candidates = $query->get();
+
+        $checkedAttributeIds = collect($request->groups)->map(fn ($v) => (int) $v)->sort()->values()->all();
+
+        $selected_price = $candidates->first(function ($priceRow) use ($checkedAttributeIds) {
+            try {
+                $rowAttributeIds = $priceRow->get_attributes()->pluck('id')
+                    ->map(fn ($v) => (int) $v)->sort()->values()->all();
+            } catch (\Throwable $attrsError) {
+                return false;
+            }
+
+            return $rowAttributeIds === $checkedAttributeIds;
+        }) ?? $query->first();
 
         /* رفع خطای ۵۰۰ تعویض تنوع (مشکل گزارش‌شده):
            ۱) خطای اصلی: «include_quick_buy» را به compact اضافه کرد ولی
@@ -826,9 +865,23 @@ class ProductController extends Controller
                 $selectedAttributeIds = [];
             }
 
+            /* فاز ۲۸۴ — color_id = ویژگیِ گروهِ رنگِ تنوع (نه اولین pivot) —
+               هم‌قرارداد با show() */
+            $vitrColorGroupId = $attributeGroups->where('type', 'color')->first()?->id;
+            $vitrColorAttrId = null;
+            try {
+                $vitrColorAttrId = $selected_price->attributes()
+                    ->where('attribute_group_id', $vitrColorGroupId)
+                    ->first()?->id
+                    ?? $selected_price->attributes()->first()->id
+                    ?? null;
+            } catch (\Throwable $vitrColorException) {
+                $vitrColorAttrId = null;
+            }
+
             $request->merge([
                 'product_id' => $product->id,
-                'color_id' => $selected_price->attributes()->first()->id
+                'color_id' => $vitrColorAttrId
             ]);
 
             if ($request->color_id) {
@@ -1002,6 +1055,25 @@ class ProductController extends Controller
         $allRows = DB::table('attribute_price')->where('product_id', $productId)->get();
         $pricesMap = Price::where('product_id', $productId)->get()->keyBy('id');
 
+        /* فاز ۲۸۴ — هویت فروشندهٔ هر ردیف با فالبک:
+           منبع رسمی prices.seller_id است (فرم ادمین و پنل فروشنده هر دو آن را
+           نگه می‌دارند)؛ اما ردیف‌های قدیمی ممکن است در attribute_price.seller_id
+           خالی/کهنه باشند ⇒ «فروشندگان این کالا» با ۱ فروشنده می‌شمرد و کل
+           بخش مخفی می‌شد (باگ گزارش‌شده: تنوع فروشنده ولی بخش فروشندگان خالی).
+           seller مؤثر = pivot.seller_id ?: prices.seller_id */
+        $effectiveSellerOfRow = function ($row) use ($pricesMap) {
+            if (! empty($row->seller_id)) {
+                return (string) $row->seller_id;
+            }
+
+            $price = $pricesMap->get($row->price_id);
+            if ($price && filled($price->seller_id)) {
+                return (string) $price->seller_id;
+            }
+
+            return 'site';
+        };
+
         /* فقط ردیف‌هایی که قیمتِ موجودی‌دار دارند (فروشندهٔ ناموجود لیست نمی‌شود) */
         $stocked = function ($rows) use ($pricesMap) {
             return $rows->filter(function ($row) use ($pricesMap) {
@@ -1011,10 +1083,8 @@ class ProductController extends Controller
         };
 
         /* تعداد فروشندگان متمایز (seller_id خالی = خودِ سایت = یک فروشنده) */
-        $distinctSellers = function ($rows) {
-            return $rows->map(function ($row) {
-                return $row->seller_id ? (string) $row->seller_id : 'site';
-            })->unique()->count();
+        $distinctSellers = function ($rows) use ($effectiveSellerOfRow) {
+            return $rows->map(fn ($row) => $effectiveSellerOfRow($row))->unique()->count();
         };
 
         /* ۱) ردیف‌های هم‌گروه — قرارداد قدیمی: فیلتر بر اولین ویژگی انتخابی
@@ -1079,7 +1149,13 @@ class ProductController extends Controller
 
         // Eager load all related data (فقط برای ردیف‌های نمایش)
         $productIds = $rows->pluck('product_id')->unique();
-        $sellerIds = $rows->pluck('seller_id')->filter()->unique();
+        /* فاز ۲۸۴ — نقشهٔ فروشنده‌ها با seller_id «مؤثر» (pivot ?: prices)
+           تا ردیف‌های قدیمی با pivot خالی هم نام فروشندهٔ درست را بگیرند */
+        $sellerIds = $rows->map(fn ($row) => $effectiveSellerOfRow($row))
+            ->filter(fn ($v) => $v !== 'site' && filled($v))
+            ->map(fn ($v) => (int) $v)
+            ->unique()
+            ->values();
         $priceIdsFromRows = $rows->pluck('price_id')->unique();
 
         $products = Product::whereIn('id', $productIds)->get()->keyBy('id');

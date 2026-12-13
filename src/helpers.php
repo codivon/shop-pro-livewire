@@ -1781,7 +1781,7 @@ function vitrin_variants_payload($product): array
         $priceRows = \Illuminate\Support\Facades\DB::table('prices')
             ->where('product_id', $product->id)
             ->whereNull('deleted_at')
-            ->get(['id', 'price', 'discount_price', 'discount', 'discount_expire_at', 'stock']);
+            ->get(['id', 'price', 'discount_price', 'discount', 'discount_expire_at', 'stock', 'seller_id']);
 
         if ($priceRows->isEmpty()) {
             return [];
@@ -1790,9 +1790,73 @@ function vitrin_variants_payload($product): array
         $attributeRows = \Illuminate\Support\Facades\DB::table('attribute_price')
             ->join('attributes', 'attributes.id', '=', 'attribute_price.attribute_id')
             ->whereIn('attribute_price.price_id', $priceRows->pluck('id'))
-            ->get(['attribute_price.price_id', 'attributes.id', 'attributes.name']);
+            ->get(['attribute_price.price_id', 'attribute_price.seller_id', 'attributes.id', 'attributes.name']);
 
         $attributesByPrice = $attributeRows->groupBy('price_id');
+
+        /*
+         * فاز ۲۸۴ — هویت فروشندهٔ هر تنوع در جزیرهٔ داده
+         *
+         * ریشهٔ باگ «قیمتِ تنوع فروشنده می‌آمد ولی نام فروشنده نامِ خودِ سایت می‌ماند»:
+         * applyRow() فقط از جزیره قیمت/موجودی را می‌گرفت و جزیره هیچ دادهٔ
+         * فروشنده‌ای نداشت؛ نام فروشنده فقط از پاسخ AJAX prices همگام می‌شد که
+         * برای «ارزان‌ترین ردیفِ ابرمجموعه» تصمیم می‌گرفت نه دقیقاً همان تنوع.
+         * اکنون هر ردیف جزیره هویت فروشندهٔ خودش را حمل می‌کند (سایت/فروشنده +
+         * نام + لینک فروشگاه + لوگو + رضایت) تا ردیفِ قیمت و نام فروشنده همیشه
+         * از یک منبع واحد بیایند.
+         *
+         * هویت فروشنده = prices.seller_id (منبع رسمی؛ فرم ادمین و پنل فروشنده
+         * هر دو آن را نگه می‌دارند) با fallback به seller_id ردیف‌های pivot
+         * (attribute_price) برای داده‌های قدیمی که ستون pivot شان خالی مانده.
+         */
+        $sellerFallbackByPrice = [];
+        foreach ($attributeRows as $attributeRow) {
+            if (! empty($attributeRow->seller_id)) {
+                $sellerFallbackByPrice[$attributeRow->price_id] = (int) $attributeRow->seller_id;
+            }
+        }
+
+        $siteTitle = option('info_site_title', 'اوپاشاپ');
+
+        $sellerIdentityByPrice = [];
+        try {
+            $sellersQuery = \App\Models\Seller::query()
+                ->whereIn('id', $priceRows->pluck('seller_id')->filter()->unique())
+                ->get(['id']);
+            $sellerInfoMap = \App\Models\SellerInfo::whereIn('seller_id', $sellersQuery->pluck('id'))
+                ->get(['seller_id', 'business_name', 'logo', 'satisfaction'])
+                ->keyBy('seller_id');
+
+            foreach ($priceRows as $priceRow) {
+                $sellerId = (int) ($priceRow->seller_id ?? 0);
+                if (! $sellerId) {
+                    $sellerId = (int) ($sellerFallbackByPrice[$priceRow->id] ?? 0);
+                }
+
+                if (! $sellerId) {
+                    $sellerIdentityByPrice[$priceRow->id] = [
+                        'is_seller'   => false,
+                        'seller_name' => $siteTitle,
+                        'seller_url'  => route('front.index'),
+                        'seller_logo' => null,
+                        'satisfaction'=> null,
+                    ];
+                    continue;
+                }
+
+                $info = $sellerInfoMap->get($sellerId);
+                $sellerIdentityByPrice[$priceRow->id] = [
+                    'is_seller'   => true,
+                    'seller_name' => $info?->business_name ?: $siteTitle,
+                    'seller_url'  => route('front.showSellerStore', ['seller' => $sellerId]),
+                    'seller_logo' => $info?->logo,
+                    'satisfaction'=> $info?->satisfaction,
+                ];
+            }
+        } catch (\Throwable $sellerIdentityException) {
+            /* نداشتن هویت فروشنده هرگز جزیره را نباید خالی کند — رفتار قدیمی */
+            $sellerIdentityByPrice = [];
+        }
 
         /* گردکردن قیمت — بازتولید Price::toRoundPrice */
         $roundingAmount = $product->rounding_amount ?? 'default';
@@ -1838,7 +1902,9 @@ function vitrin_variants_payload($product): array
 
                 $attrs = $attributesByPrice->get($row->id, collect());
 
-                $payload[] = [
+                $identity = $sellerIdentityByPrice[$row->id] ?? null;
+
+                $payloadRow = [
                     'id'         => (int) $row->id,
                     'attrs'      => $attrs->pluck('id')->map(fn ($v) => (int) $v)->values()->all(),
                     'attr_names' => $attrs->pluck('name')->map(fn ($n) => trim((string) $n))->filter()->values()->all(),
@@ -1847,10 +1913,32 @@ function vitrin_variants_payload($product): array
                     'discount'   => $hasDiscount ? (int) $row->discount : 0,
                     'stock'      => (int) $row->stock,
                 ];
+
+                if (is_array($identity)) {
+                    $payloadRow['is_seller']    = (bool) $identity['is_seller'];
+                    $payloadRow['seller_name']  = (string) $identity['seller_name'];
+                    $payloadRow['seller_url']   = (string) $identity['seller_url'];
+                    $payloadRow['seller_logo']  = $identity['seller_logo'];
+                    $payloadRow['satisfaction'] = $identity['satisfaction'];
+                }
+
+                $payload[] = $payloadRow;
             } catch (\Throwable $variant_row_exception) {
                 continue;
             }
         }
+
+        /*
+         * فاز ۲۸۴ — ترتیب ردیف‌های جزیره = ارزان‌ترین اول (همان ترتیب
+         * saleablePrices سرور). تطبیقِ «دقیق» وقتی چند فروشنده همان ترکیب را
+         * دارند در فرانت و سرور باید به یک ردیف برسد؛ وگرنه قیمت/نام از دو
+         * ردیف متفاوت اعمال می‌شد (ریشهٔ باگ ناهماهنگی نام فروشنده).
+         */
+        usort($payload, function ($a, $b) {
+            $aPrice = (float) str_replace(',', '', $a['sale']);
+            $bPrice = (float) str_replace(',', '', $b['sale']);
+            return $aPrice <=> $bPrice;
+        });
 
         return $payload;
     } catch (\Throwable $variants_exception) {

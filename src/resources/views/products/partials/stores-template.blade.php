@@ -25,10 +25,18 @@
 @foreach($attribute_prices as $attribute_price)
     @php
         $product = $products[$attribute_price->product_id] ?? null;
-        $variant = $sellers[$attribute_price->seller_id] ?? null;
         $price = $prices[$attribute_price->price_id] ?? null;
 
         if (!$price || $price->stock <= 0) continue;
+
+        /* فاز ۲۸۴ — هویت فروشندهٔ ردیف با فالبک pivot ?: prices.seller_id.
+           ردیف‌های قدیمی که attribute_price.seller_id شان خالی مانده بود
+           به‌اشتباه «فروشگاه اصلی» نام‌گذاری می‌شدند در حالی که قیمتشان
+           متعلق به فروشنده بود (هم‌قرارداد با get_stores_helper و show). */
+        $vitrRowSellerId = filled($attribute_price->seller_id ?? null)
+            ? (int) $attribute_price->seller_id
+            : (filled($price->seller_id ?? null) ? (int) $price->seller_id : null);
+        $variant = $vitrRowSellerId ? ($sellers[$vitrRowSellerId] ?? null) : null;
 
         // Get attributes for this price/product combination
         $priceAttributes = \Illuminate\Support\Facades\DB::table('attribute_price')

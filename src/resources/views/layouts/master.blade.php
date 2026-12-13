@@ -1159,6 +1159,41 @@
 @endif
 
 @include('front::partials.popup-message')
+
+{{-- فاز ۲۸۴ — ارتفاع واقعیِ دیدنیِ viewport (--vit-vvp) برای قاب استوری و
+     مودال نظرات: کروم اندروید با «آدرس‌بار پایینِ داینامیک» — وقتی نوار پیدا
+     است، visualViewport.height کوتاه‌تر است ⇒ قاب تا بالای نوار می‌آید؛ وقتی
+     نوار با اسکرول محو می‌شود ⇒ رویداد resize ⇒ قاب فول می‌شود. فالبک بدون
+     JS: همان ۱۰۰svh فاز ۲۸۲ در style.css. --}}
+<script data-navigate-once>
+(function () {
+    'use strict';
+    function vitSyncViewportVar() {
+        try {
+            var vv = window.visualViewport;
+            var h = vv ? Math.round(vv.height) : 0;
+            if (h > 0) {
+                document.documentElement.style.setProperty('--vit-vvp', h + 'px');
+            }
+        } catch (err) { /* فالبک svh */ }
+    }
+    function vitBindViewportSync() {
+        vitSyncViewportVar();
+        var vv = window.visualViewport;
+        if (vv && typeof vv.addEventListener === 'function') {
+            vv.addEventListener('resize', vitSyncViewportVar);
+            vv.addEventListener('scroll', vitSyncViewportVar);
+        }
+        window.addEventListener('resize', vitSyncViewportVar);
+        window.addEventListener('orientationchange', vitSyncViewportVar);
+        ['show.bs.modal', 'shown.bs.modal'].forEach(function (evt) {
+            document.addEventListener(evt, vitSyncViewportVar);
+        });
+    }
+    if (document.readyState !== 'loading') { vitBindViewportSync(); }
+    else { document.addEventListener('DOMContentLoaded', vitBindViewportSync); }
+})();
+</script>
 </body>
 
 </html>

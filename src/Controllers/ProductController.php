@@ -1011,6 +1011,23 @@ class ProductController extends Controller
             ->where('attribute_id', $request->color_id)
             ->first();
 
+        /*
+         * فاز ۲۸۴ — هویت فروشندهٔ هر ردیف با فالبک pivot ?: prices.seller_id.
+         * منبع رسمی prices.seller_id است اما ردیف‌های قدیمی ممکن است
+         * attribute_price.seller_id شان خالی/کهنه باشد ⇒ تنوعِ فروشنده
+         * به‌اشتباه «فروشگاه اصلی» نام می‌گرفت و «فروشندگان این کالا»
+         * با یک فروشنده می‌شمرد.
+         */
+        $priceRowsMap = Price::whereIn('id', $attributePrices->pluck('price_id')->unique())->get()->keyBy('id');
+        foreach ($attributePrices as $attributePriceRow) {
+            if (empty($attributePriceRow->seller_id)) {
+                $priceRowForSeller = $priceRowsMap->get($attributePriceRow->price_id);
+                if ($priceRowForSeller && filled($priceRowForSeller->seller_id)) {
+                    $attributePriceRow->seller_id = $priceRowForSeller->seller_id;
+                }
+            }
+        }
+
         // Eager load all related data
         $productIds = $attributePrices->pluck('product_id')->unique();
         $sellerIds = $attributePrices->pluck('seller_id')->filter()->unique();
@@ -1078,6 +1095,23 @@ class ProductController extends Controller
             ->whereNull('seller_id')
             ->where('attribute_id', $request->color_id)
             ->first();
+
+        /*
+         * فاز ۲۸۴ — هویت فروشندهٔ هر ردیف با فالبک pivot ?: prices.seller_id.
+         * منبع رسمی prices.seller_id است اما ردیف‌های قدیمی ممکن است
+         * attribute_price.seller_id شان خالی/کهنه باشد ⇒ تنوعِ فروشنده
+         * به‌اشتباه «فروشگاه اصلی» نام می‌گرفت و «فروشندگان این کالا»
+         * با یک فروشنده می‌شمرد.
+         */
+        $priceRowsMap = Price::whereIn('id', $attributePrices->pluck('price_id')->unique())->get()->keyBy('id');
+        foreach ($attributePrices as $attributePriceRow) {
+            if (empty($attributePriceRow->seller_id)) {
+                $priceRowForSeller = $priceRowsMap->get($attributePriceRow->price_id);
+                if ($priceRowForSeller && filled($priceRowForSeller->seller_id)) {
+                    $attributePriceRow->seller_id = $priceRowForSeller->seller_id;
+                }
+            }
+        }
 
         // Eager load all related data
         $productIds = $attributePrices->pluck('product_id')->unique();

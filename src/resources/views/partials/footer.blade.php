@@ -65,7 +65,9 @@
                     <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
                         @if($vitLogo)
                             {{-- فاز ۲۸۵ — لوگو پاسخگو تا ۳۰۰px (نمایش ≈۴۰px + رتینا) --}}
-                            @php($vitLogoDimF = vitrin_img_dim($vitLogo))
+                            @php
+                                $vitLogoDimF = vitrin_img_dim($vitLogo);
+                            @endphp
                             <img src="{{ vitrin_img($vitLogo, 300, 300) }}"
                                  width="{{ $vitLogoDimF[0] ?? 300 }}" height="{{ $vitLogoDimF[1] ?? 120 }}"
                                  alt="{{ $vitSiteTitle }}" style="width:auto;max-height:40px">

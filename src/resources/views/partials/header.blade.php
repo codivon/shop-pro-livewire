@@ -179,7 +179,9 @@
                          قبلاً فایل اصلی تا ۲۰۰۷px (۱۱۳KB) بارگیری می‌شد؛
                          width/height = ابعاد واقعی فایل (کش‌شده) + width:auto CSS
                          ⇒ نسبت درست قبل از لود، بدون له‌شدگی و بدون CLS --}}
-                    @php($vitLogoDim = vitrin_img_dim($vitLogo))
+                    @php
+                        $vitLogoDim = vitrin_img_dim($vitLogo);
+                    @endphp
                     <img src="{{ vitrin_img($vitLogo, 300, 300) }}"
                          width="{{ $vitLogoDim[0] ?? 300 }}" height="{{ $vitLogoDim[1] ?? 120 }}"
                          alt="{{ $vitSiteTitle }}" style="width:auto;max-height:44px">

@@ -1666,21 +1666,30 @@ body.modal-open { overflow: hidden !important; }
 
 /* موبایل: تمام‌صفحهٔ واقعی مثل اینستاگرام — قاب از لبه تا لبهٔ نمایشگر
    (فاز ۲۷۹: قبلاً فقط aspect-ratio خنثی می‌شد ولی زنجیرهٔ ارتفاع dialog می‌شکست؛
-   اکنون dialog هم دقیقاً ۱۰۰٪ viewport است. 100dvh برای آدرس‌بار موبایل)
-   فاز ۲۸۱ — خودِ پنجرهٔ مودال (#story-modal.modal) هم باید دقیقاً ۱۰۰dvh شود:
+   اکنون dialog هم دقیقاً ۱۰۰٪ viewport است.)
+   فاز ۲۸۱ — خودِ پنجرهٔ مودال (#story-modal.modal) هم باید تمام‌viewport شود:
    قانون پایهٔ تم ارتفاع ظرف را ۱۰۰vh می‌گذارد و .modal.show آن را align-items:center
-   می‌کند؛ وقتی رابط مرورگر موبایل باز است (dvh < vh)، قابِ ۱۰۰dvh «وسطِ» ظرفِ
-   بلندتر قرار می‌گرفت: بالا و پایین قاب زیر UI مرورگر می‌رفت و صفحهٔ پشت
-   مودال (مثل عدد ۹۸٪) از بالای قاب دیده می‌شد. با stretch، قاب از لبه تا لبه
-   viewport پویا پر می‌شود و در همهٔ ابعاد موبایل کامل دیده می‌شود. */
+   می‌کند؛ با stretch، قاب از لبه تا لبه پر می‌شود.
+   فاز ۲۸۲ — کروم اندروید با «آدرس‌بار پایین» (ویژگی جدید کروم): در لحظهٔ باز شدن،
+   dvh می‌تواند هم‌اندازهٔ viewport بزرگ (نوار پنهان) محاسبه شود ⇒ لبهٔ پایینِ
+   استوری زیر نوار پایین کروم می‌رفت (با اسکرول، نوار پنهان می‌شد و استوری کامل
+   دیده می‌شد؛ با اسکرول به بالا دوباره زیر نوار می‌رفت). راه‌حل استاندارد:
+   ۱۰۰svh = کوتاه‌ترین viewport (همهٔ UI مرورگر باز) ⇒ قاب استوری در «حالت
+   اولیه» هم همیشه کامل داخل صفحه است؛ پس از پنهان‌شدن نوار هم قاب کامل
+   می‌ماند (فقط حاشیهٔ تاریک backdrop زیر قاب کمی بلندتر می‌شود). ترتیب
+   اعلان‌ها: vh → dvh → svh؛ مرورگر جدید svh را برنده می‌گیرد، قدیمی‌ها به
+   ترتیب به dvh/vh برمی‌گردند. */
 @media (max-width: 695px) {
     #story-modal.modal {
         height: 100vh !important;
         height: 100dvh !important;
+        height: 100svh !important;
         min-height: 100vh !important;
         min-height: 100dvh !important;
+        min-height: 100svh !important;
         max-height: 100vh !important;
         max-height: 100dvh !important;
+        max-height: 100svh !important;
         padding: 0 !important;
     }
     #story-modal.modal.show {
@@ -1693,14 +1702,17 @@ body.modal-open { overflow: hidden !important; }
         max-width: 100vw !important;
         height: 100vh !important;
         height: 100dvh !important;
+        height: 100svh !important;
         min-height: 100vh !important;
         min-height: 100dvh !important;
+        min-height: 100svh !important;
         margin: 0 !important;
         padding: 0 !important;
     }
     #story-modal .modal-dialog.modal-dialog-centered {
         min-height: 100vh !important;
         min-height: 100dvh !important;
+        min-height: 100svh !important;
         align-items: stretch !important;
     }
     #story-modal .modal-dialog .modal-content {
@@ -1708,8 +1720,10 @@ body.modal-open { overflow: hidden !important; }
         width: 100vw !important;
         height: 100vh !important;
         height: 100dvh !important;
+        height: 100svh !important;
         max-height: 100vh !important;
         max-height: 100dvh !important;
+        max-height: 100svh !important;
         min-height: 100vh !important;
         border-radius: 0 !important;
     }
@@ -2007,17 +2021,23 @@ body.modal-open { overflow: hidden !important; }
 #storyCommentsModal .story-comment-submit:disabled { opacity: .75 !important; cursor: not-allowed; }
 
 /* ── موبایل (≤695px): دقیقاً مثل قاب استوری تمام‌صفحه ──
-   فاز ۲۸۱ — مثل مودال استوری، خودِ پنجرهٔ مودال دیدگاه‌ها هم ۱۰۰dvh + stretch
-   می‌شود تا قاب وسط ظرفِ ۱۰۰vh «سنتر» نشود و از لبه تا لبهٔ viewport پویا پر کند
-   (وگرنه بالا/پایینِ پنجرهٔ نظرات زیر رابط مرورگر می‌رفت و ناقص دیده می‌شد). */
+   فاز ۲۸۱ — مثل مودال استوری، خودِ پنجرهٔ مودال دیدگاه‌ها هم تمام‌viewport + stretch
+   می‌شود تا قاب وسط ظرف «سنتر» نشود و از لبه تا لبه پر کند
+   (وگرنه بالا/پایینِ پنجرهٔ نظرات زیر رابط مرورگر می‌رفت و ناقص دیده می‌شد).
+   فاز ۲۸۲ — مثل قاب استوری، ۱۰۰svh برنده است تا با «آدرس‌بار پایین» کروم
+   هم مودال نظرات در حالت اولیه کامل دیده شود (پنجرهٔ نظرات هم‌اندازهٔ قاب
+   استوری است و روی همان باز می‌شود). */
 @media (max-width: 695px) {
     #storyCommentsModal.modal {
         height: 100vh !important;
         height: 100dvh !important;
+        height: 100svh !important;
         min-height: 100vh !important;
         min-height: 100dvh !important;
+        min-height: 100svh !important;
         max-height: 100vh !important;
         max-height: 100dvh !important;
+        max-height: 100svh !important;
         padding: 0 !important;
     }
     #storyCommentsModal.modal.show {
@@ -2029,14 +2049,17 @@ body.modal-open { overflow: hidden !important; }
         max-width: 100vw !important;
         height: 100vh !important;
         height: 100dvh !important;
+        height: 100svh !important;
         min-height: 100vh !important;
         min-height: 100dvh !important;
+        min-height: 100svh !important;
         margin: 0 !important;
         padding: 0 !important;
     }
     #storyCommentsModal .modal-dialog.modal-dialog-centered {
         min-height: 100vh !important;
         min-height: 100dvh !important;
+        min-height: 100svh !important;
         align-items: stretch !important;
     }
     #storyCommentsModal .modal-content {
@@ -2044,10 +2067,13 @@ body.modal-open { overflow: hidden !important; }
         width: 100vw !important;
         height: 100vh !important;
         height: 100dvh !important;
+        height: 100svh !important;
         max-height: 100vh !important;
         max-height: 100dvh !important;
+        max-height: 100svh !important;
         min-height: 100vh !important;
         min-height: 100dvh !important;
+        min-height: 100svh !important;
         border-radius: 0 !important;
     }
 }

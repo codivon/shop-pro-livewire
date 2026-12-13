@@ -407,9 +407,8 @@ class PackageIndex extends Component
                 'per_page' => MarketplaceSettings::itemsPerPage(),
             ], fn ($v) => $v !== '' && $v !== null);
 
-            $data = Cache::remember('packages.list.'.md5(json_encode($query)), now()->addMinutes(config('packages.cache.list_ttl')), function () use ($query) {
-                return $this->api()->listPackages($query);
-            });
+            // فاز ۲۸۲ — خواندن پاکت با تشخیص خرابی + دور زدن کش خراب
+            $data = $this->readMarketEnvelope($query, 'packages.list.'.md5(json_encode($query)));
 
             $this->subscriptionSummary = $this->normalizeSubscriptionSummary($data['subscription_summary'] ?? null);
             $this->subscriptionLoaded = true;
@@ -485,9 +484,19 @@ class PackageIndex extends Component
         $cacheKey = 'templates.list.'.md5(json_encode($query));
 
         try {
-            $data = Cache::remember($cacheKey, now()->addMinutes(config('packages.cache.list_ttl')), function () use ($query) {
-                return $this->api()->listTemplates($query);
-            });
+            // فاز ۲۸۲ — خواندن پاکت قالب‌ها با تشخیص خرابی + دور زدن کش خراب
+            $data = $this->readMarketEnvelope($query, $cacheKey);
+
+            // اندپوینت قالب‌ها روی کلید «templates» هم می‌فرستد — هلپر فقط data/packages را می‌بیند
+            $rawTemplates = $data['templates'] ?? null;
+            if (is_array($rawTemplates) && ! self::envelopeItemsLookValid($rawTemplates)) {
+                Cache::forget($cacheKey);
+
+                $data = $this->api()->listTemplates($query);
+                if (is_array($data)) {
+                    Cache::put($cacheKey, $data, now()->addMinutes(config('packages.cache.list_ttl')));
+                }
+            }
 
             // فاز ۲۸۰ — guard: اگر API یا کش string برگرداند (نه array) کرش نکند
             // (هم‌قرارداد با گاردهای loadPackages — ریشهٔ خطای
@@ -749,9 +758,8 @@ class PackageIndex extends Component
         $cacheKey = 'packages.list.'.md5(json_encode($query));
 
         try {
-            $data = Cache::remember($cacheKey, now()->addMinutes(config('packages.cache.list_ttl')), function () use ($query) {
-                return $this->api()->listPackages($query);
-            });
+            // فاز ۲۸۲ — خواندن پاکت با تشخیص خرابی + دور زدن کش خراب
+            $data = $this->readMarketEnvelope($query, $cacheKey);
 
             // فاز ۲۷۰ — guard: اگر API یا کش string برگرداند (نه array) کرش نکند
             if (!is_array($data)) {
@@ -837,9 +845,8 @@ class PackageIndex extends Component
 
                 $cacheKey = 'packages.list.'.md5(json_encode($query));
 
-                $data = Cache::remember($cacheKey, now()->addMinutes(config('packages.cache.list_ttl')), function () use ($query) {
-                    return $this->api()->listPackages($query);
-                });
+                // فاز ۲۸۲ — خواندن پاکت با تشخیص خرابی + دور زدن کش خراب
+                $data = $this->readMarketEnvelope($query, $cacheKey);
 
                 // فاز ۲۷۰ — guard
                 if (!is_array($data)) { $data = []; }
@@ -957,14 +964,31 @@ class PackageIndex extends Component
         return false;
     }
 
-    /** غنی‌سازی هر پکیج: min_price + has_free_plan + اصلاح اعتبار اشتراک (پورت دقیق قدیمی) */
+    /**
+     * غنی‌سازی هر پکیج: min_price + has_free_plan + اصلاح اعتبار اشتراک (پورت دقیق قدیمی)
+     *
+     * فاز ۲۸۲ — ریشه‌کنی کارت خیالی «Illuminate\Support\Collection»:
+     * قبلاً آیتمِ غیر آرایه‌ای (رشتهٔ «Illuminate\Support\Collection» ناشی از
+     * __PHP_Incomplete_Class سرور بازار) به یک کارتِ ساختگی تبدیل می‌شد
+     * (name=(string)$pkg / is_free=true) و کل صفحهٔ بازار خراب دیده می‌شد.
+     * اکنون آیتم‌های غیر آرایه‌ای «حذف» می‌شوند (log برای ردیابی) — هیچ کارت
+     * خیالی هرگز رندر نمی‌شود.
+     */
     protected function enrichPackages(array $packages): array
     {
-        return array_map(function ($pkg) {
-            // فاز ۲۷۰ — guard: اگر $pkg string باشد کرش نکند
-            if (!is_array($pkg)) {
-                return ['name' => (string) $pkg, 'plans' => [], 'min_price' => 0, 'is_free' => true, 'has_free_plan' => true];
+        $out = [];
+
+        foreach ($packages as $pkg) {
+            // آیتم خراب از API/کش ⇒ دور ریخته می‌شود (نه کارت ساختگی)
+            if (! is_array($pkg)) {
+                Log::warning('PKG-API: non-array package item dropped', [
+                    'type' => get_debug_type($pkg),
+                    'value' => is_scalar($pkg) ? Str::limit((string) $pkg, 120) : null,
+                ]);
+
+                continue;
             }
+
             $plans = $pkg['active_pricing_plans'] ?? $pkg['pricing_plans'] ?? $pkg['plans'] ?? [];
 
             // محاسبه قیمت نهایی هر پلن (با احتساب تخفیف)
@@ -995,8 +1019,69 @@ class PackageIndex extends Component
                 }
             }
 
-            return $pkg;
-        }, $packages);
+            $out[] = $pkg;
+        }
+
+        return $out;
+    }
+
+    /* ===================================================================
+     * فاز ۲۸۲ — خواندن پاکت پاسخ بازار با «تشخیص پاکت خراب + دور زدن کش»
+     *
+     * باگ واقعی ریشه‌ای: سرور بازار (Task 105) پیلودِ حاوی Collection را در کشی
+     * می‌نویسد که unserialize آن با allowed_classes=false انجام می‌شود ⇒ هنگام
+     * خواندنِ کش، Collection به __PHP_Incomplete_Class تبدیل و json_encode آن
+     * «{"__PHP_Incomplete_Class_Name":"..."}» تولید می‌کرد؛ نتیجه: «data»ی با
+     * یک آیتمِ غیر آرایه‌ای (کارت خیالی Illuminate\Support\Collection).
+     *
+     * این هلپر آیتم‌های لیست را اعتبارسنجی می‌کند؛ اگر پاکت خراب بود، کشِ محلی
+     * forget و «یک» واکشی مستقیم از سرور بازار انجام می‌شود (بازسازی تازهٔ سرور
+     * همیشه سالم است). اگر تازه هم خراب بود، همان برمی‌گردد — گاردهای بالادستی
+     * صفحه را تمیز نگه می‌دارند (لیست خالی/کم‌آیتم، نه کارت خیالی).
+     * =================================================================== */
+
+    protected function readMarketEnvelope(array $query, string $cacheKey): array
+    {
+        $ttl = now()->addMinutes(config('packages.cache.list_ttl'));
+
+        $data = Cache::remember($cacheKey, $ttl, fn () => $this->api()->listPackages($query));
+
+        if (! is_array($data)) {
+            return [];
+        }
+
+        $items = $data['data'] ?? $data['packages'] ?? [];
+
+        if (self::envelopeItemsLookValid($items)) {
+            return $data;
+        }
+
+        // پاکت خراب ⇒ کش محلی دور زده می‌شود و یک واکشی مستقیم انجام می‌گیرد
+        Cache::forget($cacheKey);
+
+        $data = $this->api()->listPackages($query);
+
+        if (is_array($data)) {
+            Cache::put($cacheKey, $data, $ttl);
+        }
+
+        return is_array($data) ? $data : [];
+    }
+
+    /** آیتم‌های پاکت باید آرایه‌هایی با slug متنی باشند (شکل واقعی پکیج/قالب سرور بازار) */
+    protected static function envelopeItemsLookValid(mixed $items): bool
+    {
+        if (! is_array($items)) {
+            return true; // نبودِ data ⇒ لیست خالی معتبر (گارد جداگانه دارد)
+        }
+
+        foreach ($items as $item) {
+            if (! is_array($item) || ! isset($item['slug']) || ! is_string($item['slug']) || $item['slug'] === '') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -1860,6 +1945,12 @@ class PackageIndex extends Component
         // رول‌بک نکند. پیام خطا هم «استریل» لاگ می‌شود (بدون بدنهٔ SQL و bindingها)
         // تا سند HTML چندخطی دیگر laravel.log را منفجر نکند.
         foreach ($packages as $pkg) {
+            // فاز ۲۸۲ — رکورد خراب/فاقد slug هرگز نوشته نمی‌شود (ریشهٔ هشدار
+            // «Undefined array key slug» بعد از حذف پکیج)
+            if (! is_array($pkg) || ! isset($pkg['slug']) || ! is_string($pkg['slug']) || $pkg['slug'] === '') {
+                continue;
+            }
+
             try {
                 PackageCache::updateOrCreate(
                     ['slug' => $pkg['slug']],

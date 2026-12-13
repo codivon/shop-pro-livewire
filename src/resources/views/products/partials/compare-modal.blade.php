@@ -7,7 +7,11 @@
          (profile-wallet.html) — و شیمِ اسکریپت پایین با حذف/بازگرداندنِ همان
          اینلاین، مودال را باز و بسته می‌کند. --}}
     <style>
-        #compareModal .rv-modal { width: min(760px, 94vw); }
+        /* فاز ۲۸۷ — مودال بالای همهٔ پوسته‌های صفحه (جستجو ۲۳۰ / منوی کشویی ۲۱۰)؛
+           پیش‌تر شیم بوت‌استرپ backdrop تیرهٔ z-index 9998 روی مودال می‌ساخت —
+           هوک بازکردن به data-vit-open-modal منتقل شد تا شیم اصلاً درگیر نشود */
+        #compareModal { z-index: 390; }
+        #compareModal .rv-modal { width: min(820px, 94vw); }
         #compareModal .rv-body { gap: 14px; }
         #compareModal .rv-x { margin-inline-start: auto; }  /* بدون rv-step، دکمهٔ بستن به انتهای سربرگ می‌رود */
 
@@ -16,23 +20,43 @@
         .cmp-search .inp { flex: 1; min-width: 0; }
         .cmp-search .btn { flex-shrink: 0; }
 
-        /* گرید نتایج — کارت‌های محصول (.compare-product > a > img + .product-title) */
+        /* گرید نتایج — کارت‌های فشردهٔ یک‌دست (.compare-product > a > img + .product-title) */
         #compareModal .products-row {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px;
         }
         #compareModal .products-row .compare-product {
-            background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-            padding: 10px; transition: border-color .2s; min-width: 0;
+            background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+            padding: 8px; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+            min-width: 0;
         }
-        #compareModal .products-row .compare-product:hover { border-color: var(--red-soft); }
-        #compareModal .products-row .compare-product a { display: block; }
+        #compareModal .products-row .compare-product:hover {
+            transform: translateY(-3px); border-color: var(--red);
+            box-shadow: 0 14px 26px -14px rgba(230, 46, 77, .4);
+        }
+        #compareModal .products-row .compare-product a { display: block; position: relative; }
+        /* فاز ۲۸۷ — height:auto حیاتی است: صفت height="320" تصویر (هینت پرزنتیشنال)
+           بدون آن بر aspect-ratio غلبه می‌کرد و تصویر ۱۵۰×۳۲۰ دراز می‌شد
+           (باگ «کارتها دراز شدند و استایل ندارند» کاربر) */
         #compareModal .products-row .compare-product img {
-            display: block; width: 100%; aspect-ratio: 1; object-fit: contain;
+            display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain;
             background: var(--soft); border-radius: 10px; padding: 6px;
         }
+        /* نشان + — روی تاچ (بدون hover) همیشه دیده می‌شود */
+        #compareModal .products-row .compare-product .cmp-plus {
+            position: absolute; top: 14px; inset-inline-start: 14px; width: 24px; height: 24px;
+            border-radius: 8px; background: var(--red); color: #fff; display: grid; place-items: center;
+            box-shadow: 0 6px 14px -6px rgba(230, 46, 77, .6);
+            opacity: 0; transform: scale(.8); transition: all .18s ease;
+        }
+        #compareModal .products-row .compare-product:hover .cmp-plus,
+        #compareModal .products-row .compare-product:focus-within .cmp-plus { opacity: 1; transform: none; }
+        @media (hover: none) {
+            #compareModal .products-row .compare-product .cmp-plus { opacity: 1; transform: none; }
+        }
         #compareModal .products-row .compare-product .product-title {
-            margin: 8px 0 0; font-size: 11.5px; font-weight: 800; color: var(--ink);
-            line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 2;
+            margin: 7px 0 0; font-size: 10.5px; font-weight: 800; color: var(--ink);
+            line-height: 1.75; text-align: center;
+            display: -webkit-box; -webkit-line-clamp: 2;
             -webkit-box-orient: vertical; overflow: hidden;
         }
         #compareModal .products-row .cmp-empty {
@@ -48,14 +72,15 @@
      ---------------------------------------------------------------------------
      قالب استاتیک ویترین مودال مقایسه ندارد؛ پوسته با ساختار مودال‌های خودِ
      قالب (.rv-ov > .rv-modal > .rv-head/.rv-body) بازسازی شده و سیم‌کشی
-     کامل (باز/بستن + سابمیت ایجکسی) توسط همین پارشیال انجام می‌شود — چون
-     bootstrap.js در تم ویترین لود نمی‌شود و دکمهٔ صفحهٔ مقایسه با هوک‌های
-     قدیمی data-bs-toggle="modal" / data-bs-target="#compareModal" مودال را
-     باز می‌کند. اسکریپت پایین با گارد data-vitWired از دو بار بستن
+     کامل (باز/بستن + سابمیت ایجکسی) توسط همین پارشیال انجام می‌شود. از فاز ۲۸۷
+     دکمه/کاشی صفحهٔ مقایسه با هوک اختصاصی data-vit-open-modal="#compareModal"
+     مودال را باز می‌کنند — عمداً نه با data-bs-toggle="modal" — تا شیم بوت‌استرپِ
+     مسترلیوت backdrop تیرهٔ سراسری (z-index 9998) روی مودال نسازد (باگ «کاور
+     تیره روی مودال» کاربر). اسکریپت پایین با گارد data-vitWired از دو بار بستن
      شنونده‌ها جلوگیری می‌کند.
      ---------------------------------------------------------------------------
      قراردادهای قدیمی عیناً حفظ شده:
-       • #compareModal — شناسهٔ مودال (دکمهٔ صفحه با data-bs-target بازش می‌کند)
+       • #compareModal — شناسهٔ مودال (کاشی صفحه با data-vit-open-modal بازش می‌کند)
        • .compare-modal — کلاس ریشهٔ مودال (هدف سلکتور «.compare-modal
          .products-row» در compare.js قدیمی)
        • #compareModalLabel — عنوان (aria-labelledby)
@@ -107,6 +132,9 @@
                     @foreach ($similar_products as $product)
                         <div class="compare-product">
                             <a href="{{ $current_url . '/' . $product->id }}">
+                                {{-- فاز ۲۸۷ — نشان + : سیگنال بصری «افزودن به مقایسه»;
+                                     روی دستگاه‌های لمسی همیشه نمایان است --}}
+                                <span class="cmp-plus" aria-hidden="true"><svg class="ic ic12"><use href="#i-plus"/></svg></span>
                                 {{-- تصویر با src مستقیم؛ data-src توسط lazyloadxt
                                      در مودال‌های مخفی هیچ‌وقت تعویض نمی‌شد و تصویر خالی می‌ماند --}}
                                 <img loading="lazy" decoding="async" width="320" height="320"
@@ -152,9 +180,13 @@
                 document.body.style.overflow = '';
             }
 
-            /* باز/بستن — هوک‌های قدیمی صفحهٔ مقایسه + بستن‌های پوستهٔ قالب */
+            /* باز/بستن — فاز ۲۸۷: هوک اختصاصی data-vit-open-modal (کاشی/دکمهٔ صفحهٔ
+               مقایسه)؛ عمداً از data-bs-toggle="modal" استفاده نمی‌کنیم تا شیم
+               بوت‌استرپِ مسترلیوت backdrop تیرهٔ سراسری (z-index 9998) روی این
+               مودال نسازد — همان باگ «کاور تیره روی مودال» کاربر. بستن با
+               [data-bs-dismiss="modal"] / کلیک پس‌زمینه / Escape. */
             document.addEventListener('click', function (e) {
-                var opener = e.target.closest('[data-bs-target="#compareModal"]');
+                var opener = e.target.closest('[data-vit-open-modal="#compareModal"]');
                 if (opener) { e.preventDefault(); openModal(); return; }
                 if (e.target.closest('#compareModal [data-bs-dismiss="modal"]')) { e.preventDefault(); closeModal(); return; }
                 if (e.target === modal) closeModal();   /* کلیک روی پس‌زمینه */

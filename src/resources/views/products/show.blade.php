@@ -708,7 +708,6 @@
                                             <svg class="ic ic12"><use href="#i-store"/></svg>
                                             <span class="js-vit-others-count">{{ vitrin_fa_num($vitOtherSellers) }}</span>
                                             فروشنده دیگر
-                                            <svg class="ic ic12"><use href="#i-chevd"/></svg>
                                         </a>
                                     @endif
                                 </div>

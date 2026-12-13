@@ -17184,3 +17184,71 @@ footer .footer-form form .btn-footer-post:disabled {
 .ccr-hero-ico{
     color:#fff
 }
+
+/* ============================================================
+   فاز ۲۸۲ — استوری در موبایل: قاب استوری و مودال نظرات همیشه کامل
+   کروم جدید اندپوینت را به پایین می‌برد؛ ۱۰۰vh/۱۰۰dvh در لحظهٔ باز شدن
+   می‌تواند هم‌اندازهٔ viewport «بزرگ» (نوار پنهان) محاسبه شود ⇒ لبهٔ
+   پایین قاب زیر نوار کروم می‌رفت (با اسکرول، نوار پنهان می‌شد و قاب
+   کامل دیده می‌شد؛ با اسکرول به بالا دوباره زیر نوار می‌رفت).
+   ۱۰۰svh = کوتاه‌ترین viewport (همهٔ UI مرورگر باز) ⇒ قاب در حالت
+   اولیه هم کامل داخل صفحه است؛ پس از پنهان‌شدن نوار هم قاب کامل
+   می‌ماند (فقط حاشیهٔ تاریک backdrop زیر قاب کمی بلندتر می‌شود).
+   ترتیب اعلان‌ها: vh → dvh → svh (مرورگر جدید svh را برنده می‌گیرد).
+   ============================================================ */
+@media (max-width: 768px) {
+    /* قاب استوری — تمام‌صفحه با کوتاه‌ترین viewport */
+    #story-modal.modal {
+        height: 100vh !important;
+        height: 100dvh !important;
+        height: 100svh !important;
+        padding: 0 !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+    }
+    #story-modal .modal-dialog,
+    #story-modal .modal-dialog.modal-lg {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        height: 100svh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    #story-modal .modal-content {
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        height: 100svh !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+    }
+    #story-modal .modal-body {
+        height: 100% !important;
+    }
+
+    /* پنجرهٔ نظرات — سنترینگ و اندازه در «viewport امن» (svh) */
+    .story-comments-modal.modal,
+    #storyCommentsModal.modal {
+        height: 100vh !important;
+        height: 100dvh !important;
+        height: 100svh !important;
+        align-items: center !important;
+    }
+    .story-comments-modal .modal-content,
+    #storyCommentsModal .modal-content {
+        max-height: 100svh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+    }
+    .story-comments-modal .modal-body,
+    #storyCommentsModal .modal-body {
+        max-height: none !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+}

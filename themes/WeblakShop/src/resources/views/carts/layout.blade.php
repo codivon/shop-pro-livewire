@@ -21,7 +21,7 @@
     <!--    font-->
     <link rel="stylesheet" href="{{theme_asset('css/bootstrap.css')}}">
     <link rel="stylesheet" href="{{ theme_asset('js/plugins/toastr/toastr.css') }}">
-    <link rel="stylesheet" href="{{theme_asset('css/style.css')}}">
+    <link rel="stylesheet" href="{{theme_asset('css/style.css')}}?v=282">
     @stack('styles')
 </head>
 

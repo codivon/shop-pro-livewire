@@ -112,7 +112,10 @@
     <meta name="robots" content="{{ $robots ?? 'index, follow' }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="Auth" content="@auth('web') Yes @else No @endauth">
-    <meta name="description" content="{{ $description ?? option('info_short_description') }}">
+    {{-- فاز ۲۸۵ — توضیح متا هرگز خالی نیست (PageSpeed: «Description text is empty»):
+         صفحه → تنظیمات ادمین → فالبک متن پیش‌فرض از نام سایت (vitrin_meta_description) --}}
+    @php $vitMetaDescription = vitrin_meta_description($description ?? null); @endphp
+    <meta name="description" content="{{ $vitMetaDescription }}">
 
     {{-- Canonical URL --}}
     <link rel="canonical" href="{{ url()->current() }}">
@@ -122,14 +125,15 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:site_name" content="{{ option('info_site_title', 'اوپاشاپ') }}">
-    <meta property="og:description" content="{{ $description ?? option('info_short_description') }}">
+    @php $vitMetaDescription = vitrin_meta_description($description ?? null); @endphp
+    <meta property="og:description" content="{{ $vitMetaDescription }}">
     @php $vitOgImage = $og_image ?? option('info_logo', theme_asset('img/logo.png')); @endphp
     <meta property="og:image" content="{{ $vitOgImage }}">
 
     {{-- Twitter Card --}}
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="@isset($title){{ $title }} | @endisset{{ option('info_site_title', 'اوپاشاپ') }}">
-    <meta name="twitter:description" content="{{ $description ?? option('info_short_description') }}">
+    <meta name="twitter:description" content="{{ $vitMetaDescription }}">
     <meta name="twitter:image" content="{{ $vitOgImage }}">
 
     {{-- Dynamic Meta Tags from Pages --}}
@@ -146,19 +150,19 @@
     {{-- Styles — ترتیب دقیق مطابق قالب ویترین --}}
     {{-- فونت وزیرمتن — میزبانی محلی (بدون وابستگی به CDN خارجی که روی برخی شبکه‌ها قطع می‌شود) --}}
     <link rel="stylesheet" href="{{ theme_asset('css/vazirmatn.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/shop.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/blog.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/pages.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/profile.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/mobile.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/base.min.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/shop.min.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/blog.min.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/pages.min.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/profile.min.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/mobile.min.css') }}?v={{ config('front.version') }}">
 
     {{-- زیرساخت اعلان‌ها و ویجت شناور (فایل‌های مستقل با کلاس‌های مختص خودشان) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/notifications-popup.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/floating-widget.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/notifications-popup.min.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/floating-widget.min.css') }}?v={{ config('front.version') }}">
 
     {{-- بازسازی کنتراست حالت تاریک ویجت‌ها — بعد از همهٔ CSSهای قالب تا ترتیب کاسکید حفظ شود --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/widgets-dark.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/widgets-dark.min.css') }}?v={{ config('front.version') }}">
 
     {{-- فاز ۲۳۳ — پشتیبانی آیکون‌های چندکتابخانه‌ای:
          • Font Awesome (خودمیزبانی) — منوهای پکیج‌های افزودنی پنل مشتری
@@ -224,7 +228,13 @@
          نگه می‌دارد تا محتوای اول صفحه زیر منو نرود --}}
     <div class="vit-nav-space" aria-hidden="true"></div>
 
+    {{-- فاز ۲۸۵ — لندمارک اصلی صفحه (PageSpeed Accessiblity: «Document does not
+         have a main landmark»): محتوای اصلی داخل <main> قرار می‌گیرد؛ main بلوکی
+         است و چیدمان قبلی را نمی‌شکند --}}
+
+    <main id="main-content">
     @yield('content')
+    </main>
 
     {{-- ویجت شناور (تماس / ابزارک‌های ادمین) — زیرساخت مختص خودش --}}
     @include('front::partials.floating-widget')
@@ -250,15 +260,15 @@
          SPA دوباره اجرا نشوند؛ اتصال مجدد اجزا با window.vitrinReinit انجام می‌شود --}}
     {{-- فاز ۲۷۲ — jQuery برای پکیج‌ها (استوری، رگال لباس، ...) که به $ نیاز دارند --}}
     <script src="{{ theme_asset('js/jquery.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
-    <script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
-    <script src="{{ theme_asset('js/floating-widget.js') }}?v={{ config('front.version') }}"></script>
-    <script src="{{ theme_asset('js/popup-notifications.js') }}?v={{ config('front.version') }}"></script>
-    <script src="{{ theme_asset('js/profile.js') }}?v={{ config('front.version') }}"></script>
+    <script src="{{ theme_asset('js/theme.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+    <script src="{{ theme_asset('js/floating-widget.min.js') }}?v={{ config('front.version') }}"></script>
+    <script src="{{ theme_asset('js/popup-notifications.min.js') }}?v={{ config('front.version') }}"></script>
+    <script src="{{ theme_asset('js/profile.min.js') }}?v={{ config('front.version') }}"></script>
     {{-- فاز ۲۳۵/۲۴۴ — SPA پنل مشتری (ناوبری بدون رفرش) — data-navigate-once:
          interceptorهای document آن ماندگارند؛ ورود به پنل از فروشگاه هم اکنون
          نرم است (Livewire.navigate) و پس از تعویض صفحه، vit-spa.js با
          window.vitrinProfileSpaBoot این موتور را دوباره مسلح می‌کند --}}
-    <script src="{{ theme_asset('js/profile-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+    <script src="{{ theme_asset('js/profile-spa.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 
     {{-- فاز ۲۷۳/۲۷۴ — Bootstrap Modal shim برای پکیج‌ها (استوری، رگال لباس، ...)
          data-toggle="modal" + data-target="#id" را هندل می‌کند
@@ -512,7 +522,7 @@
     {{-- فاز ۲۳۹ — موتور SPA کل فروشگاه (intercept کلیک + Livewire.navigate)
          باید بعد از livewire:scripts باشد تا window.Livewire در دسترس باشد --}}
     @if (class_exists(\Livewire\Livewire::class))
-        <script src="{{ theme_asset('js/vit-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+        <script src="{{ theme_asset('js/vit-spa.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     @endif
 
     {{-- توست‌های سرور با موتور توست قالب ویترین --}}

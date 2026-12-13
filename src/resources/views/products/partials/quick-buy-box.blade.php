@@ -39,7 +39,9 @@
 
         {{-- محصول انتخابی --}}
         <div class="row g10 quick-buy-product">
-            <img src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
+            {{-- فاز ۲۸۵ — نسخهٔ پاسخگو ۱۴۰×۱۴۰ cover (جعبهٔ ۵۶px + رتینا) --}}
+            <img src="{{ $product->image ? vitrin_img($product->image, 140, 140, true) : asset('/no-image-product.svg') }}"
+                 width="140" height="140"
                  alt="{{ $product->title }}" loading="lazy" decoding="async"
                  style="width:56px;height:56px;border-radius:12px;object-fit:cover">
             <div class="grow quick-buy-product-info">

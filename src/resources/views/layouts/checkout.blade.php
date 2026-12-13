@@ -121,12 +121,12 @@
 
     {{-- Styles — ترتیب دقیق قالب ویترین (+ pages برای pay-failbox و profile برای مودال نقشه/آدرس) --}}
     <link rel="stylesheet" href="{{ theme_asset('css/vazirmatn.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/shop.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/blog.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/pages.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/profile.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/mobile.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/base.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/shop.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/blog.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/pages.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/profile.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/mobile.min.css') }}">
 
     {{-- پوستهٔ رنگی پنل — بعد از همهٔ CSSها تا override کند (مثل master) --}}
     <style data-vitrin-appearance>
@@ -232,7 +232,7 @@
      فاز ۲۳۹ — data-navigate-once + نسخه‌دار مثل master تا اجرای مجدد/کش درست باشد --}}
 {{-- فاز ۲۷۲ — jQuery برای پکیج‌ها --}}
 <script src="{{ theme_asset('js/jquery.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
-<script src="{{ theme_asset('js/theme.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+<script src="{{ theme_asset('js/theme.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 
 {{-- ═══ فاز ۲۳۹ — شیمِ Bootstrap-Modal برای پکیج‌های پرداخت اقساطی/اعتباری ═══
      علت: پکیج‌های InstallmentPayment/CreditPay مارک‌آپ بوت‌استرپی دارند و
@@ -393,7 +393,7 @@
 
 {{-- فاز ۲۳۹ — موتور SPA (بعد از livewire:scripts؛ برگشت «بازگشت به سبد خرید» هم نرم می‌شود) --}}
 @if (class_exists(\Livewire\Livewire::class))
-    <script src="{{ theme_asset('js/vit-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+    <script src="{{ theme_asset('js/vit-spa.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 @endif
 
 @stack('scripts')

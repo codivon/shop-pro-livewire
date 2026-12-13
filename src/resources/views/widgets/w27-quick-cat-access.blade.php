@@ -25,7 +25,8 @@
               @if($vitIcons)
                 <span class="cimg {{ $vitSoft[$loop->index % count($vitSoft)] }}" style="width:60px;height:60px">
                   @if($cat->image)
-                    <img src="{{ asset($cat->image) }}" alt="{{ $cat->title }}"
+                    {{-- فاز ۲۸۵ — نسخهٔ پاسخگو ۱۴۰×۱۴۰ cover (دایرهٔ ۶۰px + رتینا) --}}
+                    <img src="{{ vitrin_img($cat->image, 140, 140, true) }}" width="140" height="140" alt="{{ $cat->title }}"
                          loading="lazy" decoding="async"
                          style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
                   @else

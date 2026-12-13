@@ -22,7 +22,9 @@
   --pink: #ec4899;
   --pink-soft: #fdeef5;
   --ink: #17141c;
-  --sub: #6f6a78;
+  /* فاز ۲۸۵ — کنتراست PageSpeed: sub از #6f6a78 (۵٫۲۴:۱) به #5d5767 (۶٫۹۴:۱) تیره‌تر شد
+     تا متن‌های ثانویه (منو، کارت‌ها، sidenav) در حد AA (۴٫۵:۱) با فاصله بمانند */
+  --sub: #5d5767;
   --canvas: #f7f6f9;
   --line: #ecebf0;
   --soft: #f3f1f6;
@@ -178,7 +180,9 @@ button:active { transform: scale(0.98); }
 .btn-ink { background: var(--ink); color: #fff; }
 .btn-ghost { border: 1.5px solid var(--line); color: var(--ink); background: var(--card); }
 .btn-ghost:hover { border-color: var(--red); color: var(--red); }
-.btn-soft-red { background: var(--red-soft); color: var(--red); }
+/* فاز ۲۸۵ — کنتراست: قرمز #e62e4d روی زمینهٔ red-soft ۳٫۶۵:۱ بود؛ #c81f3d روی
+   همان زمینه ۴٫۷۷:۱ (AA) — فقط همین دکمه؛ --red اصلی دست‌نخورده ماند */
+.btn-soft-red { background: var(--red-soft); color: #c81f3d; }
 .btn-soft-green { background: var(--green-soft); color: var(--green); }
 .btn-white { background: #fff; color: var(--red); }
 .btn-outline-white { border: 1.5px solid rgba(255, 255, 255, 0.35); color: #fff; }
@@ -453,7 +457,9 @@ html[data-theme="dark"] .vit-form-error { border-color: rgba(255, 90, 114, 0.4);
 .hacts { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .hbell { position: relative; width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line); display: grid; place-items: center; }
 .hbell::after { content: ""; position: absolute; top: 8px; inset-inline-start: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); border: 2px solid var(--card); }
-.hlogin { height: 44px; border-radius: 14px; border: 1.5px solid rgba(14, 159, 110, 0.4); color: var(--green); padding-inline: 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; }
+/* فاز ۲۸۵ — کنتراست: سبز روشن #0e9f6e روی سفید ۳٫۳۹:۱ بود (نارنجی پرچم PageSpeed)؛
+   سبز تیره‌تر #0a744f روی سفید ۵٫۷۹:۱ — همان هویت، در حد AA برای متن ۱۳px */
+.hlogin { height: 44px; border-radius: 14px; border: 1.5px solid rgba(10, 116, 79, 0.45); color: #0a744f; padding-inline: 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; }
 .hlogin:hover { background: var(--green-soft); }
 .hcart { position: relative; width: 44px; height: 44px; border-radius: 14px; background: var(--red-soft); display: grid; place-items: center; }
 .hcart .cnt { position: absolute; top: -6px; inset-inline-start: -6px; min-width: 20px; height: 20px; padding-inline: 4px; border-radius: 99px; background: var(--orange); color: #fff; font-size: 10px; font-weight: 900; display: grid; place-items: center; border: 2px solid var(--card); }
@@ -480,8 +486,13 @@ html[data-theme="dark"] .vit-form-error { border-color: rgba(255, 90, 114, 0.4);
   box-shadow: 0 20px 45px -20px rgba(23, 20, 28, 0.35);
   padding: 8px;
   opacity: 0; visibility: hidden; transform: translateY(8px);
-  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+  /* فاز ۲۸۵ — PageSpeed «Avoid non-composited animations»: visibility دیگر
+     با duration انیمیت نمی‌شود؛ toggle آنی در بازشدن و toggle تأخیری (۰٫۱۶s =
+     مدت فید) در بسته‌شدن ⇒ fade-out حفظ می‌شود و پرچم audit برطرف */
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
 }
+.hnav .vit-item:hover > .vit-sub,
+.hnav .vit-item:focus-within > .vit-sub { transition-delay: 0s; }
 .hnav .vit-item:hover > .vit-sub,
 .hnav .vit-item:focus-within > .vit-sub { opacity: 1; visibility: visible; transform: translateY(0); }
 .hnav .vit-sub > a {
@@ -522,7 +533,8 @@ body > header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
   position: absolute; top: 100%; inset-inline: 0; z-index: 1;
   transform: translateY(-108%); opacity: 0; visibility: hidden; pointer-events: none;
   box-shadow: 0 16px 34px -22px rgba(23, 20, 28, 0.4);
-  transition: transform 0.28s ease, opacity 0.18s linear, visibility 0.28s;
+  /* فاز ۲۸۵ — visibility خارج از transition (toggle تأخیری در حالت پایه) */
+  transition: transform 0.28s ease, opacity 0.18s linear, visibility 0s linear 0.18s;
 }
 .hnav.vit-nav-show {
   transform: none; opacity: 1; visibility: visible; pointer-events: auto;
@@ -1487,11 +1499,12 @@ html[data-theme="dark"] .sbn.g-gold { background: linear-gradient(140deg, #8a5a0
     opacity: 0;
     visibility: hidden;
     transform: scale(.85);
-    transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
     pointer-events: none;
 }
 
 #vit-nav-loader.is-active {
+    transition-delay: 0s;
     opacity: 1;
     visibility: visible;
     transform: scale(1);

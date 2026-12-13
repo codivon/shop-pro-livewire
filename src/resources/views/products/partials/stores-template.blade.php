@@ -24,8 +24,14 @@
     <tbody>
 @foreach($attribute_prices as $attribute_price)
     @php
-        $product = $products[$attribute_price->product_id] ?? null;
         $price = $prices[$attribute_price->price_id] ?? null;
+
+        /* فاز ۲۸۵ — product_id ردیف pivot می‌تواند خالی باشد؛ محصول از فالبک
+           قیمت/نقشهٔ محصولات گرفته می‌شود (هلپر همیشه خودِ محصول را در نقشه می‌گذارد) */
+        $product = $price
+            ? ($products[$attribute_price->product_id]
+                ?? ($products[$price->product_id ?? null] ?? (collect($products)->first() ?: null)))
+            : null;
 
         if (!$price || $price->stock <= 0) continue;
 
@@ -38,9 +44,9 @@
             : (filled($price->seller_id ?? null) ? (int) $price->seller_id : null);
         $variant = $vitrRowSellerId ? ($sellers[$vitrRowSellerId] ?? null) : null;
 
-        // Get attributes for this price/product combination
+        // Get attributes for this price/product combination — فاز ۲۸۵: فقط با price_id
+        // (فیلتر product_id روی ردیف‌های قدیمیِ بدون product_id، گارانتی‌ها را خالی می‌کرد)
         $priceAttributes = \Illuminate\Support\Facades\DB::table('attribute_price')
-            ->where('product_id', $attribute_price->product_id)
             ->where('price_id', $attribute_price->price_id)
             ->get();
 

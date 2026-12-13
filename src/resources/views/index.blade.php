@@ -1,7 +1,7 @@
 @extends('front::layouts.master')
 
 @push('meta')
-    <meta name="description" content="{{ option('info_short_description') }}">
+    {{-- فاز ۲۸۵ — متای description از لایهوت می‌آید (قبلاً دو meta خالی تکراری رندر می‌شد) --}}
     <meta name="keywords" content="{{ option('info_tags') }}">
 
     <link rel="canonical" href="{{ url('/') }}"/>

@@ -93,10 +93,10 @@
 
     <link rel="icon" type="image/png" sizes="32x32" href="{{ option('info_icon', theme_asset('img/logo.png')) }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-    <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/shop.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/pages.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/mobile.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/base.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/shop.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/pages.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/mobile.min.css') }}">
 
     {{-- پوستهٔ رنگی پنل --}}
     <style data-vitrin-appearance>
@@ -158,7 +158,7 @@
         </div>
     </div>
 
-    <script src="{{ theme_asset('js/theme.js') }}"></script>
+    <script src="{{ theme_asset('js/theme.min.js') }}"></script>
 </body>
 
 </html>

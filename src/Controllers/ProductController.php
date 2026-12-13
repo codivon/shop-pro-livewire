@@ -817,30 +817,19 @@ class ProductController extends Controller
         } while (true);
 
         /*
-         * فاز ۲۸۴ — هم‌قرادسازی رزولوشن سرور با جزیرهٔ تنوع‌های فرانت
-         *
-         * ریشهٔ باگ «قیمت تنوع فروشنده + نام فروشندهٔ سایت»: first() ارزان‌ترین
-         * ردیفِ «ابرمجموعه» را برمی‌داشت؛ یعنی برای [مشکی] ردیف سایتِ
-         * [مشکی + گارانتی] را انتخاب می‌کرد در حالی که جزیرهٔ فرانت با
-         * تطبیق دقیق، ردیف فروشندهٔ [مشکی] را نشان می‌داد ⇒ قیمت و نام از
-         * دو ردیف متفاوت می‌آمدند. اکنون اول «تطبیق دقیقِ همان ترکیب» و در
-         * نبودش همان رفتار قبلی (ارزان‌ترین ابرمجموعه) معیار است — همان
-         * ترتیبِ findRow() در show.blade.php.
+         * فاز ۲۸۵ — انتخاب «ارزان‌ترین ردیفِ حاوی ترکیب انتخابی» — هم‌قرارداد با
+         * صفحهٔ بار اول (show() = getPrices()->first() با همان orderByRaw) و با
+         * findRow فرانت (جزیرهٔ ارزان‌ترین‌اول). ریشهٔ ناهماهنگیِ گزارش کاربر:
+         * «رفرش صفحه ارزان‌ترینِ سایت را نشان می‌داد ولی بعد از تعویض رنگ و
+         * برگشت به همان رنگ، ردیف گران‌ترِ فروشنده». علت: فاز ۲۸۴ «تطبیق دقیق»
+         * را بر اولویت گذاشته بود — برای [مشکی] ردیف فروشندهٔ [مشکی] (۴۶م)
+         * انتخاب می‌شد در حالی که بار اول ردیف سایتِ [مشکی+گارانتی] (۴۴٫۷م)
+         * نمایش داده می‌شد. حالا در همهٔ مسیرها معیار یک چیز است: ارزان‌ترین
+         * ردیفِ فروش‌پذیری که همهٔ ویژگی‌های انتخاب‌شده را دارد (whereHas ها)
+         * و orderByRaw همان ترتیب قیمت مؤثر است. هم‌زمان هویت فروشندهٔ همان
+         * ردیف به فرانت می‌رود (جزیرهٔ ۲۸۴) ⇒ قیمت و نام همیشه از یک ردیف واحد.
          */
-        $candidates = $query->get();
-
-        $checkedAttributeIds = collect($request->groups)->map(fn ($v) => (int) $v)->sort()->values()->all();
-
-        $selected_price = $candidates->first(function ($priceRow) use ($checkedAttributeIds) {
-            try {
-                $rowAttributeIds = $priceRow->get_attributes()->pluck('id')
-                    ->map(fn ($v) => (int) $v)->sort()->values()->all();
-            } catch (\Throwable $attrsError) {
-                return false;
-            }
-
-            return $rowAttributeIds === $checkedAttributeIds;
-        }) ?? $query->first();
+        $selected_price = $query->first();
 
         /* رفع خطای ۵۰۰ تعویض تنوع (مشکل گزارش‌شده):
            ۱) خطای اصلی: «include_quick_buy» را به compact اضافه کرد ولی
@@ -1052,8 +1041,39 @@ class ProductController extends Controller
 
         /* فاز ۲۵۹ — همهٔ ردیف‌های attribute_price محصول یک‌جا خوانده می‌شود؛
            هر ردیف = یک (قیمت × ویژگی) با seller_id خودش (null = خودِ سایت) */
-        $allRows = DB::table('attribute_price')->where('product_id', $productId)->get();
         $pricesMap = Price::where('product_id', $productId)->get()->keyBy('id');
+
+        /* فاز ۲۸۵ — ریشهٔ واقعیِ خالی‌بودن «فروشندگان این کالا»:
+           ستون attribute_price.product_id «nullable» است و ردیف‌های قدیمی‌تر از
+           این نسخهٔ کد آن را نمی‌نوشتند (فیلتر product_id آن‌ها را پیدا نمی‌کرد)؛
+           در نتیجه تنوعِ فروشنده در helper غایب می‌شد و distinctSellers=1 ⇒
+           has_stores=false ⇒ کل بخش مخفی. جزیرهٔ فرانت (vitrin_variants_payload)
+           همین ردیف‌ها را با whereIn(price_id) می‌بیند — برای همین قیمت و نام
+           فروشنده درست بود ولی بخش فروشندگان خالی. پس معیارِ خواندن pivot،
+           «مجموعهٔ price_id های واقعی محصول» است نه ستون product_id.
+           + ترمیم دادهٔ خودترمیم‌شونده: ردیف‌های بدون product_id یک‌بار پر می‌شوند. */
+        $productPriceIds = $pricesMap->keys()->map(fn ($v) => (int) $v)->all();
+        $allRows = $productPriceIds
+            ? DB::table('attribute_price')->whereIn('price_id', $productPriceIds)->get()
+            : collect();
+
+        /* فاز ۲۸۵ — ترمیم داده: ردیف‌های pivot که product_id شان خالی/غلط است
+           (قدیمی‌تر از این نسخهٔ کد) یک‌بار بر اساس price_id صاحبِ واقعی‌شان
+           پر می‌شوند؛ gate با exists() ⇒ طبیعتاً idempotent و بدون write تکراری.
+           price_id همیشه به «یک» محصول تعلق دارد ⇒ امن است. */
+        try {
+            if ($productPriceIds && DB::table('attribute_price')
+                ->whereIn('price_id', $productPriceIds)
+                ->where(function ($q) use ($productId) {
+                    $q->whereNull('product_id')->orWhere('product_id', '!=', $productId);
+                })->exists()) {
+                DB::table('attribute_price')
+                    ->whereIn('price_id', $productPriceIds)
+                    ->update(['product_id' => $productId, 'updated_at' => now()]);
+            }
+        } catch (\Throwable $pivotRepairException) {
+            /* ترمیم داده هرگز رندر صفحه را نباید بشکند */
+        }
 
         /* فاز ۲۸۴ — هویت فروشندهٔ هر ردیف با فالبک:
            منبع رسمی prices.seller_id است (فرم ادمین و پنل فروشنده هر دو آن را
@@ -1094,12 +1114,14 @@ class ProductController extends Controller
         /* ۲) ردیف‌های «دقیقاً همان ترکیب انتخابی» (رنگ + گارانتی + …) —
               قیمت‌هایی که همهٔ ویژگی‌های انتخابی را با هم دارند */
         $selIds = array_values(array_unique(array_merge([$colorId], array_map('intval', $selectedAttributeIds))));
-        $exactPriceIds = DB::table('attribute_price')
-            ->where('product_id', $productId)
-            ->whereIn('attribute_id', $selIds)
-            ->groupBy('price_id')
-            ->havingRaw('COUNT(DISTINCT attribute_id) = ' . count($selIds))
-            ->pluck('price_id');
+        $exactPriceIds = $productPriceIds
+            ? DB::table('attribute_price')
+                ->whereIn('price_id', $productPriceIds)
+                ->whereIn('attribute_id', $selIds)
+                ->groupBy('price_id')
+                ->havingRaw('COUNT(DISTINCT attribute_id) = ' . count($selIds))
+                ->pluck('price_id')
+            : collect();
         /* به‌ازای هر قیمت فقط یک ردیف (اولویت با ردیفِ ویژگی اول/رنگ) — وگرنه
            هر تنوع به‌تعداد ویژگی‌هایش تکرار می‌شد */
         $exactRows = $allRows
@@ -1148,7 +1170,11 @@ class ProductController extends Controller
         }
 
         // Eager load all related data (فقط برای ردیف‌های نمایش)
-        $productIds = $rows->pluck('product_id')->unique();
+        /* فاز ۲۸۵ — product_id ردیف‌های pivot می‌تواند خالی باشد؛ نقشهٔ محصول
+           همیشه شامل «خودِ محصول» می‌شود تا فالبک bladeها (products[...] ?? product)
+           و route سبد خرید هرگز null نگیرند */
+        $productIds = $rows->pluck('product_id')->filter()->map(fn ($v) => (int) $v)
+            ->push($productId)->unique()->values();
         /* فاز ۲۸۴ — نقشهٔ فروشنده‌ها با seller_id «مؤثر» (pivot ?: prices)
            تا ردیف‌های قدیمی با pivot خالی هم نام فروشندهٔ درست را بگیرند */
         $sellerIds = $rows->map(fn ($row) => $effectiveSellerOfRow($row))
@@ -1162,10 +1188,9 @@ class ProductController extends Controller
         $sellers = SellerInfo::whereIn('seller_id', $sellerIds)->get()->keyBy('seller_id');
         $prices = Price::whereIn('id', $priceIdsFromRows)->get()->keyBy('id');
 
-        // Get all attributes at once
+        // Get all attributes at once — فاز ۲۸۵: فقط با price_id (نه product_idِ nullable)
         $allAttributeIds = DB::table('attribute_price')
             ->whereIn('price_id', $priceIdsFromRows)
-            ->whereIn('product_id', $productIds)
             ->pluck('attribute_id')
             ->unique();
 

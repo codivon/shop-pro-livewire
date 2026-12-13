@@ -13,6 +13,7 @@ use Themes\VitrinTheme\src\Controllers\ContactController;
 use Themes\VitrinTheme\src\Controllers\DiscountController;
 use Themes\VitrinTheme\src\Controllers\FavoriteController;
 use Themes\VitrinTheme\src\Controllers\FormController;
+use Themes\VitrinTheme\src\Controllers\ImageController;
 use Themes\VitrinTheme\src\Controllers\MainController;
 use Themes\VitrinTheme\src\Controllers\NewsletterController;
 use Themes\VitrinTheme\src\Controllers\OrderController;
@@ -82,19 +83,17 @@ Route::group(['as' => 'front.'], function () {
 
     // ------------------ products
 
-    Route::get('/get-stores-cached/{productId}/{colorId}', function ($productId, $colorId) {
-        $cacheKey = "stores_{$productId}_{$colorId}";
+    /* فاز ۲۸۵ — روت مردهٔ get-stores-cached حذف شد: کلاس قدیمی
+       App\Http\Controllers\Front\ProductController وجود ندارد؛ هر درخواست به آن
+       ۵۰۰ با stack trace کامل (نشت مسیرهای سرور) می‌داد. مصرف‌کنندهٔ این روت
+       در فرانت نیست — فرانت از POST product/get-stores استفاده می‌کند. */
 
-        return Cache::remember($cacheKey, 300, function () use ($productId, $colorId) {
-            // فراخوانی متد get_stores
-            return app()->call('App\Http\Controllers\Front\ProductController@get_stores', [
-                'request' => new Request([
-                    'product_id' => $productId,
-                    'color_id' => $colorId,
-                ]),
-            ]);
-        });
-    })->name('get-stores-cached');
+    /* فاز ۲۸۵ — خط لولهٔ تصویر پاسخگو: /img/{preset}/{path}
+       preset = [c]WxH — بدون c = scaleDown، با c = برش cover.
+       کش دیسکی public/imgcache بعد از اولین تولید مستقیم (بدون PHP) سرو می‌شود. */
+    Route::get('img/{preset}/{path}', [ImageController::class, 'resize'])
+        ->where(['preset' => '[cCc]?\d{1,4}x\d{1,4}', 'path' => '.+'])
+        ->name('img.resize');
 
     Route::get('search/category/{category}', [ProductController::class, 'category'])->name('products.category');
     Route::get('search/category-products/{category}', [ProductController::class, 'categoryProducts'])->name('products.category-products');

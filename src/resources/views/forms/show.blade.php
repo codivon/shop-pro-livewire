@@ -289,7 +289,7 @@
 @endsection
 
 @push('styles')
-    <link rel="stylesheet" href="{{ theme_asset('css/form-builder.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/form-builder.min.css') }}">
 
     {{-- استایل محدود فرم‌ساز در ویترین — بوت‌استرپ در این تم لود نمی‌شود --}}
     <style data-vitrin-form>

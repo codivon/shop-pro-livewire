@@ -108,12 +108,12 @@
 
     {{-- Styles — ترتیب دقیق قالب ویترین (+ pages برای pay-card و profile برای مودال نقشه/آدرس) --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
-    <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/shop.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/blog.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/pages.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/profile.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/mobile.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/base.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/shop.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/blog.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/pages.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/profile.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/mobile.min.css') }}">
 
     {{-- پوستهٔ رنگی پنل — بعد از همهٔ CSSها تا override کند (مثل master) --}}
     <style data-vitrin-appearance>
@@ -201,7 +201,7 @@
 </script>
 
 {{-- اسکریپت قالب ویترین (اسپرایت آیکون‌ها + initCheckout + toggle تم) --}}
-<script src="{{ theme_asset('js/theme.js') }}"></script>
+<script src="{{ theme_asset('js/theme.min.js') }}"></script>
 
 {{-- ═══ فاز ۲۳۸ — شیمِ Bootstrap-Modal برای پکیج‌های پرداخت ═══
      پکیج‌های InstallmentPayment و CreditPay مودال‌های بوت‌استرپی دارند و

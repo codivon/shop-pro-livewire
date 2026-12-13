@@ -29,7 +29,8 @@
             <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
                style="border-radius:{{ $vitRadius }}px"
                aria-label="{{ $banner->title ?: 'بنر' }}">
-              <img src="{{ asset($banner->image) }}"
+              {{-- فاز ۲۸۵ — نسخهٔ پاسخگو WebP تا ۱۲۸۰px --}}
+              <img src="{{ vitrin_img($banner->image, 1280, 1280) }}"
                    @if(!$loop->first) loading="lazy" @endif decoding="async"
                    alt="{{ $banner->image_alt ?: ($banner->title ?: 'بنر') }}"
                    style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">

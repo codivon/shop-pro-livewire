@@ -39,6 +39,10 @@
     $vitOldPrice = $product->getLowestDiscount(true);
     $vitOff = front_product_discount_percent($product);
     $vitRating = (float) ($product->rating ?? 0);
+    /* فاز ۲۸۵ — تصویر پاسخگو: نسخهٔ WebP ۳۲۰×۳۲۰ (جعبهٔ نمایش ≈۱۷۰px ⇒ ۳۲۰
+       برای رتینا کافی است) از خط لولهٔ /img/{preset}/ — فایل غایب/SVG فالبک
+       عیناً URL اصلی می‌ماند (هلپر). عرض/ارتفاع صریح برای CLS و PageSpeed. */
+    $vitCardImageSrc = $product->image ? vitrin_img($product->image, 320, 320) : asset('/no-image-product.svg');
     $vitTimerLeft = null;
     if ($withTimer && $product->isSpecial() && $product->special_end_date) {
         $vitTimerLeft = now()->diffInSeconds($product->special_end_date, false);
@@ -48,8 +52,8 @@
 <div class="pcard">
     <div class="pimg">
         <a class="pimg-link" href="{{ route('front.products.show', ['product' => $product]) }}" aria-label="{{ $product->title }}">
-            <img loading="lazy" decoding="async"
-                 src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
+            <img loading="lazy" decoding="async" width="320" height="320"
+                 src="{{ $vitCardImageSrc }}"
                  alt="{{ $product->image_alt ?: $product->title }}">
         </a>
         @if($showOff && $vitOff && $vitOff > 0)

@@ -4,8 +4,8 @@
 
 @push('styles')
     {{-- استایل فاکتور قالب ویترین (invoice.html: inv-sheet) — نسخهٔ چاپی بدون هدر سایت --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/base.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/pages.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/base.min.css') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/pages.min.css') }}">
     <style>
         body { background: #fff; }
         .inv-wrap { max-width: 960px; margin-inline: auto; padding: 18px 12px 40px; }

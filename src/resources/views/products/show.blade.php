@@ -288,8 +288,9 @@
             foreach ($get_stores['attribute_prices'] as $vitAp) {
                 $vitStorePrice = $vitStoresPrices[$vitAp->price_id] ?? null;
                 if (!$vitStorePrice || $vitStorePrice->stock <= 0) { continue; }
+                /* فاز ۲۸۵ — فقط با price_id (نه product_idِ nullable ردیف‌های قدیمی)؛
+                   فیلتر product_id گارانتی‌ها را خالی می‌کرد */
                 $vitPriceAttributes = \Illuminate\Support\Facades\DB::table('attribute_price')
-                    ->where('product_id', $vitAp->product_id)
                     ->where('price_id', $vitAp->price_id)
                     ->get();
                 $vitGuarantees = [];
@@ -1729,16 +1730,14 @@
                 return Array.prototype.slice.call(root.querySelectorAll('input.variant-selector:checked'))
                     .map(function (i) { return String(i.value); });
             }
-            function sameSet(a, b) {
-                if (a.length !== b.length) return false;
-                var s = a.slice().sort().join('|'), t = b.slice().sort().join('|');
-                return s === t;
-            }
+            /* فاز ۲۸۵ — «ارزان‌ترین ردیفِ حاوی همهٔ ویژگی‌های انتخاب‌شده» —
+               جزیرهٔ payload از قبل ارزان‌ترین‌اول مرتب است ⇒ اولین ردیفِ منطبق.
+               (فاز ۲۸۴ «تطبیق دقیق» را اولویت داده بود؛ ریشهٔ ناهماهنگی
+               «بار اول ارزان‌ترینِ سایت، بعد از تعویض رنگ ردیف گران‌تر فروشنده» —
+               حالا سرور و فرانت هر دو ارزان‌ترین را انتخاب می‌کنند.) */
             function findRow(ids) {
                 var rows = payload();
                 if (!ids.length) return rows[0] || null;
-                var exact = rows.filter(function (r) { return sameSet((r.attrs || []).map(String), ids); });
-                if (exact.length) return exact[0];
                 var sub = rows.filter(function (r) {
                     return ids.every(function (id) { return (r.attrs || []).map(String).indexOf(id) !== -1; });
                 });

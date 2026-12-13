@@ -92,7 +92,7 @@
     };
 @endphp
 
-<link rel="stylesheet" href="{{ theme_asset('css/form-builder.css') }}">
+<link rel="stylesheet" href="{{ theme_asset('css/form-builder.min.css') }}">
 
 {{-- استایل خودکفای فرم ساندکد در ویترین (این ویو لایه ندارد) --}}
 <style data-vitrin-form>

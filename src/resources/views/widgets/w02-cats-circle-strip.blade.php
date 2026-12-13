@@ -52,7 +52,9 @@
                 @if($vitIcons)
                   <span class="cimg {{ $vitSoft[$loop->index % count($vitSoft)] }}" style="width:{{ $vitSize }}px;height:{{ $vitSize }}px;border-radius:{{ $vitRadius }}%">
                     @if($cat->image)
-                      <img src="{{ asset($cat->image) }}" alt="{{ $cat->title }}"
+                      {{-- فاز ۲۸۵ — نسخهٔ پاسخگو ۲۲۰×۲۲۰ cover (دایرهٔ ≈۹۸px + رتینا؛
+                           object-fit:cover قبلاً همین برش را در مرورگر می‌زد) --}}
+                      <img src="{{ vitrin_img($cat->image, 220, 220, true) }}" width="220" height="220" alt="{{ $cat->title }}"
                            loading="lazy" decoding="async"
                            style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
                     @else

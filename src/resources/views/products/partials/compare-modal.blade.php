@@ -109,8 +109,8 @@
                             <a href="{{ $current_url . '/' . $product->id }}">
                                 {{-- تصویر با src مستقیم؛ data-src توسط lazyloadxt
                                      در مودال‌های مخفی هیچ‌وقت تعویض نمی‌شد و تصویر خالی می‌ماند --}}
-                                <img loading="lazy" decoding="async"
-                                     src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
+                                <img loading="lazy" decoding="async" width="320" height="320"
+                                     src="{{ $product->image ? vitrin_img($product->image, 320, 320) : asset('/no-image-product.svg') }}"
                                      alt="{{ $product->title }}">
                                 <p class="product-title">{{ $product->title }}</p>
                             </a>

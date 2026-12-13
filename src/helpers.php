@@ -2713,3 +2713,122 @@ if (!function_exists('vitrin_widget_stub')) {
         };
     }
 }
+
+/* =====================================================================
+ |  فاز ۲۸۵ — توضیح متای صفحات (SEO / PageSpeed)
+ |  ---------------------------------------------------------------------
+ |  ریشهٔ «Document does not have a meta description — Description text is
+ |  empty» در گزارش PageSpeed: کلید info_short_description در این سایت
+ |  خالی است و همهٔ لایهوت‌ها بدون فالبک خروجیِ content="" می‌دهند.
+ |  این هلپر زنجیرهٔ فالبک مشترک می‌سازد:
+ |    ۱) $description صفحه (اگر کد صفحه داده باشد)
+ |    ۲) info_short_description (تنظیمات کلی ادمین)
+ |    ۳) متن پیش‌فرض از نام سایت — تا هیچ صفحه‌ای خالی خروجی ندهد
+ |  (متن به‌گونه‌ای ساخته می‌شود که در گوگل و شبکه‌های اجتماعی معنا داشته باشد)
+ |  ===================================================================== */
+if (!function_exists('vitrin_meta_description')) {
+    function vitrin_meta_description(?string $pageDescription = null, int $maxChars = 165): string
+    {
+        $candidate = trim((string) $pageDescription);
+        if ($candidate === '') {
+            $candidate = trim((string) option('info_short_description', ''));
+        }
+        if ($candidate === '') {
+            $siteTitle = trim((string) option('info_site_title', ''));
+            $candidate = 'فروشگاه اینترنتی ' . ($siteTitle !== '' ? $siteTitle : 'آنلاین شاپ')
+                . '؛ خرید آنلاین با ضمانت اصالت کالا، ارسال سریع، پرداخت امن و پشتیبانی ۷ روز هفته.';
+        }
+        /* متن از منابع ادمین می‌تواند HTML/خط جدید داشته باشد — پاکسازی */
+        $candidate = trim(preg_replace('/\s+/u', ' ', strip_tags($candidate)) ?? $candidate);
+
+        if (mb_strlen($candidate) > $maxChars) {
+            $cut = mb_substr($candidate, 0, $maxChars);
+            $space = mb_strrpos($cut, ' ');
+            $candidate = rtrim($space !== false ? mb_substr($cut, 0, $space) : $cut);
+        }
+
+        return $candidate;
+    }
+}
+
+/* =====================================================================
+ |  فاز ۲۸۵ — URL تصویر پاسخگو (بهینه‌سازی PageSpeed)
+ |  ---------------------------------------------------------------------
+ |  تصاویر آپلودی با ابعاد اصلی سرو می‌شدند (لپ‌تاپ ۳۰۰۰×۴۵۰۰، لوگو ۲۰۰۷px،
+ |  کارت محصول ۸۰۰×۸۰۰ در جعبهٔ ۱۱۰px …) — بزرگ‌ترین فرصت گزارش PageSpeed
+ |  (Improve image delivery ≈۳۳۲۷KB). این هلپر URL نسخهٔ اندازه‌شدهٔ WebP
+ *  را از خط لولهٔ /img/{preset}/{path} می‌سازد (ImageController).
+ |    • فقط مسیرهای محلی بازنویسی می‌شوند؛ URL خارجی/data-uri عیناً برمی‌گردد
+ |    • فایل مبنا موجود نباشد یا GD نباشد → URL اصلی (بدون هیچ ریسکی)
+ |  فراخوانی:  vitrin_img($src, 300, 300)          → scaleDown
+ |             vitrin_img($src, 1200, 800, true)   → cover (برش مرکزی)
+ |  ===================================================================== */
+if (!function_exists('vitrin_img')) {
+    function vitrin_img(?string $src, int $w, int $h, bool $crop = false): string
+    {
+        $original = (string) $src;
+
+        if ($original === '' || $w < 8 || $h < 8 || $w > 2560 || $h > 2560) {
+            return $original;
+        }
+        /* فقط مسیرهای محلی: /uploads/… یا uploads/… یا asset-های مطلق خود سایت */
+        if (preg_match('/^(https?:)?\/\//i', $original)) {
+            /* URL مطلق — فقط اگر مالِ همین سایت است بازنویسی شود */
+            $base = rtrim((string) (parse_url(url('/'), PHP_URL_HOST) ?? ''), '/');
+            $parsed = parse_url($original);
+            if (empty($parsed['host']) || strcasecmp($parsed['host'], $base) !== 0) {
+                return $original; /* CDN/دامین دیگر — دست نمی‌زنیم */
+            }
+            $path = ltrim((string) ($parsed['path'] ?? ''), '/');
+        } else {
+            $path = ltrim($original, '/');
+        }
+
+        if ($path === '' || str_contains($path, '..')) {
+            return $original;
+        }
+        /* فقط مسیرهای آپلودی/دارایی‌های خودمان؛ SVG قابل تغییراندازه با GD نیست */
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'], true)) {
+            return $original;
+        }
+        if (!is_file(public_path($path))) {
+            return $original;
+        }
+
+        return url('/img/' . ($crop ? 'c' : '') . $w . 'x' . $h . '/' . $path);
+    }
+}
+
+/* =====================================================================
+ |  فاز ۲۸۵ — ابعاد واقعی تصویر محلی (برای width/height صریح بدون CLS)
+ |  ---------------------------------------------------------------------
+ |  جعبهٔ نمایش برخی تصاویر (مثل لوگو با max-height) نسبت طبیعی را حفظ
+ |  می‌کند؛ اتریبیوت‌های width/height باید همان نسبت واقعی فایل را بدهند
+ |  تا قبل از لود هم نسبت درست باشد (CLS صفر) و بعد از لود کشیده نشود.
+ |  یک‌بار getimagesize + کش همیشگی per-path.
+ |  ===================================================================== */
+if (!function_exists('vitrin_img_dim')) {
+    function vitrin_img_dim(?string $path): ?array
+    {
+        $path = ltrim((string) $path, '/');
+        if ($path === '' || str_contains($path, '..') || str_contains($path, '://')) {
+            return null;
+        }
+        try {
+            return Cache::rememberForever('vit.imgdim.' . md5($path), function () use ($path) {
+                $abs = public_path($path);
+                if (!is_file($abs)) {
+                    return null;
+                }
+                $info = @getimagesize($abs);
+                if (!$info || empty($info[0]) || empty($info[1])) {
+                    return null;
+                }
+                return [(int) $info[0], (int) $info[1]];
+            });
+        } catch (\Throwable $dimException) {
+            return null;
+        }
+    }
+}

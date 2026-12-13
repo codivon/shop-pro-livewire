@@ -35,7 +35,8 @@
             <a class="catcircle" href="{{ route('front.products.category', ['category' => $cat]) }}">
               <span class="cimg @if($vitSoftTile) {{ $vitSoft[$loop->index % count($vitSoft)] }} @endif">
                 @if($cat->image)
-                  <img src="{{ asset($cat->image) }}" alt="{{ $cat->title }}"
+                  {{-- فاز ۲۸۵ — نسخهٔ پاسخگو ۳۲۰×۳۲۰ cover --}}
+                  <img src="{{ vitrin_img($cat->image, 320, 320, true) }}" width="320" height="320" alt="{{ $cat->title }}"
                        loading="lazy" decoding="async"
                        style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
                 @else

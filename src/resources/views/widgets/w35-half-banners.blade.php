@@ -36,7 +36,8 @@
                 <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
                    style="border-radius:{{ $vitRadius }}px{{ $vitHeight > 0 ? ';height:' . $vitHeight . 'px' : '' }}"
                    aria-label="{{ $banner->title ?: 'بنر' }}">
-                  <img src="{{ asset($banner->image) }}" loading="lazy" decoding="async"
+                  {{-- فاز ۲۸۵ — نسخهٔ پاسخگو WebP تا ۱۲۸۰px (پیش از این تا ۲۵۶۰px اصلی سرو می‌شد) --}}
+                  <img src="{{ vitrin_img($banner->image, 1280, 1280) }}" loading="lazy" decoding="async"
                        alt="{{ $banner->title ?: 'بنر' }}"
                        style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
                 </a>

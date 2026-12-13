@@ -175,7 +175,14 @@
             </button>
             <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
                 @if($vitLogo)
-                    <img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-height:44px">
+                    {{-- فاز ۲۸۵ — لوگو پاسخگو تا ۳۰۰px (نمایش ≈۴۴px + رتینا) —
+                         قبلاً فایل اصلی تا ۲۰۰۷px (۱۱۳KB) بارگیری می‌شد؛
+                         width/height = ابعاد واقعی فایل (کش‌شده) + width:auto CSS
+                         ⇒ نسبت درست قبل از لود، بدون له‌شدگی و بدون CLS --}}
+                    @php($vitLogoDim = vitrin_img_dim($vitLogo))
+                    <img src="{{ vitrin_img($vitLogo, 300, 300) }}"
+                         width="{{ $vitLogoDim[0] ?? 300 }}" height="{{ $vitLogoDim[1] ?? 120 }}"
+                         alt="{{ $vitSiteTitle }}" style="width:auto;max-height:44px">
                 @else
                     <span class="mark">
                         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>

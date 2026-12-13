@@ -64,7 +64,11 @@
                 <div class="fcol">
                     <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
                         @if($vitLogo)
-                            <img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-height:40px">
+                            {{-- فاز ۲۸۵ — لوگو پاسخگو تا ۳۰۰px (نمایش ≈۴۰px + رتینا) --}}
+                            @php($vitLogoDimF = vitrin_img_dim($vitLogo))
+                            <img src="{{ vitrin_img($vitLogo, 300, 300) }}"
+                                 width="{{ $vitLogoDimF[0] ?? 300 }}" height="{{ $vitLogoDimF[1] ?? 120 }}"
+                                 alt="{{ $vitSiteTitle }}" style="width:auto;max-height:40px">
                         @else
                             <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
                             <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">{{ $vitSiteTitle }}</span></span>
@@ -114,7 +118,16 @@
                     <div class="fbadge">
                         @foreach($vitBadges as $vitBadge)
                             @if($vitBadge['type'] === 'html')
-                                {!! $vitBadge['code'] !!}
+                                {{-- فاز ۲۸۵ — PageSpeed: «Links do not have a discernible name» —
+                                     کد HTML ادمین (مثل نشان enamad) لینک بدون متن دارد؛
+                                     aria-label لینک و alt خالیِ تصویر داخلش را پر می‌کنیم --}}
+                                @php
+                                    $vitBadgeCode = (string) $vitBadge['code'];
+                                    $vitBadgeCode = preg_replace('/<a\b(?![^>]*\baria-label=)/iu', '<a aria-label="نماد اعتماد الکترونیکی" ', $vitBadgeCode);
+                                    $vitBadgeCode = preg_replace('/(<img\b[^>]*\balt=")"/iu', '$1نماد اعتماد الکترونیکی"', $vitBadgeCode);
+                                    $vitBadgeCode = preg_replace('/(<img\b(?![^>]*\balt=)[^>]*)>/iu', '$1 alt="نماد اعتماد الکترونیکی">', $vitBadgeCode);
+                                @endphp
+                                {!! $vitBadgeCode !!}
                             @elseif($vitBadge['type'] === 'image')
                                 @if($vitBadge['link'] !== '')
                                     <a href="{{ $vitBadge['link'] }}" target="_blank" rel="nofollow noopener" title="{{ $vitBadge['title'] }}">

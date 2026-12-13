@@ -46,8 +46,8 @@
             <div class="pcard">
               <div class="pimg">
                 <a class="pimg-link" href="{{ route('front.products.show', ['product' => $product]) }}" aria-label="{{ $product->title }}">
-                  <img loading="lazy" decoding="async"
-                       src="{{ $product->image ? asset($product->image) : asset('/no-image-product.svg') }}"
+                  <img loading="lazy" decoding="async" width="320" height="320"
+                       src="{{ $product->image ? vitrin_img($product->image, 320, 320) : asset('/no-image-product.svg') }}"
                        alt="{{ $product->image_alt ?: $product->title }}">
                 </a>
                 @if($vitShowOff && $vitOff && $vitOff > 0)

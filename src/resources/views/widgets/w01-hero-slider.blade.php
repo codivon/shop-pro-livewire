@@ -39,7 +39,10 @@
                 @endif
                 <a class="btn btn-white mt16" href="{{ $slider->link ?: '#' }}">مشاهده کنید</a>
               </div>
-              <img class="himg" src="{{ $slider->image ? asset($slider->image) : asset('/no-image-product.svg') }}"
+              {{-- فاز ۲۸۵ — نسخهٔ پاسخگو ۶۶۰×۶۶۰ WebP (جعبهٔ نمایش ۳۳۰px + رتینا) —
+                   قبلاً تصویر اصلی تا ۳۰۰۰×۴۵۰۰ (۵۱۲KB) بارگیری می‌شد --}}
+              <img class="himg" width="660" height="660"
+                   src="{{ $slider->image ? vitrin_img($slider->image, 660, 660) : asset('/no-image-product.svg') }}"
                    @if(!$loop->first) loading="lazy" @endif decoding="async"
                    alt="{{ $slider->title ?: 'اسلایدر هیرو' }}">
             </div>
@@ -53,7 +56,7 @@
                 <p class="hdesc">تخفیف‌های باورنکردنی روی محبوب‌ترین کالاها — فقط تا پایان هفته</p>
                 <a class="btn btn-white mt16" href="/products">مشاهده کنید</a>
               </div>
-              <img class="himg" src="{{ asset('themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg') }}" decoding="async" alt="فروش ویژهٔ اوپا">
+              <img class="himg" width="660" height="660" src="{{ asset('themes/VitrinTheme/img/products/products-6b0b1870e63a1.jpg') }}" decoding="async" alt="فروش ویژهٔ اوپا">
             </div>
           @endif
           @if($vitDots && count($sliders) > 1)

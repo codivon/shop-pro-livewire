@@ -930,6 +930,19 @@ button [wire\:loading][style]:not([style*="display: none"]):not([style*="display
     border-radius: 0.75rem !important;
 }
 
+/* فاز ۲۸۹ — جمع‌کردن شاخه در درخت دسته‌بندی‌ها:
+   شِورون شاخهٔ جمع‌شده می‌چرخد (RTL → رو به چپ)، ردیف کمی کم‌رنگ می‌شود
+   و لیست فرزندان با اتریبیوت hidden مخفی می‌شود (پیش‌فرض Tailwind) */
+[data-dnd-collapse] svg {
+    transition: transform 0.15s ease;
+}
+.ap-cat-collapsed > .cat-row {
+    opacity: 0.82;
+}
+.ap-cat-collapsed [data-dnd-collapse] svg {
+    transform: rotate(90deg);
+}
+
 /* ------------------------------------------------------------------
  | نمایش HTML توضیحات پکیج‌ها (فاز ۱۴) — محتوای خام API با {! !!} رندر می‌شود
  ------------------------------------------------------------------ */

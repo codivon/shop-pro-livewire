@@ -18,17 +18,16 @@ use Illuminate\Support\Facades\Log;
 class ProductScraper
 {
     /**
-     * دریافت محصول از API دیجی‌کالا — نسخهٔ چندلایهٔ فاز ۲۸۸
+     * دریافت محصول از دیجی‌کالا — نسخهٔ چندلایهٔ فاز ۲۸۸/۲۹۰
      *
      * دیجی‌کالا از اواخر ۱۴۰۴ درخواست‌های سروربه‌سرور به api.digikala.com را با
      * 403 مسدود کرده است (صفحهٔ «خطای ۴۰۳» خودِ DigiCDN؛ حتی با هدرهای مرورگر).
-     * پکیج AutoPricing نصب‌شده روی هاست با «پروفایل googlebot» روی صفحات SSR
-     * (www.digikala.com) به HTTP 200 می‌رسد — لاگ زنده: «فهرست SSR با پروفایل
-     * googlebot موفق — HTTP 200». پس استراتژی سه‌لایه‌ای:
-     *  ۱) API v2 با UA مرورگر (رفتار قدیمی؛ اگر مسدود نباشد بهترین خروجی را دارد)
-     *  ۲) API v2 با UA Googlebot (WAF دیجی‌کالا ربات‌های موتور جستجو را عبور می‌دهد)
-     *  ۳) فالبک SSR: صفحهٔ محصول www.digikala.com/product/dkp-{code}/ با UA
-     *     Googlebot + پارس __NEXT_DATA__ (ساختار UI-shape جدید؛ نگاشت کامل پایین)
+     * تست زندهٔ فاز ۲۸۸ هم نشان داد SSR با UA گوگل‌بات روی هاست 429 (نرخ) می‌دهد.
+     *
+     * فاز ۲۹۰ — استراتژی جدید: SSR با پروفایل کامل مرورگر اولویت اول است
+     * (دیجی‌کالا به کلاینتِ عادیِ داخل ایران همان صفحهٔ کامل با دیتا را می‌دهد)،
+     * بعد همان با بوت‌استرپ کوکی، بعد SSR گوگل‌بات، و آخرِ همه API v2.
+     * هر لایهٔ شکست‌خورده در پیام نهایی با جزئیاتش می‌آید.
      *
      * خروجی:
      *  error, title, price, variantRows[]  {attributes: [id], price}
@@ -50,7 +49,43 @@ class ProductScraper
         $googlebotUa = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
         $attempts = [];
 
-        /* ---------- لایهٔ ۱ و ۲: API v2 (مرورگر → گوگل‌بات) ---------- */
+        /*
+         * فاز ۲۹۰ — ترتیب جدید لایه‌ها بر اساس رفتار واقعی دیجی‌کالا:
+         *
+         * ۱) ssr-browser        : صفحهٔ SSR با پروفایل کامل مرورگر (کروم ویندوز) —
+         *    از سرور ایران معمولاً «صفحهٔ کامل با دیتا» می‌آید (همان که کاربر واقعی می‌بیند).
+         *    API دیجی‌کالا ولی همین‌طور DigiCDN درخواست سروربه‌سرور را ۴۰۳ می‌کند.
+         * ۲) ssr-browser-cookie : همان با بوت‌استرپ کوکی از صفحهٔ اصلی (چالش‌های وابسته به سشن).
+         *    اگر صفحهٔ ۲۰۰ برگردد ولی شلِ خالی بود (بدون گره محصول)، یک بار دیگر هم تلاش می‌شود.
+         * ۳) ssr-googlebot      : SSR با UA گوگل‌بات (فاز ۲۸۸؛ روی سرور ۴۲۹ نرخ می‌دهد، پس آخرِ SSR).
+         * ۴) api-browser/api-googlebot : API v2 (فاز ۲۸۸) — اگر CDN گذاشت.
+         *
+         * پیام خطا در پایان همهٔ لایه‌ها با جزئیات هر لایه ساخته می‌شود.
+         */
+        foreach ([
+            'ssr-browser' => ['ua' => null, 'cookies' => false],
+            'ssr-browser-cookie' => ['ua' => null, 'cookies' => true],
+            'ssr-googlebot' => ['ua' => $googlebotUa, 'cookies' => false],
+        ] as $layer => $cfg) {
+            try {
+                $mapped = $this->fetchDigikalaSsr($siteCode, $autoCreateCategory, $cfg['ua'], $cfg['cookies']);
+
+                if (! empty($mapped['error'])) {
+                    $attempts[$layer] = $mapped['error'];
+
+                    continue;
+                }
+
+                Log::info('Digikala fetch via ' . $layer . ' OK', ['siteCode' => $siteCode]);
+
+                return $mapped;
+            } catch (\Exception $e) {
+                $attempts[$layer] = $e->getMessage();
+                Log::error('Digikala SSR Error: ' . $e->getMessage(), ['siteCode' => $siteCode, 'layer' => $layer]);
+            }
+        }
+
+        /* ---------- لایه‌های API v2 (مرورگر → گوگل‌بات) ---------- */
         foreach ([
             'api-browser' => null,
             'api-googlebot' => $googlebotUa,
@@ -81,25 +116,9 @@ class ProductScraper
             }
         }
 
-        /* ---------- لایهٔ ۳: فالبک SSR صفحهٔ محصول با پروفایل Googlebot ---------- */
-        try {
-            $mapped = $this->fetchDigikalaSsr($siteCode, $autoCreateCategory);
-
-            if (! empty($mapped['error'])) {
-                $attempts['ssr'] = $mapped['error'];
-            } else {
-                Log::info('Digikala fetch via SSR OK', ['siteCode' => $siteCode]);
-
-                return $mapped;
-            }
-        } catch (\Exception $e) {
-            $attempts['ssr'] = $e->getMessage();
-            Log::error('Digikala SSR Error: ' . $e->getMessage(), ['siteCode' => $siteCode]);
-        }
-
         $detail = implode(' | ', array_map(fn ($k, $v) => "{$k}: {$v}", array_keys($attempts), $attempts));
 
-        return $this->digikalaError('دریافت از دیجی‌کالا در هر سه لایه (API مرورگر، API گوگل‌بات، صفحهٔ SSR) ناموفق بود. [' . $detail . ']');
+        return $this->digikalaError('دریافت از دیجی‌کالا در همهٔ لایه‌ها (صفحهٔ SSR مرورگر، SSR با کوکی، SSR گوگل‌بات، API مرورگر، API گوگل‌بات) ناموفق بود. [' . $detail . '] دیجی‌کالا درخواست‌های سروربه‌سرور را به‌صورت متناوب محدود می‌کند؛ چند دقیقه بعد دوباره تلاش کنید.');
     }
 
     /**
@@ -440,40 +459,66 @@ class ProductScraper
      *    productBrand (brandCode/brandImageSrc)
      * قیمت‌ها «ریال» هستند (مثل API) ⇒ حذف رقم آخر = تومان.
      */
-    public function fetchDigikalaSsr(string $siteCode, bool $autoCreateCategory = true): array
+    /**
+     * فالبک SSR صفحهٔ محصول دیجی‌کالا + پارس __NEXT_DATA__
+     *
+     * فاز ۲۹۰ — $ua خالی = پروفایل کامل مرورگر (هدرهای Sec-Fetch/Sec-Ch-Ua هم)،
+     * $withCookies = ابتدا صفحهٔ اصلی برای گرفتن کوکی‌های سشن سپس صفحهٔ محصول.
+     * اگر صفحه ۲۰۰ آمد ولی شلِ خالی بود (گره محصول نبود و ربات‌گیر هم نبود)،
+     * یک بار دیگر با فاصلهٔ کوتاه تلاش می‌شود (شل خالی گاهی گذرا است).
+     */
+    public function fetchDigikalaSsr(string $siteCode, bool $autoCreateCategory = true, ?string $ua = null, bool $withCookies = false): array
     {
         $url = 'https://www.digikala.com/product/dkp-' . $siteCode . '/';
-        $googlebotUa = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
 
-        [$html, $fetchError] = $this->fetchDigikalaPage($url, $googlebotUa);
+        $lastError = null;
 
-        if (! $html) {
-            return $this->digikalaError('دریافت صفحهٔ SSR دیجی‌کالا ناموفق بود: ' . $fetchError);
-        }
+        for ($try = 1; $try <= 2; $try++) {
+            [$html, $fetchError] = $withCookies
+                ? $this->fetchDigikalaPageWithSession($url, $ua)
+                : $this->fetchDigikalaPage($url, $ua);
 
-        $payload = $this->parseDigikalaNextData($html);
+            if (! $html) {
+                return $this->digikalaError('دریافت صفحهٔ SSR دیجی‌کالا ناموفق بود: ' . $fetchError);
+            }
 
-        if (empty($payload['product'])) {
+            $payload = $this->parseDigikalaNextData($html);
+
+            if (! empty($payload['product'])) {
+                return $this->mapDigikalaSsrProduct($payload['product'], $siteCode, $autoCreateCategory);
+            }
+
             // صفحهٔ پادمان/۴۰۳/محصول ناموجود — تشخیص دقیق‌تر برای پیام خطا
             $blocked = str_contains($html, 'آیا شما یک ربات هستید') || str_contains($html, 'خطای ۴۰۳');
-            $notFound = str_contains($html, 'صفحه مورد نظر پیدا نشد') || str_contains($html, '404');
+            $notFound = str_contains($html, 'صفحه مورد نظر پیدا نشد');
 
-            $hint = $blocked
-                ? 'دیجی‌کالا درخواست را به‌عنوان ربات تشخیص داد (کپچا). چند دقیقه بعد تلاش کنید.'
-                : ($notFound ? 'محصولی با این کد در دیجی‌کالا یافت نشد.' : 'گره محصول در __NEXT_DATA__ نبود.');
+            if ($blocked) {
+                return $this->digikalaError('فالبک SSR دیجی‌کالا: دیجی‌کالا درخواست را به‌عنوان ربات تشخیص داد (کپچا). چند دقیقه بعد تلاش کنید.');
+            }
 
-            return $this->digikalaError('فالبک SSR دیجی‌کالا: ' . $hint);
+            if ($notFound) {
+                return $this->digikalaError('فالبک SSR دیجی‌کالا: محصولی با این کد در دیجی‌کالا یافت نشد.');
+            }
+
+            // شل خالی — گذراست، یک بار دیگر با فاصلهٔ ۳ ثانیه تلاش می‌شود
+            $lastError = 'گره محصول در __NEXT_DATA__ نبود (شل خالی).';
+
+            if ($try < 2) {
+                usleep(3000000);
+            }
         }
 
-        return $this->mapDigikalaSsrProduct($payload['product'], $siteCode, $autoCreateCategory);
+        return $this->digikalaError('فالبک SSR دیجی‌کالا: ' . $lastError);
     }
 
     /**
      * دانلود HTML صفحهٔ دیجی‌کالا با هدرهای پروفایل داده‌شده
      *
+     * $ua خالی = پروفایل کروم ویندوز با هدرهای کامل مرورگر (فاز ۲۹۰)
+     *
      * @return array{0: ?string, 1: ?string} [html, error]
      */
-    protected function fetchDigikalaPage(string $url, string $ua): array
+    protected function fetchDigikalaPage(string $url, ?string $ua, int $depth = 0): array
     {
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -483,13 +528,9 @@ class ProductScraper
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($ch, CURLOPT_ENCODING, '');
         curl_setopt($ch, CURLOPT_TIMEOUT, 40);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-            'Accept-Language: fa-IR,fa;q=0.9,en;q=0.8',
-            'Referer: https://www.google.com/',
-            'Upgrade-Insecure-Requests: 1',
-            'User-Agent: ' . $ua,
-        ]);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 12);
+        curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2_0);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $this->digikalaPageHeaders($ua));
 
         $html = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -501,10 +542,105 @@ class ProductScraper
         }
 
         if ($httpCode !== 200 || ! is_string($html)) {
+            // فاز ۲۹۰ — ۴۲۹ = محدودیت نرخ؛ یک بار با مکث تلاش مجدد می‌شود
+            if ($httpCode === 429 && $depth < 1) {
+                usleep(3000000);
+
+                return $this->fetchDigikalaPage($url, $ua, $depth + 1);
+            }
+
             return [null, "HTTP code: {$httpCode}"];
         }
 
         return [$html, null];
+    }
+
+    /**
+     * فاز ۲۹۰ — مثل fetchDigikalaPage ولی با بوت‌استرپ کوکی:
+     * اول صفحهٔ اصلی دیجی‌کالا با همان پروفایل باز می‌شود تا کوکی‌های سشن
+     * (dkv، ab_test و…) گرفته شود، بعد صفحهٔ محصول با همان شیشهٔ کوکی.
+     */
+    protected function fetchDigikalaPageWithSession(string $url, ?string $ua): array
+    {
+        $jar = tempnam(sys_get_temp_dir(), 'dkjar');
+
+        $bootstrap = curl_init('https://www.digikala.com/');
+        curl_setopt($bootstrap, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($bootstrap, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($bootstrap, CURLOPT_MAXREDIRS, 5);
+        curl_setopt($bootstrap, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($bootstrap, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($bootstrap, CURLOPT_ENCODING, '');
+        curl_setopt($bootstrap, CURLOPT_TIMEOUT, 25);
+        curl_setopt($bootstrap, CURLOPT_CONNECTTIMEOUT, 12);
+        curl_setopt($bootstrap, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2_0);
+        curl_setopt($bootstrap, CURLOPT_COOKIEJAR, $jar);
+        curl_setopt($bootstrap, CURLOPT_COOKIEFILE, $jar);
+        curl_setopt($bootstrap, CURLOPT_HTTPHEADER, $this->digikalaPageHeaders($ua, 'https://www.google.com/'));
+        curl_exec($bootstrap);
+        curl_close($bootstrap);
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_TIMEOUT, 40);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 12);
+        curl_setopt($ch, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2_0);
+        curl_setopt($ch, CURLOPT_COOKIEFILE, $jar);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $this->digikalaPageHeaders($ua, 'https://www.digikala.com/'));
+
+        $html = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_errno($ch) ? curl_error($ch) : null;
+        curl_close($ch);
+
+        @unlink($jar);
+
+        if ($curlError) {
+            return [null, 'Curl error: ' . $curlError];
+        }
+
+        if ($httpCode !== 200 || ! is_string($html)) {
+            return [null, "HTTP code: {$httpCode}"];
+        }
+
+        return [$html, null];
+    }
+
+    /**
+     * فاز ۲۹۰ — هدرهای صفحهٔ دیجی‌کالا.
+     * $ua خالی = پروفایل کروم ویندوز واقعی (با Sec-Ch-Ua و Sec-Fetch —
+     * دیجی‌کالا روی همین هدرها فاکتور می‌گیرد؛ بدون آنها شل خالی می‌دهد).
+     */
+    protected function digikalaPageHeaders(?string $ua, ?string $referer = null): array
+    {
+        $ua = $ua ?: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+        $isChromeProfile = ! str_contains($ua, 'bot');
+
+        $headers = [
+            'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+            'Accept-Language: fa-IR,fa;q=0.9,en;q=0.8',
+            'Upgrade-Insecure-Requests: 1',
+            'User-Agent: ' . $ua,
+        ];
+
+        $headers[] = 'Referer: ' . ($referer ?: 'https://www.google.com/');
+
+        if ($isChromeProfile) {
+            $headers[] = 'Sec-Ch-Ua: "Chromium";v="131", "Not_A Brand";v="24", "Google Chrome";v="131"';
+            $headers[] = 'Sec-Ch-Ua-Mobile: ?0';
+            $headers[] = 'Sec-Ch-Ua-Platform: "Windows"';
+            $headers[] = 'Sec-Fetch-Dest: document';
+            $headers[] = 'Sec-Fetch-Mode: navigate';
+            $headers[] = 'Sec-Fetch-Site: ' . ($referer && str_contains($referer, 'digikala.com') ? 'same-origin' : 'cross-site');
+            $headers[] = 'Sec-Fetch-User: ?1';
+        }
+
+        return $headers;
     }
 
     /**
@@ -1130,9 +1266,21 @@ class ProductScraper
             $path = 'uploads/tmp/torob-' . $imageName;
 
             if (! file_exists($path)) {
-                $ok = $i === 0
-                    ? $this->resizeAndSaveSiteImage($imgUrl, $path, 600, 600)
-                    : $this->resizeAndSaveSiteImage($imgUrl, $path);
+                /* فاز ۲۸۹ — هر نشانی تصویر ترب چند «نامزدِ CDN» دارد:
+                   gt.torob.com روی برخی شبکه‌ها (خارج از ایران / برخی DNSها) مرده
+                   یا تایم‌اوت می‌دهد و image.torob.com همان فایل را سالم می‌دهد.
+                   ترتیب: نشانی اصلی → معادل image. → معادل gt. (هر کدام که ۲۰۰ داد) */
+                $ok = false;
+
+                foreach ($this->torobImageCandidates($imgUrl) as $candidate) {
+                    $ok = $i === 0
+                        ? $this->resizeAndSaveSiteImage($candidate, $path, 600, 600)
+                        : $this->resizeAndSaveSiteImage($candidate, $path);
+
+                    if ($ok) {
+                        break;
+                    }
+                }
 
                 if (! $ok) {
                     continue;
@@ -1693,8 +1841,57 @@ class ProductScraper
         } elseif (str_starts_with($val, '//')) {
             $out[] = 'https:' . $val;
         } elseif (str_starts_with($val, '/') && ! str_contains($val, ' ')) {
-            $out[] = 'https://gt.torob.com' . $val;
+            /* فاز ۲۸۹ — مسیرهای نسبی تصویر ترب: image.torob.com (CDN اصلی،
+               از همه‌جا باز) مقدم بر gt.torob.com است؛ خود torob.com هم امروز
+               منابع تصویر را با image. سرو می‌کند. نامزدهای جایگزین در
+               torobImageCandidates() هنگام دانلود امتحان می‌شوند. */
+            $out[] = 'https://image.torob.com' . $val;
         }
+    }
+
+    /**
+     * فاز ۲۸۹ — نامزدهای CDN برای یک نشانی تصویر ترب.
+     * gt.torob.com و image.torob.com همان فایل را سرو می‌کنند ولی از
+     * بیرونِ ایران gt تایم‌اوت می‌دهد؛ ترتیب: خودِ نشانی، سپس معادل
+     * image.، سپس معادل gt. — اولین پاسخ ۲۰۰ برنده است.
+     */
+    protected function torobImageCandidates(string $url): array
+    {
+        $url = trim($url);
+        $candidates = [$url];
+
+        $push = function (?string $candidate) use (&$candidates): void {
+            if ($candidate && ! in_array($candidate, $candidates, true)) {
+                $candidates[] = $candidate;
+            }
+        };
+
+        // //gt.torob.com/... و //image.torob.com/... (نسبیِ پروتکل)
+        if (str_starts_with($url, '//')) {
+            $path = substr($url, 2);
+
+            if (str_starts_with($path, 'gt.torob.com/')) {
+                $push('https://image.torob.com/' . substr($path, strlen('gt.torob.com/')));
+            } elseif (str_starts_with($path, 'image.torob.com/')) {
+                $push('https://gt.torob.com/' . substr($path, strlen('image.torob.com/')));
+            }
+
+            return $candidates;
+        }
+
+        $host = (string) (parse_url($url, PHP_URL_HOST) ?: '');
+        $path = (string) (parse_url($url, PHP_URL_PATH) ?: '');
+
+        if ($host !== '' && str_contains($host, 'gt.torob.com')) {
+            $push('https://image.torob.com' . $path);
+        } elseif ($host !== '' && str_contains($host, 'image.torob.com')) {
+            $push('https://gt.torob.com' . $path);
+        } elseif ($host === '' && str_starts_with($url, '/')) {
+            // مسیر نسبی — collector قبلاً gt را چسبانده؛ اینجا فقط اطمینان:
+            $push('https://image.torob.com' . $url);
+        }
+
+        return $candidates;
     }
 
     /** استخراج کد prk از آدرس یا ورودی مستقیم */
@@ -2060,41 +2257,60 @@ class ProductScraper
      */
     protected function callApi(string $url, ?string $ua = null): array
     {
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true); // امنیتی: گواهی TLS تأیید شود
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2); // امنیتی: تطابق هاست گواهی
-        curl_setopt($ch, CURLOPT_ENCODING, '');
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+        /* فاز ۲۸۹ — 429 = محدودیت نرخ؛ یک بار با مکث افزایشی تلاش مجدد
+           می‌شود (روی هاست اشتراکی، تلاش‌های پشت‌سرهمِ کاربر همان لحظه
+           باعث 429 موقت می‌شود و پاسخ بعدی معمولاً سالم می‌آید). */
+        $maxTries = 2;
 
-        // : هدرهای شبیه مرورگر — ترب بدون Referer/UA کامل 403/490 می‌دهد
-        $headers = [
-            'Accept: application/json, text/plain, */*',
-            'Accept-Charset: utf-8',
-            'User-Agent: ' . ($ua ?? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'),
-        ];
+        for ($try = 1; $try <= $maxTries; $try++) {
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true); // امنیتی: گواهی TLS تأیید شود
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2); // امنیتی: تطابق هاست گواهی
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
 
-        if (str_contains($url, 'torob.com')) {
-            $headers[] = 'Referer: https://torob.com/';
-            $headers[] = 'Origin: https://torob.com';
-            $headers[] = 'X-Requested-With: XMLHttpRequest';
-            $headers[] = 'Accept-Language: fa-IR,fa;q=0.9,en;q=0.8';
-        }
+            // : هدرهای شبیه مرورگر — ترب بدون Referer/UA کامل 403/490 می‌دهد
+            $headers = [
+                'Accept: application/json, text/plain, */*',
+                'Accept-Charset: utf-8',
+                'User-Agent: ' . ($ua ?? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'),
+            ];
 
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+            if (str_contains($url, 'torob.com')) {
+                $headers[] = 'Referer: https://torob.com/';
+                $headers[] = 'Origin: https://torob.com';
+                $headers[] = 'X-Requested-With: XMLHttpRequest';
+                $headers[] = 'Accept-Language: fa-IR,fa;q=0.9,en;q=0.8';
+            }
 
-        $result = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            if (str_contains($url, 'digikala.com')) {
+                $headers[] = 'Accept-Language: fa-IR,fa;q=0.9,en;q=0.8';
+            }
 
-        if (curl_errno($ch)) {
-            $error = curl_error($ch);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+            $result = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+            if (curl_errno($ch)) {
+                $error = curl_error($ch);
+                curl_close($ch);
+                throw new \Exception('Curl error: ' . $error);
+            }
+
             curl_close($ch);
-            throw new \Exception('Curl error: ' . $error);
-        }
 
-        curl_close($ch);
+            if ($httpCode === 429 && $try < $maxTries) {
+                usleep(2500000); // ۲.۵ ثانیه — خنک‌شدن محدودیت نرخ
+
+                continue;
+            }
+
+            break;
+        }
 
         if ($httpCode !== 200) {
             throw new \Exception('API returned HTTP code: ' . $httpCode);

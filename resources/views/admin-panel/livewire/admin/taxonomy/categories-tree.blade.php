@@ -96,6 +96,23 @@
          data-ap-dnd-tree data-dnd-group="categories" data-dnd-save="saveTree"
          x-init="$el.__apDndWire = $wire; window.ApDnd && window.ApDnd.init($el)">
         @if (count($nodes))
+            {{-- فاز ۲۸۹ — جمع/باز کردن همهٔ شاخه‌ها (برای جابه‌جایی راحت‌تر درخت‌های بزرگ) --}}
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-ink-3 dark:text-night-ink-2">ساختار درخت</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-dnd-collapse-all="1"
+                            class="ap-btn-outline !px-3 !py-2 !text-xs">
+                        <x-admin-panel::icon name="chevron-down" class="size-4" />
+                        جمع کردن همه
+                    </button>
+                    <button type="button" data-dnd-collapse-all="0"
+                            class="ap-btn-outline !px-3 !py-2 !text-xs">
+                        <x-admin-panel::icon name="chevron-up" class="size-4" />
+                        باز کردن همه
+                    </button>
+                </div>
+            </div>
+
             {{-- لیست ریشه — رها کردن دسته اینجا = خروج از زیرمجموعه --}}
             <ul class="space-y-2" data-dnd-list>
                 @foreach ($nodes as $node)

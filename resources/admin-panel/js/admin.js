@@ -1281,10 +1281,15 @@ window.ApDnd = {
                 onStart: () => root.classList.add('ap-dnd-active'),
                 onEnd: () => {
                     root.classList.remove('ap-dnd-active');
+                    // فاز ۲۸۹ — اگر مورف لایووایر وسط درگ، شبح fallback را روی body رها کرده باشد
+                    document.querySelectorAll('body > .ap-dnd-fallback').forEach((el) => el.remove());
                     window.ApDnd.save(root);
                 },
             }));
         });
+        // فاز ۲۸۹ — وضعیت جمع‌شدن شاخه‌ها بعد از هر رندر مجدد دوباره اعمال شود
+        window.ApDnd.applyCollapsed(root);
+        window.ApDnd.ensureObserver(root);
     },
 
     /* خروجی حالت درختی: [{ id, children: […] }, …] از خود DOM */
@@ -1307,14 +1312,94 @@ window.ApDnd = {
         const wire = root.__apDndWire;
         const method = root.getAttribute('data-dnd-save');
         if (!wire || !method || typeof wire[method] !== 'function') return;
+        /* فاز ۲۸۹ — اگر ذخیرهٔ قبلی هنوز در پرواز است، این درگ در صف می‌ماند.
+           ارسال ساختارِ کهنهٔ DOM وسط پروازِ قبلی = بازنویسی ترتیب تازه (ریشهٔ
+           «بعضی وقت‌ها هنگ می‌کند/ترتیب به‌هم می‌ریزد»). */
+        if (root.__apDndBusy) { root.__apDndPending = true; return; }
         const payload = root.hasAttribute('data-dnd-flat')
             ? Array.from(root.querySelectorAll('[data-dnd-id]')).map((el) => Number(el.getAttribute('data-dnd-id')))
             : window.ApDnd.serializeTree(root);
+        root.__apDndBusy = true;
+        // قفل نمونه‌ها حین ذخیره — مورف وسط درگ، درگ بعدی را می‌شکند
+        (root.__apDnd || []).forEach((s) => { try { s.options.disabled = true; } catch (e) {} });
         try {
             Promise.resolve(wire[method](payload))
                 .catch(() => {})
-                .then(() => { setTimeout(() => window.ApDnd.init(root), 300); }); // بازسازی نمونه‌ها پس از رندر مجدد
-        } catch (e) { /* کامپوننت در حال حذف/جابه‌جایی است */ }
+                .then(() => {
+                    root.__apDndBusy = false;
+                    // بازسازی نمونه‌ها خودِ ensureObserver (تغییر DOM = مورف) انجام می‌دهد
+                    if (root.__apDndPending) {
+                        root.__apDndPending = false;
+                        setTimeout(() => window.ApDnd.save(root), 150);
+                    }
+                });
+        } catch (e) { root.__apDndBusy = false; }
+    },
+
+    /* فاز ۲۸۹ — بازسازی مقاوم به‌جای تایمربازی کورکورانه:
+       قبلاً پس از ذخیره، init با تأخیر ثابت ۳۰۰ms اجرا می‌شد؛ روی هاستِ کند
+       پاسخ لایووایر دیرتر می‌رسید، مورف بعد از init لیست‌ها را عوض می‌کرد و
+       درگ برای همیشه می‌مرد («هنگ می‌کند و دیگر تکون نمی‌خورد»).
+       حالا ناظرِ تغییر DOM خودش تشخیص می‌دهد کدام لیست‌ها عوض شده‌اند:
+       هر لیستی که نمونهٔ زنده ندارد دوباره Sortable می‌گیرد. */
+    ensureObserver(root) {
+        if (root.__apDndMO) return;
+        let startedAt = 0;
+        const schedule = () => {
+            clearTimeout(root.__apDndTimer);
+            root.__apDndTimer = setTimeout(() => {
+                // حین درگِ فعال دست نمی‌زنیم؛ اما اگر حالت درگ قفل شد (مورف وسط درگ)،
+                // حداکثر تا ۲.۵ ثانیه صبر و بعد اجباراً پاک‌سازی می‌شود
+                if (root.classList.contains('ap-dnd-active')) {
+                    if (!startedAt) startedAt = Date.now();
+                    if (Date.now() - startedAt < 2500) { schedule(); return; }
+                    document.querySelectorAll('body > .ap-dnd-fallback').forEach((el) => el.remove());
+                    root.classList.remove('ap-dnd-active');
+                }
+                startedAt = 0;
+                const live = (root.__apDnd || []).filter((s) => s && s.el && s.el.isConnected).length;
+                const total = root.querySelectorAll('[data-dnd-list]').length;
+                if (!live || live !== total) window.ApDnd.init(root);
+                else window.ApDnd.applyCollapsed(root);
+            }, 120);
+        };
+        const mo = new MutationObserver(schedule);
+        mo.observe(root, { childList: true, subtree: true });
+        root.__apDndMO = mo;
+    },
+
+    /* ---------- فاز ۲۸۹ — جمع‌کردن شاخه به‌همراه زیرشاخه‌ها ---------- */
+
+    /* اعمال وضعیت ذخیره‌شده روی DOM (بعد از هر init/مورف) */
+    applyCollapsed(root) {
+        const set = root.__apCollapsed || (root.__apCollapsed = new Set());
+        root.querySelectorAll('[data-dnd-id]').forEach((li) => {
+            const sub = li.querySelector(':scope > [data-dnd-list]');
+            if (!sub) return;
+            const collapsed = set.has(Number(li.getAttribute('data-dnd-id')));
+            sub.hidden = collapsed;
+            li.classList.toggle('ap-cat-collapsed', collapsed);
+        });
+    },
+
+    toggleCollapse(root, id) {
+        const set = root.__apCollapsed || (root.__apCollapsed = new Set());
+        if (set.has(id)) set.delete(id); else set.add(id);
+        window.ApDnd.applyCollapsed(root);
+    },
+
+    /* جمع/باز کردن همهٔ شاخه‌های دارای فرزند — دکمه‌های سربرگ کارت درخت */
+    collapseAll(root, collapsed) {
+        const set = root.__apCollapsed || (root.__apCollapsed = new Set());
+        if (collapsed) {
+            root.querySelectorAll('[data-dnd-id]').forEach((li) => {
+                const sub = li.querySelector(':scope > [data-dnd-list]');
+                if (sub && sub.querySelector('[data-dnd-id]')) set.add(Number(li.getAttribute('data-dnd-id')));
+            });
+        } else {
+            set.clear();
+        }
+        window.ApDnd.applyCollapsed(root);
     },
 
     /* init همه درخت‌های صفحه — برای livewire:navigated */
@@ -1322,6 +1407,24 @@ window.ApDnd = {
         document.querySelectorAll('[data-ap-dnd-tree]').forEach((root) => window.ApDnd.init(root));
     },
 };
+
+/* فاز ۲۸۹ — دکمه‌های جمع‌کردن شاخه (تکی در ردیف / همه در سربرگ) — یک‌بار-bind */
+if (!window.__apDndCollapseBound) {
+    window.__apDndCollapseBound = true;
+    document.addEventListener('click', (e) => {
+        const all = e.target.closest('[data-dnd-collapse-all]');
+        if (all) {
+            const root = all.closest('[data-ap-dnd-tree]');
+            if (root) { e.preventDefault(); window.ApDnd.collapseAll(root, all.getAttribute('data-dnd-collapse-all') === '1'); }
+            return;
+        }
+        const btn = e.target.closest('[data-dnd-collapse]');
+        if (btn) {
+            const root = btn.closest('[data-ap-dnd-tree]');
+            if (root) { e.preventDefault(); window.ApDnd.toggleCollapse(root, Number(btn.getAttribute('data-dnd-collapse'))); }
+        }
+    });
+}
 
 /* ------------------------------------------------------------------
  | انتخابگر رسانه (File Manager)

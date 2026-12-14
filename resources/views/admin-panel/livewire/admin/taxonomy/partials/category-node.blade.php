@@ -23,6 +23,15 @@
 <li wire:key="cat-{{ $category->id }}" data-dnd-id="{{ $category->id }}" class="list-none">
     <div class="cat-row relative flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-line px-3 py-2.5 transition-all {{ $rowBg }} hover:border-brand-300 dark:border-night-line dark:hover:border-brand-500/40">
 
+        {{-- فاز ۲۸۹ — جمع/باز کردن شاخه به‌همراه زیرشاخه‌ها (فقط دسته‌های دارای فرزند) --}}
+        @if (count($node['children']))
+            <button type="button" data-dnd-collapse="{{ $category->id }}"
+                    class="ap-cat-caret touch-none select-none rounded-md p-1 text-ink-3 transition-colors hover:bg-brand-50 hover:text-brand-600 dark:text-night-ink-2 dark:hover:bg-brand-500/10 dark:hover:text-brand-400"
+                    title="جمع/باز کردن زیرشاخه‌ها" aria-label="جمع یا باز کردن زیرشاخه‌های {{ $category->title }}">
+                <x-admin-panel::icon name="chevron-down" class="size-4" />
+            </button>
+        @endif
+
         {{-- هندل درگ‌انددراپ (آیکون grip-vertical) — فقط از همین هندل درگ شروع می‌شود --}}
         <span data-dnd-handle
               class="touch-none select-none rounded-md p-1 text-ink-3 transition-colors hover:bg-brand-50 hover:text-brand-600 active:cursor-grabbing dark:text-night-ink-2 dark:hover:bg-brand-500/10 dark:hover:text-brand-400"

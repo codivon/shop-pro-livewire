@@ -379,6 +379,23 @@ class ArticleController extends Controller
             ])
             ->log($description);
 
+        /* فاز ۲۹۲ — اعلان «دیدگاه جدید روی مقاله» در زنگولهٔ پنل مدیریت
+           (هم‌قرارداد تم VitrinTheme؛ خواستهٔ کاربر: مدیر باید از دیدگاه
+           جدید مطلع شود). خطا هرگز ثبت دیدگاه را نباید بشکند. */
+        if ($type === 'post') {
+            try {
+                $vitNotifiableAdmins = \App\Models\Admin::whereIn('level', ['admin', 'creator'])->get();
+                if ($vitNotifiableAdmins->isNotEmpty()) {
+                    \Illuminate\Support\Facades\Notification::send(
+                        $vitNotifiableAdmins,
+                        new \App\Notifications\Post\CommentPostCreated($comment)
+                    );
+                }
+            } catch (\Throwable $vitNotifyException) {
+                report($vitNotifyException);
+            }
+        }
+
         if (!auth()->check()) {
             $pendingComments = session()->get('pending_comments', []);
             $pendingComments[] = $comment->id;
@@ -475,6 +492,22 @@ class ArticleController extends Controller
                 'status' => 'pending'
             ])
             ->log($description);
+
+        /* فاز ۲۹۲ — اعلان «دیدگاه جدید روی مقاله» برای پاسخ‌ها هم
+           (هم‌قرارداد commentStore و تم VitrinTheme). */
+        if ($parentComment->commentable_type === Post::class) {
+            try {
+                $vitReplyAdmins = \App\Models\Admin::whereIn('level', ['admin', 'creator'])->get();
+                if ($vitReplyAdmins->isNotEmpty()) {
+                    \Illuminate\Support\Facades\Notification::send(
+                        $vitReplyAdmins,
+                        new \App\Notifications\Post\CommentPostCreated($comment)
+                    );
+                }
+            } catch (\Throwable $vitReplyNotifyException) {
+                report($vitReplyNotifyException);
+            }
+        }
 
         if ($request->ajax()) {
             return response()->json([

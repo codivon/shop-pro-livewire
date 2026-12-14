@@ -263,7 +263,7 @@ main[data-profile] { transition: opacity 0.15s ease; }
 
 .od-prod { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px dashed var(--line); flex-wrap: wrap; }
 .od-prod:last-of-type { border-bottom: 0; padding-bottom: 4px; }
-.od-prod > img { width: 74px; height: 74px; object-fit: contain; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 6px; flex-shrink: 0; }
+.od-prod > img { width: 60px; height: 60px; object-fit: contain; background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 5px; flex-shrink: 0; }
 .od-pinfo { flex: 1; min-width: 150px; }
 .od-pname { font-size: 12.5px; font-weight: 800; line-height: 1.9; display: block; }
 .od-pname:hover { color: var(--red); }
@@ -501,7 +501,7 @@ main[data-profile] { transition: opacity 0.15s ease; }
   .od-step span { font-size: 8.5px; }
   .od-line { margin-top: 13px; }
   .od-ship { padding: 13px 14px; border-radius: 18px; }
-  .od-prod > img { width: 64px; height: 64px; }
+  .od-prod > img { width: 60px; height: 60px; }
   .od-prod { gap: 10px; }
   .od-pside { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
   .od-acard { padding: 14px 15px; border-radius: 18px; }

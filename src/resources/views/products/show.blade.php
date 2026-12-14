@@ -398,7 +398,9 @@
                             <div class="gal-badges">
                                 @if ($vitOffPercent && $vitOffPercent > 0)
                                     <span class="badge b-red">٪{{ vitrin_fa_num($vitOffPercent) }} تخفیف</span>
-                                @elseif(!$product->addableToCart())
+                                @elseif(!$vitBuyable)
+                                    {{-- فاز ۲۹۲ — ناموجود وقتی هیچ تنوعِ قابل خریدی نیست؛ قبلاً فقط
+                                         addableToCart() ملاک بود و قیمتِ تک‌گزینه‌ایِ ناموجود از فیلتر می‌گذشت --}}
                                     <span class="badge b-soft-ink">ناموجود</span>
                                 @elseif($product->isPreOrder())
                                     <span class="badge b-orange">{{ option('dt_pre_order_badge_text', 'پیش‌فروش') }}</span>
@@ -511,9 +513,23 @@
                                 $isFirstGroup = ($groupIndex == 0);
                                 $hasSelectedInGroup = false;
                                 $currentSelectedAttrIds = $selectedAttributesIds;
+
+                                /* فاز ۲۹۲ — تنوع‌های ناموجود نمایش داده نمی‌شوند (خواستهٔ کاربر):
+                                   نقشهٔ موجودیِ همهٔ ویژگی‌های این گروه یک‌بار محاسبه می‌شود؛
+                                   اگر هیچ ویژگیِ موجودی در گروه نبود، کل گروه رندر نمی‌شود
+                                   (سربرگِ خالی باقی نمی‌ماند) و انتخابِ پیش‌فرض به
+                                   «آخرین ویژگیِ موجود» می‌افتد نه آخرین ویژگیِ فهرست. */
+                                $vitStockedMap = [];
+                                foreach (collect($attributes) as $vitAttr) {
+                                    $vitStockedMap[$vitAttr->id] = $isFirstGroup
+                                        ? $product->hasAttributeStock($vitAttr)
+                                        : $product->hasAttributeStock($vitAttr, $currentSelectedAttrIds);
+                                }
+                                $vitStockedAttrs = collect($attributes)->filter(fn ($a) => $vitStockedMap[$a->id] ?? false);
+                                $vitDefaultAttrId = $vitStockedAttrs->isNotEmpty() ? $vitStockedAttrs->last()->id : null;
                             @endphp
 
-                            @if ($attributeGroup->type == 'color')
+                            @if ($attributeGroup->type == 'color' && $vitStockedAttrs->isNotEmpty())
                                 {{-- انتخاب رنگ — vchip قالب ویترین (ساختار JS حفظ شده) --}}
                                 <div class="mt16 product-variants vit-vg vit-vg-color">
                                     <div class="variant-label">
@@ -530,10 +546,8 @@
                                     <div class="variant-row">
                                         @foreach ($attributes as $attribute)
                                             @php
-                                                // بررسی موجودی
-                                                $hasStock = $isFirstGroup
-                                                    ? $product->hasAttributeStock($attribute)
-                                                    : $product->hasAttributeStock($attribute, $currentSelectedAttrIds);
+                                                // بررسی موجودی — از نقشهٔ از پیش محاسبه‌شدهٔ گروه (فاز ۲۹۲)
+                                                $hasStock = $vitStockedMap[$attribute->id] ?? false;
 
                                                 // بررسی انتخاب شده بودن
                                                 $isSelected = $selected_price
@@ -546,10 +560,14 @@
                                                     $selectedAttributesIds[] = $attribute->id;
                                                 }
                                             @endphp
-                                            <label class="vchip js-c-ui-variant product-attribute ui-variant-color {{ $hasStock ? '' : 'unavailable' }} {{ $isSelected ? 'on selected' : '' }}"
+
+                                            {{-- فاز ۲۹۲ — تنوع ناموجود اصلاً رندر نمی‌شود (خواستهٔ کاربر:
+                                                 قبلاً چیپ خاکستری با «ناموجود» نمایش داده می‌شد) --}}
+                                            @continue(! $hasStock)
+
+                                            <label class="vchip js-c-ui-variant product-attribute ui-variant-color {{ $isSelected ? 'on selected' : '' }}"
                                                    for="variant-color-{{ $attribute->id }}"
-                                                   title="{{ $hasStock ? $attribute->name : $attribute->name . ' (ناموجود)' }}"
-                                                   style="{{ $hasStock ? '' : 'opacity:.45;cursor:not-allowed' }}">
+                                                   title="{{ $attribute->name }}">
                                                 <input type="radio"
                                                        title="{{ $attribute->name }}"
                                                        data-product="{{ $product->slug }}"
@@ -557,8 +575,7 @@
                                                        name="attributes_group[{{ $loop->parent->iteration }}][]"
                                                        id="variant-color-{{ $attribute->id }}"
                                                        class="js-variant-selector variant-selector"
-                                                    {{ $isSelected ? 'checked' : '' }}
-                                                    {{ $hasStock ? '' : 'disabled' }}>
+                                                    {{ $isSelected ? 'checked' : '' }}>
                                                 <span class="sw" style="background-color: {{ $attribute->value }}"></span>
                                                 {{ $attribute->name }}
                                             </label>
@@ -568,6 +585,7 @@
 
                             @else
                                 {{-- سایر ویژگی‌ها (سایز/انتخابی/گارانتی) — vchip متنی قالب --}}
+                                @if ($vitStockedAttrs->isNotEmpty())
                                 <div class="mt16 product-variant product-variants vit-vg">
                                     <div class="variant-label">
                                         {{ $attributeGroup->name }}:
@@ -578,7 +596,10 @@
                                                 ? $selected_price->get_attributes()->where('attribute_group_id', $attributeGroup->id)->first()
                                                 : null;
                                             if (!$selectedGroupAttr) {
-                                                $selectedGroupAttr = collect($attributes)->last();
+                                                /* فاز ۲۹۲ — فالبک سربرگ به «آخرین ویژگیِ موجود»؛ اگر
+                                                   آخرین ویژگیِ فهرست ناموجود باشد چیپش پنهان است و
+                                                   سربرگ نباید چیزی بیرون از چیپ‌ها را نشان دهد */
+                                                $selectedGroupAttr = $vitStockedAttrs->isNotEmpty() ? $vitStockedAttrs->last() : null;
                                             }
                                             $headingAttrName = $selectedGroupAttr ? $selectedGroupAttr->name : '';
                                             if ($headingAttrName && mb_strpos($headingAttrName, $attributeGroup->name . ' ') === 0) {
@@ -590,10 +611,8 @@
                                     <div class="variant-row type-list">
                                         @foreach ($attributes as $attribute)
                                             @php
-                                                // بررسی موجودی
-                                                $hasStock = $isFirstGroup
-                                                    ? $product->hasAttributeStock($attribute)
-                                                    : $product->hasAttributeStock($attribute, $currentSelectedAttrIds);
+                                                // بررسی موجودی — نقشهٔ از پیش محاسبه‌شدهٔ گروه (فاز ۲۹۲)
+                                                $hasStock = $vitStockedMap[$attribute->id] ?? false;
 
                                                 // بررسی انتخاب شده بودن
                                                 $isSelected = $selected_price
@@ -606,31 +625,36 @@
                                                     $selectedAttributesIds[] = $attribute->id;
                                                 }
 
-                                                // تنظیم انتخاب پیش‌فرض برای آخرین آیتم در صورت عدم انتخاب
-                                                if ($loop->last && !$isSelected && !$hasSelectedInGroup) {
+                                                // تنظیم انتخاب پیش‌فرض — فاز ۲۹۲: «آخرین ویژگیِ موجود»
+                                                // (قبلاً آخرین ویژگیِ فهرست انتخاب می‌شد که اگر ناموجود
+                                                // بود چیپ پنهان می‌شد و هیچ چیپی selected نمی‌گرفت)
+                                                if ($loop->last && !$isSelected && !$hasSelectedInGroup && $vitDefaultAttrId === $attribute->id) {
                                                     $isSelected = true;
                                                     $hasSelectedInGroup = true;
                                                     $prevAttribute = $attribute;
                                                     $selectedAttributesIds[] = $attribute->id;
                                                 }
                                             @endphp
-                                            <label class="vchip js-c-ui-variant product-attribute ui-variant {{ $hasStock ? '' : 'unavailable' }} {{ $isSelected ? 'on selected' : '' }}"
+
+                                            {{-- فاز ۲۹۲ — تنوع ناموجود اصلاً رندر نمی‌شود --}}
+                                            @continue(! $hasStock)
+
+                                            <label class="vchip js-c-ui-variant product-attribute ui-variant {{ $isSelected ? 'on selected' : '' }}"
                                                    for="attribute-{{ $loop->parent->iteration }}-{{ $attribute->id }}"
-                                                   title="{{ $hasStock ? '' : 'ناموجود' }}"
-                                                   style="{{ $hasStock ? '' : 'opacity:.45;cursor:not-allowed' }}">
+                                                   title="">
                                                 <input data-product="{{ $product->slug }}"
                                                        type="radio"
                                                        value="{{ $attribute->id }}"
                                                        name="attributes_group[{{ $loop->parent->iteration }}][]"
                                                        class="variant-selector"
                                                        id="attribute-{{ $loop->parent->iteration }}-{{ $attribute->id }}"
-                                                    {{ $isSelected ? 'checked' : '' }}
-                                                    {{ $hasStock ? '' : 'disabled' }}>
+                                                    {{ $isSelected ? 'checked' : '' }}>
                                                 {{ $attribute->name }}
                                             </label>
                                         @endforeach
                                     </div>
                                 </div>
+                                @endif
                             @endif
 
                             @php
@@ -1990,6 +2014,41 @@
                                 lbl.style.cursor = inp.disabled ? 'not-allowed' : '';
                             }
                         });
+                        /* فاز ۲۹۲ — پنهان‌سازی تنوع‌های ناموجود پس از تعویض تنوع:
+                           چیپ‌هایی که سرور در پاسخ رندر نکرده (ناموجود برای ترکیبِ
+                           جدید) از صفحه حذف می‌شوند و گروهی که هیچ چیپی نداشته باشد
+                           کلاً پنهان می‌شود؛ چیپ‌هایی که در پاسخ هستند اما قبلاً
+                           پنهان بوده‌اند دوباره نمایان می‌شوند. */
+                        (function () {
+                            var respNames = {};
+                            doc.querySelectorAll('input.variant-selector').forEach(function (inp) {
+                                respNames[inp.getAttribute('name')] = true;
+                            });
+                            root.querySelectorAll('input.variant-selector').forEach(function (mine) {
+                                var nm = mine.getAttribute('name');
+                                var inResp = !!respNames[nm];
+                                var lbl = mine.closest('label');
+                                if (!inResp) {
+                                    /* کل گروه در پاسخ رندر نشده — بلوک گروه پنهان شود */
+                                    var grp = mine.closest('.vit-vg');
+                                    if (grp) { grp.hidden = true; }
+                                    mine.checked = false;
+                                    return;
+                                }
+                                var respInput = doc.querySelector('input.variant-selector[name="' + nm + '"][value="' + mine.getAttribute('value') + '"]');
+                                if (lbl) { lbl.hidden = !respInput; }
+                                if (!respInput) {
+                                    mine.checked = false;
+                                    mine.disabled = true;
+                                } else {
+                                    var grplbl = respInput.closest('label');
+                                    if (grplbl && lbl) {
+                                        lbl.classList.toggle('on', grplbl.classList.contains('on'));
+                                        lbl.classList.toggle('selected', grplbl.classList.contains('selected'));
+                                    }
+                                }
+                            });
+                        })();
                         /* جزیرهٔ تنوع‌های تازه از سرور */
                         var isl = doc.getElementById('js-product-variants-data');
                         if (isl && island) { island.textContent = isl.textContent; }

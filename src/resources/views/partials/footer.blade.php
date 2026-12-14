@@ -6,6 +6,8 @@
 @php
     $vitSiteTitle = option('info_site_title', 'اوپاشاپ');
     $vitLogo = trim((string) option('info_logo', ''));
+    /* فاز ۲۹۲ — لوگوی دارک‌مود (هم‌قرارداد هدر) */
+    $vitLogoDark = trim((string) option('info_logo_dark', ''));
 
     /* متن دربارهٔ ما */
     $vitAboutText = trim((string) option('info_footer_text', ''))
@@ -62,15 +64,22 @@
             <div class="footer-grid">
                 {{-- ستون برند --}}
                 <div class="fcol">
-                    <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
+                    <a class="brandlogo{{ $vitLogoDark ? ' vit-has-darklogo' : '' }}" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
                         @if($vitLogo)
-                            {{-- فاز ۲۸۵ — لوگو پاسخگو تا ۳۰۰px (نمایش ≈۴۰px + رتینا) --}}
+                            {{-- فاز ۲۸۵ — لوگو پاسخگو تا ۳۰۰px (نمایش ≈۴۰px + رتینا)
+                                 فاز ۲۹۲ — رندر دوتایی لوگو برای دارک‌مود (هم‌قرارداد هدر) --}}
                             @php
                                 $vitLogoDimF = vitrin_img_dim($vitLogo);
+                                $vitLogoDarkDimF = $vitLogoDark ? vitrin_img_dim($vitLogoDark) : null;
                             @endphp
-                            <img src="{{ vitrin_img($vitLogo, 300, 300) }}"
+                            <img class="vit-logo-light" src="{{ vitrin_img($vitLogo, 300, 300) }}"
                                  width="{{ $vitLogoDimF[0] ?? 300 }}" height="{{ $vitLogoDimF[1] ?? 120 }}"
                                  alt="{{ $vitSiteTitle }}" style="width:auto;max-height:40px">
+                            @if($vitLogoDark)
+                                <img class="vit-logo-dark" src="{{ vitrin_img($vitLogoDark, 300, 300) }}"
+                                     width="{{ $vitLogoDarkDimF[0] ?? 300 }}" height="{{ $vitLogoDarkDimF[1] ?? 120 }}"
+                                     alt="{{ $vitSiteTitle }}" style="width:auto;max-height:40px">
+                            @endif
                         @else
                             <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
                             <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">{{ $vitSiteTitle }}</span></span>

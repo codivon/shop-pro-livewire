@@ -342,6 +342,14 @@ body:not(:has(.hstrip)) { --vit-strip-h: 0px; }
 .brandlogo .t1 { font-size: 21px; font-weight: 900; line-height: 1; color: var(--ink); }
 .brandlogo .t2 { font-size: 9px; font-weight: 800; color: var(--red); margin-top: 4px; letter-spacing: 0.18em; }
 
+/* فاز ۲۹۲ — جابه‌جایی لوگو در دارک‌مود (info_logo_dark):
+   وقتی «لوگوی حالت دارک» در پنل آپلود شده باشد، برندلوگو کلاس
+   vit-has-darklogo می‌گیرد؛ نسخهٔ روشن در تم تیره و نسخهٔ تیره در تم روشن
+   مخفی می‌شوند تا جابه‌جایی با کلید تغییر تم بی‌درنگ و بدون JS رخ دهد. */
+.brandlogo.vit-has-darklogo .vit-logo-dark { display: none; }
+html[data-theme="dark"] .brandlogo.vit-has-darklogo .vit-logo-light { display: none; }
+html[data-theme="dark"] .brandlogo.vit-has-darklogo .vit-logo-dark { display: inline-block; }
+
 /* فاز ۲۳۴ — لوگوی تصویری صفحات احراز هویت (به‌جای آیکن سبد SVG)
    تصویر واقعی لوگو داخل کادر mark با پس‌زمینهٔ سفید و object-fit:contain
    نمایش داده می‌شود تا هر لوگویی (بزرگ/کوچک/بصورتی) کامل دیده شود */

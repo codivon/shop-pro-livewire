@@ -24,6 +24,10 @@
     $vitSiteTitle = option('info_site_title', 'اوپاشاپ');
     $vitSupportTel = trim((string) option('info_support_phone', '')) ?: trim((string) option('info_tel', ''));
     $vitLogo = trim((string) option('info_logo', ''));
+    /* فاز ۲۹۲ — لوگوی دارک‌مود: در تم تیره «info_logo_dark» نمایش داده می‌شود
+       (تنظیمات پنل → اطلاعات → لوگوی حالت دارک). اگر آپلود نشده باشد همان
+       لوگوی روشن در هر دو تم استفاده می‌شود. */
+    $vitLogoDark = trim((string) option('info_logo_dark', ''));
 
     /* فاز ۲۳۷ — نوار بالای هدر کاملاً داینامیک: ردیف‌های دلخواه (عنوان +
        آیکون + لینک + سمت) از سازندهٔ پنل (option «vitrin_hstrip_items» به‌صورت
@@ -173,18 +177,27 @@
             <button class="hburger" type="button" aria-label="باز کردن منو" aria-controls="vit-mdrawer" aria-expanded="false">
                 <svg class="ic ic20"><use href="#i-menu"/></svg>
             </button>
-            <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
+            <a class="brandlogo{{ $vitLogoDark ? ' vit-has-darklogo' : '' }}" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
                 @if($vitLogo)
                     {{-- فاز ۲۸۵ — لوگو پاسخگو تا ۳۰۰px (نمایش ≈۴۴px + رتینا) —
                          قبلاً فایل اصلی تا ۲۰۰۷px (۱۱۳KB) بارگیری می‌شد؛
                          width/height = ابعاد واقعی فایل (کش‌شده) + width:auto CSS
-                         ⇒ نسبت درست قبل از لود، بدون له‌شدگی و بدون CLS --}}
+                         ⇒ نسبت درست قبل از لود، بدون له‌شدگی و بدون CLS
+                         فاز ۲۹۲ — رندر دوتایی لوگو: نسخهٔ روشن در دارک‌مود و
+                         نسخهٔ تیره (info_logo_dark) در تم روشن با CSS مخفی می‌شوند
+                         ⇒ جابه‌جایی بی‌درنگ با کلید تغییر تم، بدون JS --}}
                     @php
                         $vitLogoDim = vitrin_img_dim($vitLogo);
+                        $vitLogoDarkDim = $vitLogoDark ? vitrin_img_dim($vitLogoDark) : null;
                     @endphp
-                    <img src="{{ vitrin_img($vitLogo, 300, 300) }}"
+                    <img class="vit-logo-light" src="{{ vitrin_img($vitLogo, 300, 300) }}"
                          width="{{ $vitLogoDim[0] ?? 300 }}" height="{{ $vitLogoDim[1] ?? 120 }}"
                          alt="{{ $vitSiteTitle }}" style="width:auto;max-height:44px">
+                    @if($vitLogoDark)
+                        <img class="vit-logo-dark" src="{{ vitrin_img($vitLogoDark, 300, 300) }}"
+                             width="{{ $vitLogoDarkDim[0] ?? 300 }}" height="{{ $vitLogoDarkDim[1] ?? 120 }}"
+                             alt="{{ $vitSiteTitle }}" style="width:auto;max-height:44px">
+                    @endif
                 @else
                     <span class="mark">
                         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>

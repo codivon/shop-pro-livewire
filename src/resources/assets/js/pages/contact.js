@@ -3,16 +3,93 @@
    و contact-page-vars.js و کتابخانهٔ نقشه) را دوباره اجرا می‌کند؛ $(document).ready
    وقتی سند از قبل آماده باشد بلافاصله اجرا می‌شود، پس مقداردهی نقشه/فرم در
    ناوبری SPA هم رخ می‌دهد. فقط مسیر google (اسکریپت defer) ممکن است هنگام
-   اجرای این فایل هنوز نیامده باشد — با polling کوتاه تا ۱۰ ثانیه صبر می‌شود. */
+   اجرای این فایل هنوز نیامده باشد — با polling کوتاه تا ۱۰ ثانیه صبر می‌شود.
+
+   فاز ۲۹۲ — دو اصلاح مهم:
+   ۱) نقشهٔ نشان (info_map_type='neshan' — نوع فعال در تنظیمات این سایت) پشتیبانی
+      شد: Web SDK نشان بر پایهٔ Leaflet است و با کلید «کلید API وب نقشه نشان»
+      پنل رندر می‌شود؛ اگر کلید وب ثبت نشده باشد، فالبک iframe بدون‌کلید
+      OpenStreetMap با همان مختصات تنظیمات نمایش داده می‌شود تا نقشه هیچ‌وقت
+      «خالی» نماند.
+   ۲) فرم تماس کار نمی‌کرد: هندلر submit توابع block/unblock را از scripts.js
+      صدا می‌زد در حالی که آن فایل روی صفحهٔ تماس لود نمی‌شود → ReferenceError
+      پیش از $.ajax ⇒ فرم اصلاً سابمیت نمی‌شد. اکنون همهٔ وابستگی‌های جانبی
+      (block/unblock/Swal) با wrapperهای امن جایگزین شده‌اند؛ موفقیت هم علاوه
+      بر Swal با جعبهٔ سبز درون‌فرمی نشان داده می‌شود. */
 $(document).ready(function() {
     "use strict";
 
-    /* متغیرهای صفحه (contact-page-vars.js) به هر حال قبل از این فایل لود شده‌اند؛
-       ولی برای مقاومت در برابر هر ترتیب لود، گارد undefined گذاشته می‌شود */
+    /* ---------- نقشه ---------- */
+    var $mapEl = $('#map');
+
     if (typeof info_map_type === 'undefined') { return; }
 
-    /* ---------- نقشه ---------- */
-    if (info_map_type === 'google') {
+    if (info_map_type === 'neshan') {
+        /* نقشهٔ نشان — Leaflet-based؛ polling کوتاه تا رسیدن اسکریپت defer */
+        var neshanAttempts = 0;
+
+        var initNeshanContactMap = function () {
+            if ($mapEl.length === 0) { return; }
+
+            if (typeof window.L === 'undefined') {
+                if (neshanAttempts++ < 40) { window.setTimeout(initNeshanContactMap, 250); }
+                else { vitContactFallbackMap(); }
+                return;
+            }
+
+            try {
+                var lat = parseFloat(info_latitude);
+                var lng = parseFloat(info_Longitude);
+                var zoom = (typeof infoMapZoom === 'number' && infoMapZoom > 0) ? infoMapZoom : 16;
+
+                var vitMap = new L.Map($mapEl[0], {
+                    key: (typeof neshanApiKey !== 'undefined' && neshanApiKey) ? neshanApiKey : '',
+                    maptype: 'neshan',
+                    poi: true,
+                    traffic: false,
+                    center: [lat, lng],
+                    zoom: zoom
+                });
+
+                L.marker([lat, lng]).addTo(vitMap);
+
+                /* اگر کلید وب نشان ثبت نشده باشد، کاشی‌ها لود نمی‌شوند؛ پس از
+                   ۶ ثانیه نقشهٔ خالی را با فالبک OSM جایگزین می‌کنیم. */
+                window.setTimeout(function () {
+                    var tiles = $mapEl[0].querySelectorAll('.leaflet-tile-loaded').length;
+                    if (tiles === 0) { vitContactFallbackMap(); }
+                }, 6000);
+            } catch (e) {
+                vitContactFallbackMap();
+            }
+        };
+
+        /* فالبک بدون‌کلید: iframe embed اوپن‌استریت‌مپ با مارکر روی مختصات پنل */
+        var vitContactFallbackMap = function () {
+            if ($mapEl.data('vit-fallback')) { return; }
+            $mapEl.data('vit-fallback', true);
+
+            var lat = parseFloat(info_latitude);
+            var lng = parseFloat(info_Longitude);
+            var dLat = 0.008, dLng = 0.012;
+            var bbox = (lng - dLng).toFixed(5) + '%2C' + (lat - dLat).toFixed(5) + '%2C' + (lng + dLng).toFixed(5) + '%2C' + (lat + dLat).toFixed(5);
+            var marker = lat.toFixed(5) + '%2C' + lng.toFixed(5);
+
+            $mapEl.html(
+                '<iframe style="width:100%;height:100%;min-height:230px;border:0;border-radius:inherit;display:block" ' +
+                'loading="lazy" aria-label="نقشهٔ موقعیت فروشگاه" ' +
+                'src="https://www.openstreetmap.org/export/embed.html?bbox=' + bbox + '&layer=mapnik&marker=' + marker + '"></iframe>'
+            );
+        };
+
+        if (typeof neshanApiKey !== 'undefined' && neshanApiKey) {
+            initNeshanContactMap();
+        } else {
+            /* بدون کلید وب نشان، SDK کار می‌کند ولی کاشی‌ها 401 می‌دهند؛
+               مستقیم فالبک OSM — نقشهٔ تنظیمات همیشه دیده می‌شود */
+            vitContactFallbackMap();
+        }
+    } else if (info_map_type === 'google') {
         var contactGoogleAttempts = 0;
 
         var initGoogleContactMap = function () {
@@ -31,7 +108,7 @@ $(document).ready(function() {
 
             var map = new google.maps.Map(document.getElementById("map"), {
                 center: myLatlng,
-                zoom: 16,
+                zoom: (typeof infoMapZoom === 'number' && infoMapZoom > 0) ? infoMapZoom : 16,
                 scrollwheel: false,
                 mapTypeId: google.maps.MapTypeId.ROADMAP,
             });
@@ -57,7 +134,7 @@ $(document).ready(function() {
                     lat: info_latitude,
                     lng: info_Longitude,
                 },
-                zoom: 16
+                zoom: (typeof infoMapZoom === 'number' && infoMapZoom > 0) ? infoMapZoom : 16
             },
             apiKey: mapIrApiKey
         });
@@ -87,6 +164,23 @@ $(document).ready(function() {
 
 /* ---------- اعتبارسنجی و ارسال فرم (بعد از ناوبری SPA هم دوباره بایند می‌شود) ---------- */
 (function () {
+    /* فاز ۲۹۲ — wrapperهای امن به‌جای توابع scripts.js (که روی این صفحه لود نمی‌شوند):
+       block/unblock از پلاگین blockUI که در push همین صفحه هست استفاده می‌کنند؛
+       اگر آن هم نبود، بی‌صدا از رد می‌شوند — ارسال فرم هرگز نباید بشکند. */
+    var vitBlock = function (sel) {
+        try {
+            if (jQuery.fn.block) { jQuery(sel).block({ message: null, overlayCSS: { opacity: 0.35, backgroundColor: '#000' } }); }
+        } catch (e) { /* noop */ }
+    };
+    var vitUnblock = function (sel) {
+        try {
+            if (jQuery.fn.unblock) { jQuery(sel).unblock(); }
+        } catch (e) { /* noop */ }
+    };
+    var vitSwal = function (opts) {
+        try { if (window.Swal) { window.Swal.fire(opts); } } catch (e) { /* noop */ }
+    };
+
     var bindContactForm = function () {
         var $form = jQuery('#contact-form');
         if ($form.length === 0 || typeof jQuery.fn.validate !== 'function') { return; }
@@ -106,7 +200,7 @@ $(document).ready(function() {
             e.preventDefault();
             if (!$(this).valid()) { return; }
 
-            block('#contact-form');
+            vitBlock('#contact-form');
 
             var formData = new FormData(this);
 
@@ -115,19 +209,27 @@ $(document).ready(function() {
                 type: 'POST',
                 data: formData,
                 success: function () {
-                    Swal.fire({
+                    vitSwal({
                         text: 'پیام شما با موفقیت ارسال شد. با تشکر',
                         type: 'success',
                         showCancelButton: false,
                         confirmButtonText: 'باشه',
                     });
 
+                    /* فاز ۲۹۲ — جعبهٔ موفقیت درون‌فرمی: چون Swal روی صفحهٔ تماس
+                       لود نمی‌شود، پیام سبز همیشه مستقیم داخل فرم هم دیده شود */
+                    $('#contact-form .vit-form-errors').remove();
+                    var $ok = $('<div class="vit-form-errors vit-form-success" role="status" style="background:var(--green-soft,#e6f7f1);border:1.5px solid rgba(14,159,110,.35);border-radius:14px;padding:12px 16px;margin-bottom:12px;color:var(--green,#0e9f6e)"></div>');
+                    $ok.append('<div class="vit-form-err" style="color:inherit"><svg class="ic ic12"><use href="#i-checkc"/></svg> پیام شما با موفقیت ارسال شد؛ همکاران ما به‌زودی پاسخ می‌دهند.</div>');
+                    $('#contact-form button[type="submit"]').before($ok);
+                    window.setTimeout(function () { $ok.fadeOut(function () { $ok.remove(); }); }, 8000);
+
                     if (typeof reloadCaptcha === 'function') { reloadCaptcha(); }
 
                     $('#contact-form').trigger('reset');
-                    $('#contact-form').find('.vit-form-errors').remove();
-                    unblock('#contact-form');
-                    unblock('.form-ui');
+                    $('#contact-form').find('.vit-form-errors').not($ok).remove();
+                    vitUnblock('#contact-form');
+                    vitUnblock('.form-ui');
                 },
 
                 /* فاز ۲۳۷ — نمایش خطاهای اعتبارسنجی (۴۲۲) شامل کد ربات گیر:
@@ -160,29 +262,27 @@ $(document).ready(function() {
                     $form.find('button[type="submit"]').before($box);
 
                     /* پیام شناور هم نمایش داده شود */
-                    if (window.Swal) {
-                        Swal.fire({
-                            text: msgs[0],
-                            type: 'error',
-                            showCancelButton: false,
-                            confirmButtonText: 'باشه',
-                        });
-                    }
+                    vitSwal({
+                        text: msgs[0],
+                        type: 'error',
+                        showCancelButton: false,
+                        confirmButtonText: 'باشه',
+                    });
 
                     /* کد ربات گیر احتمالاً مصرف شده — تازه شود */
                     if (typeof reloadCaptcha === 'function') { reloadCaptcha(); }
 
-                    unblock('#contact-form');
-                    unblock('.form-ui');
+                    vitUnblock('#contact-form');
+                    vitUnblock('.form-ui');
                 },
 
                 beforeSend: function (xhr) {
-                    block('.form-ui');
+                    vitBlock('.form-ui');
                     xhr.setRequestHeader("X-CSRF-TOKEN", $('meta[name="csrf-token"]').attr('content'));
                 },
                 complete: function () {
-                    unblock('.form-ui');
-                    unblock('#contact-form');
+                    vitUnblock('.form-ui');
+                    vitUnblock('#contact-form');
                 },
 
                 cache: false,

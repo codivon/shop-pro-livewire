@@ -26,7 +26,10 @@
                 $sellerGroups[$groupId] = [
                     'seller_id' => $sellerId,
                     'seller_name' => $seller ? ($seller->seller_info->business_name ?? $seller->name) : 'فروشگاه',
-                    'seller_logo' => $seller && $seller->seller_info ? asset($seller->seller_info->logo) : null,
+                    /* فاز ۲۹۲ — فالبک لوگو: اگر فروشنده لوگو نداشت null برمی‌گردد
+                       تا آیکون پیش‌فرض (#i-store) رندر شود؛ قبلاً asset('') روی
+                       فروشندهٔ بی‌لوگو آدرس سایت را می‌داد و تصویر شکسته می‌افتاد */
+                    'seller_logo' => ($seller && $seller->seller_info && filled($seller->seller_info->logo)) ? asset($seller->seller_info->logo) : null,
                     'items' => [],
                     'subtotal' => 0,
                     'shipping_cost' => 0,

@@ -1972,9 +1972,23 @@ function vitrin_variants_payload($product): array
 
         $payload = [];
 
+        /* فاز ۲۹۲ — ردیف‌های ناموجود از جزیرهٔ تنوع‌ها حذف می‌شوند (هم‌قرارداد
+           چیپ‌های پنهان‌شدهٔ سمت سرور). در پیش‌فروش، تنوعِ ناموجود قابل
+           انتخاب است و ردیف‌هایش حفظ می‌شوند. */
+        $vitIslandKeepOutOfStock = false;
+        try {
+            $vitIslandKeepOutOfStock = $product->isPreOrder();
+        } catch (\Throwable $vitPreorderException) {
+            $vitIslandKeepOutOfStock = false;
+        }
+
         foreach ($priceRows as $row) {
             /* خطای یک ردیف، کل جزیره را خالی نکند */
             try {
+                if (! $vitIslandKeepOutOfStock && (int) $row->stock <= 0) {
+                    continue;
+                }
+
                 $hasDiscount = false;
                 if (!empty($row->discount)) {
                     try {

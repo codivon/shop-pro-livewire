@@ -29,13 +29,18 @@
 @section('content')
     <main>
         <div class="wrap">
-            {{-- متغیرهای نقشه برای js/pages/blog/contact-page-vars.js (بدون اسکریپت اینلاین) --}}
+            {{-- متغیرهای نقشه برای js/pages/blog/contact-page-vars.js (بدون اسکریپت اینلاین)
+                 فاز ۲۹۲ — کلید نشان (neshan_web_api) و زوم (info_map_zoom) هم پاس می‌شود
+                 تا نقشهٔ نشان که در تنظیمات فعال است واقعاً رندر شود؛ بدون کلید وب نشان
+                 به فالبک iframe بدون‌کلید (OpenStreetMap) با همان مختصات می‌افتیم --}}
             <div id="contact-page-vars" hidden
                  data-map-type="{{ option('info_map_type', 'google') }}"
                  data-latitude="{{ option('info_latitude', '38.07709880960678') }}"
                  data-longitude="{{ option('info_Longitude', '46.28582686185837') }}"
+                 data-zoom="{{ option('info_map_zoom', '16') }}"
                  data-site-title="{{ option('info_site_title', 'فروشگاه') }}"
-                 data-mapir-key="{{ option('map_api') }}"></div>
+                 data-mapir-key="{{ option('map_api') }}"
+                 data-neshan-key="{{ option('neshan_web_api') ?: option('map_api') }}"></div>
 
             {{-- بردکرامب (crumb قالب) --}}
             <nav class="crumb" aria-label="مسیر صفحه">
@@ -190,7 +195,8 @@
                     </div>
 
                     {{-- نقشه — id="map" قدیمی برای js/pages/contact.js حفظ شده؛
-                         مارک‌آپ تزئینی sp-map قالب به‌عنوان پیش‌نمایش قبل از بارگذاری نقشه --}}
+                         مارک‌آپ تزئینی sp-map قالب به‌عنوان پیش‌نمایش قبل از بارگذاری نقشه
+                         فاز ۲۹۲ — JS نقشه را داخل همین عنصر می‌سازد (نشان/گوگل/مپ/فالبک OSM) --}}
                     @if (option('dt_show_map_in_contact') == 'yes')
                         <div class="sp-map" id="map" role="application" aria-label="نقشهٔ موقعیت فروشگاه">
                             <span class="m-grid" aria-hidden="true"></span>
@@ -257,8 +263,13 @@
     @elseif(option('info_map_type')=='google')
         {{-- defer: اسکریپت گوگل‌مپ روی IP ایران چندثانیه پارس را قفل می‌کند؛ contact.js گارد typeof google دارد --}}
         <script src="https://maps.googleapis.com/maps/api/js?key={{ option('map_api') }}" defer></script>
+    @elseif(option('info_map_type')=='neshan')
+        {{-- فاز ۲۹۲ — پشتیبانی نقشهٔ نشان (نوع فعال در تنظیمات این سایت):
+             Web SDK نشان بر پایهٔ Leaflet است؛ CSS و JS آن مثل گوگل با defer --}}
+        <link rel="stylesheet" href="https://static.neshan.org/sdk/web/leaflet/1.4.0/leaflet.css">
+        <script src="https://static.neshan.org/sdk/web/leaflet/1.4.0/static-load.js" defer></script>
     @endif
 
     <script src="{{ theme_asset('js/pages/blog/contact-page-vars.js') }}"></script>
-    <script src="{{ theme_asset('js/pages/contact.js?v=2') }}"></script>
+    <script src="{{ theme_asset('js/pages/contact.js?v=3') }}"></script>
 @endpush

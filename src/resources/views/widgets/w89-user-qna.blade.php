@@ -34,10 +34,9 @@
               </div>
             @endforeach
           </div>
-          <form class="row g8 mt16" data-fakeform onsubmit="return false;">
-            <input class="inp grow" type="text" placeholder="سوال خود را از کاربران اوپا بپرس..." aria-label="پرسش شما">
-            <button class="btn btn-red btn-sm shrink0" type="submit">بپرس</button>
-          </form>
+          {{-- فاز ۲۹۲ — فرم «سوال خود را بپرسید» حذف شد (خواستهٔ کاربر):
+               ویجت فقط نمایش‌دهندهٔ پرسش و پاسخ‌های تنظیم‌شده از پنل است و
+               ورودی فیک بدون اتصال به بک‌اند فقط تجربهٔ کاربری شکسته می‌ساخت. --}}
         </div>
       </div>
     </section>

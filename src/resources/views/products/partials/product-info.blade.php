@@ -141,9 +141,21 @@
             $isFirstGroup = ($groupIndex == 0);
             $hasSelectedInGroup = false;
             $currentSelectedAttrIds = $selectedAttributesIds;
+
+            /* فاز ۲۹۲ — تنوع‌های ناموجود نمایش داده نمی‌شوند (هم‌قرارداد صفحهٔ show):
+               نقشهٔ موجودی گروه یک‌بار محاسبه می‌شود؛ گروهِ بی‌موجودی کلاً حذف و
+               انتخاب پیش‌فرض روی «آخرین ویژگیِ موجود» می‌افتد. */
+            $vitStockedMap = [];
+            foreach (collect($attributes) as $vitAttr) {
+                $vitStockedMap[$vitAttr->id] = $isFirstGroup
+                    ? $product->hasAttributeStock($vitAttr)
+                    : $product->hasAttributeStock($vitAttr, $currentSelectedAttrIds);
+            }
+            $vitStockedAttrs = collect($attributes)->filter(fn ($a) => $vitStockedMap[$a->id] ?? false);
+            $vitDefaultAttrId = $vitStockedAttrs->isNotEmpty() ? $vitStockedAttrs->last()->id : null;
         @endphp
 
-        @if ($attributeGroup->type == 'color')
+        @if ($attributeGroup->type == 'color' && $vitStockedAttrs->isNotEmpty())
             {{-- انتخاب رنگ — vchip رنگی قالب ویترین (sw + ساختار JS حفظ شده:
                  js-c-ui-variant / product-attribute / ui-variant-color / unavailable / on+selected) --}}
             <div class="mt16 product-variants vit-vg vit-vg-color">
@@ -162,10 +174,8 @@
                 <div class="variant-row">
                     @foreach ($attributes as $attribute)
                         @php
-                            // بررسی موجودی
-                            $hasStock = $isFirstGroup
-                                ? $product->hasAttributeStock($attribute)
-                                : $product->hasAttributeStock($attribute, $currentSelectedAttrIds);
+                            // بررسی موجودی — نقشهٔ از پیش محاسبه‌شدهٔ گروه (فاز ۲۹۲)
+                            $hasStock = $vitStockedMap[$attribute->id] ?? false;
 
                             // بررسی انتخاب شده بودن
                             $isSelected = $selected_price
@@ -179,10 +189,12 @@
                             }
                         @endphp
 
-                        <label class="vchip js-c-ui-variant product-attribute ui-variant-color {{ $hasStock ? '' : 'unavailable' }} {{ $isSelected ? 'on selected' : '' }}"
+                        {{-- فاز ۲۹۲ — تنوع ناموجود اصلاً رندر نمی‌شود --}}
+                        @continue(! $hasStock)
+
+                        <label class="vchip js-c-ui-variant product-attribute ui-variant-color {{ $isSelected ? 'on selected' : '' }}"
                                for="variant-color-{{ $attribute->id }}"
-                               title="{{ $hasStock ? $attribute->name : $attribute->name . ' (ناموجود)' }}"
-                               style="{{ $hasStock ? '' : 'opacity:.45;cursor:not-allowed' }}">
+                               title="{{ $attribute->name }}">
                             <input type="radio"
                                    title="{{ $attribute->name }}"
                                    data-product="{{ $product->slug }}"
@@ -190,8 +202,7 @@
                                    name="attributes_group[{{ $loop->parent->iteration }}][]"
                                    id="variant-color-{{ $attribute->id }}"
                                    class="js-variant-selector variant-selector"
-                                {{ $isSelected ? 'checked' : '' }}
-                                {{ $hasStock ? '' : 'disabled' }}>
+                                {{ $isSelected ? 'checked' : '' }}>
                             <span class="sw ui-variant-shape"
                                   data-colorname="{{ $attribute->name }}"
                                   style="background-color: {{ $attribute->value }}"></span>
@@ -201,7 +212,7 @@
                 </div>
             </div>
 
-        @else
+        @elseif ($attributeGroup->type != 'color' && $vitStockedAttrs->isNotEmpty())
             {{-- سایر ویژگی‌ها (سایز/انتخابی/گارانتی) — vchip متنی قالب ویترین --}}
             <div class="mt16 product-variant product-variants vit-vg">
                 <div class="variant-label">
@@ -214,7 +225,8 @@
                             ? $selected_price->get_attributes()->where('attribute_group_id', $attributeGroup->id)->first()
                             : null;
                         if (!$selectedGroupAttr) {
-                            $selectedGroupAttr = collect($attributes)->last();
+                            /* فاز ۲۹۲ — فالبک سربرگ به «آخرین ویژگیِ موجود» */
+                            $selectedGroupAttr = $vitStockedAttrs->isNotEmpty() ? $vitStockedAttrs->last() : null;
                         }
 
                         $headingAttrName = $selectedGroupAttr ? $selectedGroupAttr->name : '';
@@ -227,10 +239,8 @@
                 <div class="variant-row type-list">
                     @foreach ($attributes as $attribute)
                         @php
-                            // بررسی موجودی
-                            $hasStock = $isFirstGroup
-                                ? $product->hasAttributeStock($attribute)
-                                : $product->hasAttributeStock($attribute, $currentSelectedAttrIds);
+                            // بررسی موجودی — نقشهٔ از پیش محاسبه‌شدهٔ گروه (فاز ۲۹۲)
+                            $hasStock = $vitStockedMap[$attribute->id] ?? false;
 
                             // بررسی انتخاب شده بودن
                             $isSelected = $selected_price
@@ -243,8 +253,8 @@
                                 $selectedAttributesIds[] = $attribute->id;
                             }
 
-                            // تنظیم انتخاب پیش‌فرض برای آخرین آیتم در صورت عدم انتخاب
-                            if ($loop->last && !$isSelected && !$hasSelectedInGroup) {
+                            // انتخاب پیش‌فرض — فاز ۲۹۲: آخرین ویژگیِ موجود
+                            if ($loop->last && !$isSelected && !$hasSelectedInGroup && $vitDefaultAttrId === $attribute->id) {
                                 $isSelected = true;
                                 $hasSelectedInGroup = true;
                                 $prevAttribute = $attribute;
@@ -252,18 +262,19 @@
                             }
                         @endphp
 
-                        <label class="vchip js-c-ui-variant product-attribute ui-variant {{ $hasStock ? '' : 'unavailable' }} {{ $isSelected ? 'on selected' : '' }}"
+                        {{-- فاز ۲۹۲ — تنوع ناموجود اصلاً رندر نمی‌شود --}}
+                        @continue(! $hasStock)
+
+                        <label class="vchip js-c-ui-variant product-attribute ui-variant {{ $isSelected ? 'on selected' : '' }}"
                                for="attribute-{{ $loop->parent->iteration }}-{{ $attribute->id }}"
-                               title="{{ $hasStock ? '' : 'ناموجود' }}"
-                               style="{{ $hasStock ? '' : 'opacity:.45;cursor:not-allowed' }}">
+                               title="">
                             <input data-product="{{ $product->slug }}"
                                    type="radio"
                                    value="{{ $attribute->id }}"
                                    name="attributes_group[{{ $loop->parent->iteration }}][]"
                                    class="variant-selector"
                                    id="attribute-{{ $loop->parent->iteration }}-{{ $attribute->id }}"
-                                {{ $isSelected ? 'checked' : '' }}
-                                {{ $hasStock ? '' : 'disabled' }}>
+                                {{ $isSelected ? 'checked' : '' }}>
                             <span class="ui-variant--check {{ $attributeGroup->type == 'select' ? 'select' : '' }}">{{ $attribute->name }}</span>
                         </label>
                     @endforeach

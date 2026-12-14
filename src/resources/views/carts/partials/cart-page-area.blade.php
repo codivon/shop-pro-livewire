@@ -68,7 +68,8 @@
                 @csrf
 
                 @foreach($vitGroups as $vitGroupId => $vitGroup)
-                    <div class="card r20 ov-h">
+                    {{-- فاز ۲۹۲ — mb-2 فاصلهٔ عمودی کارت‌ها (خواستهٔ کاربر) --}}
+                    <div class="card r20 ov-h mb-2">
                         <div class="row g10 between p16" style="border-bottom:1px solid var(--line)">
                             <div class="row g10">
                                 <span class="avatar av-32" style="background:{{ $vitGroup['color'] }}">{{ $vitGroup['initial'] }}</span>

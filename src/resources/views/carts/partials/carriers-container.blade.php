@@ -128,7 +128,10 @@
                      پس از تعویض روش، پاسخ carriers_container با همین منطق دوباره
                      بازه‌های روشِ جدید را همین‌جا رندر می‌کند. --}}
                 @php
-                    $vitSelectedCarrierId = $request_carrier['carrier_id_' . $groupId] ?? ($group['selected_carrier_id'] ?? null);
+                    /* $request_carrier فقط در پاسخ ای‌جکسی getPrices پاس داده می‌شود؛
+                       در رندر اولیهٔ checkout() موجود نیست ⇒ با ?? [] گارد می‌شود. */
+                    $vitRequestCarriers = $request_carrier ?? [];
+                    $vitSelectedCarrierId = $vitRequestCarriers['carrier_id_' . $groupId] ?? ($group['selected_carrier_id'] ?? null);
                     $vitSelectedCarrier = null;
                     foreach (($group['carriers'] ?? []) as $vitCarrierRow) {
                         if ((int) $vitCarrierRow['id'] === (int) $vitSelectedCarrierId) {

@@ -205,6 +205,12 @@
     <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v=194">
     <link rel="stylesheet" href="{{ theme_asset('css/responsive.css') }}?v=178">
 
+    {{-- فاز ۲۸۸ — پولیش «اسمبل هوشمند»: هم‌رنگی پکیج با قالب + حالت شب + مودال.
+         فقط روی خودِ صفحه بارگذاری می‌شود تا هیچ اثری روی بقیهٔ صفحات نداشته باشد. --}}
+    @if(request()->is('smart-assembly') || request()->is('smart-assembly/*'))
+        <link rel="stylesheet" href="{{ theme_asset('css/smart-assembly.min.css') }}?v={{ config('front.version') }}">
+    @endif
+
     {{-- اسلایدر owl در ویجت‌های پنل کاربری استفاده می‌شود؛
          بدون این CSS آفست افقی تمام‌صفحه ایجاد می‌شد --}}
     <link rel="stylesheet" href="{{ theme_asset('css/owl.carousel.min.css') }}">

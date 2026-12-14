@@ -87,11 +87,32 @@
 
                 <div class="col g10">
                     <div class="fs12 fw8">شیوه ارسال:</div>
+                    @php
+                        /* فاز ۲۹۱ — شناسهٔ روش ارسالِ مؤثر هر گروه:
+                           درخواست ای‌جکسی → selected_carrier_id → شیء selected_carrier
+                           → اولین روشی که واقعاً رادیو دارد (canUseCarrier).
+                           ریشهٔ باگ: در checkout() متغیر $selectedCarriers تعریف نشده
+                           و selected_carrier_id همیشه null می‌ماند؛ همین شناسه هم
+                           چک‌شدنِ رادیو و هم رندرِ سروری بازه‌های user_select را تعیین می‌کند. */
+                        $vitRequestCarriers = $request_carrier ?? [];
+                        $vitDefaultCarrierId = $vitRequestCarriers['carrier_id_' . $groupId]
+                            ?? ($group['selected_carrier_id'] ?? null)
+                            ?? ($group['selected_carrier']['id'] ?? null);
+                        if (empty($vitDefaultCarrierId)) {
+                            foreach (($group['carriers'] ?? []) as $vitCarrierProbe) {
+                                if ((bool) ($cart->canUseCarrier($vitCarrierProbe['id'], $cityId)['status'] ?? false)) {
+                                    $vitDefaultCarrierId = $vitCarrierProbe['id'];
+
+                                    break;
+                                }
+                            }
+                        }
+                    @endphp
                     <div class="co-pay-list">
                         @foreach($group['carriers'] as $carrierIndex => $carrier)
                             @if ($cart->canUseCarrier($carrier['id'], $cityId)['status'])
                                 @php
-                                    $vitCarrierChecked = isset($request_carrier['carrier_id_' . $groupId]) && $request_carrier['carrier_id_' . $groupId] == $carrier['id'];
+                                    $vitCarrierChecked = ($vitRequestCarriers['carrier_id_' . $groupId] ?? $vitDefaultCarrierId) == $carrier['id'];
                                 @endphp
                                 <label class="co-paym {{ $vitCarrierChecked ? 'on' : '' }}" for="carrier-{{ $carrier['id'] }}">
                                     <span class="co-radio"></span>
@@ -129,9 +150,11 @@
                      بازه‌های روشِ جدید را همین‌جا رندر می‌کند. --}}
                 @php
                     /* $request_carrier فقط در پاسخ ای‌جکسی getPrices پاس داده می‌شود؛
-                       در رندر اولیهٔ checkout() موجود نیست ⇒ با ?? [] گارد می‌شود. */
-                    $vitRequestCarriers = $request_carrier ?? [];
-                    $vitSelectedCarrierId = $vitRequestCarriers['carrier_id_' . $groupId] ?? ($group['selected_carrier_id'] ?? null);
+                       در رندر اولیهٔ checkout() موجود نیست ⇒ با ?? [] گارد می‌شود.
+                       فاز ۲۹۱ — $vitDefaultCarrierId بالا (زنجیرهٔ فالبک کامل با
+                       اولین روش قابل استفاده) هم برای رادیو و هم برای بازه‌ها
+                       یکسان است؛ دیگر selected_carrier_id تهی، بازه‌ها را مخفی نمی‌کند. */
+                    $vitSelectedCarrierId = $vitRequestCarriers['carrier_id_' . $groupId] ?? $vitDefaultCarrierId;
                     $vitSelectedCarrier = null;
                     foreach (($group['carriers'] ?? []) as $vitCarrierRow) {
                         if ((int) $vitCarrierRow['id'] === (int) $vitSelectedCarrierId) {

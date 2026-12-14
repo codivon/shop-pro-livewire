@@ -74,6 +74,57 @@ body #sa-modal .row.g-3.p-3 { padding: 16px !important; }
     }
 }
 
+/* فاز ۲۹۱ — چیدمان دوستونی «مستقل از نام کلاس ستون‌ها» (رفع ریشه‌ای):
+   اسکرین‌شات ۱۷:۱۴ کاربر نشان داد مارک‌آپ واقعی پکیج از col-lg-3/col-lg-9
+   استفاده نمی‌کند ⇒ قاعدهٔ عمومی «همهٔ ستون‌ها ۱۰۰٪» چیدمان دوستونی را
+   می‌شکند و سایدبار بالای محتوا می‌نشیند. راه‌حل مقاوم: ردیفی که کارد
+   سایدبار (صفحه) یا ستون فیلترها (مودال) داخلش است را flex بدون‌شکستن
+   می‌کنیم و «حاملِ سایدبار» را مستقل از کلاسش ۳۰۲px می‌دهیم و به ابتدای
+   flex-order می‌بریم ⇒ در RTL همیشه سمت راست می‌نشیند.
+   با :has() — مرورگرهای قدیمی به قواعد col-lg-3/9 بالا برمی‌گردند. */
+@media (min-width: 992px) {
+    /* --- صفحه: ردیف حامل «کامپیوتر شما» --- */
+    body .container-xxl .row:has(.sa-sidebar-card) {
+        flex-wrap: nowrap;
+        align-items: flex-start;
+    }
+    body .container-xxl .row:has(.sa-sidebar-card) > * {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0;
+    }
+    body .container-xxl .row:has(.sa-sidebar-card) > :has(.sa-sidebar-card),
+    body .container-xxl .row:has(.sa-sidebar-card) > .sa-sidebar-card {
+        order: -1;
+        flex: 0 0 302px !important;
+        width: 302px !important;
+        min-width: 302px !important;
+        max-width: 302px !important;
+    }
+
+    /* --- مودال: ردیف حامل ستون فیلترها --- */
+    body #sa-modal .row:has(.sa-filter-col) {
+        flex-wrap: nowrap;
+        align-items: stretch;
+        height: 100%;
+    }
+    body #sa-modal .row:has(.sa-filter-col) > * {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0;
+    }
+    body #sa-modal .row:has(.sa-filter-col) > :has(> .sa-filter-col),
+    body #sa-modal .row:has(.sa-filter-col) > .sa-filter-col {
+        order: -1;
+        flex: 0 0 280px !important;
+        width: 280px !important;
+        min-width: 280px !important;
+        max-width: 280px !important;
+    }
+}
+
 /* sticky-top بوت‌استرپ — برای کارت سایدبار صفحه */
 body .sticky-top { position: sticky; top: 90px; z-index: 30; }
 

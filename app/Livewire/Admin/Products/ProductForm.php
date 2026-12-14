@@ -767,7 +767,7 @@ class ProductForm extends Component
         // ترب: ورودی می‌تواند آدرس کامل صفحه محصول یا کد prk باشد (عددی نیست)
         $rules = $this->scraperProvider === 'torob'
             ? ['scraperSiteCode' => 'required|string']
-            : ['scraperSiteCode' => 'required|numeric'];
+            : ['scraperSiteCode' => 'required|string']; // فاز ۲۸۸: آدرس کامل یا dkp-XXX هم پذیرفته می‌شود (کد در اسکراپر استخراج می‌شود)
 
         $this->validateOnly('scraperSiteCode', $rules);
 

@@ -18,7 +18,17 @@ use Illuminate\Support\Facades\Log;
 class ProductScraper
 {
     /**
-     * دریافت محصول از API دیجی‌کالا
+     * دریافت محصول از API دیجی‌کالا — نسخهٔ چندلایهٔ فاز ۲۸۸
+     *
+     * دیجی‌کالا از اواخر ۱۴۰۴ درخواست‌های سروربه‌سرور به api.digikala.com را با
+     * 403 مسدود کرده است (صفحهٔ «خطای ۴۰۳» خودِ DigiCDN؛ حتی با هدرهای مرورگر).
+     * پکیج AutoPricing نصب‌شده روی هاست با «پروفایل googlebot» روی صفحات SSR
+     * (www.digikala.com) به HTTP 200 می‌رسد — لاگ زنده: «فهرست SSR با پروفایل
+     * googlebot موفق — HTTP 200». پس استراتژی سه‌لایه‌ای:
+     *  ۱) API v2 با UA مرورگر (رفتار قدیمی؛ اگر مسدود نباشد بهترین خروجی را دارد)
+     *  ۲) API v2 با UA Googlebot (WAF دیجی‌کالا ربات‌های موتور جستجو را عبور می‌دهد)
+     *  ۳) فالبک SSR: صفحهٔ محصول www.digikala.com/product/dkp-{code}/ با UA
+     *     Googlebot + پارس __NEXT_DATA__ (ساختار UI-shape جدید؛ نگاشت کامل پایین)
      *
      * خروجی:
      *  error, title, price, variantRows[]  {attributes: [id], price}
@@ -29,9 +39,117 @@ class ProductScraper
      */
     public function fetchDigikala(string $siteCode, bool $autoCreateCategory = true): array
     {
-        try {
-            $result = $this->callApi('https://api.digikala.com/v2/product/' . $siteCode . '/');
+        // پذیرش آدرس کامل هم عیناً مجاز است: dkp-22955352 یا .../product/dkp-22955352/...
+        $siteCode = $this->extractDigikalaCode($siteCode);
 
+        if (! $siteCode) {
+            return $this->digikalaError('کد محصول دیجی‌کالا معتبر نیست. کد را از انتهای آدرس صفحه محصول کپی کنید (مثال: 22955352).');
+        }
+
+        $apiUrl = 'https://api.digikala.com/v2/product/' . $siteCode . '/';
+        $googlebotUa = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+        $attempts = [];
+
+        /* ---------- لایهٔ ۱ و ۲: API v2 (مرورگر → گوگل‌بات) ---------- */
+        foreach ([
+            'api-browser' => null,
+            'api-googlebot' => $googlebotUa,
+        ] as $layer => $ua) {
+            try {
+                $result = $this->callApi($apiUrl, $ua);
+
+                if (empty($result['data']['product'])) {
+                    $attempts[$layer] = 'بدون گره محصول: ' . mb_substr(json_encode($result, JSON_UNESCAPED_UNICODE) ?: '', 0, 120);
+
+                    continue;
+                }
+
+                $mapped = $this->mapDigikalaApiProduct($result, $siteCode, $autoCreateCategory);
+
+                if (! empty($mapped['error'])) {
+                    $attempts[$layer] = $mapped['error'];
+
+                    continue;
+                }
+
+                Log::info('Digikala fetch via ' . $layer . ' OK', ['siteCode' => $siteCode]);
+
+                return $mapped;
+            } catch (\Exception $e) {
+                $attempts[$layer] = $e->getMessage();
+                Log::error('Digikala API Error: ' . $e->getMessage(), ['siteCode' => $siteCode, 'layer' => $layer]);
+            }
+        }
+
+        /* ---------- لایهٔ ۳: فالبک SSR صفحهٔ محصول با پروفایل Googlebot ---------- */
+        try {
+            $mapped = $this->fetchDigikalaSsr($siteCode, $autoCreateCategory);
+
+            if (! empty($mapped['error'])) {
+                $attempts['ssr'] = $mapped['error'];
+            } else {
+                Log::info('Digikala fetch via SSR OK', ['siteCode' => $siteCode]);
+
+                return $mapped;
+            }
+        } catch (\Exception $e) {
+            $attempts['ssr'] = $e->getMessage();
+            Log::error('Digikala SSR Error: ' . $e->getMessage(), ['siteCode' => $siteCode]);
+        }
+
+        $detail = implode(' | ', array_map(fn ($k, $v) => "{$k}: {$v}", array_keys($attempts), $attempts));
+
+        return $this->digikalaError('دریافت از دیجی‌کالا در هر سه لایه (API مرورگر، API گوگل‌بات، صفحهٔ SSR) ناموفق بود. [' . $detail . ']');
+    }
+
+    /**
+     * خروجی استاندارد خطا (هرگز آرایهٔ ناقص برنگردان)
+     */
+    protected function digikalaError(string $message): array
+    {
+        Log::error('Digikala fetch failed: ' . $message);
+
+        return [
+            'error' => $message,
+            'title' => null,
+            'price' => 0,
+            'variantRows' => [],
+            'galleryFiles' => [],
+            'baseImage' => null,
+            'categoryId' => null,
+            'brandName' => null,
+            'weight' => 0,
+            'descriptionHtml' => null,
+            'specGroups' => [],
+            'metaTitle' => null,
+            'metaDescription' => null,
+        ];
+    }
+
+    /**
+     * استخراج کد دیجی‌کالا از ورودی (کد خالص / dkp-22955352 / آدرس کامل)
+     */
+    protected function extractDigikalaCode(string $input): ?string
+    {
+        $input = trim($input);
+
+        if (preg_match('~dkp[-/]?(\d+)~iu', $input, $m)) {
+            return $m[1];
+        }
+
+        if (preg_match('/^\d{4,12}$/', $input)) {
+            return $input;
+        }
+
+        return null;
+    }
+
+    /**
+     * نگاشت پاسخ API v2 (ساختار قدیمی data.product) به خروجی استاندارد فرم
+     */
+    protected function mapDigikalaApiProduct(array $result, string $siteCode, bool $autoCreateCategory): array
+    {
+        try {
             $images = [];
             $image = null;
             $weight = null;
@@ -302,21 +420,451 @@ class ProductScraper
                 'siteCode' => $siteCode,
             ]);
 
+            return $this->digikalaError($e->getMessage());
+        }
+    }
+
+    /* ============================ فالبک SSR دیجی‌کالا (فاز ۲۸۸) ============================ */
+
+    /**
+     * دریافت محصول از صفحهٔ SSR دیجی‌کالا با پروفایل Googlebot
+     *
+     * ساختار __NEXT_DATA__ (تأییدشده با صفحات زندهٔ دیجی‌کالا):
+     *  props.pageProps.dehydratedState.queries[*].queryKey[0] == 'discovery-product'
+     *  → state.data.product با فیلدهای UI-shape:
+     *    productTitleFa, productVariants[] (فیلدهای productVariantColor… و
+     *    productVariantPriceSellingPrice), productColors[], productDefaultVariant,
+     *    productCategory, productImage/productImagesList,
+     *    productSpecifications[] (specificationTitle/specificationAttributes[]),
+     *    productReviewSections[], productShortReview.productDescription,
+     *    productBrand (brandCode/brandImageSrc)
+     * قیمت‌ها «ریال» هستند (مثل API) ⇒ حذف رقم آخر = تومان.
+     */
+    public function fetchDigikalaSsr(string $siteCode, bool $autoCreateCategory = true): array
+    {
+        $url = 'https://www.digikala.com/product/dkp-' . $siteCode . '/';
+        $googlebotUa = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+
+        [$html, $fetchError] = $this->fetchDigikalaPage($url, $googlebotUa);
+
+        if (! $html) {
+            return $this->digikalaError('دریافت صفحهٔ SSR دیجی‌کالا ناموفق بود: ' . $fetchError);
+        }
+
+        $payload = $this->parseDigikalaNextData($html);
+
+        if (empty($payload['product'])) {
+            // صفحهٔ پادمان/۴۰۳/محصول ناموجود — تشخیص دقیق‌تر برای پیام خطا
+            $blocked = str_contains($html, 'آیا شما یک ربات هستید') || str_contains($html, 'خطای ۴۰۳');
+            $notFound = str_contains($html, 'صفحه مورد نظر پیدا نشد') || str_contains($html, '404');
+
+            $hint = $blocked
+                ? 'دیجی‌کالا درخواست را به‌عنوان ربات تشخیص داد (کپچا). چند دقیقه بعد تلاش کنید.'
+                : ($notFound ? 'محصولی با این کد در دیجی‌کالا یافت نشد.' : 'گره محصول در __NEXT_DATA__ نبود.');
+
+            return $this->digikalaError('فالبک SSR دیجی‌کالا: ' . $hint);
+        }
+
+        return $this->mapDigikalaSsrProduct($payload['product'], $siteCode, $autoCreateCategory);
+    }
+
+    /**
+     * دانلود HTML صفحهٔ دیجی‌کالا با هدرهای پروفایل داده‌شده
+     *
+     * @return array{0: ?string, 1: ?string} [html, error]
+     */
+    protected function fetchDigikalaPage(string $url, string $ua): array
+    {
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_TIMEOUT, 40);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Language: fa-IR,fa;q=0.9,en;q=0.8',
+            'Referer: https://www.google.com/',
+            'Upgrade-Insecure-Requests: 1',
+            'User-Agent: ' . $ua,
+        ]);
+
+        $html = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_errno($ch) ? curl_error($ch) : null;
+        curl_close($ch);
+
+        if ($curlError) {
+            return [null, 'Curl error: ' . $curlError];
+        }
+
+        if ($httpCode !== 200 || ! is_string($html)) {
+            return [null, "HTTP code: {$httpCode}"];
+        }
+
+        return [$html, null];
+    }
+
+    /**
+     * استخراج گره محصول از __NEXT_DATA__ صفحهٔ SSR دیجی‌کالا
+     */
+    protected function parseDigikalaNextData(string $html): array
+    {
+        if (! preg_match('~<script[^>]*id="__NEXT_DATA__"[^>]*>(.*?)</script>~s', $html, $m)) {
+            return [];
+        }
+
+        $decoded = json_decode($m[1], true);
+
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        $queries = $decoded['props']['pageProps']['dehydratedState']['queries'] ?? [];
+
+        foreach ($queries as $query) {
+            $key = $query['queryKey'][0] ?? null;
+            $data = $query['state']['data'] ?? null;
+
+            if ($key === 'discovery-product' && is_array($data) && ! empty($data['product'])) {
+                return $data;
+            }
+        }
+
+        // فالبک: هر کوئری‌ای که گرهٔ product داشته باشد
+        foreach ($queries as $query) {
+            $data = $query['state']['data'] ?? null;
+
+            if (is_array($data) && ! empty($data['product']) && is_array($data['product'])) {
+                return $data;
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * نگاشت گرهٔ محصول SSR به خروجی استاندارد فرم (هم‌شکل خروجی API)
+     */
+    protected function mapDigikalaSsrProduct(array $product, string $siteCode, bool $autoCreateCategory): array
+    {
+        try {
+            $title = $product['productTitleFa'] ?? ($product['productTitle'] ?? null);
+
+            if (empty($title) && empty($product['productId'])) {
+                throw new \Exception('گره محصول SSR فاقد عنوان و شناسه است');
+            }
+
+            if (! is_dir('uploads/tmp')) {
+                mkdir('uploads/tmp', 0777, true);
+            }
+
+            /* ---------- قیمت پیش‌فرض (ریال → تومان) ---------- */
+            $defaultPrice = 0;
+            $dv = $product['productDefaultVariant'] ?? [];
+
+            if (isset($dv['productVariantPriceSellingPrice']) && (int) $dv['productVariantPriceSellingPrice'] > 0) {
+                $defaultPrice = substr((string) (int) $dv['productVariantPriceSellingPrice'], 0, -1);
+            }
+
+            /* ---------- ردیف‌های تنوع بر اساس رنگ (ارزان‌ترین واریانت هر رنگ) ---------- */
+            $colorPrices = [];
+
+            foreach (($product['productVariants'] ?? []) as $variant) {
+                $colorTitle = $variant['productVariantColorTitle'] ?? null;
+                $selling = $variant['productVariantPriceSellingPrice'] ?? null;
+
+                if (! $colorTitle || ! $selling || (int) $selling <= 0) {
+                    continue;
+                }
+
+                $price = substr((string) (int) $selling, 0, -1);
+                $colorKey = (string) ($variant['productVariantColorId'] ?? $colorTitle);
+
+                if (! isset($colorPrices[$colorKey]) || $price < $colorPrices[$colorKey]['price']) {
+                    $colorPrices[$colorKey] = [
+                        'title' => $colorTitle,
+                        'hex_code' => $variant['productVariantColorHexCode'] ?? null,
+                        'price' => $price,
+                    ];
+                }
+            }
+
+            $attributeGroup = AttributeGroup::where('type', 'color')->first();
+
+            if (! $attributeGroup) {
+                $attributeGroup = AttributeGroup::create([
+                    'type' => 'color',
+                    'name' => 'رنگ',
+                ]);
+            }
+
+            $variantRows = [];
+
+            $colors = array_values($product['productColors'] ?? []);
+
+            if ($colors) {
+                foreach ($colors as $color) {
+                    $colorKey = (string) ($color['colorId'] ?? $color['colorTitle']);
+                    $colorPrice = $colorPrices[$colorKey]['price']
+                        ?? $defaultPrice;
+
+                    if ((int) $colorPrice <= 0) {
+                        continue;
+                    }
+
+                    $attribute = Attribute::where([
+                        'attribute_group_id' => $attributeGroup->id,
+                        'name' => $color['colorTitle'],
+                    ])->first();
+
+                    if (! $attribute) {
+                        $attribute = Attribute::create([
+                            'attribute_group_id' => $attributeGroup->id,
+                            'name' => $color['colorTitle'],
+                            'value' => $color['colorHexCode'] ?? null,
+                        ]);
+                    }
+
+                    $variantRows[] = [
+                        'attributes' => [$attribute->id],
+                        'price' => (int) $colorPrice,
+                    ];
+                }
+            }
+
+            if (empty($variantRows)) {
+                if ((int) $defaultPrice <= 0) {
+                    throw new \Exception('قیمت محصول یافت نشد');
+                }
+
+                $variantRows[] = [
+                    'attributes' => [],
+                    'price' => (int) $defaultPrice,
+                ];
+            }
+
+            $defaultPrice = $defaultPrice ?: reset($variantRows)['price'];
+
+            /* ---------- دسته‌بندی ---------- */
+            $category = null;
+
+            if ($autoCreateCategory && ! empty($product['productCategory']['categoryTitle'])) {
+                $categoryTitle = $product['productCategory']['categoryTitle'];
+
+                $category = Category::where('title', $categoryTitle)->first();
+
+                if (! $category) {
+                    $category = Category::create([
+                        'title' => $categoryTitle,
+                        'slug' => sluggable_helper_function($categoryTitle),
+                        'type' => 'productcat',
+                        'lang' => 'fa',
+                    ]);
+                }
+            }
+
+            /* ---------- تصویر اصلی + گالری ---------- */
+            $image = null;
+            $images = [];
+            $dkImageUrls = [];
+
+            if (! empty($product['productImage']['imageSrc'])) {
+                $dkImageUrls[] = $product['productImage']['imageSrc'];
+            }
+
+            foreach (($product['productImagesList'] ?? []) as $img) {
+                if (! empty($img['imageSrc'])) {
+                    $dkImageUrls[] = $img['imageSrc'];
+                }
+            }
+
+            $dkImageUrls = array_values(array_unique($dkImageUrls));
+            $firstBase = null;
+
+            foreach (array_slice($dkImageUrls, 0, 12) as $i => $imageUrlBase) {
+                $imageName = $this->baseName(parse_url($imageUrlBase, PHP_URL_PATH) ?: $imageUrlBase);
+
+                if ($imageName === '' || ! preg_match('/\.(jpe?g|png|webp)$/i', $imageName)) {
+                    $imageName .= '.jpg';
+                }
+
+                if ($firstBase !== null && $imageName === $firstBase) {
+                    continue; // تصویر اصلی در گالری تکرار شده
+                }
+
+                $path = 'uploads/tmp/' . $imageName;
+
+                if (! file_exists($path)) {
+                    $ok = $image === null
+                        ? $this->resizeAndSaveSiteImage($imageUrlBase, $path, 600, 600)
+                        : $this->resizeAndSaveSiteImage($imageUrlBase, $path);
+
+                    if (! $ok) {
+                        continue;
+                    }
+
+                    if ($image !== null) {
+                        usleep(400000);
+                    }
+                }
+
+                if ($image === null) {
+                    $image = $imageName;
+                    $firstBase = $imageName;
+                } else {
+                    $images[] = $imageName;
+                }
+            }
+
+            /* ---------- وزن (از مشخصات: «وزن») ---------- */
+            $weight = null;
+
+            foreach (($product['productSpecifications'] ?? []) as $group) {
+                foreach (($group['specificationAttributes'] ?? []) as $attr) {
+                    if (($attr['specificationAttributeTitle'] ?? '') === 'وزن'
+                        && ! empty($attr['specificationAttributeValues'][0])) {
+                        $weight = $attr['specificationAttributeValues'][0];
+
+                        break 2;
+                    }
+                }
+            }
+
+            $weightValue = 0;
+
+            if (! empty($weight)) {
+                $weights = explode('گرم', (string) $weight);
+                $weights = trim((string) $weights[0]);
+                $kilo = explode('کیلو', $weights);
+
+                $weightValue = count($kilo) > 1
+                    ? trim($kilo[0]) * 1000
+                    : trim($kilo[0]);
+            }
+
+            /* ---------- برند ---------- */
+            $brandName = null;
+            $brand = $product['productBrand'] ?? [];
+
+            if (! empty($brand['brandCode'])) {
+                $brand1 = Brand::where('name', $brand['brandCode'])->first();
+
+                if ($brand1) {
+                    $brandName = $brand1->name;
+                } elseif (! empty($brand['brandImageSrc']) || ! empty($brand['brandImage']['imageSrc'])) {
+                    $brandLogoUrl = $brand['brandImageSrc'] ?? ($brand['brandImage']['imageSrc'] ?? null);
+
+                    if ($brandLogoUrl) {
+                        $imageName = $this->baseName(parse_url($brandLogoUrl, PHP_URL_PATH) ?: $brandLogoUrl);
+
+                        if ($imageName === '' || ! preg_match('/\.(jpe?g|png|webp)$/i', $imageName)) {
+                            $imageName .= '.jpg';
+                        }
+
+                        if (! is_dir('uploads/brands')) {
+                            mkdir('uploads/brands', 0777, true);
+                        }
+
+                        $path = 'uploads/brands/' . $imageName;
+
+                        if (file_exists($path)) {
+                            unlink($path);
+                        }
+
+                        $this->resizeAndSaveSiteImage($brandLogoUrl, $path, 500, 500);
+
+                        $brandCreated = Brand::create([
+                            'name' => $brand['brandCode'],
+                            'name_en' => $brand['brandTitleEn'] ?? ($brand['brandTitle'] ?? null),
+                            'image' => $path,
+                            'slug' => $brand['brandCode'],
+                        ]);
+
+                        $brandName = $brandCreated->name;
+                    }
+                }
+            }
+
+            /* ---------- توضیحات (بازبینی کارشناسان یا توضیح کوتاه) ---------- */
+            $review = [];
+
+            foreach (($product['productReviewSections'] ?? []) as $reviews) {
+                foreach (($reviews['reviewSections'] ?? []) as $section) {
+                    $template = $section['reviewSectionTemplate'] ?? null;
+
+                    if ($template === 'text' && ! empty($section['reviewSectionText'])) {
+                        $sectionTitle = '<p style="font-weight: 700;font-size: 1.6rem;line-height: 2.15;color: #080a38;">' . ($reviews['reviewSectionTitle'] ?? '') . '</p>';
+                        $review[] = $sectionTitle . $section['reviewSectionText'];
+                    }
+
+                    if ($template === 'image') {
+                        $imgUrl = $section['reviewSectionImage']['imageSrc'] ?? ($section['reviewSectionImage']['imageUrl'] ?? null);
+
+                        if ($imgUrl) {
+                            $review[] = '<img style="width: 100%;" src="' . $imgUrl . '">';
+                        }
+                    }
+                }
+            }
+
+            $descriptionHtml = implode('', $review);
+
+            if ($descriptionHtml === '' && ! empty($product['productShortReview']['productDescription'])) {
+                $descriptionHtml = '<p>' . $product['productShortReview']['productDescription'] . '</p>';
+            }
+
+            /* ---------- مشخصات فنی ---------- */
+            $specGroups = [];
+
+            foreach (($product['productSpecifications'] ?? []) as $specification) {
+                $group = [
+                    'name' => $specification['specificationTitle'] ?? ($product['productCategory']['categoryTitle'] ?? 'مشخصات'),
+                    'specifications' => [],
+                ];
+
+                foreach (($specification['specificationAttributes'] ?? []) as $attr) {
+                    $group['specifications'][] = [
+                        'name' => $attr['specificationAttributeTitle'] ?? '',
+                        'value' => $attr['specificationAttributeValues'][0] ?? '',
+                        'special' => false,
+                    ];
+                }
+
+                if ($group['specifications']) {
+                    $specGroups[] = $group;
+                }
+            }
+
+            /* ---------- سئو ---------- */
+            $metaTitle = $title;
+            $metaDescription = null;
+
+            if (! empty($product['productShortReview']['productDescription'])) {
+                $metaDescription = mb_substr(trim($product['productShortReview']['productDescription']), 0, 160);
+            }
+
             return [
-                'error' => $e->getMessage(),
-                'title' => null,
-                'price' => 0,
-                'variantRows' => [],
-                'galleryFiles' => [],
-                'baseImage' => null,
-                'categoryId' => null,
-                'brandName' => null,
-                'weight' => 0,
-                'descriptionHtml' => null,
-                'specGroups' => [],
-                'metaTitle' => null,
-                'metaDescription' => null,
+                'error' => null,
+                'title' => $title,
+                'price' => (int) $defaultPrice,
+                'variantRows' => $variantRows,
+                'galleryFiles' => $images,
+                'baseImage' => $image,
+                'categoryId' => $category?->id,
+                'brandName' => $brandName,
+                'weight' => (int) $weightValue,
+                'descriptionHtml' => $descriptionHtml ?: null,
+                'specGroups' => $specGroups,
+                'metaTitle' => $metaTitle,
+                'metaDescription' => $metaDescription,
             ];
+        } catch (\Exception $e) {
+            Log::error('Digikala SSR mapping error: ' . $e->getMessage(), ['siteCode' => $siteCode]);
+
+            return $this->digikalaError('نگاشت محصول SSR دیجی‌کالا ناموفق بود: ' . $e->getMessage());
         }
     }
 
@@ -557,8 +1105,16 @@ class ProductScraper
 
         $imageUrls = array_values(array_unique($imageUrls));
 
+        // فاز ۲۸۸ — ردیابی زندهٔ جمع‌آوری تصاویر ترب (ریشه‌یابی «تصاویر نمی‌آیند»)
+        Log::info('Torob images collected', [
+            'count' => count($imageUrls),
+            'first' => $imageUrls[0] ?? null,
+            'payload_keys' => array_slice(array_keys($product), 0, 25),
+        ]);
+
         $baseImage = null;
         $galleryFiles = [];
+        $torobSaved = 0;
 
         foreach ($imageUrls as $i => $imgUrl) {
             if ($i >= 11) {
@@ -587,11 +1143,20 @@ class ProductScraper
                 }
             }
 
+            $torobSaved++;
+
             if ($i === 0) {
                 $baseImage = 'torob-' . $imageName;
             } else {
                 $galleryFiles[] = 'torob-' . $imageName;
             }
+        }
+
+        if (count($imageUrls) > 0 && $torobSaved === 0) {
+            Log::warning('Torob images collected but none saved', [
+                'urls' => array_slice($imageUrls, 0, 4),
+                'hint' => 'خطای دانلود هر تصویر در لاگ قبلی آمده است (Scraper image download failed).',
+            ]);
         }
 
         // ---------- دسته‌بندی ----------
@@ -1296,21 +1861,75 @@ class ProductScraper
     }
 
 
+    /**
+     * دانلود و (در صورت نیاز) تغییر سایز تصویر — نسخهٔ مقاوم فاز ۲۸۸
+     *
+     * دلایل «تصاویر ترب/دیجی‌کالا نمی‌آیند» روی سرور:
+     *  ۱) درخواست تصویر فقط UA داشت؛ CDNهای ترب/دیجی‌کالا بدون Referer/هدرهای
+     *     مرورگر (hotlink protection) پاسخ 403 می‌دهند؛
+     *  ۲) GD هاست ممکن است WebP را پشتیبانی نکند ⇒ imagecreatefromwebp شکست
+     *     می‌خورد و قبل از این فاز، کل تصویر رد می‌شد؛
+     *  ۳) شکست‌ها بی‌صدا رد می‌شدند و هیچ ردی در لاگ نمی‌ماند.
+     */
     public function resizeAndSaveSiteImage($imageUrl, $savePath, $width = null, $height = null)
     {
-        $ch = curl_init($imageUrl);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true); // امنیتی: گواهی TLS تأیید شود
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2); // امنیتی: تطابق هاست گواهی
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36');
+        $host = (string) (parse_url($imageUrl, PHP_URL_HOST) ?: '');
+        $referer = 'https://www.google.com/';
+        $extra = [];
 
-        $imageContent = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        if (str_contains($host, 'torob.com')) {
+            $referer = 'https://torob.com/';
+            $extra = ['Origin: https://torob.com', 'X-Requested-With: XMLHttpRequest'];
+        } elseif (str_contains($host, 'digikala')) {
+            $referer = 'https://www.digikala.com/';
+            $extra = ['Sec-Fetch-Dest: image', 'Sec-Fetch-Mode: no-cors', 'Sec-Fetch-Site: same-site'];
+        }
 
-        if ($httpCode !== 200 || $imageContent === false) {
+        $headers = array_merge([
+            'Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+            'Accept-Language: fa-IR,fa;q=0.9,en;q=0.8',
+            'Referer: ' . $referer,
+            'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        ], $extra);
+
+        // دو تلاش: برخی CDNها اولین درخواستِ بدون کوکی را با ۴۰۳ پاسخ می‌دهند
+        $imageContent = false;
+        $httpCode = 0;
+        $curlError = null;
+
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            $ch = curl_init($imageUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true); // امنیتی: گواهی TLS تأیید شود
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2); // امنیتی: تطابق هاست گواهی
+            curl_setopt($ch, CURLOPT_ENCODING, '');
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+            $imageContent = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_errno($ch) ? curl_error($ch) : null;
+            curl_close($ch);
+
+            if ($httpCode === 200 && $imageContent !== false && $imageContent !== '') {
+                break;
+            }
+
+            Log::warning('Scraper image download failed', [
+                'url' => (string) $imageUrl,
+                'http' => $httpCode,
+                'curl' => $curlError,
+                'attempt' => $attempt,
+            ]);
+
+            if ($attempt === 1) {
+                usleep(600000); // مکث کوتاه پیش از تلاش دوم
+            }
+        }
+
+        if ($httpCode !== 200 || $imageContent === false || $imageContent === '') {
             return false;
         }
 
@@ -1327,10 +1946,15 @@ class ProductScraper
         if ($imageInfo === false) {
             @unlink($tempPath);
 
+            // محتوای تصویری نامعتبر (مثلاً صفحهٔ HTML پادمان) — لاگ شود
+            Log::warning('Scraper image content is not a valid image', ['url' => (string) $imageUrl]);
+
             return false;
         }
 
         $mime = $imageInfo['mime'];
+        $sourceImage = null;
+
         switch ($mime) {
             case 'image/jpeg':
                 $sourceImage = @imagecreatefromjpeg($tempPath);
@@ -1339,18 +1963,34 @@ class ProductScraper
                 $sourceImage = @imagecreatefrompng($tempPath);
                 break;
             case 'image/webp':
-                $sourceImage = @imagecreatefromwebp($tempPath);
+                // GD بدون پشتیبانی WebP → به‌جای ردشدن، فایل خام ذخیره می‌شود
+                if (function_exists('imagecreatefromwebp')) {
+                    $sourceImage = @imagecreatefromwebp($tempPath);
+                }
                 break;
             default:
                 @unlink($tempPath);
 
-                return false;
+                // فرمت‌های ناشناخته (مثل AVIF) خام ذخیره می‌شوند؛ مرورگرها پشتیبانی می‌کنند
+                Log::info('Scraper image saved raw (unsupported for resize)', [
+                    'url' => (string) $imageUrl,
+                    'mime' => $mime,
+                ]);
+
+                return file_put_contents($savePath, $imageContent) !== false;
         }
 
         if (! $sourceImage) {
             @unlink($tempPath);
 
-            return false;
+            Log::warning('Scraper image resize failed — saved raw bytes', [
+                'url' => (string) $imageUrl,
+                'mime' => $mime,
+                'gd_webp' => function_exists('imagecreatefromwebp'),
+            ]);
+
+            // فالبک مهم: تصویرِ تغییرسایزنشده بهتر از «هیچ تصویری» است
+            return file_put_contents($savePath, $imageContent) !== false;
         }
 
         $originalWidth = imagesx($sourceImage);
@@ -1418,7 +2058,7 @@ class ProductScraper
     /**
      * فراخوانی API دیجی‌کالا
      */
-    protected function callApi(string $url): array
+    protected function callApi(string $url, ?string $ua = null): array
     {
         $ch = curl_init($url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -1433,7 +2073,7 @@ class ProductScraper
         $headers = [
             'Accept: application/json, text/plain, */*',
             'Accept-Charset: utf-8',
-            'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            'User-Agent: ' . ($ua ?? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'),
         ];
 
         if (str_contains($url, 'torob.com')) {

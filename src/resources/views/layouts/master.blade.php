@@ -308,25 +308,46 @@
             var el = this._el; if (!el) return;
             if (el.classList.contains('show')) return; /* idempotent */
             if (!fireModalEvent(el, 'show.bs.modal', { relatedTarget: relatedTarget })) return;
-            if (!this._backdrop) {
+            /* فاز ۲۸۹ — پس‌زمینه روی خودِ عنصر مودال ثبت می‌شود، نه روی نمونه.
+               پکیج‌ها گاهی «new bootstrap.Modal(el)» می‌سازند و بستن از مسیر
+               data-dismiss به getOrCreateInstance می‌رسد؛ اگر پس‌زمینه ملکِ نمونه
+               بود، نمونهٔ دوم پس‌زمینهٔ نمونهٔ اول را نمی‌شناخت و کاور تیره برای
+               همیشه می‌ماند (باگ صفحهٔ smart-assembly). با ثبت روی el هر دو
+               نمونه همان پس‌زمینهٔ واحد را مدیریت می‌کنند. */
+            if (!el._vitBackdrop || !el._vitBackdrop.parentNode) {
                 var bd = document.createElement('div'); bd.className = 'modal-backdrop fade show';
                 document.body.appendChild(bd);
                 var self = this;
                 bd.addEventListener('click', function () { self.hide(); });
-                this._backdrop = bd;
+                el._vitBackdrop = bd;
             }
+            this._backdrop = el._vitBackdrop;
             el.classList.add('show'); el.style.display = 'flex';
             document.body.classList.add('modal-open'); document.body.style.overflow = 'hidden';
             fireModalEvent(el, 'shown.bs.modal', { relatedTarget: relatedTarget });
         };
         Modal.prototype.hide = function () {
             var el = this._el; if (!el) return;
-            if (!el.classList.contains('show')) return; /* idempotent */
+            var bd = el._vitBackdrop || this._backdrop;
+            /* حتی اگر مودال از مسیری دیگر (بدون show) بسته شده باشد،
+               پس‌زمینهٔ بی‌صاحب باید پاک شود — ریشهٔ «صفحهٔ تیرهٔ مانده» */
+            if (!el.classList.contains('show')) {
+                if (bd && bd.parentNode) bd.parentNode.removeChild(bd);
+                el._vitBackdrop = null; this._backdrop = null;
+                return;
+            }
             if (!fireModalEvent(el, 'hide.bs.modal')) return;
             el.classList.remove('show'); el.style.display = 'none';
-            if (this._backdrop && this._backdrop.parentNode) this._backdrop.parentNode.removeChild(this._backdrop);
-            this._backdrop = null;
-            if (!document.querySelector('.modal.show')) { document.body.classList.remove('modal-open'); document.body.style.overflow = ''; }
+            if (bd && bd.parentNode) bd.parentNode.removeChild(bd);
+            el._vitBackdrop = null; this._backdrop = null;
+            if (!document.querySelector('.modal.show')) {
+                document.body.classList.remove('modal-open'); document.body.style.overflow = '';
+                /* جاروی نهایی: هر modal-backdrop بی‌صاحبی که از نمونه‌های
+                   موازی مانده باشد هم پاک می‌شود */
+                document.querySelectorAll('.modal-backdrop').forEach(function (o) {
+                    if (o.parentNode) o.parentNode.removeChild(o);
+                });
+            }
             fireModalEvent(el, 'hidden.bs.modal');
         };
         Modal.getInstance = function (el) { return el && el._vitModal || null; };

@@ -161,6 +161,14 @@
     <link rel="stylesheet" href="{{ theme_asset('css/profile.min.css') }}?v={{ config('front.version') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/mobile.min.css') }}?v={{ config('front.version') }}">
 
+    {{-- فاز ۲۸۸ — پل «اسمبل هوشمند»: پکیج با مارک‌آپ Bootstrap رندر می‌شود و
+         تم ویترین بوت‌استرپ ندارد ⇒ چیدمان صفحهٔ /smart-assembly به‌هم می‌ریخت.
+         این پل (گرید + ابزارها + بازطراحی sa-* در زبان طراحی ویترین) فقط روی
+         خودِ صفحه بارگذاری می‌شود تا هیچ اثری روی بقیهٔ صفحات نداشته باشد. --}}
+    @if(request()->is('smart-assembly') || request()->is('smart-assembly/*'))
+        <link rel="stylesheet" href="{{ theme_asset('css/smart-assembly.min.css') }}?v={{ config('front.version') }}">
+    @endif
+
     {{-- زیرساخت اعلان‌ها و ویجت شناور (فایل‌های مستقل با کلاس‌های مختص خودشان) --}}
     <link rel="stylesheet" href="{{ theme_asset('css/notifications-popup.min.css') }}?v={{ config('front.version') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/floating-widget.min.css') }}?v={{ config('front.version') }}">

@@ -382,11 +382,32 @@
                 if (cc) cc.outerHTML = d.carriers_container;
             }
             if (d.deliveryDateForOne) {
-                /* deliveryDateForOne فقط مرسولهٔ تغییر‌یافته را برمی‌گرداند */
+                /* فاز ۲۸۸ — deliveryDateForOne فقط مرسولهٔ تغییر‌یافته را برمی‌گرداند.
+                   قبلاً placeholder قبل از AJAX حذف می‌شد و اگر پاسخ carriers_container
+                   هم به هر دلیل جایش را نمی‌ساخت، holder ناموجود می‌شد و بازه‌های
+                   ارسال هرگز درج نمی‌شدند (ریشهٔ «زمان ارسال نمایش داده نمی‌شود»).
+                   حالا: پاسخ سروری carriers_container خودش بازه‌های روشِ انتخابی را
+                   رندر می‌کند؛ اینجا فقط اگر پاسخ for-one محتوا داشت و holder به هر
+                   دلیل نبود، دوباره ساخته و درج می‌شود. */
                 var groupId = idGroup;
-                if (groupId) {
+
+                if (groupId && String(d.deliveryDateForOne).indexOf('send-period-container-') !== -1) {
                     var holder = document.getElementById('send-period-container-' + groupId);
-                    if (holder) holder.outerHTML = d.deliveryDateForOne;
+
+                    if (!holder) {
+                        var shipBody = document.querySelector('[data-carrier-group="' + groupId + '"] .co-ship-body');
+
+                        if (shipBody) {
+                            holder = document.createElement('div');
+                            holder.id = 'send-period-container-' + groupId;
+                            holder.setAttribute('data-carrier-dates', groupId);
+                            shipBody.appendChild(holder);
+                        }
+                    }
+
+                    if (holder) {
+                        holder.outerHTML = d.deliveryDateForOne;
+                    }
                 }
             }
             syncReady();
@@ -429,11 +450,10 @@
                 var lb = x.closest('label');
                 if (lb) lb.classList.toggle('on', x.checked);
             });
-            /* حذف بازهٔ قبلی مرسوله تا پاسخ جدید جایگزین شود */
-            var g = r.getAttribute('data-group-id');
-            var old = document.getElementById('send-period-container-' + g);
-            if (old) old.remove();
-            refreshPrices(g, null);
+            /* فاز ۲۸۸ — placeholder قبلی حذف نمی‌شود؛ پاسخ carriers_container خودش
+               بازه‌های روشِ تازه را رندر می‌کند و حذفِ دستی، holder را برای درجِ
+               deliveryDateForOne ناپدید می‌کرد. */
+            refreshPrices(r.getAttribute('data-group-id'), null);
             return;
         }
 

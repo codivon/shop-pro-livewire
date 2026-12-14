@@ -120,8 +120,38 @@
                     </div>
                 </div>
 
-                {{-- جای‌گذاری روزهای ارسال (روش‌های user_select) — از طریق AJAX در اسکریپت داخلی چک‌اوت --}}
-                <div id="send-period-container-{{ $groupId }}"></div>
+                {{-- بازه‌های زمانی تحویل — فاز ۲۸۸: رندر سروری برای روشِ انتخاب‌شدهٔ
+                     هر گروه (carrier_id درخواست یا selected_carrier_id سرور)؛
+                     قبل از این فاز اینجا فقط یک placeholder خالی بود و بازه‌ها فقط
+                     پس از کلیکِ تغییر روش ارسال از طریق AJAX می‌آمدند ⇒ در لود
+                     اولیهٔ چک‌اوت زمان‌های ارسال هرگز نمایش داده نمی‌شد.
+                     پس از تعویض روش، پاسخ carriers_container با همین منطق دوباره
+                     بازه‌های روشِ جدید را همین‌جا رندر می‌کند. --}}
+                @php
+                    $vitSelectedCarrierId = $request_carrier['carrier_id_' . $groupId] ?? ($group['selected_carrier_id'] ?? null);
+                    $vitSelectedCarrier = null;
+                    foreach (($group['carriers'] ?? []) as $vitCarrierRow) {
+                        if ((int) $vitCarrierRow['id'] === (int) $vitSelectedCarrierId) {
+                            $vitSelectedCarrier = $vitCarrierRow;
+
+                            break;
+                        }
+                    }
+                    $vitShowSlots = $vitSelectedCarrier
+                        && ($vitSelectedCarrier['delivery_type'] ?? null) === 'user_select'
+                        && ! empty($vitSelectedCarrier['delivery_dates']);
+                @endphp
+                <div id="send-period-container-{{ $groupId }}"
+                    data-carrier-dates="{{ $groupId }}"
+                    @if(! $vitShowSlots) style="display:none" @endif>
+                    @if($vitShowSlots)
+                        @php
+                            $vitGroupId = $groupId;
+                            $vitDeliveryDates = $vitSelectedCarrier['delivery_dates'];
+                        @endphp
+                        @include('front::carts.partials.delivery-slots')
+                    @endif
+                </div>
             </div>
         </div>
 

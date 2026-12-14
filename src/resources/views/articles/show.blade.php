@@ -46,13 +46,18 @@
     /* اشتراک‌گذاری واقعی — همان لینک‌های قدیمی */
     $vitShareUrl = urlencode(request()->url());
 
-    /* فاز ۲۶۹ — ابزارک‌های سایدبار چپ (بدون بنر حذف‌شده b20) */
+    /* فاز ۲۶۹ — ابزارک‌های سایدبار چپ (بدون بنر حذف‌شده b20)
+       فاز ۲۸۸ — ترتیب جدید درخواست کاربر + حذف «مجله را دنبال کنید» (b21):
+       ۱) جستجو در مجله (b18)  ۲) دسته‌های مجله (b19)
+       ۳) تازه‌ترین مقالات (ساخت سفارشی)  ۴) پربحث‌ترین‌ها (ساخت سفارشی)
+       ۵) خبرنامه مجله (b16)   ۶) برچسب‌های داغ (b15 در حالت سایدبار) */
     $vitSideWidgets = [
         'b18-sidebar-search',
         'b19-sidebar-categories',
-        'b15-tags-cloud',
+    ];
+
+    $vitSideWidgetsBottom = [
         'b16-newsletter-mini',
-        'b21-sidebar-social',
     ];
 
     /* فاز ۲۶۹ — پربحث‌ترین‌ها + آخرین مقالات با تصویر (ساخت سفارشی برای سایدبار تک‌مقاله) */
@@ -254,6 +259,7 @@
              سایدبار چپ (فاز ۲۴۴) — ابزارک‌های واقعی مجله با شیء سبک
              ======================================================== --}}
         <aside class="article-side col g16" aria-label="ابزارک‌های کناری مجله">
+            {{-- ابزارک‌های بالای سایدبار (جستجو / دسته‌های مجله) --}}
             @foreach($vitSideWidgets as $vitSwKey)
                 @if(view()->exists('front::blogs.widgets.' . $vitSwKey))
                     @php $vitSwWidget = vitrin_widget_stub($vitSwKey); @endphp
@@ -262,6 +268,23 @@
                     @endunless
                 @endif
             @endforeach
+
+            {{-- فاز ۲۸۸ — آخرین مقالات با تصویر (لیست مدرن) — پیش از پربحث‌ترین‌ها طبق ترتیب درخواست کاربر --}}
+            @if($vitShowLatest->isNotEmpty())
+                <div class="swidget">
+                    <div class="stitle"><svg class="ic ic16 orange"><use href="#i-news"/></svg> تازه‌ترین مقالات</div>
+                    @foreach($vitShowLatest as $vitLP)
+                        <a class="miniblog" href="{{ route('front.articles.show', ['slug' => $vitLP->slug]) }}">
+                            <img src="{{ $vitLP->image ? vitrin_img($vitLP->image, 320, 320) : theme_asset('img/blog/news.jpg') }}"
+                                 alt="{{ $vitLP->title }}" loading="lazy">
+                            <span>
+                                <span class="mbt">{{ $vitLP->title }}</span>
+                                <span class="mbm">{{ jdate($vitLP->created_at)->format('d F Y') }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
 
             {{-- فاز ۲۶۹ — پربحث‌ترین‌ها (لیست مدرن با شماره) --}}
             @if($vitShowMostCommented->isNotEmpty())
@@ -281,21 +304,22 @@
                 </div>
             @endif
 
-            {{-- فاز ۲۶۹ — آخرین مقالات با تصویر (لیست مدرن) --}}
-            @if($vitShowLatest->isNotEmpty())
-                <div class="swidget">
-                    <div class="stitle"><svg class="ic ic16 orange"><use href="#i-news"/></svg> تازه‌ترین مقالات</div>
-                    @foreach($vitShowLatest as $vitLP)
-                        <a class="miniblog" href="{{ route('front.articles.show', ['slug' => $vitLP->slug]) }}">
-                            <img src="{{ $vitLP->image ? vitrin_img($vitLP->image, 320, 320) : theme_asset('img/blog/news.jpg') }}"
-                                 alt="{{ $vitLP->title }}" loading="lazy">
-                            <span>
-                                <span class="mbt">{{ $vitLP->title }}</span>
-                                <span class="mbm">{{ jdate($vitLP->created_at)->format('d F Y') }}</span>
-                            </span>
-                        </a>
-                    @endforeach
-                </div>
+            {{-- ابزارک‌های پایین سایدبار (خبرنامه مجله) --}}
+            @foreach($vitSideWidgetsBottom as $vitSwKey)
+                @if(view()->exists('front::blogs.widgets.' . $vitSwKey))
+                    @php $vitSwWidget = vitrin_widget_stub($vitSwKey); @endphp
+                    @unless($vitSwWidget->disabled())
+                        @include('front::blogs.widgets.' . $vitSwKey, ['widget' => $vitSwWidget])
+                    @endunless
+                @endif
+            @endforeach
+
+            {{-- فاز ۲۸۸ — برچسب‌های داغ (b15 در حالت سایدبار: کارت هم‌اندازهٔ بقیه + عنوان با آیکون) --}}
+            @if(view()->exists('front::blogs.widgets.b15-tags-cloud'))
+                @php $vitSwWidget = vitrin_widget_stub('b15-tags-cloud'); @endphp
+                @unless($vitSwWidget->disabled())
+                    @include('front::blogs.widgets.b15-tags-cloud', ['widget' => $vitSwWidget, 'vitSidebarMode' => true])
+                @endunless
             @endif
         </aside>
     </div>

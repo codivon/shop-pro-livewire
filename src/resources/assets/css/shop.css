@@ -2117,3 +2117,19 @@ body.modal-open { overflow: hidden !important; }
 #rack-widget-modal .modal-content { max-height: 88vh !important; overflow-y: auto !important; }
 .crw-modal-close { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 10; background: rgba(255,255,255,.9); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; cursor: pointer; color: #333; }
 .crw-modal-close:hover { background: #fff; }
+
+/* ==================================================================
+   فاز ۲۸۸ — درخواست‌های کاربر
+   ================================================================== */
+
+/* ۱) فاصلهٔ هیروی صفحه‌های چک‌اوت/سبد از بخش بعدی */
+.co-page .co-hero { margin-bottom: 15px; }
+
+/* ۲) فاصلهٔ حداقل ۱۰ پیکسلی بین آیتم‌های سبد خرید
+   (مرورگرهای قدیمی بدون پشتیبانی flex-gap آیتم‌ها را چسبیده می‌بینند؛
+   این فالبک در همهٔ حالت‌ها حداقل ۱۰px تضمین می‌کند) */
+.cart-update-form .col.g12 { gap: 12px; }
+.cart-update-form .col.g12 > .cartline + .cartline { margin-top: 10px; }
+@supports (gap: 12px) {
+  .cart-update-form .col.g12 > .cartline + .cartline { margin-top: 0; }
+}

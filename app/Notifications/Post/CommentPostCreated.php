@@ -45,9 +45,15 @@ class CommentPostCreated extends Notification implements ShouldQueue
      */
     public function toArray($notifiable)
     {
-        $name=$this->comment->user->full_name;
-        if ($name==null){
-            $name=$this->comment->user->username;
+        /* فاز ۲۹۲ — دیدگاه مهمان (بدون حساب کاربری) هم اعلان می‌دهد؛
+           نام از ستون name دیدگاه یا «کاربر مهمان» می‌آید.
+           قبلاً دسترسی comment->user->full_name روی دیدگاه مهمان (user_id=null)
+           خطای «member function full_name() on null» می‌داد و اعلان ثبت نمی‌شد. */
+        $name = $this->comment->user
+            ? ($this->comment->user->full_name ?: ($this->comment->user->username ?? ''))
+            : ($this->comment->name ?: 'کاربر مهمان');
+        if (trim((string) $name) === '') {
+            $name = 'کاربر مهمان';
         }
         return [
             'message' => 'شما یک نظر جدید از بخش مقالات،از کاربر "'. $name . '" دارید.'
@@ -61,9 +67,12 @@ class CommentPostCreated extends Notification implements ShouldQueue
 
     public function toWebPush($notifiable, $notification)
     {
-        $name=$this->comment->user->full_name;
-        if ($name==null){
-            $name=$this->comment->user->username;
+        /* فاز ۲۹۲ — نال‌امنی برای دیدگاه مهمان (هم‌قرارداد toArray) */
+        $name = $this->comment->user
+            ? ($this->comment->user->full_name ?: ($this->comment->user->username ?? ''))
+            : ($this->comment->name ?: 'کاربر مهمان');
+        if (trim((string) $name) === '') {
+            $name = 'کاربر مهمان';
         }
         return (new WebPushMessage)
             ->title('نظر جدید در سایت')

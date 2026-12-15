@@ -776,6 +776,36 @@ class MenuManager extends Component
             return; // ساختار خالی (مثلاً درگ بی‌تغییر) — کاری نکن
         }
 
+        /* فاز ۲۹۴ — ضد حلقه در ساختار: هیچ گره‌ای نباید داخل زیردرختِ خودش باشد.
+           مثل گارد saveTree دسته‌بندی‌ها — رها کردن والد داخل زیرشاخهٔ خودش
+           menu_id = شناسهٔ خودش می‌نوشت و رندر/مورف را می‌شکست. */
+        $loopFree = function (array $items, array $ancestors) use (&$loopFree): bool {
+            foreach ($items as $item) {
+                if (! is_array($item) || empty($item['id'])) {
+                    continue;
+                }
+
+                $id = (int) $item['id'];
+
+                if (in_array($id, $ancestors, true)) {
+                    return false;
+                }
+
+                if (! empty($item['children']) && is_array($item['children'])
+                    && ! $loopFree($item['children'], array_merge($ancestors, [$id]))) {
+                    return false;
+                }
+            }
+
+            return true;
+        };
+
+        if (! $loopFree($nodes, [])) {
+            $this->dispatch('toast', message: 'انتقال منو به داخل زیرمجموعهٔ خودش مجاز نیست.', type: 'error');
+
+            return;
+        }
+
         $validIds = Menu::detectLang()
             ->whereIn('id', $ids)
             ->pluck('id')
@@ -792,6 +822,11 @@ class MenuManager extends Component
             $apply = function (array $items, ?int $parentId) use (&$apply): void {
                 foreach ($items as $index => $item) {
                     if (! is_array($item) || empty($item['id'])) {
+                        continue;
+                    }
+
+                    // گارد نهایی: گره هرگز فرزندِ خودش نیست (دفاع در برابر ساختار معیوب)
+                    if ($parentId !== null && (int) $item['id'] === $parentId) {
                         continue;
                     }
 

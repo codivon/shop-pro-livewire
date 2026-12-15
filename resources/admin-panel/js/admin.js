@@ -1274,19 +1274,44 @@ window.ApDnd = {
                 fallbackTolerance: 3,
                 fallbackOnBody: true,
                 swapThreshold: 0.62,
-                emptyInsertThreshold: 16,
+                // فاز ۲۹۴ — ۱۶→۲۴: با ناحیهٔ رهاسازیِ واقعیِ لیست خالی (مین‌هِیت CSS)،
+                // رها کردن «فرزند شدن» راحت‌تر می‌گیرد
+                emptyInsertThreshold: 24,
                 scroll: true,
                 scrollSensitivity: 120,
                 scrollSpeed: 14,
-                onStart: () => root.classList.add('ap-dnd-active'),
+                onStart: () => {
+                    root.classList.add('ap-dnd-active');
+                    // فاز ۲۹۴ — عکس ساختارِ پیش از درگ؛ اگر در پایان هیچ چیز عوض نشده
+                    // بود (اسنپ‌بک/درگ ناموفق) دیگر ذخیره + مورف بی‌مورد نمی‌فرستیم
+                    root.__apDndSnapshot = window.ApDnd.snapshot(root);
+                    root.__apDndSnapshotEpoch = root.__apDndEpoch;
+                },
+                /* فاز ۲۹۴ — ضد حلقه سمت مرورگر: هدف نباید داخل زیردرختِ خودِ گرهٔ
+                   کشیده‌شده باشد. قبلاً رها کردن والد داخل زیرشاخهٔ خودش، ساختارِ
+                   «گره داخل خودش» را می‌نوشت و رندر/مورف را می‌شکست (هنگ). */
+                onMove(evt) {
+                    const draggedId = evt && evt.dragged && evt.dragged.getAttribute('data-dnd-id');
+                    if (draggedId && evt.to && evt.to.closest('[data-dnd-id="' + draggedId + '"]')) return false;
+                    return true;
+                },
                 onEnd: () => {
                     root.classList.remove('ap-dnd-active');
-                    // فاز ۲۸۹ — اگر مورف لایووایر وسط درگ، شبح fallback را روی body رها کرده باشد
+                    // اگر مورف لایووایر وسط درگ، شبح fallback را روی body رها کرده باشد
                     document.querySelectorAll('body > .ap-dnd-fallback').forEach((el) => el.remove());
+                    const snapshotEpoch = root.__apDndSnapshotEpoch;
+                    const snapshot = root.__apDndSnapshot;
+                    root.__apDndSnapshot = undefined;
+                    root.__apDndSnapshotEpoch = undefined;
+                    // فاز ۲۹۴ — درگ بی‌تغییر = بدون ذخیره (مورفِ بی‌مورد، ریشهٔ به‌هم‌ریختگی‌ها)
+                    if (snapshotEpoch === root.__apDndEpoch && snapshot === window.ApDnd.snapshot(root)) return;
                     window.ApDnd.save(root);
                 },
             }));
         });
+        // فاز ۲۹۴ — شمارندهٔ دورهٔ DOM؛ با هر بازسازی نمونه‌ها یکی اضافه می‌شود.
+        // عکس درگِ در جریان، بعد از بازسازی دیگر معتبر نیست (مقایسه در onEnd).
+        root.__apDndEpoch = (root.__apDndEpoch || 0) + 1;
         // فاز ۲۸۹ — وضعیت جمع‌شدن شاخه‌ها بعد از هر رندر مجدد دوباره اعمال شود
         window.ApDnd.applyCollapsed(root);
         window.ApDnd.ensureObserver(root);
@@ -1308,6 +1333,13 @@ window.ApDnd = {
         return rootList ? walkList(rootList) : [];
     },
 
+    /* فاز ۲۹۴ — عکس متنی از ساختار فعلی (درختی یا تخت) برای تشخیص تغییر */
+    snapshot(root) {
+        return root.hasAttribute('data-dnd-flat')
+            ? JSON.stringify(Array.from(root.querySelectorAll('[data-dnd-id]')).map((el) => Number(el.getAttribute('data-dnd-id'))))
+            : JSON.stringify(window.ApDnd.serializeTree(root));
+    },
+
     save(root) {
         const wire = root.__apDndWire;
         const method = root.getAttribute('data-dnd-save');
@@ -1322,18 +1354,35 @@ window.ApDnd = {
         root.__apDndBusy = true;
         // قفل نمونه‌ها حین ذخیره — مورف وسط درگ، درگ بعدی را می‌شکند
         (root.__apDnd || []).forEach((s) => { try { s.options.disabled = true; } catch (e) {} });
+        /* فاز ۲۹۴ — سگمنت اطمینان: اگر پاسخ لایووایر هیچ‌وقت settle نشد
+           (قطع شبکه، درخواستِ رهاشده)، حداکثر ۱۲ ثانیه بعد قفل آزاد و
+           نمونه‌ها اجباراً بازسازی می‌شوند — «هنگِ همیشگی» تا رفرش نمی‌ماند. */
+        clearTimeout(root.__apDndWatchdog);
+        root.__apDndWatchdog = setTimeout(() => window.ApDnd.unlock(root), 12000);
         try {
             Promise.resolve(wire[method](payload))
                 .catch(() => {})
-                .then(() => {
-                    root.__apDndBusy = false;
-                    // بازسازی نمونه‌ها خودِ ensureObserver (تغییر DOM = مورف) انجام می‌دهد
-                    if (root.__apDndPending) {
-                        root.__apDndPending = false;
-                        setTimeout(() => window.ApDnd.save(root), 150);
-                    }
-                });
-        } catch (e) { root.__apDndBusy = false; }
+                .then(() => window.ApDnd.unlock(root));
+        } catch (e) { window.ApDnd.unlock(root); }
+    },
+
+    /* فاز ۲۹۴ — پایان ذخیره: آزادسازی قفل + بازسازیِ همیشهٔ نمونه‌ها.
+       ریشهٔ اصلیِ «درگ بعد از اولین ذخیره مُرد تا رفرش»:
+       مورفِ لایووایر معمولاً <ul>ها را درجا پچ می‌کند (همان نودها می‌مانند و
+       isConnected درست است) پس ناظرِ فاز ۲۸۹ با شرط live!==total بازسازی را
+       رد می‌کرد و همهٔ نمونه‌ها همچنان disabled می‌ماندند. حالا بعد از هر
+       ذخیره بدون شرط، init نمونه‌های کهنه را نابود و به DOM تازه می‌بندد. */
+    unlock(root) {
+        if (!root.__apDndBusy) return; // قبلاً آزاد شده (مثلاً با سگمنت اطمینان)
+        root.__apDndBusy = false;
+        clearTimeout(root.__apDndWatchdog);
+        document.querySelectorAll('body > .ap-dnd-fallback').forEach((el) => el.remove());
+        window.ApDnd.init(root);
+        // درگِ صف‌شدهٔ حین ذخیرهٔ قبلی — بعد از جا‌افتادن مورف
+        if (root.__apDndPending) {
+            root.__apDndPending = false;
+            setTimeout(() => window.ApDnd.save(root), 150);
+        }
     },
 
     /* فاز ۲۸۹ — بازسازی مقاوم به‌جای تایمربازی کورکورانه:
@@ -1341,7 +1390,9 @@ window.ApDnd = {
        پاسخ لایووایر دیرتر می‌رسید، مورف بعد از init لیست‌ها را عوض می‌کرد و
        درگ برای همیشه می‌مرد («هنگ می‌کند و دیگر تکون نمی‌خورد»).
        حالا ناظرِ تغییر DOM خودش تشخیص می‌دهد کدام لیست‌ها عوض شده‌اند:
-       هر لیستی که نمونهٔ زنده ندارد دوباره Sortable می‌گیرد. */
+       هر لیستی که نمونهٔ زنده ندارد دوباره Sortable می‌گیرد.
+       (فاز ۲۹۴ — بازسازیِ اصلیِ بعد از ذخیره خودِ unlock انجام می‌دهد؛
+       این ناظر فقط تورِ اطمینان برای مورف‌های خارج از چرخهٔ ذخیره است.) */
     ensureObserver(root) {
         if (root.__apDndMO) return;
         let startedAt = 0;
@@ -1359,7 +1410,10 @@ window.ApDnd = {
                 startedAt = 0;
                 const live = (root.__apDnd || []).filter((s) => s && s.el && s.el.isConnected).length;
                 const total = root.querySelectorAll('[data-dnd-list]').length;
-                if (!live || live !== total) window.ApDnd.init(root);
+                // فاز ۲۹۴ — نمونهٔ غیرفعالِ بی‌قفل = وضعیت ناسازگار (قفل گم شده) → بازسازی
+                const stuckDisabled = !root.__apDndBusy
+                    && (root.__apDnd || []).some((s) => s && s.options && s.options.disabled);
+                if (!live || live !== total || stuckDisabled) window.ApDnd.init(root);
                 else window.ApDnd.applyCollapsed(root);
             }, 120);
         };

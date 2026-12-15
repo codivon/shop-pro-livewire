@@ -150,3 +150,607 @@ html[data-theme="dark"] body .sa-filters-accordion .card { background: #1c2431; 
     body .sa-cat-head { padding: 1rem; }
     body .sa-cat-icon { width: 44px; height: 44px; font-size: 1.15rem; }
 }
+
+/* =====================================================================
+   فاز ۲۹۳ — اسمبل هوشمند؛ دو ظاهر پکیج (کلاسیک V1 / مدرن V2)
+   =====================================================================
+   پکیج v1.29.0 دو پوستهٔ فرانت دارد:
+     • کلاسیک V1  ⇒ کلاس‌های sa-* + صفحهٔ آنالیز (analysis.css پکیج با
+                    رنگ‌های هاردکدِ روشن)
+     • مدرن V2    ⇒ کلاس‌های sav2-* (بیلدر) و sav2a-* (آنالیز) با متغیرهای
+                    --sav2* و --sav2a* که فقط مقادیر روشن دارند
+   در این فاز:
+     ۱) صفحهٔ آنالیز کلاسیک: سایدبار «کامپیوتر شما» سمت چپ (RTL) و گزارش
+        سمت راست؛ در موبایل هم محتوا اول و خلاصهٔ سیستم بعد.
+     ۲) پولیش اجزای صفحهٔ آنالیز کلاسیک با زبان طراحی سانیار.
+     ۳) دارک‌مود کامل هر دو ظاهر در هر دو صفحه (بیلدر + آنالیز):
+        بازتعریف متغیرهای پکیج زیر html[data-theme="dark"] + پوشاندن
+        تک‌تک پس‌زمینه‌های هاردکد روشن + خنثی‌کردن استایل‌های inline
+        (کارت هشدار AI و …) با !important.
+   ===================================================================== */
+
+/* ─────────────────────────────────────────────────────────────────────
+   ۱) ظاهر کلاسیک (V1) — صفحهٔ آنالیز: چیدمان (سایدبار چپ)
+   ───────────────────────────────────────────────────────────────────── */
+@media (min-width: 992px) {
+    /* ردیف دوستونی معکوس ⇒ ستون اول DOM (سایدبار) در RTL سمت «چپ»؛
+       nowrap با !important ضد «.row{flex-wrap:wrap!important}» در shop.min.css */
+    body #sa-analysis-content > .row {
+        flex-direction: row-reverse !important;
+        flex-wrap: nowrap !important;
+    }
+    body #sa-analysis-content > .row > [class*="col-"] { min-width: 0; }
+}
+@media (max-width: 991.98px) {
+    body #sa-analysis-content .sticky-top { position: static !important; z-index: auto; top: auto; }
+    /* محتوا اول، خلاصهٔ سیستم بعد از گزارش */
+    body #sa-analysis-content > .row > [class*="col-"]:first-child { order: 2; }
+    body #sa-analysis-content > .row > [class*="col-"]:first-child .sa-sidebar-card { margin-bottom: 0; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   ۲) ظاهر کلاسیک (V1) — پولیش اجزای آنالیز در زبان طراحی سانیار (لایت)
+   ───────────────────────────────────────────────────────────────────── */
+/* جعبهٔ لودر آنالیز */
+body .sa-load-box {
+    border-radius: 20px; border-color: #e8eef1;
+    box-shadow: 0 24px 60px -24px rgba(23, 34, 47, .25);
+}
+body .sa-load-orb { background: var(--main-color-one, #275fe0); box-shadow: 0 12px 26px -10px rgba(var(--main-color-one-rgb, 39, 95, 224), .55); }
+body .sa-load-pct { color: var(--main-color-one, #275fe0); background: rgba(var(--main-color-one-rgb, 39, 95, 224), .08); border-color: transparent; }
+body .sa-load-bar { background: #eef2f7; box-shadow: none; }
+body .sa-load-fill { background: var(--main-color-one, #275fe0); background-size: 200% 100%; }
+body .sa-load-fill::after { display: none; }
+body .sa-load-title b { color: #1f2d3d; font-size: 13px; }
+body .sa-load-title small { color: #64748b; }
+body .sa-step-ico { background: #eef2f7; color: #64748b; border-radius: 10px; }
+body .sa-load-steps li { border-radius: 12px; border-color: transparent; }
+body .sa-load-steps li .sa-step-text { color: #64748b; font-size: 11.5px; }
+body .sa-load-steps li.is-active { background: rgba(var(--main-color-one-rgb, 39, 95, 224), .08); border-color: transparent; color: var(--main-color-one, #275fe0); }
+body .sa-load-steps li.is-active .sa-step-text { color: var(--main-color-one, #275fe0); }
+body .sa-load-steps li.is-active .sa-step-ico { background: var(--main-color-one, #275fe0); color: #fff; animation: none; }
+body .sa-load-steps li.is-done .sa-step-ico { background: #e6f7f1; color: #0e9f6e; animation: none; }
+body .sa-load-retry { background: var(--main-color-one, #275fe0); box-shadow: 0 10px 22px -10px rgba(var(--main-color-one-rgb, 39, 95, 224), .6); }
+body .sa-load-back { background: #fff; border-color: #e8eef1; color: #64748b; }
+body .sa-load-back:hover { border-color: var(--main-color-one, #275fe0); color: var(--main-color-one, #275fe0); text-decoration: none; }
+body .sa-load-box.is-error .sa-load-pct { background: #fdeef0; color: #d63352; border-color: transparent; }
+body .sa-load-box.is-error .sa-load-steps li.is-active { background: #fdeef0; border-color: transparent; color: #d63352; }
+
+/* کارت عمومی گزارش */
+body .sa-card { border-radius: 18px; border-color: #e8eef1; box-shadow: 0 6px 24px -14px rgba(23, 34, 47, .18); }
+body .sa-card-header { background: #f7fafc; border-bottom: 1px solid #edf1f5; padding: 15px 20px; }
+body .sa-card-header .fas { color: var(--main-color-one, #275fe0); }
+body .sa-card-header h5 { font-size: 14px; font-weight: 800; color: #1f2d3d; margin: 0; }
+body .sa-card-body { padding: 18px 20px; }
+
+/* کارت بررسی هوش مصنوعی */
+body .sa-card.sa-ai-check-card { background: #fff; border: 1px solid rgba(var(--main-color-one-rgb, 39, 95, 224), .3); }
+body .sa-ai-check-intro { background: rgba(var(--main-color-one-rgb, 39, 95, 224), .06); border: 1px dashed rgba(var(--main-color-one-rgb, 39, 95, 224), .4); border-radius: 14px; padding: 14px 16px; }
+body .sa-ai-check-intro p { color: #64748b; font-size: 12px; line-height: 2; margin: 0; }
+
+/* فهرست قطعات انتخاب‌شده */
+body .sa-parts-list { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+body .sa-part-row { background: #f7fafc; border: 1px solid transparent; border-radius: 16px; padding: 12px 14px; transition: border-color .2s ease, transform .2s ease; }
+body .sa-part-row:hover { border-color: rgba(var(--main-color-one-rgb, 39, 95, 224), .35); transform: translateY(-1px); }
+body .sa-part-row img { width: 56px; height: 56px; border-radius: 12px; background: #fff; border: 1px solid #edf1f5; padding: 4px; object-fit: contain; flex-shrink: 0; }
+body .sa-part-info h6 { font-size: 12px; font-weight: 800; color: #1f2d3d; line-height: 1.9; margin: 0; }
+body .sa-part-info .price { color: var(--main-color-one, #275fe0); font-weight: 800; font-size: 12.5px; margin-top: 3px; }
+body .sa-part-role { background: rgba(var(--main-color-one-rgb, 39, 95, 224), .08); color: var(--main-color-one, #275fe0); border-radius: 999px; font-size: 10px; font-weight: 800; padding: 4px 12px; flex-shrink: 0; }
+
+/* کارت هشدار «تحلیل موقتاً در دسترس نیست» — استایل inline پکیج/سرور */
+body .sa-warnings-card { border-radius: 18px; }
+body .sa-warnings-header h6 { font-size: 13.5px; font-weight: 800; }
+
+/* سایدبار «کامپیوتر شما» */
+body .sa-info-banner { background: #f7fafc; border-radius: 14px; padding: 12px 14px; }
+body .sa-info-banner small { color: #64748b; font-size: 11px; line-height: 1.9; }
+body .sa-info-banner .sa-info-icon { background: #fff; color: var(--main-color-one, #275fe0); border: 1px solid #edf1f5; width: 38px; height: 38px; }
+body #sa-analysis-content .sa-sidebar-card h5 { font-size: 14px; font-weight: 800; color: #1f2d3d; }
+body .sa-price-box { background: #f7fafc; border-radius: 16px; padding: 18px 14px; }
+body .sa-price-box h4 { color: var(--main-color-one, #275fe0); font-weight: 800; font-size: 18px; margin-bottom: 14px; }
+body .sa-warning-legend { border-radius: 14px; background: #fff; border-color: #edf1f5; }
+body .sa-warning-legend small { color: #64748b; }
+
+/* نتیجهٔ بررسی AI */
+body .sa-ai-result { border-radius: 18px; padding: 16px; }
+body .sa-ai-result-success { background: #e6f7f1; border-color: rgba(14, 159, 110, .35); }
+body .sa-ai-result-warning { background: #fff3e8; border-color: rgba(240, 141, 4, .35); }
+body .sa-ai-result-error { background: #fdeef0; border-color: rgba(214, 51, 82, .3); }
+body .sa-ai-result-text h6 { color: #1f2d3d; font-size: 13px; font-weight: 800; }
+body .sa-ai-result-text p { color: #64748b; font-size: 11.5px; line-height: 2; }
+body .sa-ai-error-actions .sa-ai-retry,
+body .sa-ai-retry { background: var(--main-color-one, #275fe0); box-shadow: 0 10px 22px -10px rgba(var(--main-color-one-rgb, 39, 95, 224), .6); }
+
+/* امتیازها */
+body .sa-ai-scores { background: #f7fafc; border: 1px solid #edf1f5; border-radius: 16px; }
+body .sa-ai-score-ring-inner, body .sa-ss-ring-inner { background: #fff; box-shadow: inset 0 1px 4px rgba(23, 34, 47, .06); }
+body .sa-ai-score-ring-inner b, body .sa-ss-ring-inner b { color: #1f2d3d; }
+body .sa-ai-score-ring-inner span, body .sa-ss-ring-inner span { color: #64748b; }
+body .sa-ai-score-bar-track, body .sa-ss-bar-track, body .sa-ss-vs-track { background: #eef2f7; }
+body .sa-ss-vs { border-top-color: #edf1f5; }
+
+/* چیپ‌ها و فهرست‌های AI */
+body .sa-ai-chip { background: #f7fafc; border: 1px solid #edf1f5; color: #64748b; border-radius: 12px; }
+body .sa-ai-chip b { color: #1f2d3d; }
+body .sa-ai-chip-warn { background: #fdf6e3; border-color: rgba(242, 180, 32, .35); }
+body .sa-ai-chip-warn, body .sa-ai-chip-warn b { color: #9a6b00; }
+body .sa-ai-issues-title { color: #d63352; font-size: 12.5px; }
+body .sa-ai-issues-list li { background: #fff; border: 1px solid #edf1f5; border-radius: 12px; color: #64748b; font-size: 12px; }
+body .sa-ai-weak-list { background: #fff3e8; border: 1px solid rgba(240, 141, 4, .3); border-radius: 14px; }
+body .sa-ai-weak-list ul li { color: #9a4a00; font-size: 12px; }
+body .sa-ai-details-text { background: #fff; border: 1px solid #edf1f5; border-radius: 14px; color: #64748b; font-size: 12px; }
+body .sa-bullet { color: var(--main-color-one, #275fe0); }
+
+/* کارت‌های ناسازگاری */
+body .sa-ai-issue-card { background: #fff; border: 1px solid #edf1f5; border-radius: 14px; }
+body .sa-ai-issue-msg { color: #64748b; font-size: 12px; line-height: 2; }
+body .sa-ai-issue-part { background: #f7fafc; border: 1px solid #edf1f5; color: #64748b; }
+
+/* پیشنهاد ارتقا */
+body .sa-upgrade { background: #fff; border: 1px solid #e8eef1; border-radius: 18px; }
+body .sa-upgrade-head { background: rgba(var(--main-color-one-rgb, 39, 95, 224), .06); border-bottom: 1px solid #edf1f5; padding: 15px 18px; }
+body .sa-upgrade-head h6 { color: #1f2d3d; font-size: 13px; font-weight: 800; margin: 0; }
+body .sa-upgrade-head small { color: #64748b; font-size: 10.5px; }
+body .sa-upgrade-role { background: rgba(var(--main-color-one-rgb, 39, 95, 224), .08); border: 1px solid transparent; color: var(--main-color-one, #275fe0); font-size: 10px; }
+body .sa-upgrade-cur { background: #f7fafc; border: 1px dashed #d9e2ec; border-radius: 14px; }
+body .sa-upgrade-cur small { color: #64748b; }
+body .sa-upgrade-cur b { color: #1f2d3d; font-size: 11.5px; font-weight: 800; }
+body .sa-upgrade-cur .price { color: var(--main-color-one, #275fe0); font-weight: 800; }
+body .sa-upgrade-new { background: #fff; border: 1.5px solid rgba(var(--main-color-one-rgb, 39, 95, 224), .35); border-radius: 14px; }
+body .sa-upgrade-new b { color: #1f2d3d; font-size: 11.5px; font-weight: 800; }
+body .sa-upgrade-new .price { color: var(--main-color-one, #275fe0); font-weight: 800; }
+body .sa-upgrade-new:hover { border-color: var(--main-color-one, #275fe0); box-shadow: 0 14px 30px -14px rgba(var(--main-color-one-rgb, 39, 95, 224), .5); }
+body .sa-upgrade-new .reason { color: #64748b; font-size: 10.5px; }
+body .sa-upgrade-new .go { color: var(--main-color-one, #275fe0); font-size: 10.5px; font-weight: 800; }
+body .sa-upgrade-arrow { color: var(--main-color-one, #275fe0); }
+
+/* تحلیل کامل */
+body .sa-details { background: #fff; border: 1px solid #e8eef1; border-radius: 16px; }
+body .sa-details summary { background: #f7fafc; border-bottom: 1px solid #edf1f5; color: #1f2d3d; font-size: 12.5px; font-weight: 800; padding: 13px 16px; }
+body .sa-details summary .fas.fa-microscope { color: var(--main-color-one, #275fe0); }
+body .sa-details-chev { color: #64748b; }
+body .sa-details-body { color: #64748b; font-size: 12px; line-height: 2.1; }
+body .sa-details-body strong { color: #1f2d3d; }
+
+/* بنچمارک/مقایسه */
+body .sa-bench-card { background: #fff; border: 1px solid #e8eef1; border-radius: 16px; }
+body .sa-bench-card h6 { color: #1f2d3d; font-size: 12px; font-weight: 800; }
+body .sa-circle-progress::before { background: #fff; }
+body .sa-circle-value { color: #1f2d3d; }
+body .sa-comp-card { background: #fff; border: 1px solid #e8eef1; border-radius: 16px; }
+body .sa-comp-title { color: #1f2d3d; font-size: 13px; font-weight: 800; border-bottom-color: rgba(var(--main-color-one-rgb, 39, 95, 224), .25); }
+body .sa-comp-desc { color: #64748b; }
+body .sa-table th { color: #64748b; border-bottom-color: #edf1f5; font-size: 11px; }
+body .sa-table td { border-bottom-color: #edf1f5; color: #64748b; font-size: 12px; }
+body .sa-table tr.current-row { background: #e6f7f1; }
+body .sa-table tr.current-row td { color: #0e9f6e; }
+body .sa-bar-container { background: #eef2f7; }
+body .sa-chart-info { background: #f7fafc; border-radius: 14px; color: #64748b; }
+
+/* ─────────────────────────────────────────────────────────────────────
+   ۳) ظاهر کلاسیک (V1) — دارک‌مود صفحهٔ آنالیز
+   ───────────────────────────────────────────────────────────────────── */
+html[data-theme="dark"] body .sa-loader { color: #a7adbb; }
+html[data-theme="dark"] body .sa-load-box { background: #1c2431; border-color: #2b3646; box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .7); }
+html[data-theme="dark"] body .sa-load-title b { color: #e6edf3; }
+html[data-theme="dark"] body .sa-load-title small { color: #a7adbb; }
+html[data-theme="dark"] body .sa-load-pct { color: var(--main-color-one, #5b8af5); background: rgba(var(--main-color-one-rgb, 91, 138, 245), .14); border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3); }
+html[data-theme="dark"] body .sa-load-box.is-error .sa-load-pct { color: #ff7a90; background: rgba(214, 51, 82, .18); border-color: rgba(214, 51, 82, .35); }
+html[data-theme="dark"] body .sa-load-bar { background: #222d3d; }
+html[data-theme="dark"] body .sa-step-ico { background: #222d3d; color: #8d99a8; }
+html[data-theme="dark"] body .sa-load-steps li .sa-step-text { color: #a7adbb; }
+html[data-theme="dark"] body .sa-load-steps li.is-active { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .14); border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3); color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-load-steps li.is-active .sa-step-text { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-load-steps li.is-active .sa-step-ico { background: var(--main-color-one, #5b8af5); color: #fff; }
+html[data-theme="dark"] body .sa-load-steps li.is-done .sa-step-ico { background: rgba(14, 159, 110, .18); color: #35d49e; }
+html[data-theme="dark"] body .sa-load-box.is-error .sa-load-steps li.is-active { background: rgba(214, 51, 82, .16); border-color: rgba(214, 51, 82, .35); color: #ff7a90; }
+html[data-theme="dark"] body .sa-load-back { background: #1c2431; border-color: #2b3646; color: #a7adbb; }
+html[data-theme="dark"] body .sa-load-back:hover { border-color: var(--main-color-one, #5b8af5); color: var(--main-color-one, #5b8af5); }
+
+html[data-theme="dark"] body .sa-card { background: #1c2431; border-color: #2b3646; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .6); }
+html[data-theme="dark"] body .sa-card-header { background: #161d28; border-bottom-color: #2b3646; }
+html[data-theme="dark"] body .sa-card-header h5 { color: #e6edf3; }
+html[data-theme="dark"] body .sa-card.sa-ai-check-card { background: #1c2431; border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .35); }
+html[data-theme="dark"] body .sa-ai-check-intro { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .1); border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .4); }
+html[data-theme="dark"] body .sa-ai-check-intro p { color: #a7adbb; }
+
+html[data-theme="dark"] body .sa-part-row { background: #131a24; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-part-row:hover { border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .45); }
+html[data-theme="dark"] body .sa-part-row img { background: #222d3d; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-part-info h6 { color: #e6edf3; }
+html[data-theme="dark"] body .sa-part-info .price { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-part-role { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .16); color: var(--main-color-one, #5b8af5); }
+
+html[data-theme="dark"] body .sa-warnings-card { background: rgba(217, 119, 6, .1) !important; border-color: rgba(217, 119, 6, .35) !important; }
+html[data-theme="dark"] body .sa-warnings-header { color: #fbbf24; }
+html[data-theme="dark"] body .sa-warnings-header h6 { color: #fbbf24; }
+html[data-theme="dark"] body .sa-warnings-card ul,
+html[data-theme="dark"] body .sa-warnings-header small { color: #e3cfa4 !important; }
+
+html[data-theme="dark"] body .sa-info-banner { background: #222d3d; }
+html[data-theme="dark"] body .sa-info-banner small { color: #a7adbb; }
+html[data-theme="dark"] body .sa-info-banner .sa-info-icon { background: #1c2431; color: var(--main-color-one, #5b8af5); border-color: #2b3646; }
+html[data-theme="dark"] body #sa-analysis-content .sa-sidebar-card h5 { color: #e6edf3; }
+html[data-theme="dark"] body .sa-price-box { background: #222d3d; }
+html[data-theme="dark"] body .sa-price-box h4 { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-warning-legend { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-warning-legend small { color: #a7adbb; }
+html[data-theme="dark"] body .sa-legend-item small { color: #a7adbb; }
+
+html[data-theme="dark"] body .sa-ai-result-success { background: rgba(14, 159, 110, .12); border-color: rgba(53, 212, 158, .35); }
+html[data-theme="dark"] body .sa-ai-result-warning { background: rgba(240, 141, 4, .12); border-color: rgba(253, 186, 116, .35); }
+html[data-theme="dark"] body .sa-ai-result-error { background: rgba(214, 51, 82, .12); border-color: rgba(255, 122, 144, .35); }
+html[data-theme="dark"] body .sa-ai-result-text h6 { color: #e6edf3; }
+html[data-theme="dark"] body .sa-ai-result-text p { color: #a7adbb; }
+
+html[data-theme="dark"] body .sa-ai-scores { background: #131a24; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-ai-score-ring-inner,
+html[data-theme="dark"] body .sa-ss-ring-inner { background: #1c2431; box-shadow: inset 0 1px 4px rgba(0, 0, 0, .4); }
+html[data-theme="dark"] body .sa-ai-score-ring-inner b,
+html[data-theme="dark"] body .sa-ss-ring-inner b { color: #e6edf3; }
+html[data-theme="dark"] body .sa-ai-score-ring-inner span,
+html[data-theme="dark"] body .sa-ss-ring-inner span { color: #a7adbb; }
+html[data-theme="dark"] body .sa-ai-score-bar-track,
+html[data-theme="dark"] body .sa-ss-bar-track,
+html[data-theme="dark"] body .sa-ss-vs-track { background: #222d3d; }
+html[data-theme="dark"] body .sa-ss-vs { border-top-color: #2b3646; }
+html[data-theme="dark"] body .sa-ss-vs-label { color: #a7adbb; }
+
+html[data-theme="dark"] body .sa-ai-chip { background: #222d3d; border-color: #2b3646; color: #a7adbb; }
+html[data-theme="dark"] body .sa-ai-chip b { color: #e6edf3; }
+html[data-theme="dark"] body .sa-ai-chip-warn { background: rgba(242, 180, 32, .1); border-color: rgba(242, 180, 32, .35); }
+html[data-theme="dark"] body .sa-ai-chip-warn,
+html[data-theme="dark"] body .sa-ai-chip-warn b { color: #fbd38d; }
+html[data-theme="dark"] body .sa-ai-issues-title { color: #ff7a90; }
+html[data-theme="dark"] body .sa-ai-issues-list li { background: #1c2431; border-color: rgba(214, 51, 82, .25); color: #cfd6de; }
+html[data-theme="dark"] body .sa-ai-issues-list li i { color: #ff7a90; }
+html[data-theme="dark"] body .sa-ai-weak-list { background: rgba(240, 141, 4, .1); border-color: rgba(253, 186, 116, .3); }
+html[data-theme="dark"] body .sa-ai-weak-list ul li { color: #f0c9a8; }
+html[data-theme="dark"] body .sa-ai-details-text { background: #131a24; border-color: #2b3646; color: #cfd6de; }
+html[data-theme="dark"] body .sa-ai-details-text strong { color: #e6edf3; }
+html[data-theme="dark"] body .sa-bullet { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-ai-error { color: #ff7a90; }
+html[data-theme="dark"] body .sa-ai-error h6 { color: #ff7a90; }
+html[data-theme="dark"] body .sa-ai-error p { color: #a7adbb; }
+html[data-theme="dark"] body .sa-ai-checking { color: #a7adbb; }
+html[data-theme="dark"] body .sa-ai-checking b { color: #e6edf3; }
+
+html[data-theme="dark"] body .sa-ai-issue-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-ai-issue-msg { color: #cfd6de; }
+html[data-theme="dark"] body .sa-ai-issue-part { background: #222d3d; border-color: #2b3646; color: #a7adbb; }
+
+html[data-theme="dark"] body .sa-upgrade { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-upgrade-head { background: #161d28; border-bottom-color: #2b3646; }
+html[data-theme="dark"] body .sa-upgrade-head h6 { color: #e6edf3; }
+html[data-theme="dark"] body .sa-upgrade-head small { color: #a7adbb; }
+html[data-theme="dark"] body .sa-upgrade-role { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .16); border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3); color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-upgrade-cur { background: #131a24; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-upgrade-cur small { color: #8d99a8; }
+html[data-theme="dark"] body .sa-upgrade-cur b { color: #e6edf3; }
+html[data-theme="dark"] body .sa-upgrade-cur .price { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-upgrade-new { background: #131a24; border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .4); }
+html[data-theme="dark"] body .sa-upgrade-new b { color: #e6edf3; }
+html[data-theme="dark"] body .sa-upgrade-new .price { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-upgrade-new .reason { color: #a7adbb; }
+html[data-theme="dark"] body .sa-upgrade-new .go { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sa-upgrade-arrow { color: var(--main-color-one, #5b8af5); }
+
+html[data-theme="dark"] body .sa-details { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-details summary { background: #161d28; border-bottom-color: #2b3646; color: #e6edf3; }
+html[data-theme="dark"] body .sa-details-chev { color: #a7adbb; }
+html[data-theme="dark"] body .sa-details-body { color: #a7adbb; }
+html[data-theme="dark"] body .sa-details-body strong { color: #e6edf3; }
+
+html[data-theme="dark"] body .sa-bench-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-bench-card h6 { color: #e6edf3; }
+html[data-theme="dark"] body .sa-circle-progress::before { background: #1c2431; }
+html[data-theme="dark"] body .sa-circle-value { color: #e6edf3; }
+html[data-theme="dark"] body .sa-comp-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-comp-title { color: #e6edf3; border-bottom-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3); }
+html[data-theme="dark"] body .sa-comp-desc { color: #a7adbb; }
+html[data-theme="dark"] body .sa-table th { color: #a7adbb; border-bottom-color: #2b3646; }
+html[data-theme="dark"] body .sa-table td { border-bottom-color: #222d3d; color: #cfd6de; }
+html[data-theme="dark"] body .sa-table tr.current-row { background: rgba(14, 159, 110, .1); }
+html[data-theme="dark"] body .sa-table tr.current-row td { color: #35d49e; }
+html[data-theme="dark"] body .sa-bar-container { background: #222d3d; }
+html[data-theme="dark"] body .sa-chart-info { background: #222d3d; color: #a7adbb; }
+
+html[data-theme="dark"] body .sa-flash { background: #1c2431; color: #e6edf3; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-flash-error { background: rgba(214, 51, 82, .14); border-color: rgba(214, 51, 82, .35); }
+html[data-theme="dark"] body .sa-flash-error .sa-flash-text { color: #ff7a90; }
+
+/* ─────────────────────────────────────────────────────────────────────
+   ۴) ظاهر کلاسیک (V1) — حفره‌های دارک‌مودِ باقی‌ماندهٔ بیلدر و مودال
+   ───────────────────────────────────────────────────────────────────── */
+html[data-theme="dark"] body .sa-cat-head { background: #1c2431; }
+html[data-theme="dark"] body .sa-cat-head.locked { background: #131a24; }
+html[data-theme="dark"] body .sa-cat-icon { background: #222d3d; }
+html[data-theme="dark"] body .sa-cat-btn { background: #222d3d; }
+html[data-theme="dark"] body .sa-sel-del:hover { background: rgba(214, 51, 82, .16); color: #ff7a90; }
+html[data-theme="dark"] body .sa-badge-ok { background: rgba(14, 159, 110, .18) !important; color: #35d49e !important; }
+html[data-theme="dark"] body .sa-badge-no { background: rgba(214, 51, 82, .18) !important; color: #ff7a90 !important; }
+html[data-theme="dark"] body #sa-modal .custom-control-label::before { background: #222d3d; border-color: #2b3646; }
+html[data-theme="dark"] body #sa-modal .custom-control-label { color: #cfd6de; }
+html[data-theme="dark"] body .sa-filter-col,
+html[data-theme="dark"] body .sa-filter-overlay { background: #131a24; }
+html[data-theme="dark"] body .sa-filter-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sa-filter-header { color: #e6edf3; }
+
+/* ─────────────────────────────────────────────────────────────────────
+   ۵) ظاهر مدرن (V2) — دارک‌مود صفحهٔ بیلدر /smart-assembly
+   ───────────────────────────────────────────────────────────────────── */
+html[data-theme="dark"] body {
+    --sav2-bg: #12141a;
+    --sav2-card-bg: #1c2431;
+    --sav2-text: #e6edf3;
+    --sav2-text-soft: #cfd6de;
+    --sav2-muted: #a7adbb;
+    --sav2-border: #2b3646;
+    --sav2-primary: #5b8af5;
+    --sav2-primary-dark: #7599f7;
+    --sav2-primary-light: #8fb0f8;
+    --sav2-primary-lighter: rgba(91, 138, 245, .14);
+    --sav2-accent: #fb923c;
+    --sav2-accent-dark: #f97316;
+    --sav2-success: #34d399;
+    --sav2-success-light: rgba(14, 159, 110, .14);
+    --sav2-danger: #fb7185;
+    --sav2-warning: #fbbf24;
+    --sav2-shadow-sm: 0 1px 3px rgba(0, 0, 0, .4);
+    --sav2-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+    --sav2-shadow-md: 0 8px 28px rgba(0, 0, 0, .5);
+    --sav2-shadow-lg: 0 18px 50px rgba(0, 0, 0, .6);
+}
+html[data-theme="dark"] body .sav2-page { background: transparent; color: var(--sav2-text); }
+html[data-theme="dark"] body .sav2-main { background: transparent; }
+
+/* اجزای هاردکدِ روشنِ بیلدر */
+html[data-theme="dark"] body .sav2-sidebar-alert { background: rgba(214, 51, 82, .12); border-color: rgba(214, 51, 82, .35); }
+html[data-theme="dark"] body .sav2-sidebar-alert p { color: #ffb3c0; }
+html[data-theme="dark"] body .sav2-sidebar-alert.is-success { background: rgba(14, 159, 110, .12); border-color: rgba(53, 212, 158, .35); }
+html[data-theme="dark"] body .sav2-sidebar-alert.is-success p { color: #35d49e; }
+html[data-theme="dark"] body .sav2-qty-btn { background: #222d3d; color: #e6edf3; }
+html[data-theme="dark"] body .sav2-result .sav2-result-ok { background: rgba(14, 159, 110, .12); border-color: rgba(53, 212, 158, .35); color: #35d49e; }
+html[data-theme="dark"] body .sav2-result .sav2-result-err { background: rgba(214, 51, 82, .12); border-color: rgba(214, 51, 82, .35); color: #ff7a90; }
+html[data-theme="dark"] body .sav2-cat-req-badge.is-required { background: rgba(214, 51, 82, .15); color: #ff7a90; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-inline-toolbar { background: #1c2431; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-inline-sort { background: #222d3d; color: #e6edf3; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-filters-panel { background: #161d28; }
+html[data-theme="dark"] body .sav2-filters-close { background: #222d3d; color: #a7adbb; }
+html[data-theme="dark"] body .sav2-filters-close:hover { background: rgba(214, 51, 82, .16); color: #ff7a90; border-color: rgba(214, 51, 82, .35); }
+html[data-theme="dark"] body .sav2-cat-body .sav2-prod-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-prod-card:hover { border-color: var(--main-color-one, #5b8af5); box-shadow: 0 12px 30px -14px rgba(0, 0, 0, .6); }
+html[data-theme="dark"] body .sav2-cat-body .sav2-prod-badge-ok { background: rgba(14, 159, 110, .16); color: #35d49e; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-prod-badge-no { background: rgba(214, 51, 82, .16); color: #ff7a90; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-prod-radio { background: #222d3d; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-prod-info h6 { color: #e6edf3; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-prod-stock { color: #a7adbb; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-empty { color: #a7adbb; }
+html[data-theme="dark"] body .sav2-cat-body .sav2-empty i { color: #3a4556; }
+html[data-theme="dark"] body .sav2-load-more-btn { background: #1c2431; border-color: #2b3646; color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2-load-more-hint { color: #a7adbb; }
+html[data-theme="dark"] body .sav2-loader { color: #a7adbb; }
+html[data-theme="dark"] body .sav2-progress-bar { background: #222d3d; }
+html[data-theme="dark"] body .sav2-progress-info span { color: #a7adbb; }
+html[data-theme="dark"] body .sav2-progress-percent { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2-sel { border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .45); }
+html[data-theme="dark"] body .sav2-sel.is-warn { background: rgba(214, 51, 82, .1); }
+html[data-theme="dark"] body .sav2-sel-del { color: #5d6878; }
+html[data-theme="dark"] body .sav2-sel-del:hover { background: rgba(214, 51, 82, .16); color: #ff7a90; }
+html[data-theme="dark"] body .sav2-switch-track { background: #2b3646; }
+html[data-theme="dark"] body .sav2-check-btn:disabled { background: #222d3d; color: #8d99a8; box-shadow: none; }
+html[data-theme="dark"] body .sav2-sidebar-count { color: #a7adbb; }
+html[data-theme="dark"] body .sav2-sidebar-header h3 { color: #e6edf3; }
+html[data-theme="dark"] body .sav2-sidebar-header p { color: #a7adbb; }
+html[data-theme="dark"] body .sav2-service-info { background: #161d28; border-color: #2b3646; color: #a7adbb; }
+html[data-theme="dark"] body .sav2-service-toggle { background: #1c2431; border-color: #2b3646; color: #cfd6de; }
+html[data-theme="dark"] body .sav2-flash { background: #1c2431; border-color: #2b3646; color: #e6edf3; }
+html[data-theme="dark"] body .sav2-flash .sav2-flash-text { color: #cfd6de; }
+html[data-theme="dark"] body .sav2-flash-error { background: rgba(214, 51, 82, .14); border-color: rgba(214, 51, 82, .35); }
+html[data-theme="dark"] body .sav2-flash-error .sav2-flash-text { color: #ff7a90; }
+/* چیپ‌های پاستلی گارانتی — نسخهٔ شفاف برای شب */
+html[data-theme="dark"] body .sav2-warranty-badge { background: rgba(255, 255, 255, .08) !important; color: inherit !important; }
+html[data-theme="dark"] body .sav2-warranty-orange .sav2-warranty-badge { color: #fdba74 !important; }
+html[data-theme="dark"] body .sav2-warranty-blue .sav2-warranty-badge { color: #93c5fd !important; }
+html[data-theme="dark"] body .sav2-warranty-yellow .sav2-warranty-badge { color: #fde047 !important; }
+html[data-theme="dark"] body .sav2-warranty-green .sav2-warranty-badge { color: #4ade80 !important; }
+html[data-theme="dark"] body .sav2-warranty-purple .sav2-warranty-badge { color: #c4b5fd !important; }
+html[data-theme="dark"] body .sav2-warranty-red .sav2-warranty-badge { color: #fb7185 !important; }
+html[data-theme="dark"] body .sav2-warranty-cyan .sav2-warranty-badge { color: #67e8f9 !important; }
+html[data-theme="dark"] body .sav2-warranty-pink .sav2-warranty-badge { color: #f9a8d4 !important; }
+html[data-theme="dark"] body .sav2-warranty-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2-warranty-title,
+html[data-theme="dark"] body .sav2-warranty-desc { color: #cfd6de; }
+html[data-theme="dark"] body .sav2-warranty-terms { background: #131a24; border-color: #2b3646; color: #a7adbb; }
+html[data-theme="dark"] body .sav2-warranty-link { background: #222d3d; }
+html[data-theme="dark"] body .sav2-warranty-link:hover { background: #222d3d; }
+/* یادداشت «بررسی هوش مصنوعی» با استایل inline در ویو پکیج */
+html[data-theme="dark"] body .sav2-ai-hint-note {
+    background: rgba(var(--main-color-one-rgb, 91, 138, 245), .1) !important;
+    border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3) !important;
+}
+html[data-theme="dark"] body .sav2-ai-hint-note,
+html[data-theme="dark"] body .sav2-ai-hint-note span { color: #a7bce4 !important; }
+html[data-theme="dark"] body .sav2-ai-hint-note span b { color: #c9d9f8 !important; }
+
+/* ─────────────────────────────────────────────────────────────────────
+   ۶) ظاهر مدرن (V2) — دارک‌مود صفحهٔ آنالیز /smart-assembly/analysis
+   ───────────────────────────────────────────────────────────────────── */
+html[data-theme="dark"] body {
+    --sav2a-bg: #12141a;
+    --sav2a-card-bg: #1c2431;
+    --sav2a-text: #e6edf3;
+    --sav2a-text-soft: #cfd6de;
+    --sav2a-muted: #a7adbb;
+    --sav2a-border: #2b3646;
+    --sav2a-primary: #5b8af5;
+    --sav2a-primary-dark: #7599f7;
+    --sav2a-primary-light: #8fb0f8;
+    --sav2a-primary-lighter: rgba(91, 138, 245, .14);
+    --sav2a-accent: #fb923c;
+    --sav2a-accent-dark: #f97316;
+    --sav2a-success: #34d399;
+    --sav2a-success-light: rgba(14, 159, 110, .14);
+    --sav2a-danger: #fb7185;
+    --sav2a-warning: #fbbf24;
+    --sav2a-shadow-sm: 0 1px 3px rgba(0, 0, 0, .4);
+    --sav2a-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+    --sav2a-shadow-md: 0 8px 28px rgba(0, 0, 0, .5);
+    --sav2a-shadow-lg: 0 18px 50px rgba(0, 0, 0, .6);
+}
+html[data-theme="dark"] body .sav2-analysis-page { background: transparent; color: var(--sav2a-text); }
+html[data-theme="dark"] body .sav2a-main { background: transparent; }
+
+/* سایدبار */
+html[data-theme="dark"] body .sav2a-sidebar-info { background: #161d28; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-sidebar-info p { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-sidebar-info-icon { background: #222d3d; color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-sidebar-total-wrap { background: #222d3d; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-sidebar-total-wrap small { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-sidebar-total-wrap h3 { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-legend { background: #222d3d; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-legend-title { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-legend-item small { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-back-builder { background: #222d3d; color: #cfd6de; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-back-builder:hover { background: #2b3646; color: #e6edf3; }
+
+/* کارت‌ها */
+html[data-theme="dark"] body .sav2a-card { background: #1c2431; border-color: #2b3646; box-shadow: 0 8px 28px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] body .sav2a-card-header { background: linear-gradient(135deg, rgba(var(--main-color-one-rgb, 91, 138, 245), .12), #161d28); border-bottom-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-card-header h4 { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-card-header small { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-card-body { color: #cfd6de; }
+html[data-theme="dark"] body .sav2a-card.sav2a-ai-card { background: #1c2431; border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .35); }
+html[data-theme="dark"] body .sav2a-ai-intro { background: #131a24; border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .4); }
+html[data-theme="dark"] body .sav2a-ai-intro p { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-ai-intro i { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-ai-progress { background: #222d3d; }
+
+/* نتیجهٔ AI */
+html[data-theme="dark"] body .sav2a-ai-result-success { background: rgba(14, 159, 110, .1); border-color: rgba(53, 212, 158, .35); }
+html[data-theme="dark"] body .sav2a-ai-result-warning { background: rgba(240, 141, 4, .1); border-color: rgba(253, 186, 116, .35); }
+html[data-theme="dark"] body .sav2a-ai-result-error { background: rgba(214, 51, 82, .1); border-color: rgba(255, 122, 144, .35); }
+html[data-theme="dark"] body .sav2a-ai-result-text h6 { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-ai-result-text p { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-ai-issues-title { color: #ff7a90; }
+html[data-theme="dark"] body .sav2a-ai-issues-list li { background: #1c2431; border-color: rgba(214, 51, 82, .25); color: #cfd6de; }
+html[data-theme="dark"] body .sav2a-ai-issues-list li i { color: #ff7a90; }
+html[data-theme="dark"] body .sav2a-ai-details-text { background: #131a24; border-color: #2b3646; color: #cfd6de; }
+html[data-theme="dark"] body .sav2a-ai-error h6 { color: #ff7a90; }
+html[data-theme="dark"] body .sav2a-ai-error p { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-ai-checking { color: #a7adbb; }
+
+/* امتیازها و حلقه‌ها */
+html[data-theme="dark"] body .sav2a-ai-scores { background: #131a24; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-ai-score-ring-inner,
+html[data-theme="dark"] body .sav2a-ss-ring-inner { background: #1c2431; box-shadow: inset 0 1px 4px rgba(0, 0, 0, .4); }
+html[data-theme="dark"] body .sav2a-ai-score-ring-inner b,
+html[data-theme="dark"] body .sav2a-ss-ring-inner b { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-ai-score-ring-inner span,
+html[data-theme="dark"] body .sav2a-ss-ring-inner span { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-ai-score-bar-track,
+html[data-theme="dark"] body .sav2a-ss-bar-track,
+html[data-theme="dark"] body .sav2a-ss-vs-track { background: #222d3d; }
+html[data-theme="dark"] body .sav2a-ss-vs { border-top-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-ss-verdict { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-ss-percentile { color: #a7adbb; }
+
+/* چیپ‌ها */
+html[data-theme="dark"] body .sav2a-ai-chip { background: #222d3d; border-color: #2b3646; color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-ai-chip b { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-ai-chip-warn { background: rgba(242, 180, 32, .1); border-color: rgba(242, 180, 32, .35); }
+html[data-theme="dark"] body .sav2a-ai-chip-warn,
+html[data-theme="dark"] body .sav2a-ai-chip-warn b { color: #fbd38d; }
+html[data-theme="dark"] body .sav2a-ai-weak-list { background: rgba(240, 141, 4, .1); border-color: rgba(253, 186, 116, .3); }
+html[data-theme="dark"] body .sav2a-ai-weak-list ul li { color: #f0c9a8; }
+html[data-theme="dark"] body .sav2a-sev-critical { background: rgba(214, 51, 82, .16); color: #ff7a90; border-color: rgba(214, 51, 82, .3); }
+html[data-theme="dark"] body .sav2a-sev-warning { background: rgba(242, 180, 32, .14); color: #fbd38d; border-color: rgba(242, 180, 32, .3); }
+html[data-theme="dark"] body .sav2a-ai-suggest-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-ai-suggest-card:hover { border-color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-ai-suggest-role { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .16); color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-ai-suggest-title { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-ai-suggest-reason { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-ai-suggest-link { color: var(--main-color-one, #5b8af5); }
+
+/* کارت‌های ناسازگاری و ارتقا */
+html[data-theme="dark"] body .sav2a-ai-issue-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-ai-issue-msg { color: #cfd6de; }
+html[data-theme="dark"] body .sav2a-ai-issue-part { background: #222d3d; border-color: #2b3646; color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-upgrade { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-upgrade-head { background: #161d28; border-bottom-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-upgrade-head h6 { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-upgrade-head small { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-upgrade-role { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .16); border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3); color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-upgrade-cur { background: #131a24; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-upgrade-cur small { color: #8d99a8; }
+html[data-theme="dark"] body .sav2a-upgrade-cur b { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-upgrade-new { background: #131a24; border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .4); }
+html[data-theme="dark"] body .sav2a-upgrade-new b { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-upgrade-new:hover { border-color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-bullet { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-details { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-details summary { background: #161d28; border-bottom-color: #2b3646; color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-details-chev { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-details-body { color: #a7adbb; }
+
+/* لودر آنالیز */
+html[data-theme="dark"] body .sav2a-load-box { background: #1c2431; border-color: #2b3646; box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .7); }
+html[data-theme="dark"] body .sav2a-load-title b { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-load-title small { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-load-pct { color: var(--main-color-one, #5b8af5); background: rgba(var(--main-color-one-rgb, 91, 138, 245), .14); border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3) !important; }
+html[data-theme="dark"] body .sav2a-load-bar { background: #222d3d; box-shadow: none; }
+html[data-theme="dark"] body .sav2a-step-ico { background: #222d3d; color: #8d99a8; }
+html[data-theme="dark"] body .sav2a-load-steps li .sav2a-step-text { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-load-steps li.is-active { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .14); border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3); color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-load-steps li.is-active .sav2a-step-text { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-load-steps li.is-active .sav2a-step-ico { background: var(--main-color-one, #5b8af5); color: #fff; animation: none; }
+html[data-theme="dark"] body .sav2a-load-steps li.is-done .sav2a-step-ico { background: rgba(14, 159, 110, .18); color: #35d49e; }
+html[data-theme="dark"] body .sav2a-load-box.is-error .sav2a-load-pct { color: #ff7a90; background: rgba(214, 51, 82, .16); border-color: rgba(214, 51, 82, .35); }
+html[data-theme="dark"] body .sav2a-load-box.is-error .sav2a-load-steps li.is-active { background: rgba(214, 51, 82, .16); border-color: rgba(214, 51, 82, .35); color: #ff7a90; }
+html[data-theme="dark"] body .sav2a-load-back { background: #1c2431; border-color: #2b3646; color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-load-back:hover { border-color: var(--main-color-one, #5b8af5); color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-ai-steps li.is-active { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .14); border-color: rgba(var(--main-color-one-rgb, 91, 138, 245), .3); color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-ai-steps li.is-active .sav2a-step-ico { background: var(--main-color-one, #5b8af5); color: #fff; animation: none; }
+html[data-theme="dark"] body .sav2a-ai-steps li.is-done .sav2a-step-ico { background: rgba(14, 159, 110, .18); color: #35d49e; }
+
+/* کارت هشدار تحلیل هوشمند + رنگ‌های inline سرور/JS — با !important */
+html[data-theme="dark"] body .sav2a-ai-status-warning {
+    background: rgba(217, 119, 6, .1) !important;
+    border-color: rgba(217, 119, 6, .35) !important;
+}
+html[data-theme="dark"] body .sav2a-ai-status-warning b { color: #fbbf24 !important; }
+html[data-theme="dark"] body .sav2a-ai-status-warning span { color: #e3cfa4 !important; }
+html[data-theme="dark"] body .sav2a-warnings-card { background: rgba(217, 119, 6, .1); border-color: rgba(217, 119, 6, .35); }
+html[data-theme="dark"] body .sav2a-warnings-header h5 { color: #fbbf24; }
+html[data-theme="dark"] body .sav2a-warnings-header small,
+html[data-theme="dark"] body .sav2a-warnings-card ul { color: #e3cfa4; }
+/* درصد موفقِ پایان لودر که JS inline رنگ می‌گذارد */
+html[data-theme="dark"] body .sav2a-load-pct[style] { color: #35d49e !important; background: rgba(14, 159, 110, .14) !important; border-color: rgba(53, 212, 158, .35) !important; }
+
+/* بنچمارک بازی‌ها */
+html[data-theme="dark"] body .sav2a-bench-res-label { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-bench-res-label strong { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-fps-scale-item { background: #222d3d; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-fps-scale-tag { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-bench-game-info { background: rgba(0, 0, 0, .35); }
+html[data-theme="dark"] body .sav2a-comp-card { background: #1c2431; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-comp-title { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-comp-desc { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-comp-name { color: #cfd6de; }
+html[data-theme="dark"] body .sav2a-comp-row-head span { color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-comp-score { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-comp-tag { background: #222d3d; color: #a7adbb; }
+html[data-theme="dark"] body .sav2a-part-card { background: #131a24; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-part-image-wrap { background: #222d3d; }
+html[data-theme="dark"] body .sav2a-part-info h6 { color: #e6edf3; }
+html[data-theme="dark"] body .sav2a-part-price { color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-part-role { background: rgba(var(--main-color-one-rgb, 91, 138, 245), .16); color: var(--main-color-one, #5b8af5); }
+html[data-theme="dark"] body .sav2a-cart-btn:disabled { background: #222d3d; color: #8d99a8; }
+html[data-theme="dark"] body .sav2a-games-card { background: #131a24; border-color: #2b3646; }
+html[data-theme="dark"] body .sav2a-swiper-next,
+html[data-theme="dark"] body .sav2a-swiper-prev { background: rgba(255, 255, 255, .12); color: #e6edf3; }
+
+/* تصویر پیش‌فرض (SVG سفید) در شب — معکوس تا جعبهٔ سفید نزنیم */
+html[data-theme="dark"] body img[src*="no-image-product"] {
+    filter: invert(1) brightness(.92);
+}

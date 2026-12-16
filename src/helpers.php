@@ -3204,6 +3204,16 @@ if (!function_exists('nexus_img')) {
         if ($path === '' || str_contains($path, '..')) {
             return $original;
         }
+
+        /* فاز ۴ — مسیرهای «سورس تم» (themes/X/src/resources/assets/…) که در
+           دیتای دمو/پیش‌فرض کاتالوگ‌های تم ذخیره می‌شوند، به مسیر عمومی
+           منتشرشدهٔ همان دارایی (themes/X/…) نگاشت می‌شوند تا بعد از انتشار
+           دارایی‌های تم قابل سرو/تغییر اندازه باشند؛ در غیر این صورت
+           is_file جواب منفی می‌داد و مسیر خام ۴۰۴ می‌شد. */
+        if (preg_match('#^themes/([^/]+)/src/resources/assets/(.+)$#i', $path, $nxM)) {
+            $path = 'themes/' . $nxM[1] . '/' . $nxM[2];
+        }
+
         /* فقط مسیرهای آپلودی/دارایی‌های خودمان؛ SVG قابل تغییراندازه با GD نیست */
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'], true)) {

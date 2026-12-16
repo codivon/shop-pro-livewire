@@ -3,7 +3,7 @@
    استایل‌های گروه «پنل مشتری» (گروه U) روی توکن‌های NEXSU.
    ------------------------------------------------------------
    • فقط مکمل‌هایی که در style.css/nx-extra.css نیستند؛ هوک‌های
-     رفتاری (pf-*/aw-*/tk-*/js-*/data-*/ID) به nx-profile.css و
+     رفتاری (pf-*, aw-*, tk-*, js-*, data-*, ID) به nx-profile.css و
      nx-profile.js وصل‌اند و اینجا بازتعریف نمی‌شوند.
    • پیشوند کلاس‌های جدیدِ این گروه: nxu-  (کلاس‌های nx-*ِ قالب که
      فقط در <style> صفحات قالب بودند — qstat/ntf/wstat/… — عیناً
@@ -349,7 +349,7 @@
 .vit-point button:hover, .nxu-point button:hover { color: var(--red); }
 .vit-rv-meta, .nxu-rv-meta { font-size: 11px; font-weight: 700; color: var(--muted); }
 
-/* ---------- فرم ثبت/پاسخ تیکت — هوک nt-*/tk-* حفظ ---------- */
+/* ---------- فرم ثبت/پاسخ تیکت — هوک nt-*, tk-* حفظ ---------- */
 .nt-up { width: 100%; border: 1.5px dashed var(--line-2); border-radius: 16px; padding: 20px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; cursor: pointer; transition: .2s; background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 700; }
 .nt-up:hover { border-color: var(--volt); background: var(--volt-dim); color: var(--volt); }
 /* پایهٔ ورودی‌های هوک nt-form (کلاس .inp قدیمی پایه‌اش در base.css حذف‌شده بود) */

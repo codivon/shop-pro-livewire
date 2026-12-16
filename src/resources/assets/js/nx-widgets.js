@@ -475,10 +475,58 @@
     });
   }
 
+  /* ============================================================
+     فاز ۴ — اسلایدر هیرو: چرخش پن‌های کامل هیرو (متن + تصویر + CTA)
+     ------------------------------------------------------------
+     ساختار DOM از nx01-hero.blade.php: [data-nx-hero-slider] شامل
+     پن‌های .nx-hv-pane (پن فعال = کلاس is-on) و نقاط چرخش
+     [data-nx-hero-dots] با دکمه‌های [data-nx-pane]. فاصلهٔ زمانی از
+     متغیر CSS --nxf-interval (خروجی گزینهٔ ادمین) خوانده می‌شود.
+     ============================================================ */
+  function nxBindHeroSliders() {
+    document.querySelectorAll('[data-nx-hero-slider]').forEach(function (wrap) {
+      if (wrap.__nxHeroBound) return;
+      wrap.__nxHeroBound = true;
+
+      var panes = Array.prototype.slice.call(wrap.querySelectorAll(':scope > .nx-hv-pane'));
+      if (panes.length < 2) return;
+
+      var section = wrap.closest('.nx-hero') || wrap.parentElement;
+      var dotsWrap = section ? section.querySelector('[data-nx-hero-dots]') : null;
+      var dots = dotsWrap ? Array.prototype.slice.call(dotsWrap.querySelectorAll('[data-nx-pane]')) : [];
+
+      var cssInterval = parseInt(getComputedStyle(wrap).getPropertyValue('--nxf-interval'), 10);
+      var interval = cssInterval > 1500 ? cssInterval : 6500;
+      var idx = 0;
+      var timer = null;
+
+      function show(i) {
+        idx = (i + panes.length) % panes.length;
+        panes.forEach(function (p, k) { p.classList.toggle('is-on', k === idx); });
+        dots.forEach(function (d, k) { d.classList.toggle('on', k === idx); });
+      }
+      function play() { stop(); timer = setInterval(function () { show(idx + 1); }, interval); }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+      dots.forEach(function (d, k) {
+        d.addEventListener('click', function () { show(k); play(); });
+      });
+
+      /* توقف چرخش با نگه‌داشتن نشانگر روی هیرو (خواندن متن/کلیک روی دکمه‌ها) */
+      if (section) {
+        section.addEventListener('mouseenter', stop);
+        section.addEventListener('mouseleave', play);
+      }
+
+      play();
+    });
+  }
+
   /* ثبت برای بازسازی پس از هر ناوبری SPA (موتور nx-spa.js) */
   var prevExtra = window.nxReinitExtra;
   window.nxReinitExtra = function () {
     try { nxBindWidgets(); } catch (e) { if (window.console) console.error('[nx-widgets]', e.message, e.stack); window.__nxBindErr = e.message; }
+    try { nxBindHeroSliders(); } catch (e) { if (window.console) console.error('[nx-hero]', e.message, e.stack); }
     if (typeof prevExtra === 'function') { try { prevExtra(); } catch (e) { /* noop */ } }
   };
   if (document.readyState === 'loading') {

@@ -940,3 +940,27 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
 
 /* استایل صفحات بدون ستون منو (برخی پکیج‌ها فقط محتوا می‌دهند) */
 .pf-main .row { max-width: 100%; }
+
+/* =====================================================================
+   فاز ۴ — اصلاحیه «سایدبار به‌هم‌ریختهٔ پنل مشتری»
+   ---------------------------------------------------------------------
+   svgهای منو در پارشیال panel-sidebar با کلاس ic/ic18/ic14 و بدون
+   width/height اتریبیوت رندر می‌شوند؛ svg بدون ابعاد به اندازهٔ
+   پیش‌فرضِ مرورگر (300×150) گسترش می‌یافت و آیتم‌ها و شورون‌های منو
+   غول‌آسا می‌شدند. اندازه‌ها اینجا به‌صورت CSS قفل می‌شود (کلاس‌های
+   ic18/ic14 در قالب NEXSU تعریف نشده‌اند).
+   ===================================================================== */
+/* کاشی آیکون ۳۴px — قاعدهٔ پایهٔ .mic در بلوک فاز ۲۴۳ جا افتاده بود
+   (فقط واریانت‌های hover/on/danger وجود داشتند) */
+.pf-side .pf-menu a .mic {
+  width: 34px; height: 34px; border-radius: 12px; flex: none;
+  background: var(--soft); color: var(--sub);
+  display: grid; place-items: center;
+  transition: background 0.18s, color 0.18s, transform 0.18s;
+}
+.pf-side .pf-menu a .ic { width: 16px; height: 16px; flex: none; }
+.pf-side .pf-menu a .ic.ic18 { width: 18px; height: 18px; }
+.pf-side .pf-menu a .ic.ic14 { width: 14px; height: 14px; }
+.pf-side .pf-menu a .chev { width: 13px; height: 13px; }
+.pf-side .pf-menu a .mic .ic { width: 16px; height: 16px; }
+.pf-side .pf-menu ul hr { border: 0; border-top: 1px solid var(--line); margin: 10px 6px; }

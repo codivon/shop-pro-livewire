@@ -324,10 +324,10 @@ if (!function_exists('nx_prodcat_opts')) {
 
 return [
 
-    /* ═══════════ ۰۱ — هیرو: معرفی فروشگاه (nx-hero) ═══════════ */
+    /* ═══════════ ۰۱ — اسلایدر هیرو (nx-hero) ═══════════ */
 
     'nx01-hero' => [
-        'title' => 'هیرو نکسو — معرفی فروشگاه',
+        'title' => 'اسلایدر هیرو — معرفی فروشگاه',
         'image' => 'widgets/nx01-hero.jpg',
         'options' => array_merge(nx_shared_opts('none'), [
             [
@@ -382,7 +382,7 @@ return [
                 'key' => 'btn1_link',
                 'input-type' => 'input',
                 'type' => 'text',
-                'default' => '/products',
+                'default' => '/search',
                 'class' => 'col-md-3 col-6 dir-ltr',
             ],
             nx_icon_opts('btn1_icon', 'دکمهٔ اول — آیکون', 'rocket'),
@@ -617,12 +617,15 @@ return [
             ],
             nx_source_opts(['db','manual'], 'db'),
             [
-                'title' => 'منبع تصویر هیرو',
+                'title' => 'منبع محتوای هیرو',
                 'key' => 'media_source',
                 'input-type' => 'select',
                 'class' => 'col-md-4 col-6',
-                'options' => [['value' => 'file', 'title' => 'تصویر ثابت (فایل زیر)'],['value' => 'slider', 'title' => 'اسلایدر فروشگاه — چرخش تصاویر گروه'],],
-                'default' => 'file',
+                'options' => [
+                    ['value' => 'slider', 'title' => 'اسلایدر فروشگاه — هر اسلاید یک هیروی کامل'],
+                    ['value' => 'file', 'title' => 'محتوای دستی همین ابزارک (فایل و متن ثابت)'],
+                ],
+                'default' => 'slider',
             ],
             [
                 'title' => 'گروه اسلایدر هیرو (اگر منبع، اسلایدر باشد)',
@@ -630,7 +633,17 @@ return [
                 'input-type' => 'select',
                 'class' => 'col-md-8 col-12',
                 'options' => nx_slider_group_options(),
-                'default' => 'main_sliders',
+                'default' => 'hero_slider',
+            ],
+            /* فاز ۴ — هر اسلاید از «شخصی‌سازی گروه» در فرم اسلایدر پنل تغذیه می‌شود؛
+               مقادیر خالی به همین تنظیمات دستی فالبک می‌کند */
+            [
+                'title' => 'فاصلهٔ زمانی چرخش اسلایدها (میلی‌ثانیه)',
+                'key' => 'slider_interval',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '6500',
+                'class' => 'col-md-4 col-6 dir-ltr',
             ],
         ]),
     ],

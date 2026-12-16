@@ -7,16 +7,34 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.2.0',
+    'version' => '1.3.0',
+
+    /* فاز ۴ — شناسهٔ نمایشی قالب در پنل ادمین:
+       • asset_path — پیشوند URL دارایی‌های منتشرشدهٔ تم در public (الگوی VitrinTheme)
+       • demo — کارت قالب در «فهرست قالب‌های پنل»: نام فارسی، توضیح و تصویر شاخص
+         (1200×675، نسبت 16:9 هم‌نسبت با قاب aspect-video کارت پنل)؛ مسیر تصویر
+         نسبت به asset_path پس از انتشار دارایی‌ها: themes/NexusTheme/img/theme-preview.jpg */
+    'asset_path'    => 'themes/NexusTheme/',
+    'mainfest_path' => 'themes/NexusTheme',
+    'demo' => [
+        'name'        => 'نکسوس',
+        'description' => 'قالب فروشگاهی گیمینگ با طراحی تاریک نئون (NEXUS)',
+        'image'       => 'img/theme-preview.jpg',
+    ],
 
     'sliderGroups' => [
         'home' => [
-            /* فاز ۲۲۸ — گروه «اسلایدر هیرو»: اسلایدهای متنی/تبلیغاتی ابزارک
-               W-01 (اسلایدر هیرو) — مثل اسلایدر اصلی است ولی محتوای آن در
-               ابزارک هیرو با عنوان/توضیحات/دکمه نمایش داده می‌شود. */
+            /* فاز ۴ — گروه «اسلایدر هیرو»: ابزارک NX-01 هر اسلایدرِ این گروه را
+               به‌صورت یک پنِ کامل هیرو رندر می‌کند (تصویر + عنوان + توضیحات که
+               از خود رکورد اسلایدر می‌آیند). با تیک‌زدن این گروه در فرم
+               افزودن/ویرایش اسلایدر، «fields» زیر در پنل باز می‌شود و ادمین
+               برای همان اسلاید: متن/آدرس/آیکون دو دکمهٔ CTA، سه کارت شناور
+               دور تصویر (با آیکون) و چهار آیتم آماری زیر دکمه‌ها را وارد می‌کند.
+               مقادیر در ستون JSON «group_settings» رکورد اسلایدر ذخیره می‌شود؛
+               هر فیلد خالی = فالبک خودکار به تنظیمات دستی ابزارک NX-01. */
             [
                 'group' => 'hero_slider',
-                'name' => 'اسلایدر هیرو',
+                'name' => 'اسلایدر هیرو (ابزارک NX-01)',
                 'width' => 1780,
                 'height' => 890,
                 'count' => 5,
@@ -26,6 +44,36 @@ return [
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
+                'fields' => [
+                    /* — دکمه‌های CTA (دو جفت متن + آدرس) — */
+                    ['key' => 'btn1_text', 'label' => 'متن دکمهٔ اصلی', 'type' => 'text', 'default' => 'ساخت ریگ تو', 'section' => 'دکمه‌های اسلاید'],
+                    ['key' => 'btn1_url', 'label' => 'آدرس دکمهٔ اصلی', 'type' => 'url', 'default' => '/search', 'section' => 'دکمه‌های اسلاید'],
+                    ['key' => 'btn1_icon', 'label' => 'آیکون دکمهٔ اصلی', 'type' => 'icon', 'default' => 'rocket', 'section' => 'دکمه‌های اسلاید'],
+                    ['key' => 'btn2_text', 'label' => 'متن دکمهٔ دوم', 'type' => 'text', 'default' => 'تماشای شاهکارها', 'section' => 'دکمه‌های اسلاید'],
+                    ['key' => 'btn2_url', 'label' => 'آدرس دکمهٔ دوم', 'type' => 'url', 'default' => '/blog', 'section' => 'دکمه‌های اسلاید'],
+                    ['key' => 'btn2_icon', 'label' => 'آیکون دکمهٔ دوم', 'type' => 'icon', 'default' => 'play', 'section' => 'دکمه‌های اسلاید'],
+                    /* — کارت‌های شناور دور تصویر (سه آیتم با آیکون) — */
+                    ['key' => 'float1_icon', 'label' => 'آیکون کارت ۱', 'type' => 'icon', 'default' => 'zap', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    ['key' => 'float1_title', 'label' => 'عنوان کارت ۱', 'type' => 'text', 'default' => 'پرفروش +۲۸۰', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    ['key' => 'float1_sub', 'label' => 'توضیح کارت ۱', 'type' => 'text', 'default' => 'محبوب‌ترین ریگ ماه', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    ['key' => 'float2_icon', 'label' => 'آیکون کارت ۲', 'type' => 'icon', 'default' => 'cpu', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    ['key' => 'float2_title', 'label' => 'عنوان کارت ۲', 'type' => 'text', 'default' => 'مونتاژ سایت', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    ['key' => 'float2_sub', 'label' => 'توضیح کارت ۲', 'type' => 'text', 'default' => '۲۴ ساعته', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    ['key' => 'float3_icon', 'label' => 'آیکون کارت ۳', 'type' => 'icon', 'default' => 'shield', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    ['key' => 'float3_title', 'label' => 'عنوان کارت ۳', 'type' => 'text', 'default' => 'گارانتی طلایی', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    ['key' => 'float3_sub', 'label' => 'توضیح کارت ۳', 'type' => 'text', 'default' => '۲۴ ماه گارانتی قطعات', 'section' => 'کارت‌های شناور کنار تصویر'],
+                    /* — آیتم‌های آماری زیر دکمه‌ها — */
+                    ['key' => 'stat1_value', 'label' => 'آمار ۱ — عدد', 'type' => 'text', 'default' => '18400', 'section' => 'آمار زیر دکمه‌ها'],
+                    ['key' => 'stat1_label', 'label' => 'آمار ۱ — عنوان', 'type' => 'text', 'default' => 'سیستم مونتاژشده', 'section' => 'آمار زیر دکمه‌ها'],
+                    ['key' => 'stat2_value', 'label' => 'آمار ۲ — عدد', 'type' => 'text', 'default' => '96', 'section' => 'آمار زیر دکمه‌ها'],
+                    ['key' => 'stat2_label', 'label' => 'آمار ۲ — عنوان', 'type' => 'text', 'default' => 'برند رسمی', 'section' => 'آمار زیر دکمه‌ها'],
+                    ['key' => 'stat3_value', 'label' => 'آمار ۳ — عدد', 'type' => 'text', 'default' => '24', 'section' => 'آمار زیر دکمه‌ها'],
+                    ['key' => 'stat3_label', 'label' => 'آمار ۳ — عنوان', 'type' => 'text', 'default' => 'ساعت تست استرس', 'section' => 'آمار زیر دکمه‌ها'],
+                    ['key' => 'stat4_value', 'label' => 'آمار ۴ — عدد', 'type' => 'text', 'default' => '780', 'section' => 'آمار زیر دکمه‌ها'],
+                    ['key' => 'stat4_label', 'label' => 'آمار ۴ — عنوان', 'type' => 'text', 'default' => 'تخصص فنی ثبت‌شده', 'section' => 'آمار زیر دکمه‌ها'],
+                ],
+                /* گزینه‌های مجاز آیکون — همان اسپرایت i-* قالب NEXSU */
+                'iconOptions' => ['monitor', 'fan', 'shield', 'zap', 'cpu', 'gpu-sym', 'trophy', 'rocket', 'play', 'news', 'user', 'wallet'],
             ],
             [
                 'group' => 'main_sliders',
@@ -636,17 +684,10 @@ return [
         // این آرایه در هیچ‌جای کد مصرف نمی‌شود، پس مسیر POST از اینجا مستثنی نمی‌شد (419 می‌گرفت)
     ],
 
-    'asset_path' => 'themes/NexusTheme/',
-    'mainfest_path' => 'themes/NexusTheme',
-    'demo' => [
-        /* فاز ۲۴۵ — تصویر شاخص تم (کارت پیش‌نمایش قالب در فهرست قالب‌های پنل).
-           1200×675 (نسبت 16:9 هم‌نسبت با قاب aspect-video کارت پنل)؛ اسکرین‌شات
-           صفحهٔ اصلی با قاب گرد + سایه روی پس‌زمینهٔ بلور برند. مسیر نسبت به
-           asset_path پس از انتشار دارایی‌ها: themes/NexusTheme/img/theme-preview.jpg */
-        'image' => 'img/theme-preview.jpg',
-        'name' => 'ویترین',
-        'description' => 'قالب فروشگاهی و مجله‌ای ویترین (VITRIN)'
-    ],
+    /* فاز ۴ — کلیدهای تکراری asset_path/mainfest_path/demo که از الگوی
+       VitrinTheme در انتهای همین فایل باقی مانده بودند حذف شدند؛ تعریف رسمی
+       آن‌ها بالای فایل (کنار version) است — کلید تکراری PHP، مقدار قبلی را
+       بازنویسی می‌کرد و کارت قالب در پنل «ویترین» نشان می‌داد. */
 
     'socials' => [
         [

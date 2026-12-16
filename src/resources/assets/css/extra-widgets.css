@@ -1161,3 +1161,43 @@ a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY
 .nx-b-view { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--volt-dim); color: var(--volt); transition: .2s; }
 .nx-b-opt:hover .nx-b-view { background: var(--volt); color: var(--volt-ink); }
 .nx-b-opt .nx-b-price { margin-inline-end: 34px; }
+
+/* ==========================================================
+   فاز ۴ — اسلایدر هیروی کامل + شخصی‌سازی گروه‌های اسلایدر
+   ========================================================== */
+
+/* پن‌های کامل هیرو — چرخش با کلاس is-on (nx-widgets.js)؛ چیدمان گرید
+   همان‌خانه‌ای (grid-area 1/1) تا ارتفاع سکشن با بلندترین پن ثابت بماند
+   و تعویض اسلاید بدون پرش فاصله فِید شود */
+.nx-hv-panes { display: grid; position: relative; }
+.nx-hv-panes > .nx-hv-pane {
+  grid-area: 1 / 1; min-width: 0;
+  opacity: 0; visibility: hidden; transform: translateY(18px);
+  transition: opacity .75s cubic-bezier(.4, 0, .2, 1), transform .75s cubic-bezier(.4, 0, .2, 1), visibility .75s;
+  pointer-events: none;
+}
+.nx-hv-panes > .nx-hv-pane.is-on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+
+/* نقاط چرخش اسلایدها (دکمه‌های شماره‌دار زیر هیرو) */
+.nx-hv-dots {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 26px; position: relative; z-index: 5;
+}
+.nx-hv-dots [data-nx-pane] {
+  min-width: 26px; height: 28px; padding-inline: 8px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: var(--bg-2); color: var(--muted);
+  font-size: 11px; font-weight: 800; cursor: pointer; transition: .25s;
+  display: grid; place-items: center;
+}
+.nx-hv-dots [data-nx-pane]:hover { border-color: var(--volt); color: var(--ink); }
+.nx-hv-dots [data-nx-pane].on {
+  background: var(--volt-dim); border-color: var(--volt); color: var(--volt);
+  box-shadow: 0 0 0 3px var(--volt-dim);
+}
+
+/* موبایل — فقط پن فعال در جریان است تا ارتفاع صفحه با اسلاید فعال تطبیق یابد */
+@media (max-width: 820px) {
+  .nx-hv-panes > .nx-hv-pane:not(.is-on) { display: none; }
+  .nx-hv-panes > .nx-hv-pane.is-on { opacity: 1; visibility: visible; transform: none; }
+  .nx-hv-dots { margin-top: 16px; }
+}

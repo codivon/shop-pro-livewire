@@ -295,6 +295,78 @@ function nexus_head_data($widget, string $fallbackTitle = '', string $fallbackSu
 }
 }
 
+if (!function_exists('nexus_nx_head')) {
+/**
+ * سربرگ استاندارد سکشن‌های قالب NEXSU (nx-sec-head) — بازپوسته‌سازی ویجت‌ها.
+ * قرارداد گزینه‌ها: show_title / head_tag / title / subtitle / head_glitch /
+ * title_link / title_link_text / head_nav
+ * خروجی: آرایه یا false (سربرگ حذف شود).
+ */
+function nexus_nx_head($widget, string $fallbackTitle = '', string $fallbackTag = '', string $fallbackSubtitle = '', string $defaultLink = '', string $defaultLinkText = '')
+{
+    if ((string) nexus_copt($widget, 'show_title', 'yes') !== 'yes') {
+        return false;
+    }
+
+    $title = trim((string) nexus_copt($widget, 'title', ''));
+    if ($title === '') {
+        $title = trim($fallbackTitle);
+    }
+    if ($title === '') {
+        return false;
+    }
+
+    $link = (string) nexus_copt($widget, 'title_link', '');
+    $link = $link !== '' ? $link : $defaultLink;
+
+    return [
+        'tag'     => trim((string) (nexus_copt($widget, 'head_tag', '') ?: $fallbackTag)),
+        'title'   => $title,
+        'subtitle'=> trim((string) (nexus_copt($widget, 'subtitle', '') ?: $fallbackSubtitle)),
+        'glitch'  => (string) nexus_copt($widget, 'head_glitch', '') === 'yes',
+        'link'    => $link,
+        'link_text' => (string) (nexus_copt($widget, 'title_link_text', '') ?: $defaultLinkText),
+        'nav'     => (string) nexus_copt($widget, 'head_nav', 'no') === 'yes',
+    ];
+}
+}
+
+if (!function_exists('nexus_parse_lines')) {
+/**
+ * تجزیهٔ فیلدهای چندخطی ویجت‌های جدید («هر خط: a|b|c»).
+ * خروجی: آرایهٔ آرایه‌ها؛ خطوط خالی حذف می‌شوند. تگ‌های HTML سانسور می‌شوند.
+ */
+function nexus_parse_lines($raw): array
+{
+    $out = [];
+    foreach (preg_split('/\r\n|\r|\n/', (string) $raw) as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+        $out[] = array_map(function ($part) {
+            return trim(strip_tags($part));
+        }, explode('|', $line));
+    }
+    return $out;
+}
+}
+
+if (!function_exists('nexus_widget_file')) {
+/**
+ * URL تصویر گزینهٔ file یک ابزارک — اگر خالی بود فالبک قالب برمی‌گردد.
+ * مسیرهای قدیمی «themes/NexusTheme/src/resources/assets/...» نرمال می‌شوند.
+ */
+function nexus_widget_file($widget, string $optionKey, string $themeFallback = ''): string
+{
+    $v = trim((string) nexus_copt($widget, $optionKey, ''));
+    if ($v !== '') {
+        return nexus_media_url($v);
+    }
+    return $themeFallback !== '' ? theme_asset('img/' . $themeFallback) : asset('/no-image-product.svg');
+}
+}
+
 if (!function_exists('nexus_slot')) {
 /**
  * خواندن گزینهٔ اسلات شماره‌دار (slot3_title و ...)
@@ -1161,7 +1233,11 @@ function nexus_copt($widget, string $optionKey, $fallback = '')
         return $stored;
     }
 
+    /* فاز بازپوسته‌سازی ویجت‌ها — فالبک به «هر دو» کاتالوگ صفحهٔ اصلی و مجله */
     $vitOptions = config('front.posts-widgets.' . ($widget->key ?? '') . '.options', []);
+    if (empty($vitOptions)) {
+        $vitOptions = config('front.home-widgets.' . ($widget->key ?? '') . '.options', []);
+    }
     foreach ((array) $vitOptions as $vitOpt) {
         if (($vitOpt['key'] ?? null) === $optionKey) {
             return $vitOpt['default'] ?? $fallback;

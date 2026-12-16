@@ -272,6 +272,7 @@
     <script src="{{ theme_asset('vendor/jquery/jquery.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     <script src="{{ theme_asset('js/main.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     <script src="{{ theme_asset('js/nx-app.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+    <script src="{{ theme_asset('js/nx-widgets.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     <script src="{{ theme_asset('js/nx-floating.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/nx-notifications.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/nx-profile.js') }}?v={{ config('front.version') }}"></script>

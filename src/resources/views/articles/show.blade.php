@@ -81,11 +81,13 @@
         'b16-newsletter-mini',
     ];
 
-    /* فاز ۲۶۹ — پربحث‌ترین‌ها + آخرین مقالات با تصویر (ساخت سفارشی برای سایدبار تک‌مقاله) */
+    /* فاز ۲۶۹ — پربحث‌ترین‌ها + آخرین مقالات با تصویر (ساخت سفارشی برای سایدبار تک‌مقاله)
+       اصلاح: HAVING روی alias در SQLite «non-aggregate» خطا می‌دهد — فیلتر با
+       whereHas روی رابطه (هم‌معنا و سازگار با همهٔ درایورها). */
     $vitShowMostCommented = \App\Models\Post::query()
         ->published()
+        ->whereHas('acceptedComments', fn ($q) => $q->where('status', 'accepted'))
         ->withCount(['acceptedComments' => fn ($q) => $q->where('status', 'accepted')])
-        ->having('accepted_comments_count', '>', 0)
         ->orderByDesc('accepted_comments_count')
         ->limit(5)
         ->get();

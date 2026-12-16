@@ -57,7 +57,7 @@
 
 <article class="nx-post-card" data-reveal>
     <div class="nx-post-media">
-        <a href="{{ route('front.articles.show', ['article' => $post->slug ?? $post->id]) }}" aria-label="{{ $post->title }}">
+        <a href="{{ route('front.articles.show', ['slug' => $post->slug ?? $post->id]) }}" aria-label="{{ $post->title }}">
             <img src="{{ $nxCardImage }}" alt="{{ $post->image_alt ?: $post->title }}"
                  @if($nxShowLazy) loading="lazy" decoding="async" @endif>
         </a>
@@ -73,7 +73,7 @@
         @elseif(($post->post_type ?? '') === 'podcast')
             <span class="nx-badge nx-badge--cyan" style="width:max-content">پادکست</span>
         @endif
-        <h3><a href="{{ route('front.articles.show', ['article' => $post->slug ?? $post->id]) }}">{{ $post->title }}</a></h3>
+        <h3><a href="{{ route('front.articles.show', ['slug' => $post->slug ?? $post->id]) }}">{{ $post->title }}</a></h3>
         <div class="nx-post-meta">
             @if($nxOptReading)
                 <span><svg width="13" height="13"><use href="#i-clock"/></svg> {{ nexus_fa_num($nxCardReadMin) }} دقیقه</span>

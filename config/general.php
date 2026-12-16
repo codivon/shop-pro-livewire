@@ -1,13 +1,13 @@
 <?php
 
 return [
-    'theme_name' => 'VitrinTheme',
+    'theme_name' => 'NexusTheme',
 
     /* فاز ۲۱۴ اصلاحیه ۲ — نسخهٔ تم: با هر انتشار جدید باید افزایش یابد.
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.47.0',
+    'version' => '1.0.0',
 
     'sliderGroups' => [
         'home' => [
@@ -22,9 +22,9 @@ return [
                 'count' => 5,
                 'size' => '890 * 1780',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -35,11 +35,11 @@ return [
                 'count' => 5,
                 'size' => '890 * 1780',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -50,8 +50,8 @@ return [
                 'count' => 2,
                 'size' => '600 * 1800',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/blog/hero1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/home.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/laptop.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/screen.jpg',
                 ],
             ],
             [
@@ -62,8 +62,8 @@ return [
                 'count' => 2,
                 'size' => '518 * 189',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0724a0b232f.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             /* [
@@ -74,11 +74,11 @@ return [
                  'count' => 2,
                  'size'  => '436 * 658',
                  'images'  => [
-                     'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
-                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
-                     'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                  ],
              ],*/
             [
@@ -89,12 +89,12 @@ return [
                 'count' => 6,
                 'size' => '100 * 100',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/blog/laptop.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/gaming.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/watch.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/audio.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/kitchen.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/news.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -105,11 +105,11 @@ return [
                 'count' => 5,
                 'size' => '60 * 60',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/blog/guide.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/review.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/video.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/ai.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/news.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
         ],
@@ -123,8 +123,8 @@ return [
                 'count' => 5,
                 'size' => '890 * 1780',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/blog/hero1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/home.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/laptop.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/screen.jpg',
                 ],
             ],
             [
@@ -135,11 +135,11 @@ return [
                 'count' => 5,
                 'size' => '890 * 1780',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -150,8 +150,8 @@ return [
                 'count' => 2,
                 'size' => '600 * 1800',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/blog/hero1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/home.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/laptop.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/screen.jpg',
                 ],
             ],
 
@@ -165,8 +165,8 @@ return [
                 'count' => 2,
                 'size' => '600 * 1800',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/blog/hero1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/blog/home.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/laptop.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/screen.jpg',
                 ],
             ],
         ],
@@ -185,8 +185,8 @@ return [
                 'count' => 2,
                 'size' => '480 * 300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -197,8 +197,8 @@ return [
                 'count' => 2,
                 'size' => '300 * 820',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -209,9 +209,9 @@ return [
                 'count' => 3,
                 'size' => '300 * 540',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             /* فاز ۲۵۶ — گروه بنر ویجت «چهار بنر» (W-91)؛ با تعریف این ردیف،
@@ -226,10 +226,10 @@ return [
                 'count' => 4,
                 'size' => '300 * 400',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -240,7 +240,7 @@ return [
                 'count' => 1,
                 'size' => '300 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -251,12 +251,12 @@ return [
                 'count' => 6,
                 'size' => '170 * 220',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -267,7 +267,7 @@ return [
                 'count' => 1,
                 'size' => '300 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -278,7 +278,7 @@ return [
                 'count' => 1,
                 'size' => '520 * 540',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -289,7 +289,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -300,7 +300,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -311,7 +311,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -322,8 +322,8 @@ return [
                 'count' => 2,
                 'size' => '300 * 820',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -334,9 +334,9 @@ return [
                 'count' => 3,
                 'size' => '260 * 540',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -347,7 +347,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -358,7 +358,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -369,7 +369,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -380,7 +380,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -391,7 +391,7 @@ return [
                 'count' => 1,
                 'size' => '300 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -402,12 +402,12 @@ return [
                 'count' => 6,
                 'size' => '320 * 420',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -418,7 +418,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -429,12 +429,12 @@ return [
                 'count' => 6,
                 'size' => '180 * 300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0b1870e63a1.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b007226b37a3.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b04b15dcdb1d.jpg',
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b0565cc02f3f.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -445,7 +445,7 @@ return [
                 'count' => 1,
                 'size' => '300 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -456,7 +456,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -467,7 +467,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -478,7 +478,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -489,7 +489,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
@@ -500,7 +500,7 @@ return [
                 'count' => 1,
                 'size' => '220 * 1300',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
         ],
@@ -514,7 +514,7 @@ return [
                 'count' => 1,
                 'size' => '280 * 320',
                 'images' => [
-                    'themes/VitrinTheme/src/resources/assets/img/products/products-6b07237717520.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
         ],
@@ -531,7 +531,7 @@ return [
             'count' => 2,
             'size' => '300 * 820',
             'images' => [
-                'themes/VitrinTheme/src/resources/assets/img/products/products-6aff5de9e1f31.jpg',
+                'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
             ],
         ],
         [
@@ -636,13 +636,13 @@ return [
         // این آرایه در هیچ‌جای کد مصرف نمی‌شود، پس مسیر POST از اینجا مستثنی نمی‌شد (419 می‌گرفت)
     ],
 
-    'asset_path' => 'themes/VitrinTheme/',
-    'mainfest_path' => 'themes/VitrinTheme',
+    'asset_path' => 'themes/NexusTheme/',
+    'mainfest_path' => 'themes/NexusTheme',
     'demo' => [
         /* فاز ۲۴۵ — تصویر شاخص تم (کارت پیش‌نمایش قالب در فهرست قالب‌های پنل).
            1200×675 (نسبت 16:9 هم‌نسبت با قاب aspect-video کارت پنل)؛ اسکرین‌شات
            صفحهٔ اصلی با قاب گرد + سایه روی پس‌زمینهٔ بلور برند. مسیر نسبت به
-           asset_path پس از انتشار دارایی‌ها: themes/VitrinTheme/img/theme-preview.jpg */
+           asset_path پس از انتشار دارایی‌ها: themes/NexusTheme/img/theme-preview.jpg */
         'image' => 'img/theme-preview.jpg',
         'name' => 'ویترین',
         'description' => 'قالب فروشگاهی و مجله‌ای ویترین (VITRIN)'
@@ -672,14 +672,14 @@ return [
                input-type=custom ⇒ در پنل بدون قاب عمومی و با سربرگ و طراحی
                خودش رندر می‌شود (پشتیبانی generic در ویو settings پنل اضافه شد)
                و ذخیره هم مستقل داخل کامپوننت خودش انجام می‌شود
-               (option «vitrin_appearance» — کلید در هستهٔ پلتفرم ثبت شده و مستقل از زبان است). */
+               (option «nexus_appearance» — کلید در هستهٔ پلتفرم ثبت شده و مستقل از زبان است). */
             [
                 'input-type' => 'linebreak',
                 'title'      => 'ظاهر و رنگ‌بندی',
             ],
             [
                 'title'      => 'ظاهر و رنگ‌بندی',
-                'key'        => 'vitrin_appearance_ui',
+                'key'        => 'nexus_appearance_ui',
                 'input-type' => 'custom',
                 'view'       => 'front::admin.appearance',
             ],
@@ -687,14 +687,14 @@ return [
 
             /* فاز ۲۳۷ — نوار بالای هدر کاملاً داینامیک شد: به‌جای فیلدهای ثابت،
                سازندهٔ ردیف‌ها (عنوان + آیکون + لینک + سمت) با پیکر آیکون؛
-               ذخیره در option «vitrin_hstrip_items» توسط کامپوننت مستقل. */
+               ذخیره در option «nexus_hstrip_items» توسط کامپوننت مستقل. */
             [
                 'input-type' => 'linebreak',
                 'title'      => 'نوار بالای هدر (Hstrip)',
             ],
             [
                 'title' => 'نمایش نوار بالای هدر',
-                'key' => 'vitrin_hstrip_status',
+                'key' => 'nexus_hstrip_status',
                 'input-type' => 'select',
                 'class' => 'col-md-3 col-6',
                 'options' => [
@@ -705,7 +705,7 @@ return [
             ],
             [
                 'title'      => 'سازندهٔ ردیف‌های نوار',
-                'key'        => 'vitrin_hstrip_builder_ui',
+                'key'        => 'nexus_hstrip_builder_ui',
                 'input-type' => 'custom',
                 'view'       => 'front::admin.hstrip',
             ],
@@ -718,7 +718,7 @@ return [
             ],
             [
                 'title' => 'نمایش نوار اعتماد در فوتر',
-                'key' => 'vitrin_footer_trust_status',
+                'key' => 'nexus_footer_trust_status',
                 'input-type' => 'select',
                 'class' => 'col-md-3 col-6',
                 'options' => [
@@ -970,7 +970,7 @@ return [
     ],
 
     'links' => [
-        public_path('themes/VitrinTheme') => base_path('themes/VitrinTheme/src/resources/assets'),
+        public_path('themes/NexusTheme') => base_path('themes/NexusTheme/src/resources/assets'),
     ],
 
     'home-widgets' => require __DIR__ . '/../config/HomeWidgets.php',

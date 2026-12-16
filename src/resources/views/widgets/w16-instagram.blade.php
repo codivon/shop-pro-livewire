@@ -1,19 +1,19 @@
 {{-- ============================================================
-    VITRIN Theme — W-16 فروشگاه در اینستاگرام
+    NexusTheme — W-16 فروشگاه در اینستاگرام (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-16) — sec-head (با sec-more به مقصد
-              اینستاگرام) + grid gc6 از تایل‌های .ugc (تصویر + قلب .ulike).
-    گزینه‌ها:  head + instagram_url (مقصد sec-more و فال‌بک لینک تایل‌ها) +
+    مارک‌آپ:  سربرگ nx-wsec-head (با nx-wsec-more به مقصد اینستاگرام)
+              + گرید nx-ugcgrid از تایل‌های nx-ugc (تصویر + قلب nx-ulike).
+    گزینه‌ها:  head + instagram_url (مقصد nx-wsec-more و فال‌بک لینک تایل‌ها) +
               banner_group/banner_count/banner_height/banner_radius/banner_fit
-    داده:     vitrin_widget_banners($widget) — image/link/title
-    فال‌بک:   گروه بنر خالی → ۶ تایل با fallback_image (الگوی w43)؛
-              بدون ردیف گزینه، تصویر واقعی قالب استفاده می‌شود.
+    داده:     nexus_widget_banners($widget) — image/link/title
+    فال‌بک:   گروه بنر خالی → ۶ تایل با fallback_image (فقط وقتی مدیر
+              تصویر فال‌بک ست کرده باشد).
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $banners = vitrin_widget_banners($widget)->filter(fn ($b) => (string) $b->image !== '')->values();
+    $attrs = nexus_section_attrs($widget);
+    $banners = nexus_widget_banners($widget)->filter(fn ($b) => (string) $b->image !== '')->values();
 
-    $head = vitrin_head_data($widget, 'فروشگاه در اینستاگرام', 'همراه ما در شبکه‌های اجتماعی', 'instagram');
+    $head = nexus_head_data($widget, 'فروشگاه در اینستاگرام', 'همراه ما در شبکه‌های اجتماعی', 'instagram');
     $vitMoreLink = trim((string) $widget->option('instagram_url', ''))
         ?: trim((string) $widget->option('title_link', ''));
     $vitMoreText = trim((string) $widget->option('title_link_text', '')) ?: 'دنبال کنید';
@@ -22,61 +22,52 @@
     $vitFit    = $widget->option('banner_fit', 'cover') === 'contain' ? 'contain' : 'cover';
     $vitTarget = $widget->option('banner_new_tab', 'no') === 'yes' ? ' target="_blank" rel="noopener"' : '';
 
-    /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w43)؛
-       بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
-    /* فاز ۲۵۸ — تصویر فال‌بک خودکارِ قالب حذف شد؛ فقط «تصویر فال‌بک» ست‌شدهٔ مدیر */
-    $vitFallback = trim((string) (vitrin_fallback_image($widget)));
-    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? vitrin_img($vitFallback, 640, 640) : null;
-
-    /* رنگ پس‌زمینهٔ sec-ico بر اساس کلید آیکون (پیش‌فرض قالب: اینستاگرام/صورتی) */
-    $vitSoft = [
-        'flame' => 'orange', 'sparkles' => 'red', 'percent' => 'red', 'target' => 'red',
-        'gift' => 'red', 'news' => 'red', 'trend' => 'green', 'basket' => 'green',
-        'leaf' => 'green', 'truck' => 'green', 'medal' => 'gold', 'star' => 'gold',
-        'send' => 'gold', 'eye' => 'violet', 'book' => 'violet', 'instagram' => 'pink',
-        'store' => 'ink', 'award' => 'ink', 'grid' => 'ink', 'search' => 'ink', 'zap' => 'orange',
-    ];
+    /* فال‌بک فایل — فقط تصویر فال‌بک ست‌شدهٔ مدیر */
+    $vitFallback = trim((string) (nexus_fallback_image($widget)));
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? nexus_img($vitFallback, 640, 640) : null;
 @endphp
 @if(count($banners) || $vitFallbackUrl)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="sec-head">
-          @if($head)
-            <div class="row g10">
-              <span class="sec-ico soft-{{ $vitSoft[$head['icon']] ?? 'pink' }}"><svg class="ic ic18"><use href="#i-{{ $head['icon'] }}"/></svg></span>
-              <div>
-                <h2 class="sec-title">{{ $head['title'] }}</h2>
-                @if($head['subtitle'] !== '')
-                  <div class="sec-sub">{{ $head['subtitle'] }}</div>
-                @endif
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        @if($head || $vitMoreLink !== '')
+          <div class="nx-wsec-head">
+            @if($head)
+              <div class="nx-wsec-head-title"@if($head['color'] !== '') data-hue="{{ $head['color'] }}"@endif>
+                <svg width="20" height="20" aria-hidden="true"><use href="#i-{{ $head['icon'] }}"></use></svg>
+                <div>
+                  <h2>{{ $head['title'] }}</h2>
+                  @if($head['subtitle'] !== '')<span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>@endif
+                </div>
               </div>
-            </div>
-          @endif
-          @if($vitMoreLink !== '')
-            <a class="sec-more" href="{{ $vitMoreLink }}"{!! $vitTarget !!}>{{ $vitMoreText }} <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
-          @endif
-        </div>
-        <div class="grid gc6">
+            @else
+              <div></div>
+            @endif
+            @if($vitMoreLink !== '')
+              <a class="nx-wsec-more" href="{{ $vitMoreLink }}"{!! $vitTarget !!}>{{ $vitMoreText }} <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-left"></use></svg></a>
+            @endif
+          </div>
+        @endif
+        <div class="nx-ugcgrid">
           @if(count($banners))
             @foreach($banners as $banner)
-              <a class="ugc" href="{{ $banner->link ?: ($vitMoreLink ?: '#') }}"{!! $vitTarget !!}
+              <a class="nx-ugc" href="{{ $banner->link ?: ($vitMoreLink ?: '#') }}"{!! $vitTarget !!}
                  @if($vitHeight > 0) style="height:{{ $vitHeight }}px;aspect-ratio:auto" @endif
                  aria-label="{{ $banner->title ?: 'پست اینستاگرام' }}">
-                <img src="{{ vitrin_img($banner->image, 640, 640) }}" loading="lazy" decoding="async"
+                <img src="{{ nexus_img($banner->image, 640, 640) }}" loading="lazy" decoding="async"
                      alt="{{ $banner->image_alt ?: ($banner->title ?: 'پست اینستاگرام') }}"
                      style="object-fit:{{ $vitFit }}">
-                <span class="ulike"><svg class="ic ic12"><use href="#i-heart"/></svg></span>
+                <span class="nx-ulike"><svg width="14" height="14"><use href="#i-heart"/></svg></span>
               </a>
             @endforeach
           @else
             @for($vitI = 0; $vitI < 6; $vitI++)
-              <a class="ugc" href="{{ $vitMoreLink ?: '#' }}"{!! $vitTarget !!}
+              <a class="nx-ugc" href="{{ $vitMoreLink ?: '#' }}"{!! $vitTarget !!}
                  @if($vitHeight > 0) style="height:{{ $vitHeight }}px;aspect-ratio:auto" @endif
                  aria-label="پست اینستاگرام">
                 <img src="{{ $vitFallbackUrl }}" loading="lazy" decoding="async"
                      alt="پست اینستاگرام"
                      style="object-fit:{{ $vitFit }}">
-                <span class="ulike"><svg class="ic ic12"><use href="#i-heart"/></svg></span>
+                <span class="nx-ulike"><svg width="14" height="14"><use href="#i-heart"/></svg></span>
               </a>
             @endfor
           @endif

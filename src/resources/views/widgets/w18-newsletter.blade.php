@@ -1,51 +1,50 @@
 {{-- ============================================================
-    VITRIN Theme — W-18 خبرنامه فروشگاه
+    NexusTheme — W-18 خبرنامه فروشگاه (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-18) — .newsletter با .ntitle/.ndesc
-              + چیپ‌ها + فرم .nform. فرم به روت واقعی خبرنامه
-              (front.newsletter.subscribe با فیلد contact) وصل است.
+    مارک‌آپ:  جعبهٔ nx-newsletter قالب NEXSU — عنوان/توضیح/چیپ‌های
+              nx-chip + فرم از پارشیال nx شدهٔ تم
+              (@include('front::partials.nexus-newsletter') که خودش
+              <livewire:nexus-newsletter-box /> یا فرم استاتیک با روت
+              front.newsletter.subscribe را رندر می‌کند).
     گزینه‌ها:  head (title/subtitle) + text + show_chips + chip1..3_text
     داده:     بدون وابستگی داده — فقط گزینه‌ها؛ اگر title و text هر دو
               خالی باشند چیزی رندر نمی‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $head = vitrin_head_data($widget, 'از تخفیف‌ها جا نمان!', 'عضو خبرنامه شو؛ اولین نفر باش', 'send');
+    $attrs = nexus_section_attrs($widget);
+    $head = nexus_head_data($widget, 'از تخفیف‌ها جا نمان!', 'عضو خبرنامه شو؛ اولین نفر باش', 'send');
 
     $vitText  = trim((string) $widget->option('text', ''));
     $vitChips = $widget->option('show_chips', 'yes') === 'yes';
     $vitChipsData = [];
-    foreach ([1 => ['gift', 'soft-red'], 2 => ['tag', 'soft-orange'], 3 => ['percent', 'soft-gold']] as $vitI => $vitChip) {
+    foreach ([1 => 'gift', 2 => 'tag', 3 => 'percent'] as $vitI => $vitIcon) {
         $vitChipText = trim((string) $widget->option('chip' . $vitI . '_text', ''));
         if ($vitChipText !== '') {
-            $vitChipsData[] = ['text' => $vitChipText, 'icon' => $vitChip[0], 'soft' => $vitChip[1]];
+            $vitChipsData[] = ['text' => $vitChipText, 'icon' => $vitIcon];
         }
     }
 @endphp
 @if(($head && $head['title'] !== '') || $vitText !== '')
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="newsletter">
-          <div style="position:relative;z-index:2">
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-newsletter">
+          <div>
             @if($head && $head['title'] !== '')
-              <div class="ntitle">{{ $head['title'] }}</div>
+              <h2 class="nx-nl-title">{{ $head['title'] }}</h2>
             @endif
             @if($vitText !== '')
-              <p class="ndesc">{{ $vitText }}</p>
+              <p class="nx-nl-desc">{{ $vitText }}</p>
             @endif
             @if($vitChips && count($vitChipsData))
-              <div class="row g8 mt12 wrap-f">
+              <div class="nx-nl-chips">
                 @foreach($vitChipsData as $vitChip)
-                  <span class="chip chip-sm {{ $vitChip['soft'] }}" style="border:0"><svg class="ic ic14"><use href="#i-{{ $vitChip['icon'] }}"/></svg> {{ $vitChip['text'] }}</span>
+                  <span class="nx-chip"><svg width="14" height="14"><use href="#i-{{ $vitChip['icon'] }}"/></svg> {{ $vitChip['text'] }}</span>
                 @endforeach
               </div>
             @endif
           </div>
-          <form class="nform" action="{{ route('front.newsletter.subscribe') }}" method="post">
-            @csrf
-            <input class="inp" type="email" name="contact" placeholder="ایمیل خود را وارد کنید" aria-label="ایمیل برای خبرنامه">
-            <button class="btn btn-red" type="submit">عضویت</button>
-          </form>
+          {{-- فرم خبرنامه — پارشیال nx شدهٔ تم (لایووایر + فال‌بک استاتیک) --}}
+          @include('front::partials.nexus-newsletter')
         </div>
       </div>
     </section>

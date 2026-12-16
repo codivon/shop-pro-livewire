@@ -4,16 +4,18 @@
 
 @section('panel')
 
-    {{-- آدرس‌های من — مارک‌آپ profile-addresses.html قالب ویترین
-         + مودال دو مرحله‌ای نقشه/فرم (aw-* قالب؛ باز/بستن و نقشه با profile.js)
+    {{-- آدرس‌های من — زبان profile-addresses.html قالب NEXSU
+         + مودال دو مرحله‌ای نقشه/فرم (قلاب aw-* و rv-* عیناً حفظ؛ باز/بستن و نقشه با nx-profile.js)
+         قلاب‌های عیناً: pf-addr-grid / pf-addr(.on) / co-addr-new / data-open-aw /
+         data-addr-active / data-addr-edit / js-addr-form / js-lat / js-lng / js-map-search /
+         js-map-search-results / data-aw-* / [data-lat] / [data-lng]
          همهٔ فیلدهای قدیمی حفظ شده: fullname/mobile/province_id/city_id/address/postal_code/buildingNumber/unit/lat/lng --}}
-    <div class="pf-head">
-        <span class="tico"><svg class="ic ic20"><use href="#i-pin"/></svg></span>
+    <div class="nx-page-head">
         <div>
-            <h2>آدرس‌های من</h2>
-            <p>آدرس‌های ثبت‌شده برای ارسال مرسوله‌های شما</p>
+            <h1><span class="nxu-ico"><svg width="19" height="19"><use href="#i-pin"/></svg></span> آدرس‌های من</h1>
+            <p class="nx-page-sub">آدرس‌های ثبت‌شده برای ارسال مرسوله‌های شما — سفارش‌ها به آدرس پیش‌فرض ارسال می‌شوند</p>
         </div>
-        <button type="button" class="btn btn-red btn-sm ms-auto" data-open-aw="aw-modal"><svg class="ic ic14"><use href="#i-plus"/></svg> ثبت آدرس جدید</button>
+        <button type="button" class="nx-btn nx-btn--primary nx-btn--sm" data-open-aw="aw-modal"><svg width="14" height="14"><use href="#i-plus"/></svg> ثبت آدرس جدید</button>
     </div>
 
     <input name="map_api" type="hidden" value="{{ option('map_api') }}">
@@ -22,49 +24,49 @@
         <div class="pf-addr-grid">
             @foreach($addresses as $address)
                 <div class="pf-addr @if($address->active) on @endif">
-                    <span class="ah"><svg class="ic ic16"><use href="#i-home"/></svg> {{ @$address->fullname ?: 'آدرس من' }} @if($address->active)<span class="badge b-red">پیش‌فرض</span>@endif</span>
+                    <span class="ah"><svg width="16" height="16"><use href="#i-home"/></svg> {{ @$address->fullname ?: 'آدرس من' }} @if($address->active)<span class="nx-badge nx-badge--volt">پیش‌فرض</span>@endif</span>
                     <span class="ab">
-                        {{ $address->address }} • پلاک {{ vitrin_fa_num(@$address->buildingNumber) }}@if(@$address->unit)، واحد {{ vitrin_fa_num($address->unit) }}@endif
-                        • کد پستی: {{ vitrin_fa_num($address->postal_code) }}
+                        {{ $address->address }} • پلاک {{ nexus_fa_num(@$address->buildingNumber) }}@if(@$address->unit)، واحد {{ nexus_fa_num($address->unit) }}@endif
+                        • کد پستی: {{ nexus_fa_num($address->postal_code) }}
                         • استان: {{ $address->province_name }} — شهر: {{ $address->city_name }}
-                        • گیرنده: {{ @$address->fullname }} — {{ vitrin_fa_num($address->mobile) }}
+                        • گیرنده: {{ @$address->fullname }} — {{ nexus_fa_num($address->mobile) }}
                     </span>
                     <div class="abtns">
                         @if(!$address->active)
-                            <button type="button" class="btn btn-ghost btn-sm" data-addr-active="{{ route('front.addresses.active', $address) }}"><svg class="ic ic14"><use href="#i-check"/></svg> فعال‌سازی</button>
+                            <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm" data-addr-active="{{ route('front.addresses.active', $address) }}"><svg width="14" height="14"><use href="#i-check"/></svg> فعال‌سازی</button>
                         @endif
-                        <button type="button" class="btn btn-ghost btn-sm" data-addr-edit
+                        <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm" data-addr-edit
                                 data-url="{{ route('front.addresses.show', $address->id) }}"
-                                data-update="{{ route('front.addresses.update', $address->id) }}"><svg class="ic ic14"><use href="#i-user"/></svg> ویرایش نشانی</button>
+                                data-update="{{ route('front.addresses.update', $address->id) }}"><svg width="14" height="14"><use href="#i-edit"/></svg> ویرایش نشانی</button>
                         <form action="{{ route('front.addresses.destroy', ['address' => $address]) }}" method="POST" onsubmit="return confirm('آیا تمایل به حذف این آدرس از لیست آدرس‌ها دارید؟')">
                             @csrf
                             @method('delete')
-                            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red)"><svg class="ic ic14"><use href="#i-trash"/></svg> حذف</button>
+                            <button type="submit" class="nx-btn nx-btn--ghost nx-btn--sm" style="color:var(--red)"><svg width="14" height="14"><use href="#i-trash"/></svg> حذف</button>
                         </form>
                     </div>
                 </div>
             @endforeach
             <button type="button" class="co-addr-new" data-open-aw="aw-modal">
-                <svg class="ic ic16"><use href="#i-pin"/></svg> افزودن آدرس جدید
+                <svg width="16" height="16"><use href="#i-pin"/></svg> افزودن آدرس جدید
             </button>
         </div>
 
-        @include('front::partials.vitrin-pagination', ['paginator' => $addresses])
+        @include('front::partials.nexus-pagination', ['paginator' => $addresses])
     @else
-        <div class="ot-empty card r18">
-            <svg class="ic"><use href="#i-pin"/></svg>
-            <h6 class="fs13 fw9" style="margin-top:10px">هنوز آدرسی ثبت نکرده‌اید</h6>
-            <p class="fs11 fw7" style="margin-top:6px">برای خرید و ارسال مرسوله‌ها، با دکمهٔ «ثبت آدرس جدید» نخستین آدرس خود را اضافه کنید.</p>
+        <div class="nx-empty nx-card">
+            <svg><use href="#i-pin"/></svg>
+            <h6 style="font-size:13px;font-weight:800;margin-top:10px">هنوز آدرسی ثبت نکرده‌اید</h6>
+            <p style="font-size:11.5px;margin-top:6px">برای خرید و ارسال مرسوله‌ها، با دکمهٔ «ثبت آدرس جدید» نخستین آدرس خود را اضافه کنید.</p>
         </div>
     @endif
 
 @endsection
 
 @push('styles')
-    {{-- نقشهٔ دو مرحله‌ای قالب — ارتفاع مناسب مودال --}}
+    {{-- نقشهٔ دو مرحله‌ای پنل — ارتفاع مناسب مودال --}}
     <style>
         .rv-ov .aw-map { height: 250px; }
-        .rv-ov .aw-form textarea.inp { height: auto; min-height: 76px; }
+        .rv-ov .aw-form textarea.nx-input { height: auto; min-height: 76px; }
     </style>
 @endpush
 
@@ -82,20 +84,20 @@
             }
         } catch (\Throwable $vitCityError) { /* در دسترس نبود رابطهٔ cities */ }
     @endphp
-    <script>window.VITRIN_CITIES = @js($vitCityMap);</script>
-    <script>window.VITRIN_ADDR_STORE_URL = @js(route('front.addresses.store'));</script>
+    <script>window.NX_CITIES = @js($vitCityMap);</script>
+    <script>window.NX_ADDR_STORE_URL = @js(route('front.addresses.store'));</script>
     <script>window.NESHAN_WEB_KEY = @js(option('neshan_web_api', ''));</script>
     <script>window.NESHAN_SERVICE_KEY = @js(option('neshan_service_api', ''));</script>
 
     {{-- ═══ مودال دو مرحله‌ای آدرس (نقشهٔ نشان → فرم) با فرم واقعی store/update ═══
-        فرم با کلاس js-addr-form؛ بازکردن مودال و ویزارد نقشه با data-open-aw قالب (profile.js) --}}
+        فرم با کلاس js-addr-form؛ بازکردن مودال و ویزارد نقشه با data-open-aw پنل (nx-profile.js) --}}
     <div class="rv-ov" id="aw-modal" style="display:none" role="dialog" aria-modal="true" aria-label="افزودن آدرس جدید">
         <div class="rv-modal" style="width:min(560px,94vw)">
             <div class="rv-head">
-                <span class="wl-ico soft-red"><svg class="ic ic20"><use href="#i-pin"/></svg></span>
+                <span class="nxu-ico" style="width:38px;height:38px"><svg width="17" height="17"><use href="#i-pin"/></svg></span>
                 <div class="rv-title">آدرس جدید</div>
                 <div class="rv-step">دو مرحله: نقشه و اطلاعات — مرسوله‌های شما به این موقعیت ارسال خواهد شد</div>
-                <button type="button" class="rv-x" data-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
+                <button type="button" class="rv-x" data-close aria-label="بستن"><svg width="16" height="16"><use href="#i-x"/></svg></button>
             </div>
             <form class="rv-modal-body js-addr-form" action="{{ route('front.addresses.store') }}" method="POST" style="display:contents">
                 @csrf
@@ -110,75 +112,75 @@
 
                     <div class="aw-pane on" data-aw-pane="1">
                         {{-- فاز ۲۷۱ — جستجوی آدرس --}}
-                        <div class="row g8 mb8">
-                            <div class="grow pos-rel">
-                                <input autocomplete="off" type="text" class="inp js-map-search" style="width:100%" placeholder="جستجوی آدرس (مثلاً: میدان آزادی تهران)">
+                        <div class="flex g8 mb16">
+                            <div class="grow">
+                                <input autocomplete="off" type="text" class="nx-input js-map-search" style="width:100%" placeholder="جستجوی آدرس (مثلاً: میدان آزادی تهران)" aria-label="جستجوی آدرس روی نقشه">
                             </div>
                         </div>
-                        <div class="js-map-search-results" hidden style="border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;max-height:200px;overflow-y:auto;margin-bottom:8px"></div>
+                        <div class="js-map-search-results" hidden style="border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;max-height:200px;overflow-y:auto;margin-bottom:8px"></div>
                         <div class="aw-map" data-aw-map>
                             <div class="nmap-demo"></div>
                             <div class="aw-pin"><span class="mark"><svg class="ic"><use href="#i-pin"/></svg></span><span class="pulse"></span></div>
-                            <div class="nmap-hint"><svg class="ic ic16"><use href="#i-info"/></svg> برای انتخاب محل دقیق، روی نقشه بزنید یا نشان را جابه‌جا کنید</div>
+                            <div class="nmap-hint"><svg width="16" height="16"><use href="#i-help"/></svg> برای انتخاب محل دقیق، روی نقشه بزنید یا نشان را جابه‌جا کنید</div>
                             <div class="nmap-brand"><i></i> نقشه نشان — Neshan</div>
                             <div data-map-canvas></div>
                         </div>
                         <div class="aw-coords">
-                            <svg class="ic ic16"><use href="#i-pin"/></svg> مختصات انتخابی — عرض جغرافیایی: <b data-lat>۳۵٫۶۹۹۷۴</b> • طول جغرافیایی: <b data-lng>۵۱٫۳۳۸۰۹</b>
+                            <svg width="16" height="16"><use href="#i-pin"/></svg> مختصات انتخابی — عرض جغرافیایی: <b data-lat>۳۵٫۶۹۹۷۴</b> • طول جغرافیایی: <b data-lng>۵۱٫۳۳۸۰۹</b>
                         </div>
                     </div>
 
                     <div class="aw-pane" data-aw-pane="2">
-                        <span class="aw-locpill"><svg class="ic ic16"><use href="#i-pin"/></svg> موقعیت روی نقشه ثبت شد — با «مرحله قبل» قابل ویرایش است</span>
+                        <span class="aw-locpill"><svg width="16" height="16"><use href="#i-pin"/></svg> موقعیت روی نقشه ثبت شد — با «مرحله قبل» قابل ویرایش است</span>
                         <div class="aw-form">
-                            <div class="fcell wide">
-                                <div class="flabel">نشانی پستی<span class="req">*</span></div>
-                                <textarea class="inp js-address" rows="2" name="address" required placeholder="آدرس خود را وارد نمایید"></textarea>
+                            <div class="nxu-field wide">
+                                <label for="aw-address">نشانی پستی<span class="req">*</span></label>
+                                <textarea class="nx-input js-address" rows="2" name="address" id="aw-address" required placeholder="آدرس خود را وارد نمایید"></textarea>
                             </div>
-                            <div class="fcell">
-                                <div class="flabel">استان<span class="req">*</span></div>
-                                <select class="inp js-province" name="province_id" required>
+                            <div class="nxu-field">
+                                <label for="aw-province">استان<span class="req">*</span></label>
+                                <select class="nx-input js-province" name="province_id" id="aw-province" required>
                                     <option value="">استان مورد نظر خود را انتخاب کنید</option>
                                     @foreach($provinces as $vitProvince)
                                         <option value="{{ $vitProvince->id }}">{{ $vitProvince->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="fcell">
-                                <div class="flabel">شهر<span class="req">*</span></div>
-                                <select class="inp js-city" name="city_id" required>
+                            <div class="nxu-field">
+                                <label for="aw-city">شهر<span class="req">*</span></label>
+                                <select class="nx-input js-city" name="city_id" id="aw-city" required>
                                     <option value="">شهر مورد نظر خود را انتخاب کنید</option>
                                 </select>
                             </div>
-                            <div class="fcell">
-                                <div class="flabel">پلاک<span class="req">*</span></div>
-                                <input class="inp" type="number" name="buildingNumber" placeholder="پلاک" required>
+                            <div class="nxu-field">
+                                <label for="aw-building">پلاک<span class="req">*</span></label>
+                                <input class="nx-input" type="number" name="buildingNumber" id="aw-building" placeholder="پلاک" required>
                             </div>
-                            <div class="fcell">
-                                <div class="flabel">واحد</div>
-                                <input class="inp" type="text" name="unit" placeholder="واحد">
+                            <div class="nxu-field">
+                                <label for="aw-unit">واحد</label>
+                                <input class="nx-input" type="text" name="unit" id="aw-unit" placeholder="واحد">
                             </div>
-                            <div class="fcell">
-                                <div class="flabel">کد پستی<span class="req">*</span></div>
-                                <input class="inp" type="text" name="postal_code" inputmode="numeric" placeholder="کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد." required>
+                            <div class="nxu-field">
+                                <label for="aw-postal">کد پستی<span class="req">*</span></label>
+                                <input class="nx-input" type="text" name="postal_code" id="aw-postal" inputmode="numeric" placeholder="کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد." required>
                             </div>
-                            <div class="fcell">
-                                <div class="flabel">نام و نام خانوادگی تحویل‌گیرنده<span class="req">*</span></div>
-                                <input class="inp" type="text" name="fullname" placeholder="نام تحویل گیرنده را وارد نمایید" required>
+                            <div class="nxu-field">
+                                <label for="aw-fullname">نام و نام خانوادگی تحویل‌گیرنده<span class="req">*</span></label>
+                                <input class="nx-input" type="text" name="fullname" id="aw-fullname" placeholder="نام تحویل گیرنده را وارد نمایید" required>
                             </div>
-                            <div class="fcell wide">
-                                <div class="flabel">شماره موبایل تحویل‌گیرنده<span class="req">*</span></div>
-                                <input class="inp" type="text" name="mobile" inputmode="tel" dir="ltr" style="text-align:center" placeholder="09xxxxxxxxx" required>
+                            <div class="nxu-field wide">
+                                <label for="aw-mobile">شماره موبایل تحویل‌گیرنده<span class="req">*</span></label>
+                                <input class="nx-input" type="text" name="mobile" id="aw-mobile" inputmode="tel" dir="ltr" style="text-align:center" placeholder="09xxxxxxxxx" required>
                             </div>
                         </div>
-                        <p class="fs10 fw7 sub mt8">آدرس بالا بر اساس موقعیت انتخابی شما وارد شده است؛ پس از تغییر مختصات، نشانی را به‌روز کنید.</p>
+                        <p class="text-muted mt8" style="font-size:10.5px;font-weight:700">آدرس بالا بر اساس موقعیت انتخابی شما وارد شده است؛ پس از تغییر مختصات، نشانی را به‌روز کنید.</p>
                     </div>
                 </div>
                 <div class="rv-foot">
-                    <button type="button" class="btn btn-ghost" data-close>انصراف</button>
-                    <button type="button" class="btn btn-ghost" data-aw-back1 style="flex:1;display:none">مرحله قبل (نقشه)</button>
-                    <button type="button" class="btn btn-red" data-aw-to2>تأیید موقعیت و ادامه</button>
-                    <button type="submit" class="btn btn-red js-addr-save" style="flex:1.4;display:none"><svg class="ic ic16"><use href="#i-check"/></svg> ثبت آدرس</button>
+                    <button type="button" class="nx-btn nx-btn--ghost" data-close>انصراف</button>
+                    <button type="button" class="nx-btn nx-btn--ghost" data-aw-back1 style="flex:1;display:none">مرحله قبل (نقشه)</button>
+                    <button type="button" class="nx-btn nx-btn--primary" data-aw-to2>تأیید موقعیت و ادامه</button>
+                    <button type="submit" class="nx-btn nx-btn--primary js-addr-save" style="flex:1.4;display:none"><svg width="16" height="16"><use href="#i-check"/></svg> ثبت آدرس</button>
                 </div>
             </form>
         </div>
@@ -200,7 +202,7 @@
                 var citySel = scope.querySelector('.js-city');
                 if (!citySel) return;
                 citySel.innerHTML = '<option value="">شهر مورد نظر خود را انتخاب کنید</option>';
-                (window.VITRIN_CITIES && window.VITRIN_CITIES[prov.value] || []).forEach(function (c) {
+                (window.NX_CITIES && window.NX_CITIES[prov.value] || []).forEach(function (c) {
                     var opt = document.createElement('option');
                     opt.value = c.id;
                     opt.textContent = c.name;
@@ -208,13 +210,13 @@
                 });
             });
 
-            /* ---------- بازنشانی فرم کلون به حالت «ثبت» هنگام افزودن آدرس جدید (بعد از کلون profile.js) ---------- */
+            /* ---------- بازنشانی فرم کلون به حالت «ثبت» هنگام افزودن آدرس جدید (بعد از کلون nx-profile.js) ---------- */
             document.addEventListener('click', function (e) {
                 if (!e.target.closest('[data-open-aw="aw-modal"]')) return;
                 var ov = document.querySelector('.rv-ov[data-cloned]');
                 if (!ov) return;
                 var form = ov.querySelector('.js-addr-form');
-                form.setAttribute('action', window.VITRIN_ADDR_STORE_URL);
+                form.setAttribute('action', window.NX_ADDR_STORE_URL);
                 form.dataset.mode = 'store';
                 form.querySelectorAll('input:not([type=hidden]), textarea, select').forEach(function (f) { f.value = ''; });
                 form.querySelector('.js-lat').value = '';
@@ -226,7 +228,7 @@
                 var b = e.target.closest('[data-addr-edit]');
                 if (!b) return;
                 e.preventDefault();
-                /* باز کردن همان مودال قالب، سپس پرکردن فیلدهای کلون */
+                /* باز کردن همان مودال پنل، سپس پرکردن فیلدهای کلون */
                 var opener = document.querySelector('[data-open-aw="aw-modal"]');
                 if (!opener) return;
                 opener.click();
@@ -252,7 +254,7 @@
                         form.querySelector('.js-lng').value = a.lng || '';
                         ov.querySelectorAll('[data-lat]').forEach(function (el) { el.textContent = a.lat || '۳۵٫۶۹۹۷۴'; });
                         ov.querySelectorAll('[data-lng]').forEach(function (el) { el.textContent = a.lng || '۵۱٫۳۳۸۰۹'; });
-                        /* پرش به گام ۲ با همان دکمهٔ قالب */
+                        /* پرش به گام ۲ با همان دکمهٔ پنل */
                         var to2 = ov.querySelector('[data-aw-to2]');
                         if (to2) to2.click();
                     });
@@ -289,12 +291,12 @@
                             var first = Object.values(d.errors)[0];
                             if (first && first[0]) msg = first[0];
                         }
-                        if (window.vitrinToast) { window.vitrinToast(msg); } else { alert(msg); }
+                        if (window.nxToast) { window.nxToast(msg); } else { alert(msg); }
                         if (btn) { btn.disabled = false; }
                     });
                 }).catch(function () {
                     if (btn) { btn.disabled = false; }
-                    if (window.vitrinToast) { window.vitrinToast('خطا در ارتباط با سرور'); }
+                    if (window.nxToast) { window.nxToast('خطا در ارتباط با سرور'); }
                 });
             }, true); /* capture — قبل از submit عادی */
 

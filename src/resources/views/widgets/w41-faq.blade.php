@@ -1,17 +1,20 @@
 {{-- ============================================================
-    VITRIN Theme — W-41 سوالات متداول
+    NexusTheme — W-41 سوالات متداول (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-41) — sec-head داخل .wfull + آکاردئون
-              [data-acc] با آیتم‌های .acc (acc-head + acc-body > inner).
-    موتور:    theme.js → initAcc روی .acc-head (کلیک = toggle کلاس open).
-    داده:     vitrin_widget_faqs($widget) — question / answer.
+    مارک‌آپ:  سربرگ nx-wsec-head + آکاردئون [data-acc] با آیتم‌های
+              .nx-acc (button.nx-acc-btn + .nx-acc-body) — عیناً
+              سکشن NX-113 قالب (index.html).
+    موتور:    main.js → اتصال روی .nx-acc-btn (کلیک = toggle کلاس is-open
+              با ارتفاع scrollHeight).
+    داده:     nexus_widget_faqs($widget) — question / answer.
               فال‌بک: اگر سوالِ منتشرشده‌ای در DB نبود، ۴ سوالِ عمومی قالب
               رندر می‌شود تا بخش روی نصب‌های تازه خالی نماند.
               گزینهٔ accordion=no → همهٔ آیتم‌ها باز رندر می‌شوند.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $faqs = vitrin_widget_faqs($widget);
+    $attrs = nexus_section_attrs($widget);
+    $faqs = nexus_widget_faqs($widget);
+    $head = nexus_head_data($widget, 'سوالات متداول', 'پاسخ سریع‌تر از تماس تلفنی', 'help');
 
     /* فال‌بک — نصب تازه بدون رکورد Faq */
     if (count($faqs) === 0) {
@@ -26,17 +29,30 @@
     $vitAccordion = $widget->option('accordion', 'yes') === 'yes';
 @endphp
 @if(count($faqs))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="wfull">
-          {!! vitrin_section_head($widget, 'سوالات متداول اوپاشاپ', 'پاسخ سریع‌تر از تماس تلفنی', 'help') !!}
-          <div data-acc>
-            @foreach($faqs as $faq)
-              <div class="acc {{ $vitAccordion ? ($loop->first ? 'open' : '') : 'open' }}">
-                <button class="acc-head" type="button">{{ $faq->question }} <svg class="ic ic16"><use href="#i-chevd"/></svg></button>
-                <div class="acc-body">
-                  <div class="inner">{!! nl2br(e($faq->answer)) !!}</div>
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div style="max-width:840px">
+          @if($head)
+            <div class="nx-wsec-head" data-reveal>
+              <div class="nx-wsec-head-title">
+                <svg width="18" height="18"><use href="#i-{{ $head['icon'] }}"/></svg>
+                <div>
+                  <h2>{{ $head['title'] }}</h2>
+                  @if(trim((string) $head['subtitle']) !== '')
+                    <span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>
+                  @endif
                 </div>
+              </div>
+              @if(trim((string) $head['link']) !== '')
+                <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14"><use href="#i-arrow-left"/></svg></a>
+              @endif
+            </div>
+          @endif
+          <div data-acc data-reveal>
+            @foreach($faqs as $faq)
+              <div class="nx-acc {{ $vitAccordion ? ($loop->first ? 'is-open' : '') : 'is-open' }}">
+                <button class="nx-acc-btn" type="button">{{ $faq->question }} <svg><use href="#i-chev-down"/></svg></button>
+                <div class="nx-acc-body"><div>{!! nl2br(e($faq->answer)) !!}</div></div>
               </div>
             @endforeach
           </div>

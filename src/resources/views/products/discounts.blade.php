@@ -2,44 +2,42 @@
 
 @section('content')
     @php
-        /* VITRIN — دیوار تخفیف: گرید محصولات تخفیف‌دار واقعی کنترلر
-           با هدر sec-head قالب + کارت آمادهٔ pcard (نشان poff خودکار) + صفحه‌بندی */
+        /* NexusTheme — دیوار تخفیف: گرید محصولات تخفیف‌دار واقعی کنترلر
+           با هدر nx-sec-head + کارت آمادهٔ nx-pcard + صفحه‌بندی nx */
         $vitCrumbs = [
             ['t' => 'محصولات', 'u' => route('front.products.index')],
             ['t' => 'تخفیف‌دارها', 'u' => null],
         ];
     @endphp
-    @include('front::partials.vitrin-breadcrumbs')
+    @include('front::partials.nexus-breadcrumbs')
 
-    <section class="sec reveal">
-        <div class="wrap wrap-shop">
+    <section class="nx-section" style="padding-block:26px 0" data-reveal>
+        <div class="nx-container">
 
-            <div class="sec-head">
-                <div class="row g10">
-                    <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-percent"/></svg></span>
-                    <div>
-                        <h2 class="sec-title">همه محصولات تخفیف‌دار</h2>
-                        <div class="sec-sub">{{ vitrin_fa_num($products->total()) }} کالا با قیمت باورنکردنی</div>
-                    </div>
+            <div class="nx-sec-head">
+                <div>
+                    <span class="nx-sec-tag">DISCOUNT WALL</span>
+                    <h2 class="nx-sec-title" style="font-size:24px">همه محصولات تخفیف‌دار</h2>
+                    <div class="nx-sec-sub">{{ nexus_fa_num($products->total()) }} کالا با قیمت باورنکردنی</div>
                 </div>
-                <a class="sec-more" href="{{ route('front.products.specials') }}">
-                    شگفت‌انگیزها <svg class="ic ic14"><use href="#i-chevl"/></svg>
+                <a class="nx-sec-link" href="{{ route('front.products.specials') }}">
+                    شگفت‌انگیزها <svg width="14" height="14"><use href="#i-chev-left"/></svg>
                 </a>
             </div>
 
             @if($products->count())
-                <div class="grid gc4 pgrid">
+                <div class="nx-pgrid">
                     @foreach($products as $product)
                         @include('front::partials.product-card', ['product' => $product, 'withTimer' => false])
                     @endforeach
                 </div>
 
-                @include('front::partials.vitrin-pagination', ['paginator' => $products->appends(request()->all())])
+                @include('front::partials.nexus-pagination', ['paginator' => $products->appends(request()->all())])
             @else
-                <div class="empty-state">
-                    <div class="eico"><svg class="ic ic32"><use href="#i-percent"/></svg></div>
-                    <div class="fs14 fw8">فعلاً کالای تخفیف‌داری نداریم</div>
-                    <p class="fs12 sub mt8">به‌زودی جشنوارهٔ تخفیف بعدی شروع می‌شود؛ منتظر باشید.</p>
+                <div class="nx-empty">
+                    <svg><use href="#i-percent"/></svg>
+                    <b>فعلاً کالای تخفیف‌داری نداریم</b>
+                    <p>به‌زودی جشنوارهٔ تخفیف بعدی شروع می‌شود؛ منتظر باشید.</p>
                 </div>
             @endif
 

@@ -1,17 +1,18 @@
 {{-- ============================================================
-    VITRIN Theme — W-15 پیش‌نمایش مجله
+    NexusTheme — W-15 پیش‌نمایش مجله (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-15) — sec-head استاندارد (با sec-more)
-              + grid gc4 از کارت‌های .postcard (partial مشترک blog-card).
+    مارک‌آپ:  سربرگ nx-wsec-head + گرید nx-wgrid-4 از کارت‌های
+              nx-post-card قالب NEXSU (پارشیال مشترک blog-card).
               چیدمان featured: کارت اول دو ستون کش می‌آید (۱ بزرگ + کوچک‌ها).
     گزینه‌ها:  head + post_block (source/post_type/count/post_categories) +
               show_excerpt/show_author/show_views/show_reading + layout
-    داده:     vitrin_widget_posts($widget) — لینک مقاله از partial
+    داده:     nexus_widget_posts($widget) — لینک مقاله از partial
               (front.articles.show با slug)
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $posts = vitrin_widget_posts($widget);
+    $attrs = nexus_section_attrs($widget);
+    $posts = nexus_widget_posts($widget);
+    $head  = nexus_head_data($widget, 'مجله اوپاشاپ', 'جدیدترین‌های دنیای تکنولوژی و سبک زندگی', 'news');
 
     $vitFeatured = $widget->option('layout', 'featured') === 'featured';
     $vitCardOpts = [
@@ -23,10 +24,23 @@
     ];
 @endphp
 @if(count($posts))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        {!! vitrin_section_head($widget, 'مجله اوپاشاپ', 'جدیدترین‌های دنیای تکنولوژی و سبک زندگی', 'news') !!}
-        <div class="grid gc4">
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        @if($head)
+          <div class="nx-wsec-head">
+            <div class="nx-wsec-head-title"@if($head['color'] !== '') data-hue="{{ $head['color'] }}"@endif>
+              <svg width="20" height="20" aria-hidden="true"><use href="#i-{{ $head['icon'] }}"></use></svg>
+              <div>
+                <h2>{{ $head['title'] }}</h2>
+                @if($head['subtitle'] !== '')<span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>@endif
+              </div>
+            </div>
+            @if($head['link'] !== '')
+              <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-left"></use></svg></a>
+            @endif
+          </div>
+        @endif
+        <div class="nx-wgrid nx-wgrid-4">
           @foreach($posts as $post)
             @if($vitFeatured && $loop->first)
               <div style="grid-column:span 2">

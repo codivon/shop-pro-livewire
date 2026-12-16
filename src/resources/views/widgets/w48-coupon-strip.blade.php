@@ -1,22 +1,23 @@
 {{-- ============================================================
-    VITRIN Theme — W-48 نوار کدهای تخفیف
+    NexusTheme — W-48 نوار کدهای تخفیف (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-48) — grid gc2 با کارت‌های .coupon
-              (آیکون + عنوان/کد + دکمهٔ کپی). مارک‌آپ قالب sec-head ندارد.
+    مارک‌آپ:  گرید nx-wgrid-2 با کارت‌های nx-wcoupon (آیکون‌باکس
+              nx-wico + عنوان/کد + دکمهٔ کپی nx-btn). مارک‌آپ قالب
+              سربرگ ندارد.
     گزینه‌ها: ۴ اسلات slotN_show/code/text/link — text عنوان کد تخفیف،
               code چیپ کد، link لینک عنوان. اسلات بدون code/text رندر نمی‌شود.
-    دکمهٔ کپی: کپی واقعی کد با clipboard مرورگر (js-copy-code) — theme.js
-              قرارداد آماده‌ای برای کپی ندارد؛ اسکریپت کوچک همین ویو.
+    دکمهٔ کپی: کپی واقعی کد با clipboard مرورگر (js-copy-code) — قرارداد
+              آماده‌ای برای کپی ندارد؛ اسکریپت کوچک همین ویو (عیناً حفظ شده).
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
+    $attrs = nexus_section_attrs($widget);
 
-    /* آیکون/رنگ‌های قالب W-48 به ترتیب */
+    /* آیکون/رنگ هر کد به ترتیب (آیکون‌های اسپرایت نکسو) */
     $vitIcons = [
-        ['i-gift',  'soft-red'],
-        ['i-truck', 'soft-orange'],
-        ['i-tag',   'soft-teal'],
-        ['i-crown', 'soft-violet'],
+        ['i-gift',   'nx-wico--magenta'],
+        ['i-truck',  'nx-wico--amber'],
+        ['i-tag',    'nx-wico--cyan'],
+        ['i-trophy', 'nx-wico--violet'],
     ];
 
     /* اسلات‌های فعال */
@@ -25,40 +26,40 @@
         if ($widget->option('slot' . $vitI . '_show', 'yes') !== 'yes') {
             continue;
         }
-        $vitCode = trim((string) vitrin_slot($widget, $vitI, 'code', ''));
-        $vitText = trim((string) vitrin_slot($widget, $vitI, 'text', ''));
+        $vitCode = trim((string) nexus_slot($widget, $vitI, 'code', ''));
+        $vitText = trim((string) nexus_slot($widget, $vitI, 'text', ''));
         if ($vitCode === '' && $vitText === '') {
             continue;
         }
         $vitCoupons[] = [
             'code' => $vitCode,
             'text' => $vitText,
-            'link' => trim((string) vitrin_slot($widget, $vitI, 'link', '')),
+            'link' => trim((string) nexus_slot($widget, $vitI, 'link', '')),
         ];
     }
 @endphp
 @if(count($vitCoupons))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="grid gc2">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-wgrid nx-wgrid-2" data-reveal>
           @foreach($vitCoupons as $vitIndex => $vitCoupon)
             @php $vitIco = $vitIcons[$vitIndex % count($vitIcons)]; @endphp
-            <div class="coupon">
-              <span class="ico {{ $vitIco[1] }}" style="width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex-shrink:0"><svg class="ic ic20"><use href="#{{ $vitIco[0] }}"/></svg></span>
-              <div class="grow">
+            <div class="nx-wcoupon">
+              <span class="nx-wico {{ $vitIco[1] }}"><svg width="20" height="20"><use href="#{{ $vitIco[0] }}"/></svg></span>
+              <div style="flex:1;min-width:0">
                 @if($vitCoupon['text'] !== '')
                   @if($vitCoupon['link'] !== '')
-                    <a class="fs13 fw9 ink" href="{{ $vitCoupon['link'] }}">{{ $vitCoupon['text'] }}</a>
+                    <a style="font-size:13px;font-weight:800;line-height:1.7" href="{{ $vitCoupon['link'] }}">{{ $vitCoupon['text'] }}</a>
                   @else
-                    <div class="fs13 fw9 ink">{{ $vitCoupon['text'] }}</div>
+                    <div style="font-size:13px;font-weight:800;line-height:1.7">{{ $vitCoupon['text'] }}</div>
                   @endif
                 @endif
                 @if($vitCoupon['code'] !== '')
-                  <div class="row g8 mt8"><span class="ccode">{{ $vitCoupon['code'] }}</span></div>
+                  <div class="flex g8 mt8"><span class="nx-wcoupon-code">{{ $vitCoupon['code'] }}</span></div>
                 @endif
               </div>
               @if($vitCoupon['code'] !== '')
-                <button type="button" class="btn {{ $vitIndex % 2 === 0 ? 'btn-red' : 'btn-ghost' }} btn-sm js-copy-code" data-code="{{ $vitCoupon['code'] }}">کپی</button>
+                <button type="button" class="nx-btn {{ $vitIndex % 2 === 0 ? 'nx-btn--danger' : 'nx-btn--ghost' }} nx-btn--sm js-copy-code" data-code="{{ $vitCoupon['code'] }}">کپی</button>
               @endif
             </div>
           @endforeach

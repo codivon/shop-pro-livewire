@@ -1,21 +1,19 @@
 {{-- ============================================================
-    VITRIN Theme — W-83 اجاره به‌جای خرید
+    NexusTheme — W-83 اجاره به‌جای خرید (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  بنر تکی .bbox قالب — بنا بر پیکربندی ابزارک (گروه بنر +
-              fallback_image) با الگوی w04-two-banners؛ مارک‌آپ متنی CTA قالب
-              (bbox grad-dark) فیلد دادهٔ پنل ندارد و بنر تصویری جایگزین
-              شده است.
-    داده:     vitrin_widget_banners($widget) — گروه w83_rent_instead_banner /
+    مارک‌آپ:  بنر تصویری تکی a.nx-wbanner (زبان NEXSU) — بنا بر پیکربندی
+              ابزارک (گروه بنر + fallback_image) با الگوی w04-two-banners.
+    داده:     nexus_widget_banners($widget) — گروه w83_rent_instead_banner /
               تعداد / ترتیب / ارتفاع / گردی / fit / تب جدید. فال‌بک: اگر
               گروه خالی بود فایل fallback_image نشان داده می‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $banners = vitrin_widget_banners($widget);
+    $attrs = nexus_section_attrs($widget);
+    $banners = nexus_widget_banners($widget);
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w04) */
-    $vitFallback = vitrin_fallback_image($widget);
-    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? vitrin_img($vitFallback, 1280, 1280) : null;
+    $vitFallback = nexus_fallback_image($widget);
+    $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? nexus_img($vitFallback, 1280, 1280) : null;
 
     $vitRadius = (int) $widget->option('banner_radius', 16);
     $vitHeight = (int) $widget->option('banner_height', 0);
@@ -24,13 +22,13 @@
     $vitBoxStyle = 'border-radius:' . $vitRadius . 'px;' . ($vitHeight > 0 ? 'height:' . $vitHeight . 'px;' : '');
 @endphp
 @if(count($banners))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
         @foreach($banners as $banner)
-          <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
+          <a class="nx-wbanner" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
              style="{{ $vitBoxStyle }}"
              aria-label="{{ $banner->title ?: 'اجاره به‌جای خرید' }}">
-            <img src="{{ vitrin_img($banner->image, 1280, 1280) }}"
+            <img src="{{ nexus_img($banner->image, 1280, 1280) }}"
                  @if(!$loop->first) loading="lazy" @endif decoding="async"
                  alt="{{ $banner->image_alt ?: ($banner->title ?: 'اجاره به‌جای خرید') }}"
                  style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
@@ -39,9 +37,9 @@
       </div>
     </section>
 @elseif($vitFallbackUrl)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <a class="bbox" href="{{ $widget->option('fallback_link', '#') }}"{!! $vitTarget !!}
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <a class="nx-wbanner" href="{{ $widget->option('fallback_link', '#') }}"{!! $vitTarget !!}
            style="{{ $vitBoxStyle }}" aria-label="اجاره به‌جای خرید">
           <img src="{{ $vitFallbackUrl }}" loading="lazy" decoding="async" alt="اجاره به‌جای خرید"
                style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">

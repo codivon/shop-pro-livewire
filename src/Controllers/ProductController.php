@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Controllers;
+namespace Themes\NexusTheme\src\Controllers;
 
 use App\Models\Admin;
 use App\Models\Attribute;
@@ -429,9 +429,9 @@ class ProductController extends Controller
         try {
             if (DB::getDriverName() === 'mysql') {
                 $indexes = [
-                    'categories' => 'vitrin_categories_title_index',
-                    'brands'     => 'vitrin_brands_name_index',
-                    'searches'   => 'vitrin_searches_keyword_index',
+                    'categories' => 'nexus_categories_title_index',
+                    'brands'     => 'nexus_brands_name_index',
+                    'searches'   => 'nexus_searches_keyword_index',
                 ];
 
                 foreach ($indexes as $table => $index) {
@@ -1047,7 +1047,7 @@ class ProductController extends Controller
            ستون attribute_price.product_id «nullable» است و ردیف‌های قدیمی‌تر از
            این نسخهٔ کد آن را نمی‌نوشتند (فیلتر product_id آن‌ها را پیدا نمی‌کرد)؛
            در نتیجه تنوعِ فروشنده در helper غایب می‌شد و distinctSellers=1 ⇒
-           has_stores=false ⇒ کل بخش مخفی. جزیرهٔ فرانت (vitrin_variants_payload)
+           has_stores=false ⇒ کل بخش مخفی. جزیرهٔ فرانت (nexus_variants_payload)
            همین ردیف‌ها را با whereIn(price_id) می‌بیند — برای همین قیمت و نام
            فروشنده درست بود ولی بخش فروشندگان خالی. پس معیارِ خواندن pivot،
            «مجموعهٔ price_id های واقعی محصول» است نه ستون product_id.

@@ -1,5 +1,5 @@
 {{-- ============================================================
-     VitrinTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)
+     NexusTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)
      کارت اختصاصی قالب در صفحهٔ «تنظیمات قالب» پنل مدیریت —
      دقیقاً مطابق نمونهٔ طراحی:
        • پالت‌های آماده (گرید ۴ ستونه) + شخصی‌سازی
@@ -17,7 +17,7 @@
      می‌کند؛ بقیهٔ ظاهر از کلاس‌های خود پنل (ap-card / ink / night) است.
      ============================================================ --}}
 @php
-    /** @var \Themes\VitrinTheme\src\Support\PaletteEngine[] $palettes */
+    /** @var \Themes\NexusTheme\src\Support\PaletteEngine[] $palettes */
     $base = $preview['base'];
     $scale = $preview['scale'];
     $gradientCss = 'linear-gradient('.$preview['gradient_angle'].'deg, '.implode(', ', $preview['gradient']).')';
@@ -25,10 +25,10 @@
     $steps = [950, 900, 800, 700, 600, 500, 400, 300, 200, 100, 50];
 
     /* فاز ۲۱۰ — رنگ فونت: مقدار ذخیره‌شده یا پیش‌فرض قالب (برای نشانگر انتخابگر) */
-    $saFontColor = $fontColor !== '' ? $fontColor : \Themes\VitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR;
-    $saFontColorDark = $fontColorDark !== '' ? $fontColorDark : \Themes\VitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK;
+    $saFontColor = $fontColor !== '' ? $fontColor : \Themes\NexusTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR;
+    $saFontColorDark = $fontColorDark !== '' ? $fontColorDark : \Themes\NexusTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK;
 @endphp
-<div id="vitrin-appearance" class="ap-card overflow-hidden p-0">
+<div id="nexus-appearance" class="ap-card overflow-hidden p-0">
 
     {{-- ===== سربرگ کارت ===== --}}
     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
@@ -44,7 +44,7 @@
             </span>
             <div>
                 <h2 class="text-[15px] font-bold">ظاهر و رنگ‌بندی</h2>
-                <p class="mt-0.5 text-[11px] text-ink-3 dark:text-night-ink-2">مخصوص قالب VitrinTheme — اعمال روی کل فروشگاه</p>
+                <p class="mt-0.5 text-[11px] text-ink-3 dark:text-night-ink-2">مخصوص قالب NexusTheme — اعمال روی کل فروشگاه</p>
             </div>
         </div>
 
@@ -344,7 +344,7 @@
          همان PHP است و فقط هنگام «ذخیرهٔ پوسته» شبکه درگیر می‌شود.
        • این کامپوننت داخل فرم والد است — هیچ دکمه‌ای submit نمی‌کند.
        ============================================================ */
-    const saRoot = document.getElementById('vitrin-appearance');
+    const saRoot = document.getElementById('nexus-appearance');
     const saPalettes = @json($palettes);
     const saIndex = {};
     saPalettes.forEach((p) => { saIndex[p.key] = p; });
@@ -360,8 +360,8 @@
 
     /* فاز ۲۱۰ — پیش‌فرض‌های قالب برای دکمهٔ «پیش‌فرض» رنگ فونت */
     const saFontDefaults = {
-        light: @json(\Themes\VitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR),
-        dark: @json(\Themes\VitrinTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK),
+        light: @json(\Themes\NexusTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR),
+        dark: @json(\Themes\NexusTheme\src\Support\PaletteEngine::DEFAULT_FONT_COLOR_DARK),
     };
 
     /* ---------- ریاضی رنگ (قرینهٔ PHP) ---------- */
@@ -714,7 +714,7 @@
 
         document.addEventListener('submit', (e) => {
             const vitForm = e.target;
-            if (!vitForm || !vitForm.querySelector || !vitForm.querySelector('#vitrin-appearance, #vitrin-hstrip')) return;
+            if (!vitForm || !vitForm.querySelector || !vitForm.querySelector('#nexus-appearance, #nexus-hstrip')) return;
 
             // re-dispatch داخلی (فقط وقتی window.Livewire در دسترس نیست): بگذار مسیر عادی ادامه یابد
             if (window.__vitInternalSubmit === true) {
@@ -737,7 +737,7 @@
                 // ۱) ذخیرهٔ بی‌صدای همهٔ بخش‌های اختصاصی قالب (پوسته + نوار Hstrip)
                 const vitSavers = window.__vitSectionSavers || [];
                 for (const vitSaver of vitSavers) {
-                    try { await vitSaver(); } catch (vitErr) { console.error('vitrin-theme: section save failed', vitErr); }
+                    try { await vitSaver(); } catch (vitErr) { console.error('nexus-theme: section save failed', vitErr); }
                 }
 
                 // ۲) ذخیرهٔ تنظیمات قالب (اکشن والد — toast و لودینگِ خودش را دارد)

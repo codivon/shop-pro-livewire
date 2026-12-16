@@ -1,52 +1,53 @@
 {{-- ============================================================
-    VITRIN Theme — فرم خبرنامهٔ فوتر (لایووایر ۴)
+    NexusTheme — فرم خبرنامهٔ فوتر (لایووایر ۴)
     ------------------------------------------------------------
-    کامپوننت: Themes\VitrinTheme\src\Livewire\NewsletterBox
+    کامپوننت: Themes\NexusTheme\src\Livewire\NewsletterBox
       public: $contact / $done
       متد:    submit() — اعتبارسنجی + ذخیره + dispatch رویدادهای مرورگری
-    مارک‌آپ nform قالب ویترین (W-18 خبرنامه؛ همان قرارداد پارشیال
-      partials/vitrin-newsletter.blade.php که دست‌نخورده می‌ماند)
+    مارک‌آپ nx (زبان قالب NEXSU — فرم‌های nx-input/nx-btn؛ هم‌قرارداد
+      پارشیال partials/nexus-newsletter.blade.php)
     منطق ثبت و توست همان قرارداد قدیمی:
       • wire:submit="submit" + wire:model="contact" + wire:loading.attr
       • متن دکمه با CSS و :disabled جابه‌جا می‌شود (مستقل از مورف DOM)
-      • موفقیت → رویداد «newsletter-subscribed» → vitrinToast قالب
-      • خطا    → رویداد «newsletter-error» → vitrinToast + @error زیر فیلد
+      • موفقیت → رویداد «newsletter-subscribed» → nxToast قالب
+      • خطا    → رویداد «newsletter-error» → nxToast + @error زیر فیلد
     ============================================================ --}}
-<form wire:submit="submit" class="nform nl-form" novalidate>
+<form wire:submit="submit" class="nx-nl-form" novalidate>
     <input type="text"
            name="contact"
            wire:model="contact"
-           class="inp @error('contact') nl-error @enderror"
+           class="nx-input @error('contact') nx-nl-error @enderror"
            placeholder="ایمیل یا شماره موبایل شما"
            aria-label="ایمیل یا شماره موبایل برای خبرنامه">
-    <button class="btn btn-red" type="submit"
+    <button class="nx-btn nx-btn--primary" type="submit"
             wire:loading.attr="disabled" wire:target="submit">
-        <span class="nl-label">عضویت</span>
-        <span class="nl-busy" aria-hidden="true">در حال ثبت…</span>
+        <span class="nx-nl-label">عضویت</span>
+        <span class="nx-nl-busy" aria-hidden="true">در حال ثبت…</span>
     </button>
 
     @error('contact')
-        <div class="fs11 red nl-error-msg" style="width:100%">{{ $message }}</div>
+        <div class="nx-nl-error-msg" style="width:100%">{{ $message }}</div>
     @enderror
 </form>
 
 <style>
     /* جابه‌جایی متن دکمه فقط با وضعیت disabled — مستقل از مورف DOM */
-    .nl-form button:disabled .nl-label { display: none; }
-    .nl-form button:disabled .nl-busy { display: inline; }
-    .nl-form button:disabled { opacity: .75; cursor: wait; }
-    .nl-form { flex-wrap: wrap; }
-    .nl-error-msg { margin-top: 6px; color: var(--red); }
-    /* خطای اعتبارسنجی روی خود فیلد (کلاس .nl-error با directive خطا ست می‌شود) */
-    .nl-form .inp.nl-error { border-color: var(--red); }
-    .nl-form .inp.nl-error:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+    .nx-nl-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+    .nx-nl-form .nx-input { flex: 1; min-width: 0; }
+    .nx-nl-form button:disabled .nx-nl-label { display: none; }
+    .nx-nl-form button:disabled .nx-nl-busy { display: inline; }
+    .nx-nl-form button:disabled { opacity: .75; cursor: wait; }
+    .nx-nl-error-msg { margin-top: 6px; color: #ff4757; font-size: 11.5px; }
+    /* خطای اعتبارسنجی روی خود فیلد (کلاس .nx-nl-error با directive خطا ست می‌شود) */
+    .nx-nl-form .nx-input.nx-nl-error { border-color: #ff4757; }
+    .nx-nl-form .nx-input.nx-nl-error:focus { outline: none; border-color: #ff4757; box-shadow: 0 0 0 3px rgba(255,71,87,.14); }
 </style>
 
 @script
 <script>
     $wire.on('newsletter-subscribed', () => {
-        if (typeof window.vitrinToast === 'function') {
-            window.vitrinToast('عضویت شما در خبرنامه با موفقیت ثبت شد');
+        if (typeof window.nxToast === 'function') {
+            window.nxToast('عضویت شما در خبرنامه با موفقیت ثبت شد', 'ok');
         }
     });
 
@@ -54,8 +55,8 @@
         /* پارامتر بسته به نسخهٔ لایووایر آبجکت یا آرایهٔ تک‌عضوی می‌آید */
         var payload = Array.isArray(params) ? (params[0] || {}) : (params || {});
         var message = payload.message || 'خطایی رخ داده است؛ دوباره تلاش کنید';
-        if (typeof window.vitrinToast === 'function') {
-            window.vitrinToast(message);
+        if (typeof window.nxToast === 'function') {
+            window.nxToast(message, 'error');
         }
     });
 </script>

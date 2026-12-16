@@ -127,7 +127,7 @@
                     @if($phone)
                         <a href="tel:{{ $phone }}" class="fw-contact-item">
                             <div class="fw-contact-icon"><svg class="ic ic16"><use href="#i-phone"/></svg></div>
-                            <div class="fw-contact-text">{{ vitrin_fa_num($phone) }}</div>
+                            <div class="fw-contact-text">{{ nexus_fa_num($phone) }}</div>
                         </a>
                     @endif
                     @if($email)

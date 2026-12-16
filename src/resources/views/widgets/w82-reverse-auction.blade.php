@@ -1,34 +1,52 @@
 {{-- ============================================================
-    VITRIN Theme — W-82 حراج معکوس
+    NexusTheme — W-82 حراج معکوس (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  از index.html قالب (W-82) — sec-head (timer) + کارت حراج
-              card p16 col g10 pos-rel با نشان b-violet «حراج». کارت‌های
-              نمونهٔ قالب (۳ حراج با قیمت/تایمر ثابت) فیلد دادهٔ پنل ندارند —
-              یک کارت معرفی از گزینه‌ها ساخته می‌شود (text/link/link_text) و
-              گزینهٔ image به‌عنوان تصویر پس‌زمینهٔ کارت می‌نشیند.
+    مارک‌آپ:  nx-section/nx-container + سربرگ nx-wsec-head + کارت
+              nx-card nx-wauction با نشان nx-badge--magenta «حراج»؛
+              گزینهٔ image به‌عنوان تصویر پس‌زمینهٔ کارت با لایهٔ تیرهٔ
+              خوانایی (nx-wauction--img) می‌نشیند.
+              کارت‌های نمونهٔ قدیمی (۳ حراج با قیمت/تایمر ثابت) فیلد دادهٔ
+              پنل نداشتند — یک کارت معرفی از گزینه‌ها ساخته می‌شود
+              (text/link/link_text/image).
     گزینه‌ها:  head استاندارد + text/link/link_text/image.
     داده:     option-driven؛ بدون داده رندر نمی‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
+    $attrs = nexus_section_attrs($widget);
+
+    /* نگاشت نام آیکون‌های قدیمی به اسپرایت nx */
+    $vitIconMap = ['leaf'=>'package','shirt'=>'tag','timer'=>'clock','coins'=>'wallet','book'=>'news','sliders'=>'compare','compass'=>'map','layers'=>'compare','crown'=>'trophy','users'=>'user','smartphone'=>'phone'];
+    $vitIco = fn (string $i, string $fb = '') => ($i !== '' ? ($vitIconMap[$i] ?? $i) : $fb);
 
     $vitText     = trim((string) $widget->option('text', ''));
     $vitLink     = trim((string) $widget->option('link', ''));
     $vitLinkText = trim((string) $widget->option('link_text', '')) ?: 'شرکت در حراج معکوس';
     $vitImage    = trim((string) $widget->option('image', ''));
+
+    $head = nexus_head_data($widget, 'حراج معکوس اوپا', 'پیشنهاد بده، کمترین قیمت برنده‌است', 'clock');
 @endphp
 @if($vitText !== '' || $vitLink !== '' || $vitImage !== '')
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        {!! vitrin_section_head($widget, 'حراج معکوس اوپا', 'پیشنهاد بده، کمترین قیمت برنده‌است', 'timer') !!}
-        <div class="card p16 col g10 pos-rel"
-             @if($vitImage !== '') style="background:url({{ vitrin_img($vitImage, 1280, 1280) }}) center/cover no-repeat;min-height:200px" @endif>
-          <span class="badge b-violet" style="position:absolute;top:14px;inset-inline-start:14px">حراج</span>
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        @if($head)
+          <div class="nx-wsec-head">
+            <div class="nx-wsec-head-title">
+              <svg width="18" height="18"><use href="#i-{{ $vitIco($head['icon'], 'clock') }}"/></svg>
+              <h2>{{ $head['title'] }}@if(trim((string) $head['subtitle']) !== '')<span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>@endif</h2>
+            </div>
+            @if(trim((string) $head['link']) !== '')
+              <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14"><use href="#i-chev-left"/></svg></a>
+            @endif
+          </div>
+        @endif
+        <div class="nx-card nx-wauction{{ $vitImage !== '' ? ' nx-wauction--img' : '' }}"
+             @if($vitImage !== '') style="background:url({{ nexus_img($vitImage, 1280, 1280) }}) center/cover no-repeat" @endif>
+          <span class="nx-badge nx-badge--magenta nx-wauction-badge">حراج</span>
           @if($vitText !== '')
-            <p class="fs13 sub" style="line-height:2.2;margin-top:10px">{{ $vitText }}</p>
+            <p class="nx-wauction-text">{{ $vitText }}</p>
           @endif
           @if($vitLink !== '')
-            <a class="btn btn-red btn-sm" href="{{ $vitLink }}">{{ $vitLinkText }}</a>
+            <a class="nx-btn nx-btn--danger nx-btn--sm" href="{{ $vitLink }}">{{ $vitLinkText }}</a>
           @endif
         </div>
       </div>

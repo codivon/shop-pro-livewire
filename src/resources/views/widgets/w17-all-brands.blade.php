@@ -1,21 +1,22 @@
 {{-- ============================================================
-    VITRIN Theme — W-17 همه برندها
+    NexusTheme — W-17 همه برندها (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-17) — sec-head استاندارد (با sec-more)
-              + grid gc6 از کارت‌های .brandcard (تصویر + .bname).
+    مارک‌آپ:  سربرگ nx-wsec-head + گرید nx-brandsgrid از کارت‌های
+              nx-brandcard قالب NEXSU (تصویر + nx-bname).
     گزینه‌ها:  head (show_title/title/subtitle/icon/title_link/title_link_text)
               + count + show_name
-    داده:     vitrin_widget_brands($widget) — name/image/slug
+    داده:     nexus_widget_brands($widget) — name/image/slug
               لینک برند: front.brands.show (slug)
-    فال‌بک:   بدون برند در دیتابیس → ۱۲ کارت متنی برندهای نمونه (همان
-              مارک‌آپ .brandcard/.bname، بدون تصویر).
+    فال‌بک:   بدون برند در دیتابیس → ۱۲ کارت متنی برندهای نمونه
+              (nx-brandcard بدون تصویر).
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $brands = vitrin_widget_brands($widget);
+    $attrs = nexus_section_attrs($widget);
+    $brands = nexus_widget_brands($widget);
+    $head   = nexus_head_data($widget, 'همه برندها', 'برندهای معتبر دنیا یک‌جا', 'store');
     $vitShowName = $widget->option('show_name', 'yes') === 'yes';
 
-    /* فال‌بک محتوایی — بدون برند، کارت‌های متنی نمونه (اسامی برندهای قالب) */
+    /* فال‌بک محتوایی — بدون برند، کارت‌های متنی نمونه */
     $vitFallback = $brands->isEmpty();
     $vitFallbackBrands = [
         'اپل', 'سامسونگ', 'شیائومی', 'هوآوی', 'رنسو', 'انرژیزر',
@@ -23,25 +24,38 @@
     ];
 @endphp
 @if(count($brands) || $vitFallback)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        {!! vitrin_section_head($widget, 'همه برندها', 'برندهای معتبر دنیا یک‌جا', 'store') !!}
-        <div class="grid gc6">
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        @if($head)
+          <div class="nx-wsec-head">
+            <div class="nx-wsec-head-title"@if($head['color'] !== '') data-hue="{{ $head['color'] }}"@endif>
+              <svg width="20" height="20" aria-hidden="true"><use href="#i-{{ $head['icon'] }}"></use></svg>
+              <div>
+                <h2>{{ $head['title'] }}</h2>
+                @if($head['subtitle'] !== '')<span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>@endif
+              </div>
+            </div>
+            @if($head['link'] !== '')
+              <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14" aria-hidden="true"><use href="#i-arrow-left"></use></svg></a>
+            @endif
+          </div>
+        @endif
+        <div class="nx-brandsgrid">
           @if(count($brands))
             @foreach($brands as $brand)
-              <a class="brandcard" href="{{ route('front.brands.show', ['brand' => $brand]) }}">
+              <a class="nx-brandcard" href="{{ route('front.brands.show', ['brand' => $brand]) }}">
                 @if($brand->image)
-                  <img src="{{ vitrin_img($brand->image, 200, 200) }}" alt="{{ $brand->name }}" loading="lazy" decoding="async">
+                  <img src="{{ nexus_img($brand->image, 200, 200) }}" alt="{{ $brand->name }}" loading="lazy" decoding="async">
                 @endif
                 @if($vitShowName || !$brand->image)
-                  <span class="bname">{{ $brand->name }}</span>
+                  <span class="nx-bname">{{ $brand->name }}</span>
                 @endif
               </a>
             @endforeach
           @else
             @foreach($vitFallbackBrands as $vitBrand)
-              <a class="brandcard" href="#">
-                <span class="bname">{{ $vitBrand }}</span>
+              <a class="nx-brandcard" href="#">
+                <span class="nx-bname">{{ $vitBrand }}</span>
               </a>
             @endforeach
           @endif

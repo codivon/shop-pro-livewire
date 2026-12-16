@@ -1,31 +1,33 @@
 {{-- ============================================================
-    VITRIN Theme — b02-news-ticker — نوار خبر فوری متحرک
-    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
+    NexusTheme — b02-news-ticker — نوار خبر فوری متحرک
+    زبان طراحی NEXSU: nx-ticker قالب (index.html [NX-005]) با برچسب
+    سفارشی (nxb-ticker-label). رفتار قدیمی حفظ شده: دو بار رندر آیتم‌ها
+    برای حلقهٔ بی‌وقفهٔ مارکی (همان الگوی marquee-track قدیمی).
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
+    $attrs = nexus_section_attrs($widget);
+    $vitCustomClass = trim((string) nexus_copt($widget, 'custom_class', ''));
 @endphp
 <section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
-    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
 
         @php
-            $vitTickerPosts = vitrin_widget_posts($widget, ['count' => max(3, (int) $widget->option('count', 6))]);
-            $vitLabel = trim((string) vitrin_copt($widget, 'label', 'داغ‌ترین‌ها'));
-            $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'zap'));
+            $vitTickerPosts = nexus_widget_posts($widget, ['count' => max(3, (int) $widget->option('count', 6))]);
+            $vitLabel = trim((string) nexus_copt($widget, 'label', 'داغ‌ترین‌ها'));
+            $vitIcon = trim((string) nexus_copt($widget, 'icon', 'zap'));
+            /* نگاشت آیکون‌های قدیمی به اسپرایت nx */
+            $vitIconMap = ['zap' => 'zap', 'flame' => 'flame', 'news' => 'news', 'trend' => 'trend', 'bolt' => 'zap', 'fire' => 'flame'];
         @endphp
         @if($vitTickerPosts->count())
-            <div class="ticker">
-                <div class="tlabel"><svg class="ic ic14"><use href="#i-{{ $vitIcon }}"/></svg> {{ $vitLabel }}</div>
-                <div class="marquee-wrap grow">
-                    <div class="marquee-track">
-                        @foreach($vitTickerPosts as $vitP)
-                            <a href="{{ vitrin_article_url($vitP) }}">{{ $vitP->title }}</a>
-                        @endforeach
-                        @foreach($vitTickerPosts as $vitP)
-                            <a href="{{ vitrin_article_url($vitP) }}">{{ $vitP->title }}</a>
-                        @endforeach
-                    </div>
+            <div class="nx-ticker nxb-ticker" role="marquee" aria-label="{{ $vitLabel }}">
+                <span class="nxb-ticker-label"><svg width="14" height="14"><use href="#i-{{ $vitIconMap[$vitIcon] ?? 'zap' }}"/></svg> {{ $vitLabel }}</span>
+                <div class="nx-ticker-track">
+                    @foreach($vitTickerPosts as $vitP)
+                        <a href="{{ nexus_article_url($vitP) }}">{{ $vitP->title }}</a>
+                    @endforeach
+                    @foreach($vitTickerPosts as $vitP)
+                        <a href="{{ nexus_article_url($vitP) }}">{{ $vitP->title }}</a>
+                    @endforeach
                 </div>
             </div>
         @endif

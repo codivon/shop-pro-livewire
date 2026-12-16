@@ -1,20 +1,20 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Livewire\Admin;
+namespace Themes\NexusTheme\src\Livewire\Admin;
 
 use Livewire\Component;
 
 /**
- * VitrinTheme — سازندهٔ داینامیک «نوار بالای هدر (Hstrip)» (فاز ۲۳۷)
+ * NexusTheme — سازندهٔ داینامیک «نوار بالای هدر (Hstrip)» (فاز ۲۳۷)
  * ---------------------------------------------------------------------------
  * فیلدهای ثابت قبلی (عنوان/آدرس ۴ لینک + شمارهٔ تماس + پیام ارسال) حذف شد؛
  * به‌جای آن‌ها ردیف‌های دلخواه با «عنوان + آیکون + لینک + سمت» ساخته می‌شوند:
  *   • دکمهٔ «افزودن مورد» ردیف تازه می‌سازد
  *   • هر ردیف: آیکون (مودال پیکر آیکون) + عنوان + آدرس + سمت (راست/چپ)
  *   • جابه‌جایی بالا/پایین + حذف
- * ذخیره در option «vitrin_hstrip_items» به‌صورت JSON؛ خالی بودن = پیش‌فرض
+ * ذخیره در option «nexus_hstrip_items» به‌صورت JSON؛ خالی بودن = پیش‌فرض
  * هوشمند قالب. آیکون‌ها همان قرارداد منوها را دارند (اسپرایت تم #i-* و
- * مقادیر خام lucide:/material-icons:/fa:) تا با vitrin_menu_icon_html
+ * مقادیر خام lucide:/material-icons:/fa:) تا با nexus_menu_icon_html
  * رندر شوند.
  */
 class HstripSettings extends Component
@@ -42,7 +42,7 @@ class HstripSettings extends Component
     /** خواندن ردیف‌ها از option (خالی = پیش‌فرض هوشمند) */
     private function loadItems(): void
     {
-        $raw = trim((string) option('vitrin_hstrip_items', ''));
+        $raw = trim((string) option('nexus_hstrip_items', ''));
 
         if ($raw !== '') {
             try {
@@ -236,7 +236,7 @@ class HstripSettings extends Component
         $items = $this->sanitizeItems($this->items);
         $json = count($items) ? json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : '';
 
-        option_update('vitrin_hstrip_items', $json);
+        option_update('nexus_hstrip_items', $json);
 
         $this->items = $items ?: $this->defaultItems();
         $this->savedLabel = $items ? (count($items) . ' مورد ذخیره شد') : 'پیش‌فرض قالب (حذف موارد سفارشی)';

@@ -1,12 +1,12 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Livewire\Admin;
+namespace Themes\NexusTheme\src\Livewire\Admin;
 
 use Livewire\Component;
-use Themes\VitrinTheme\src\Support\PaletteEngine;
+use Themes\NexusTheme\src\Support\PaletteEngine;
 
 /**
- * VitrinTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)
+ * NexusTheme — تنظیمات ظاهری قالب (فاز ۲۰۸ — فاز ۲۱۰)
  * ---------------------------------------------------------------------------
  * کارتِ کاملاً اختصاصیِ قالب در صفحهٔ «تنظیمات قالب» پنل مدیریت:
  *   • ۱۲ پالت آماده + شخصی‌سازی (کد HEX دلخواه)
@@ -15,7 +15,7 @@ use Themes\VitrinTheme\src\Support\PaletteEngine;
  *   • حالت پیش‌فرض روشن/تیرهٔ سایت
  *   • فاز ۲۱۰ — رنگ فونت (متن) سایت؛ جدا برای حالت روشن و تم شب؛
  *     خالی بودن هرکدام = پیش‌فرض قالب (بدون بازنویسی متغیر --color-site).
- *   • ذخیرهٔ پوسته در option «vitrin_appearance» (مستقل از زبان) —
+ *   • ذخیرهٔ پوسته در option «nexus_appearance» (مستقل از زبان) —
  *     فرانت همان لحظه با تزریق متغیرهای CSS در master.blade.php
  *     کل تم را با رنگ‌های جدید می‌بیند.
  *

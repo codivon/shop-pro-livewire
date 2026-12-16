@@ -1,0 +1,73 @@
+/* ============================================================
+   NexusTheme — extra-auth.css
+   استایل‌های گروه «احراز هویت» (گروه U) روی توکن‌های NEXSU.
+   ------------------------------------------------------------
+   • زبان صفحهٔ auth.html قالب: nx-auth-wrap/nx-auth-card/nx-otp در
+     style.css هست؛ این فایل فقط مکمل‌هایی است که در <style> صفحهٔ
+     auth.html قالب بودند (backdrop/logo/benefits/otp-note/…).
+   • پیشوند کلاس‌های جدیدِ این گروه: nxa-
+   ============================================================ */
+
+/* ---------- پس‌زمینهٔ صحنهٔ ورود (زبان auth.html) ---------- */
+.nx-auth-backdrop { position: absolute; inset: 0; background: url("../img/hero-rig.jpg") center / cover no-repeat; opacity: .12; pointer-events: none; filter: saturate(.75); }
+.nx-auth-wrap::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 55% at 50% 40%, transparent 30%, rgba(5, 7, 12, .82) 100%); pointer-events: none; z-index: 1; }
+
+/* ---------- لوگو ---------- */
+.nx-auth-logo { display: flex; align-items: center; justify-content: center; gap: 10px; width: max-content; margin: 0 auto; }
+.nx-auth-logo img { width: 42px; height: 42px; border-radius: 12px; }
+.nx-auth-logo b { font-family: var(--font-display); font-size: 22px; letter-spacing: 3px; font-weight: 700; }
+
+/* ---------- سربرگ فرم ---------- */
+.nx-auth-head { text-align: center; margin-top: 18px; }
+.nx-auth-head h1 { font-size: 22px; font-weight: 800; }
+.nx-auth-head p { color: var(--muted); font-size: 13px; margin-top: 6px; line-height: 2; }
+
+/* ---------- ورودی شماره موبایل با پیش‌شماره ---------- */
+.nx-phone-wrap .nx-phone-prefix { position: absolute; inset-inline-start: 44px; top: 50%; transform: translateY(-50%); font-size: 12.5px; color: var(--text-2); border-inline-end: 1px solid var(--line-2); padding-inline-end: 9px; height: 22px; display: flex; align-items: center; }
+.nx-phone-wrap > .nx-input { padding-inline-start: 92px; }
+
+/* ---------- لینک‌ها و مزایا ---------- */
+.nxa-link { font-weight: 700; color: var(--volt); }
+.nxa-link:hover { text-decoration: underline; }
+.nx-guest-link { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 10px; font-size: 13px; font-weight: 700; color: var(--text-2); border: 1px dashed var(--line-2); border-radius: var(--r-md); transition: .2s; margin-top: 16px; }
+.nx-guest-link:hover { color: var(--volt); border-color: var(--volt); }
+.nx-benefits { margin-top: 20px; border-top: 1px dashed var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; list-style: none; padding-inline: 0; margin-block: 20px 0; }
+.nx-benefit { display: flex; align-items: center; gap: 11px; }
+.nx-benefit i { width: 34px; height: 34px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; color: var(--volt); flex-shrink: 0; font-style: normal; }
+.nx-benefit b { font-size: 12.5px; display: block; }
+.nx-benefit span { font-size: 10.5px; color: var(--muted); }
+.nx-auth-trust { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 11px; color: var(--muted); margin-top: 20px; text-align: center; }
+.nx-auth-trust svg { color: var(--volt); flex-shrink: 0; }
+
+/* ---------- یادداشت وضعیت (کد ارسال شد / هشدار) ---------- */
+.nx-otp-note { margin-top: 16px; text-align: center; font-size: 12.5px; border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; justify-content: center; gap: 9px; line-height: 1.9; }
+.nx-otp-note--green { color: var(--green); background: rgba(46, 240, 142, .09); border: 1px solid rgba(46, 240, 142, .25); }
+.nx-otp-note--amber { color: var(--amber); background: var(--amber-dim); border: 1px solid rgba(255, 176, 32, .3); }
+.nxa-note-sub { display: block; font-size: 11px; color: var(--muted); font-weight: 600; width: 100%; margin-top: 3px; }
+
+/* ---------- خطاهای فرم (نکتهٔ مأموریت: متن رنگ --red) ---------- */
+.nxa-error { display: flex; align-items: flex-start; gap: 8px; color: var(--red); font-size: 12px; font-weight: 700; line-height: 1.9; background: rgba(255, 71, 87, .08); border: 1px solid rgba(255, 71, 87, .25); border-radius: 12px; padding: 10px 14px; margin-top: 10px; }
+.nxa-error svg { flex-shrink: 0; margin-top: 3px; }
+.nxa-error-inline { color: var(--red); font-size: 11px; font-weight: 700; display: block; margin-top: 8px; }
+
+/* ---------- تایمر ارسال مجدد ---------- */
+.nxa-resend { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-2); margin-top: 12px; }
+.nxa-resend svg { color: var(--muted); }
+.nxa-resend b.nx-num { color: var(--volt); }
+
+/* ---------- جداکنندهٔ «یا» ---------- */
+.nxa-divider { flex: 1; height: 1px; background: var(--line); }
+
+/* ---------- شمارهٔ مشتری داخل متن ---------- */
+.nx-auth-phone b { color: var(--text); }
+.nx-otp-edit { display: inline-flex; align-items: center; gap: 4px; color: var(--volt); font-size: 12px; font-weight: 700; margin-inline-start: 8px; }
+.nx-otp-edit:hover { text-decoration: underline; }
+
+/* ---------- دکمهٔ نمایش رمز داخل ورودی ---------- */
+.nxa-eye { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; background: none; border: 0; cursor: pointer; color: var(--muted); padding: 4px; }
+.nxa-eye:hover { color: var(--volt); }
+
+@media (max-width: 480px) {
+  .nx-auth-card { padding: 26px 20px; }
+  .nx-otp input { width: 46px; height: 54px; font-size: 21px; }
+}

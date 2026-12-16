@@ -1,35 +1,35 @@
 {{-- ============================================================
-    VITRIN Theme — W-61 لیست‌های کادویی
+    NexusTheme — W-61 لیست‌های کادویی (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-61) — grid gc2 از .iconline قالب
-              (ico رنگی + t1/t2 + دکمهٔ btn-ghost).
+    مارک‌آپ:  گرید nx-wgrid-2 با کارت‌های خطی nx-wline (آیکون‌باکس
+              nx-wico + عنوان/توضیح + دکمهٔ nx-btn--ghost).
     گزینه‌ها:  اسلات ۱ تا ۳ (slotN_title/text/link)؛ رنگ و آیکون هر اسلات
-              مطابق ترتیب قالب (gift صورتی، users سبزآبی) ثابت است.
-    داده:     فقط اسلات‌های پُر رندر می‌شوند (vitrin_slot_visible)؛ اگر
+              به ترتیب ثابت است (gift/مگنتا، user/فیروزه‌ای).
+    داده:     فقط اسلات‌های پُر رندر می‌شوند (nexus_slot_visible)؛ اگر
               slotN_link پر باشد دکمه به لینک «ساخت لیست» تبدیل می‌شود.
-    فال‌بک:   بدون اسلات پُر → ۲ آیتم نمونهٔ قالب (W-61) با همان مارک‌آپ.
+    فال‌بک:   بدون اسلات پُر → ۲ آیتم نمونهٔ قالب با همان مارک‌آپ.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
+    $attrs = nexus_section_attrs($widget);
 
-    /* رنگ/آیکون هر اسلات — مطابق ترتیب مارک‌آپ قالب */
-    $vitIcoColors = ['soft-pink', 'soft-teal', 'soft-pink'];
-    $vitIcoIcons  = ['gift', 'users', 'gift'];
+    /* رنگ/آیکون هر اسلات — به ترتیب (آیکون‌های اسپرایت نکسو) */
+    $vitIcoColors = ['nx-wico--magenta', 'nx-wico--cyan', 'nx-wico--magenta'];
+    $vitIcoIcons  = ['gift', 'user', 'gift'];
 
     $vitSlots = [];
     for ($i = 1; $i <= 3; $i++) {
-        if (vitrin_slot_visible($widget, $i, ['title'])) {
+        if (nexus_slot_visible($widget, $i, ['title'])) {
             $vitSlots[] = [
-                'title' => vitrin_slot($widget, $i, 'title', ''),
-                'text'  => vitrin_slot($widget, $i, 'text', ''),
-                'link'  => vitrin_slot($widget, $i, 'link', ''),
+                'title' => nexus_slot($widget, $i, 'title', ''),
+                'text'  => nexus_slot($widget, $i, 'text', ''),
+                'link'  => nexus_slot($widget, $i, 'link', ''),
                 'color' => $vitIcoColors[$i - 1],
                 'icon'  => $vitIcoIcons[$i - 1],
             ];
         }
     }
 
-    /* فال‌بک محتوایی — بدون اسلات پُر، ۲ آیتم نمونهٔ قالب (W-61) */
+    /* فال‌بک محتوایی — بدون اسلات پُر، ۲ آیتم نمونهٔ قالب */
     if (count($vitSlots) === 0) {
         $vitSlots = [
             ['title' => 'لیست کادوی عروسی', 'text' => 'مهمان‌ها از لیست شما هدیه بخرند؛ بدون تکرار و بدون معطل شدن', 'link' => '', 'color' => $vitIcoColors[0], 'icon' => $vitIcoIcons[0]],
@@ -38,22 +38,22 @@
     }
 @endphp
 @if(count($vitSlots))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="grid gc2">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-wgrid nx-wgrid-2" data-reveal>
           @foreach($vitSlots as $slot)
-            <div class="iconline">
-              <span class="ico {{ $slot['color'] }}"><svg class="ic ic20"><use href="#i-{{ $slot['icon'] }}"/></svg></span>
-              <div class="grow">
-                <div class="t1">{{ $slot['title'] }}</div>
+            <div class="nx-wline">
+              <span class="nx-wico {{ $slot['color'] }}"><svg width="20" height="20"><use href="#i-{{ $slot['icon'] }}"/></svg></span>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13.5px;font-weight:800;line-height:1.7">{{ $slot['title'] }}</div>
                 @if($slot['text'] !== '')
-                  <div class="t2">{{ $slot['text'] }}</div>
+                  <div style="font-size:11.5px;color:var(--text-2);line-height:1.9;margin-top:4px">{{ $slot['text'] }}</div>
                 @endif
               </div>
               @if($slot['link'] !== '')
-                <a class="btn btn-ghost btn-sm" href="{{ $slot['link'] }}">ساخت لیست</a>
+                <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ $slot['link'] }}">ساخت لیست</a>
               @else
-                <button class="btn btn-ghost btn-sm" type="button">ساخت لیست</button>
+                <button class="nx-btn nx-btn--ghost nx-btn--sm" type="button">ساخت لیست</button>
               @endif
             </div>
           @endforeach

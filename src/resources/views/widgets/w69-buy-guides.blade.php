@@ -1,23 +1,41 @@
 {{-- ============================================================
-    VITRIN Theme — W-69 راهنماهای خرید
+    NexusTheme — W-69 راهنماهای خرید (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-69) — sec-head (book) + grid gc4 از
-              کارت‌های postcard قالب. لینک «همهٔ راهنماها» فقط وقتی گزینهٔ
-              title_link پر باشد (قرارداد sec-head تم).
+    مارک‌آپ:  nx-section/nx-container + سربرگ nx-wsec-head + گرید
+              nx-wgrid nx-wgrid-4 از کارت‌های مقاله (partial مشترک
+              front::partials.blog-card با زبان nx-post-card).
+              لینک «همهٔ راهنماها» فقط وقتی گزینهٔ title_link پر باشد
+              (قرارداد nexus_head_data).
     کارت:     partial مشترک front::partials.blog-card (showCat/showAuthor/
               showViews/showReading/showExcerpt با گزینه‌های ابزارک).
-    داده:     vitrin_widget_posts($widget) — source/post_type/count/
+    داده:     nexus_widget_posts($widget) — source/post_type/count/
               post_categories از گزینه‌ها.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $posts = vitrin_widget_posts($widget);
+    $attrs = nexus_section_attrs($widget);
+    $posts = nexus_widget_posts($widget);
+
+    /* نگاشت نام آیکون‌های قدیمی به اسپرایت nx */
+    $vitIconMap = ['leaf'=>'package','shirt'=>'tag','timer'=>'clock','coins'=>'wallet','book'=>'news','sliders'=>'compare','compass'=>'map','layers'=>'compare','crown'=>'trophy','users'=>'user','smartphone'=>'phone'];
+    $vitIco = fn (string $i, string $fb = '') => ($i !== '' ? ($vitIconMap[$i] ?? $i) : $fb);
+
+    $head = nexus_head_data($widget, 'راهنماهای خرید', 'قبل از پرداخت، این‌ها را بخوان', 'news');
 @endphp
 @if(count($posts))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        {!! vitrin_section_head($widget, 'راهنماهای خرید', 'قبل از پرداخت، این‌ها را بخوان', 'book') !!}
-        <div class="grid gc4">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        @if($head)
+          <div class="nx-wsec-head">
+            <div class="nx-wsec-head-title">
+              <svg width="18" height="18"><use href="#i-{{ $vitIco($head['icon'], 'news') }}"/></svg>
+              <h2>{{ $head['title'] }}@if(trim((string) $head['subtitle']) !== '')<span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>@endif</h2>
+            </div>
+            @if(trim((string) $head['link']) !== '')
+              <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14"><use href="#i-chev-left"/></svg></a>
+            @endif
+          </div>
+        @endif
+        <div class="nx-wgrid nx-wgrid-4">
           @foreach($posts as $post)
             @include('front::partials.blog-card', [
                 'post'        => $post,

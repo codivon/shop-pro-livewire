@@ -17,15 +17,17 @@
          ورود / ثبت‌نام — مرحله اول (شماره موبایل یا ایمیل)
          فاز ۲۳۰ — تب «ثبت‌نام» حذف شد؛ ورود و ثبت‌نام یکی است:
          با شماره‌ای که حساب نداشته باشد، حساب به‌طور خودکار ساخته می‌شود.
-         مارک‌آپ auth.html قالب ویترین: فرم واقعی + کپچا
+         مارک‌آپ auth.html قالب NEXSU: فرم واقعی + کپچا
          منطق قدیمی حفظ شده: تلهٔ زمان، هانی‌پات، کپچای نقطهٔ customer_login
     ============================================================ --}}
 
     {{-- عنوان یکپارچهٔ ورود/ثبت‌نام + توضیح برای کاربر --}}
-    <h1 class="fs20 fw9 tc mb8">ورود | ثبت‌نام</h1>
-    <p class="fs12 sub tc mb16" style="line-height:2.1">شمارهٔ موبایل یا ایمیل خود را وارد کنید؛ اگر قبلاً حساب ساخته باشید <b>وارد</b> می‌شوید و اگر حساب نداشته باشید، حساب کاربری‌تان <b>به‌طور خودکار ساخته</b> و وارد می‌شوید.</p>
+    <div class="nx-auth-head">
+        <h1>ورود | ثبت‌نام</h1>
+        <p>شمارهٔ موبایل یا ایمیل خود را وارد کنید؛ اگر حساب نداشته باشید، حساب کاربری‌تان به‌طور خودکار ساخته می‌شود.</p>
+    </div>
 
-    <form action="{{ route('front.user.CheckMobileEmail').$params }}" id="login" method="post">
+    <form action="{{ route('front.user.CheckMobileEmail').$params }}" id="login" method="post" class="mt24">
         @csrf
 
         {{-- تلهٔ زمان (زمان رندر فرم) --}}
@@ -41,13 +43,16 @@
             </div>
         @endif
 
-        <div class="field">
-            <label for="email-phone">شماره موبایل یا ایمیل</label>
-            <input class="inp" name="username" type="text" id="email-phone" value="{{ old('username') }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric" required>
+        <div class="nx-field">
+            <label class="nx-label" for="email-phone">شماره موبایل یا ایمیل</label>
+            <div class="nx-input-wrap nx-phone-wrap">
+                <svg class="nx-input-icon" aria-hidden="true"><use href="#i-phone"/></svg>
+                <input class="nx-input" name="username" type="text" id="email-phone" value="{{ old('username') }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric" required>
+            </div>
         </div>
         @error('username')
             {{-- فاز ۲۳۴ — آلرت زیبا با فونت قرمز به‌جای متن ساده --}}
-            <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
+            <div class="nxa-error" role="alert"><svg width="15" height="15"><use href="#i-x"/></svg><span>{{ $message }}</span></div>
         @enderror
 
         {{-- کپچاهای چندگانه — درایور نقطهٔ customer_login از تب امنیت --}}
@@ -58,25 +63,31 @@
                 <x-captcha point="customer_login" />
             </div>
             @error($clField)
-                <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
+                <div class="nxa-error" role="alert"><svg width="15" height="15"><use href="#i-x"/></svg><span>{{ $message }}</span></div>
             @enderror
         @endif
 
-        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-phone"/></svg> ادامه و ورود / ثبت‌نام</button>
+        <button type="submit" class="nx-btn nx-btn--primary nx-btn--glow nx-btn--block nx-btn--lg mt16"><svg width="17" height="17"><use href="#i-zap"/></svg> ادامه و ورود / ثبت‌نام</button>
     </form>
 
-    <div class="row g10 mt16">
-        <span class="divider grow"></span>
-        <span class="fs11 sub">یا</span>
-        <span class="divider grow"></span>
+    <div class="flex aic g10 mt16">
+        <span class="nxa-divider"></span>
+        <span class="text-muted" style="font-size:11px">یا</span>
+        <span class="nxa-divider"></span>
     </div>
 
-    <div class="row between mt16">
-        <a href="{{ route('front.user.CheckMobileEmailPassword') }}" class="fs11 fw7 sub"><svg class="ic ic14" style="vertical-align:-3px"><use href="#i-shield"/></svg> ورود با رمز عبور</a>
+    <div class="flex aic jbc g8 mt16" style="flex-wrap:wrap">
+        <a href="{{ route('front.user.CheckMobileEmailPassword') }}" class="flex aic g6 text-muted" style="font-size:11.5px;font-weight:700"><svg width="14" height="14"><use href="#i-shield"/></svg> ورود با رمز عبور</a>
         @if (option('forgot_password_link', 'on') == 'on')
-            <a href="{{ route('password.request') }}" class="fs11 red fw8">فراموشی رمز؟</a>
+            <a href="{{ route('password.request') }}" class="nxa-link" style="font-size:11.5px">فراموشی رمز؟</a>
         @endif
     </div>
+
+    <ul class="nx-benefits">
+        <li class="nx-benefit"><i><svg width="16" height="16"><use href="#i-box"/></svg></i><div><b>پیگیری سفارش</b><span>وضعیت لحظه‌ای مرسوله تا دم در</span></div></li>
+        <li class="nx-benefit"><i><svg width="16" height="16"><use href="#i-wallet"/></svg></i><div><b>کیف پول</b><span>شارژ سریع و بازگشت وجه خودکار</span></div></li>
+        <li class="nx-benefit"><i><svg width="16" height="16"><use href="#i-bell"/></svg></i><div><b>اعلان‌های اختصاصی</b><span>خبر فوری تخفیف‌ها و استوک‌ها</span></div></li>
+    </ul>
 @endsection
 
 @push('scripts')
@@ -88,10 +99,8 @@
     @if($vitLoginToast)
         <script>
             window.addEventListener('DOMContentLoaded', function () {
-                if (window.vitrinToast) vitrinToast(@js($vitLoginToast), null, 'error');
+                if (window.nxToast) nxToast(@js($vitLoginToast), 'error');
             });
         </script>
     @endif
-
-    <script src="{{ theme_asset('js/pages/login.js') }}"></script>
 @endpush

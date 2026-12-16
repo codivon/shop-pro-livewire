@@ -1,6 +1,6 @@
 {{-- ============================================================
-    مودال تأیید حذف از لیست علاقه‌مندی‌ها — پوستهٔ مودال قالب ویترین
-    (rv-ov / rv-modal از base.css — بدون بوت‌استرپ)
+    مودال تأیید حذف از لیست علاقه‌مندی‌ها — پوستهٔ مودال پنل NEXSU
+    (rv-ov / rv-modal قلاب پنل — بدون بوت‌استرپ)
     ------------------------------------------------------------
     مورد استفاده: favorites/index (و به‌صورت تاریخی در profile)
     منطق قدیمی ۱۰۰٪ حفظ شده:
@@ -13,17 +13,17 @@
 <div class="rv-ov" id="favorite-delete-modal" style="display:none" role="dialog" aria-modal="true" aria-label="حذف از لیست علاقه‌مندی‌ها">
     <div class="rv-modal" style="width:min(420px,94vw)">
         <div class="rv-head">
-            <span class="rv-title"><svg class="ic ic16" style="color:var(--red);vertical-align:-2px"><use href="#i-trash"/></svg> حذف از لیست علاقه‌مندی‌ها</span>
-            <button type="button" class="rv-x" data-fav-modal-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
+            <span class="rv-title"><svg width="16" height="16" style="color:var(--red);vertical-align:-2px"><use href="#i-trash"/></svg> حذف از لیست علاقه‌مندی‌ها</span>
+            <button type="button" class="rv-x" data-fav-modal-close aria-label="بستن"><svg width="16" height="16"><use href="#i-x"/></svg></button>
         </div>
         <div class="rv-body">
-            <p class="fs12 fw7 sub" style="line-height:2.2;text-align:center;margin:0">آیا تمایل به حذف این محصول از لیست علاقه‌مندی‌ها دارید؟</p>
+            <p style="font-size:12px;font-weight:700;color:var(--text-2);line-height:2.2;text-align:center;margin:0">آیا تمایل به حذف این محصول از لیست علاقه‌مندی‌ها دارید؟</p>
             <form id="favorite-remove-form" action="#" method="POST">
                 @csrf
                 @method('delete')
-                <div class="row g8" style="justify-content:center">
-                    <button type="submit" class="btn btn-red"><svg class="ic ic16"><use href="#i-trash"/></svg> بله، حذف شود</button>
-                    <button type="button" class="btn btn-ghost" data-fav-modal-close>لغو</button>
+                <div class="flex g8 mt16" style="justify-content:center">
+                    <button type="submit" class="nx-btn nx-btn--danger"><svg width="16" height="16"><use href="#i-trash"/></svg> بله، حذف شود</button>
+                    <button type="button" class="nx-btn nx-btn--ghost" data-fav-modal-close>لغو</button>
                 </div>
             </form>
         </div>

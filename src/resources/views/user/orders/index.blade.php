@@ -4,14 +4,14 @@
 
 @section('panel')
 
-    {{-- سفارش‌های من — مارک‌آپ profile-orders.html قالب ویترین + منطق فیلتر وضعیت قدیمی --}}
-    <div class="pf-head">
-        <span class="tico"><svg class="ic ic20"><use href="#i-package"/></svg></span>
+    {{-- سفارش‌های من — زبان profile-orders.html قالب NEXSU + منطق فیلتر وضعیت قدیمی
+         قلاب .pf-tabs (nx-profile.css) عیناً حفظ شده --}}
+    <div class="nx-page-head">
         <div>
-            <h2>سفارش‌های من</h2>
-            <p>همه سفارش‌های شما با تفکیک وضعیت — تکمیل‌شده، در انتظار پرداخت، مرجوع‌شده و لغوشده</p>
+            <h1><span class="nxu-ico"><svg width="19" height="19"><use href="#i-package"/></svg></span> سفارش‌های من</h1>
+            <p class="nx-page-sub">همه سفارش‌های شما با تفکیک وضعیت — تکمیل‌شده، در انتظار پرداخت، مرجوع‌شده و لغوشده</p>
         </div>
-        <a href="{{ route('front.products.index') }}" class="btn btn-red btn-sm ms-auto"><svg class="ic ic14"><use href="#i-plus"/></svg> خرید جدید</a>
+        <a href="{{ route('front.products.index') }}" class="nx-btn nx-btn--primary nx-btn--sm"><svg width="14" height="14"><use href="#i-plus"/></svg> خرید جدید</a>
     </div>
 
     @php
@@ -49,29 +49,29 @@
         $vitStatusParam = request('status', 'all');
     @endphp
 
-    {{-- تب‌های وضعیت — ناوبری واقعی با ?status= (کلاس‌های pf-tabs قالب) --}}
+    {{-- تب‌های وضعیت — ناوبری واقعی با ?status= (قلاب pf-tabs قالب) --}}
     <div class="pf-tabs" role="tablist" aria-label="وضعیت سفارش‌ها">
         <button @if($vitStatusParam === 'all') class="on" @endif data-url="?status=all"
                 onclick="if(this.dataset.url)window.location.href=this.dataset.url">
-            همه @if($allCount > 0)<span class="tc">{{ vitrin_fa_num($allCount) }}</span>@endif
+            همه @if($allCount > 0)<span class="tc">{{ nexus_fa_num($allCount) }}</span>@endif
         </button>
         <button @if($vitStatusParam === 'paid') class="on" @endif data-url="?status=paid"
                 onclick="if(this.dataset.url)window.location.href=this.dataset.url">
-            تکمیل شده @if($paidCount > 0)<span class="tc">{{ vitrin_fa_num($paidCount) }}</span>@endif
+            تکمیل شده @if($paidCount > 0)<span class="tc">{{ nexus_fa_num($paidCount) }}</span>@endif
         </button>
         <button @if($vitStatusParam === 'unpaid') class="on" @endif data-url="?status=unpaid"
                 onclick="if(this.dataset.url)window.location.href=this.dataset.url">
-            در انتظار پرداخت @if($unpaidCount > 0)<span class="tc">{{ vitrin_fa_num($unpaidCount) }}</span>@endif
+            در انتظار پرداخت @if($unpaidCount > 0)<span class="tc">{{ nexus_fa_num($unpaidCount) }}</span>@endif
         </button>
         @if(class_exists(\App\Models\ReturnRequest::class))
             <button @if($vitStatusParam === 'returned') class="on" @endif data-url="?status=returned"
                     onclick="if(this.dataset.url)window.location.href=this.dataset.url">
-                مرجوع شده @if($returnedCount > 0)<span class="tc">{{ vitrin_fa_num($returnedCount) }}</span>@endif
+                مرجوع شده @if($returnedCount > 0)<span class="tc">{{ nexus_fa_num($returnedCount) }}</span>@endif
             </button>
         @endif
         <button @if($vitStatusParam === 'cancelled') class="on" @endif data-url="?status=cancelled"
                 onclick="if(this.dataset.url)window.location.href=this.dataset.url">
-            لغو شده @if($cancelledCount > 0)<span class="tc">{{ vitrin_fa_num($cancelledCount) }}</span>@endif
+            لغو شده @if($cancelledCount > 0)<span class="tc">{{ nexus_fa_num($cancelledCount) }}</span>@endif
         </button>
     </div>
 
@@ -100,71 +100,43 @@
                 $remainingProducts = max(0, $totalProducts - 4);
             @endphp
 
-            <article class="ord-card @if($hasReturn) is-return @elseif($order->status != 'paid' && $order->status != 'unpaid') is-cancel @endif">
-                <header class="ord-head">
-                    <span class="ord-kebab"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></span>
-                    <div class="ord-hmain">
-                        <div class="ord-title">
-                            @if($hasReturn)
-                                مرجوعی ثبت شده
-                            @elseif($order->status == 'paid')
-                                تحویل شده / پرداخت شده
-                            @elseif($order->status == 'unpaid')
-                                در انتظار پرداخت
-                            @else
-                                سفارش لغو شد
-                            @endif
-                        </div>
-                        <div class="ord-meta">
-                            <span>{{ vitrin_fa_num(jdate($order->created_at)->format('%d %B %Y')) }}</span><i></i>
-                            <span>کد سفارش: <b>{{ vitrin_fa_num($order->id) }}</b></span><i></i>
-                            <span>مبلغ: <b>{{ vitrin_fa_num(number_format($order->price)) }}</b> تومان</span>
-                            @if($order->totalDiscount() != 0)
-                                <i></i><span>تخفیف: <b>{{ vitrin_fa_num(number_format($order->totalDiscount())) }}</b> تومان</span>
-                            @endif
-                        </div>
-                    </div>
-                    <a class="ord-go" href="{{ route('front.orders.show', ['order' => $order]) }}" aria-label="جزئیات سفارش {{ $order->id }}"><svg class="ic ic16"><use href="#i-chevl"/></svg></a>
-                </header>
-                <div class="ord-body">
-                    <div class="ord-shiprow">
-                        <span class="ord-parcel">{{ vitrin_fa_num($totalProducts) }} کالا</span>
-                        <span class="ord-shiptype">
+            <article class="nx-order-card mb16 @if($hasReturn) is-return @elseif($order->status != 'paid' && $order->status != 'unpaid') is-cancel @endif">
+                <div class="nx-order-head">
+                    <span class="nx-order-no" dir="ltr">سفارش {{ nexus_fa_num($order->id) }}</span>
+                    <span class="text-muted" style="font-size:11px">{{ nexus_fa_num(jdate($order->created_at)->format('%d %B %Y')) }}</span>
+                    <span class="text-muted" style="font-size:11.5px">مبلغ: <b class="nx-num nx-order-total">{{ nexus_fa_num(number_format($order->price)) }} تومان</b></span>
+                    @if($order->totalDiscount() != 0)
+                        <span class="text-muted" style="font-size:11.5px">تخفیف: <b class="nxu-green nx-num">{{ nexus_fa_num(number_format($order->totalDiscount())) }}</b> تومان</span>
+                    @endif
+                    @if($hasReturn)
+                        <span class="nx-status nx-status--wait"><i></i> مرجوعی</span>
+                    @elseif($order->status == 'paid')
+                        <span class="nx-status nx-status--done"><i></i> پرداخت شده</span>
+                    @elseif($order->status == 'unpaid')
+                        <span class="nx-status nx-status--process"><i></i> پرداخت نشده</span>
+                    @else
+                        <span class="nx-status nx-status--cancel"><i></i> لغو شده</span>
+                    @endif
+                </div>
+                <div class="nx-order-body">
+                    <div class="flex aic jbc g8" style="flex-wrap:wrap">
+                        <span style="font-size:12px;font-weight:800">{{ nexus_fa_num($totalProducts) }} کالا</span>
+                        <span class="nx-status nx-status--wait chip-sm">
                             @if($isInstallment)
-                                <svg class="ic ic16"><use href="#i-coins"/></svg> اقساطی
+                                <svg width="13" height="13"><use href="#i-percent"/></svg> اقساطی
                             @elseif($isCredit)
-                                <svg class="ic ic16"><use href="#i-card"/></svg> اعتباری
+                                <svg width="13" height="13"><use href="#i-card"/></svg> اعتباری
                             @elseif ($order->walletHistory)
-                                <svg class="ic ic16"><use href="#i-wallet"/></svg> کیف پول
+                                <svg width="13" height="13"><use href="#i-wallet"/></svg> کیف پول
                             @else
-                                <svg class="ic ic16"><use href="#i-card"/></svg> اینترنتی
+                                <svg width="13" height="13"><use href="#i-card"/></svg> اینترنتی
                             @endif
                         </span>
-                        <span class="ord-state">
-                            <span class="s1">
-                                @if($hasReturn)
-                                    <svg class="ic ic16"><use href="#i-refresh"/></svg> در حال بازگشت
-                                @elseif($order->status == 'paid')
-                                    <svg class="ic ic16"><use href="#i-checkc"/></svg> پرداخت شده
-                                @elseif($order->status == 'unpaid')
-                                    <svg class="ic ic16"><use href="#i-clock"/></svg> پرداخت نشده
-                                @else
-                                    <svg class="ic ic16"><use href="#i-x"/></svg> لغو شده
-                                @endif
-                            </span>
-                            <span class="s2">
-                                @if($hasReturn)
-                                    برای پیگیری به جزئیات سفارش مراجعه کنید
-                                @elseif($order->status == 'unpaid')
-                                    تا ۱ ساعت پس از ثبت، پرداخت انجام شود
-                                @else
-                                    ثبت‌شده در {{ vitrin_fa_num(jdate($order->created_at)->format('%d %B %Y')) }}
-                                @endif
-                            </span>
-                        </span>
                     </div>
-                    <div class="ord-progress"><i style="width: @if($hasReturn)45% @elseif($order->status == 'paid')100% @else15% @endif"></i></div>
-                    <div class="ord-imgs">
+                    <div class="nxu-order-progress">
+                        <div class="nx-progress"><i style="width: @if($hasReturn)45% @elseif($order->status == 'paid')100% @else15% @endif"></i></div>
+                    </div>
+                    <div class="nxu-order-imgs">
                         @foreach($orderProducts as $item)
                             @if($item->product && $item->product->image)
                                 <img src="{{ asset($item->product->image) }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
@@ -173,37 +145,37 @@
                             @endif
                         @endforeach
                         @if($remainingProducts > 0)
-                            <img src="{{ asset('/no-image-product.svg') }}" alt="و {{ vitrin_fa_num($remainingProducts) }} کالای دیگر" style="display:grid;place-items:center;color:var(--sub);font-weight:900" title="و {{ vitrin_fa_num($remainingProducts) }} کالای دیگر">
+                            <span class="more" title="و {{ nexus_fa_num($remainingProducts) }} کالای دیگر">+{{ nexus_fa_num($remainingProducts) }}</span>
                         @endif
                     </div>
-                    <div class="ord-footrow">
-                        <span class="ord-eta">
-                            @if($order->status == 'unpaid')
-                                وجه این سفارش پرداخت نشده است — همین حالا پرداخت کنید
-                            @elseif($order->status == 'paid')
-                                پرداخت با موفقیت انجام شد
-                            @else
-                                این سفارش لغو شده است
-                            @endif
-                        </span>
-                        <span class="ord-actions">
-                            @if($order->status == 'unpaid')
-                                <a class="btn btn-red btn-sm" href="{{ route('front.orders.pay', ['order' => $order]) }}"><svg class="ic ic14"><use href="#i-card"/></svg> پرداخت</a>
-                            @endif
-                            <a class="btn btn-ghost btn-sm" href="{{ route('front.orders.show', ['order' => $order]) }}"><svg class="ic ic14"><use href="#i-eye"/></svg> جزئیات</a>
-                        </span>
-                    </div>
+                </div>
+                <div class="nx-order-foot">
+                    <span class="nxu-order-eta">
+                        @if($order->status == 'unpaid')
+                            وجه این سفارش پرداخت نشده است — همین حالا پرداخت کنید
+                        @elseif($order->status == 'paid')
+                            پرداخت با موفقیت انجام شد
+                        @else
+                            این سفارش لغو شده است
+                        @endif
+                    </span>
+                    <span class="flex g8" style="flex-wrap:wrap;margin-inline-start:auto">
+                        @if($order->status == 'unpaid')
+                            <a class="nx-btn nx-btn--primary nx-btn--sm" href="{{ route('front.orders.pay', ['order' => $order]) }}"><svg width="14" height="14"><use href="#i-card"/></svg> پرداخت</a>
+                        @endif
+                        <a class="nx-btn nx-btn--outline nx-btn--sm" href="{{ route('front.orders.show', ['order' => $order]) }}"><svg width="14" height="14"><use href="#i-eye"/></svg> جزئیات</a>
+                    </span>
                 </div>
             </article>
         @endforeach
 
-        @include('front::partials.vitrin-pagination', ['paginator' => $orders])
+        @include('front::partials.nexus-pagination', ['paginator' => $orders])
     @else
-        <div class="ot-empty card r18">
-            <svg class="ic"><use href="#i-package"/></svg>
-            <h6 class="fs13 fw9" style="margin-top:10px">هیچ سفارشی یافت نشد</h6>
-            <p class="fs11 fw7" style="margin-top:6px">شما هنوز سفارشی ثبت نکرده‌اید یا در این وضعیت سفارشی ندارید.</p>
-            <a href="{{ route('front.products.index') }}" class="btn btn-red btn-sm mt10">شروع خرید</a>
+        <div class="nx-empty nx-card mt16">
+            <svg><use href="#i-package"/></svg>
+            <h6 style="font-size:13px;font-weight:800;margin-top:10px">هیچ سفارشی یافت نشد</h6>
+            <p style="font-size:11.5px;margin-top:6px">شما هنوز سفارشی ثبت نکرده‌اید یا در این وضعیت سفارشی ندارید.</p>
+            <a href="{{ route('front.products.index') }}" class="nx-btn nx-btn--primary nx-btn--sm mt16">شروع خرید</a>
         </div>
     @endif
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Controllers;
+namespace Themes\NexusTheme\src\Controllers;
 
 use App\Models\Admin;
 use App\Models\Category;
@@ -21,7 +21,7 @@ class BlogController extends Controller
     {
         /* فاز ۲۵۵ — ابزارک‌های «صفحهٔ فعال» صفحه‌ساز بخش مقالات + ثبت زمینهٔ
          * تنظیمات قالب (چیدمان‌های چندگانهٔ /admin/widgets) */
-        $widgets = vitrin_page_widgets('posts');
+        $widgets = nexus_page_widgets('posts');
 
         return view('front::blogs.index', compact('widgets'));
     }

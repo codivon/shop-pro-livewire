@@ -1,18 +1,19 @@
 {{-- ============================================================
-     شبکهٔ بازه‌های زمانی تحویل — پارشال مشترک فاز ۲۸۸ (VitrinTheme)
+     شبکهٔ بازه‌های زمانی تحویل — پارشال مشترک فاز ۲۸۸ (NexusTheme)
      هم در رندر سروری اولیهٔ carriers-container استفاده می‌شود و هم در
      پاسخ ای‌جکسی deliveryDateForOne — تا ظاهر هر دو مسیر یکسان بماند.
      • رادیوهای واقعی name="carrier_date_{groupId}" با کلاس delivery-Date
        و data-date / data-jalali / data-group-id (فرم ثبت سفارش حفظ شده)
      • دیتای getDeliveryDates: date/jalali/day_name/displayDate/is_selectable
+     مارک‌آپ: nx-slot قالب NEXSU (checkout.html) داخل شبکهٔ nxc-slot-grid
 ============================================================ --}}
-<div class="co-slot-label">
-    <b><svg class="ic ic16 red"><use href="#i-calendar"/></svg> یک بازهٔ زمانی برای تحویل انتخاب کنید</b>
-    <span class="fs11 sub">هزینهٔ ارسال بر اساس انتخاب شما بروز می‌شود</span>
+<div class="nxc-slot-label">
+    <b><svg width="15" height="15"><use href="#i-clock"/></svg> یک بازهٔ زمانی برای تحویل انتخاب کنید</b>
+    <span>هزینهٔ ارسال بر اساس انتخاب شما بروز می‌شود</span>
 </div>
-<div class="co-slot-grid">
+<div class="nxc-slot-grid">
     @foreach($vitDeliveryDates as $vitKey => $vitDate)
-        <label class="co-slot {{ !$vitDate['is_selectable'] ? 'disabled' : '' }}"
+        <label class="nx-slot {{ !$vitDate['is_selectable'] ? 'disabled' : '' }}"
             for="date-{{ $vitGroupId . '-' . $vitKey }}"
             {{ !$vitDate['is_selectable'] ? 'disabled' : '' }}
             @if(!$vitDate['is_selectable']) style="opacity:.45;cursor:not-allowed" @endif>
@@ -22,9 +23,9 @@
                 data-jalali="{{ $vitDate['jalali'] }}"
                 data-group-id="{{ $vitGroupId }}"
                 {{ !$vitDate['is_selectable'] ? 'disabled' : '' }}>
-            <span class="sd">{{ $vitDate['day_name'] }}</span>
-            <span class="st">{{ $vitDate['displayDate'] }}</span>
-            <span class="sp">{{ $vitDate['jalali'] }}</span>
+            <b>{{ $vitDate['displayDate'] }}</b>
+            <span>{{ $vitDate['day_name'] }}</span>
+            <span class="nxc-slot-jd">{{ $vitDate['jalali'] }}</span>
         </label>
     @endforeach
 </div>

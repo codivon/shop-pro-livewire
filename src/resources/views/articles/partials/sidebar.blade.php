@@ -1,9 +1,8 @@
 {{-- ============================================================
-    VITRIN Theme — سایدبار مجله/مقالات (articles/partials/sidebar)
+    NexusTheme — سایدبار مجله/مقالات (articles/partials/sidebar)
     ------------------------------------------------------------
-    بازنویسی با ویجت‌های سایدبار blog.html قالب ویترین:
-    B-18 جستجو / B-19 دسته‌ها / تازه‌ترین مقالات / B-07 پرخواننده‌ها /
-    B-15 برچسب‌ها / B-20 بنر / B-16 خبرنامه (docs/WIDGETS.md §7).
+    زبان طراحی NEXSU: کارت‌های nx-side-card قالب (blog.html [NB-019..022])
+    — جستجو / دسته‌ها / تازه‌ترین مقالات / پرخواننده‌ها / برچسب‌ها / خبرنامه.
     متغیرها:
       • $latest_posts — اگر کامپوزر تم (ThemeServiceProvider) ارسال کند
         استفاده می‌شود؛ در غیر این صورت با همان کوئری/کلید کش کامپوزر
@@ -43,75 +42,74 @@
         $n = (int) $n;
         $s = $n >= 1000000 ? number_format($n / 1000000, 1, '.', '') . 'M'
             : ($n >= 1000 ? number_format($n / 1000, 1, '.', '') . 'K' : (string) $n);
-        return vitrin_fa_num(str_replace('.', '٫', $s));
+        return nexus_fa_num(str_replace('.', '٫', $s));
     };
 
     $vitSideReading = fn ($p) => max(1, (int) ceil(str_word_count(strip_tags((string) (($p->body ?: $p->content) ?? ''))) / 200));
-
-    $vitSideCatIcons = [['red', 'book'], ['gold', 'star'], ['orange', 'news'], ['violet', 'layers'], ['teal', 'bulb'], ['green', 'compass'], ['pink', 'home'], ['red', 'tag']];
 @endphp
 
-<aside class="col g16">
+<aside class="nx-blog-side" aria-label="ابزارک‌های کناری مجله">
 
-    {{-- B-18 : sidebar search — جستجوی واقعی مقالات (پارامتر search کنترلر قدیمی) --}}
-    <div class="swidget">
-        <div class="stitle"><svg class="ic ic16 red"><use href="#i-search"/></svg> جستجو در مجله</div>
-        <form method="get" action="{{ route('front.articles.index') }}" role="search" class="pos-rel">
-            <input class="inp" style="padding-inline-start:42px" type="text" name="search"
-                   value="{{ request('search') }}" placeholder="مثلاً: راهنمای خرید لپ‌تاپ" aria-label="جستجوی مقالات">
-            <svg class="ic ic18 sub pos-abs" style="top:14px;inset-inline-start:14px"><use href="#i-search"/></svg>
+    {{-- جستجو در مجله — جستجوی واقعی مقالات (پارامتر search کنترلر قدیمی) --}}
+    <div class="nx-side-card">
+        <div class="nx-side-title"><svg width="17" height="17"><use href="#i-search"/></svg> جستجو در مجله</div>
+        <form method="get" action="{{ route('front.articles.index') }}" role="search">
+            <div class="nx-input-wrap">
+                <svg class="nx-input-icon"><use href="#i-search"/></svg>
+                <input class="nx-input" type="text" name="search"
+                       value="{{ request('search') }}" placeholder="مثلاً: راهنمای خرید لپ‌تاپ" aria-label="جستجوی مقالات">
+            </div>
         </form>
     </div>
 
-    {{-- B-19 : sidebar categories — دسته‌ها با شمارش واقعی (لینک ?cat=slug قدیمی) --}}
+    {{-- دسته‌های مجله — دسته‌ها با شمارش واقعی (لینک ?cat=slug قدیمی) --}}
     @if($vitSideCats->isNotEmpty())
-        <div class="swidget">
-            <div class="stitle"><svg class="ic ic16 red"><use href="#i-grid"/></svg> دسته‌های مجله</div>
-            <a class="fitem" href="{{ route('front.articles.index') }}">
-                <svg class="ic ic14 red"><use href="#i-news"/></svg> همه مقالات
-                <span class="cnt">{{ vitrin_fa_num($vitSideTotal) }}</span>
+        <div class="nx-side-card">
+            <div class="nx-side-title"><svg width="17" height="17"><use href="#i-grid"/></svg> دسته‌های مجله</div>
+            <a class="nxb-fitem" href="{{ route('front.articles.index') }}">
+                <svg class="nxm" width="14" height="14"><use href="#i-news"/></svg>
+                <span class="nxb-fitem-t">همه مقالات</span>
+                <span class="nxb-fitem-cnt nx-num">{{ nexus_fa_num($vitSideTotal) }}</span>
             </a>
             @foreach($vitSideCats as $vitSideCat)
-                @php $vitSideIcon = $vitSideCatIcons[$loop->index % count($vitSideCatIcons)]; @endphp
-                <a class="fitem" href="{{ route('front.articles.index', ['cat' => $vitSideCat->slug]) }}">
-                    <svg class="ic ic14 {{ $vitSideIcon[0] }}"><use href="#i-{{ $vitSideIcon[1] }}"/></svg>
-                    {{ $vitSideCat->title }}
-                    <span class="cnt">{{ vitrin_fa_num($vitSideCat->post_count) }}</span>
+                <a class="nxb-fitem" href="{{ route('front.articles.index', ['cat' => $vitSideCat->slug]) }}">
+                    <svg class="nxm" width="14" height="14"><use href="#i-{{ $loop->even ? 'news' : 'tag' }}"/></svg>
+                    <span class="nxb-fitem-t">{{ $vitSideCat->title }}</span>
+                    <span class="nxb-fitem-cnt nx-num">{{ nexus_fa_num($vitSideCat->post_count) }}</span>
                 </a>
             @endforeach
         </div>
     @endif
 
-    {{-- تازه‌ترین مقالات — ویجت قدیمی سایدبار (mini-blog-item) با متغیر کامپوزر --}}
+    {{-- تازه‌ترین مقالات — ویجت قدیمی سایدبار با متغیر کامپوزر --}}
     @if($vitSideLatest->isNotEmpty())
-        <div class="swidget">
-            <div class="stitle"><svg class="ic ic16 orange"><use href="#i-clock"/></svg> تازه‌ترین مقالات</div>
+        <div class="nx-side-card">
+            <div class="nx-side-title"><svg width="17" height="17"><use href="#i-clock"/></svg> تازه‌ترین مقالات</div>
             @foreach($vitSideLatest->take(5) as $vitSidePost)
-                <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitSidePost->slug]) }}">
+                <a class="nxb-minipost" href="{{ route('front.articles.show', ['slug' => $vitSidePost->slug]) }}">
+                    <img src="{{ $vitSidePost->image ? nexus_img($vitSidePost->image, 320, 320) : theme_asset('img/blog-2.jpg') }}"
+                         alt="{{ $vitSidePost->title }}" loading="lazy">
                     <span>
-                        <span class="tt">{{ $vitSidePost->title }}</span>
-                        <span class="tm">
-                            <span class="m"><svg class="ic ic12"><use href="#i-user"/></svg> {{ $vitSidePost->admin->full_name ?? 'ناشناس' }}</span>
-                            <span class="m"><svg class="ic ic12"><use href="#i-calendar"/></svg> {{ jdate($vitSidePost->created_at)->format('d F Y') }}</span>
-                        </span>
+                        <span class="t">{{ $vitSidePost->title }}</span>
+                        <span class="m">{{ jdate($vitSidePost->created_at)->format('d F Y') }}</span>
                     </span>
                 </a>
             @endforeach
         </div>
     @endif
 
-    {{-- B-07 : trending week — پرخواننده‌های واقعی --}}
+    {{-- پرخواننده‌های هفته — پرخواننده‌های واقعی --}}
     @if($vitSideTrending->isNotEmpty())
-        <div class="swidget">
-            <div class="stitle"><svg class="ic ic16 red"><use href="#i-trend"/></svg> پرخواننده‌های هفته</div>
+        <div class="nx-side-card">
+            <div class="nx-side-title"><svg width="17" height="17"><use href="#i-flame"/></svg> پرخواننده‌های هفته</div>
             @foreach($vitSideTrending as $vitSidePost)
-                <a class="trendrow" href="{{ route('front.articles.show', ['slug' => $vitSidePost->slug]) }}">
-                    <span class="tnum">{{ vitrin_fa_num($loop->iteration) }}</span>
-                    <span>
-                        <span class="tt">{{ $vitSidePost->title }}</span>
-                        <span class="tm">
-                            <span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ $vitSideViews($vitSidePost->view) }}</span>
-                            <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num($vitSideReading($vitSidePost)) }} دقیقه</span>
+                <a class="nxb-poprow" href="{{ route('front.articles.show', ['slug' => $vitSidePost->slug]) }}">
+                    <span class="nxb-pop-n">{{ nexus_fa_num($loop->iteration) }}</span>
+                    <span class="nxb-pop-body">
+                        <span class="nxb-pop-t">{{ $vitSidePost->title }}</span>
+                        <span class="nxb-pop-m">
+                            <span><svg width="12" height="12"><use href="#i-eye"/></svg> {{ $vitSideViews($vitSidePost->view) }}</span>
+                            <span><svg width="12" height="12"><use href="#i-clock"/></svg> {{ nexus_fa_num($vitSideReading($vitSidePost)) }} دقیقه</span>
                         </span>
                     </span>
                 </a>
@@ -119,24 +117,24 @@
         </div>
     @endif
 
-    {{-- B-15 : tags cloud — تگ‌های واقعی با روت فیلتر (?tag=slug قدیمی) --}}
+    {{-- برچسب‌های داغ — تگ‌های واقعی با روت فیلتر (?tag=slug قدیمی) --}}
     @if($vitSideTags->isNotEmpty())
-        <div class="swidget">
-            <div class="stitle"><svg class="ic ic16 violet"><use href="#i-tag"/></svg> برچسب‌های داغ</div>
-            <div class="tagcloud">
+        <div class="nx-side-card">
+            <div class="nx-side-title"><svg width="17" height="17"><use href="#i-tag"/></svg> برچسب‌های داغ</div>
+            <div class="flex g8" style="flex-wrap:wrap">
                 @foreach($vitSideTags as $vitSideTag)
-                    <a class="tg {{ $loop->iteration <= 2 ? 'big' : '' }}"
+                    <a class="nx-chip nxb-chip-sm{{ $loop->iteration <= 2 ? ' nxb-chip-big' : '' }}"
                        href="{{ route('front.articles.index', ['tag' => $vitSideTag->slug]) }}">{{ $vitSideTag->name }}</a>
                 @endforeach
             </div>
         </div>
     @endif
 
-    {{-- B-16 : newsletter mini — کامپوننت لایووایر تم داخل ویجت قالب --}}
-    <div class="swidget">
-        <div class="stitle"><svg class="ic ic16 red"><use href="#i-mail"/></svg> خبرنامه {{ option('info_site_title', 'اوپاشاپ') }}</div>
-        <div class="fs11 sub mb10">تازه‌ترین مقالات و راهنماهای خرید، هفته‌ای یک ایمیل.</div>
-        @include('front::partials.vitrin-newsletter')
+    {{-- خبرنامه — کامپوننت لایووایر تم داخل کارت سایدبار قالب --}}
+    <div class="nx-side-card">
+        <div class="nx-side-title"><svg width="17" height="17"><use href="#i-send"/></svg> خبرنامه {{ option('info_site_title', 'اوپاشاپ') }}</div>
+        <div class="nxb-side-note">تازه‌ترین مقالات و راهنماهای خرید، هفته‌ای یک ایمیل.</div>
+        @include('front::partials.nexus-newsletter')
     </div>
 
 </aside>

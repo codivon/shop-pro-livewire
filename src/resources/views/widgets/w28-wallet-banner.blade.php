@@ -1,19 +1,17 @@
 {{-- ============================================================
-    VITRIN Theme — W-28 کیف پول
+    NexusTheme — W-28 کیف پول (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  index.html قالب (W-28) یک .iconline متنی است؛ دادهٔ ابزارک بنر
-              است (تصویر + لینک) پس مثل سایر ویجت‌های بنر تک‌تصویری،
-              .bbox تصویری رندر می‌شود.
+    مارک‌آپ:  یک nx-wbanner تک‌تصویری قالب NEXSU.
     گزینه‌ها:  banner_group/banner_count/banner_ordering + banner_height/
               banner_radius/banner_fit/banner_new_tab + fallback_image
-    داده:     vitrin_widget_banners($widget) + vitrin_widget_banner_box($widget, $banner)
+    داده:     nexus_widget_banners($widget)
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $banners = vitrin_widget_banners($widget);
+    $attrs = nexus_section_attrs($widget);
+    $banners = nexus_widget_banners($widget);
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست */
-    $vitFallback = vitrin_fallback_image($widget);
+    $vitFallback = nexus_fallback_image($widget);
     $vitFallbackUrl = ($banners->isEmpty() && $vitFallback) ? asset($vitFallback) : null;
 
     $vitRadius = (int) $widget->option('banner_radius', 16);
@@ -21,15 +19,27 @@
     $vitTarget = $widget->option('banner_new_tab', 'no') === 'yes' ? ' target="_blank" rel="noopener"' : '';
 @endphp
 @if(count($banners))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        {!! vitrin_widget_banner_box($widget, $banners->first()) !!}
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        @php $vitBanner = $banners->first(); @endphp
+        @php
+            $vitStyle = 'border-radius:' . $vitRadius . 'px;';
+            if ((int) $widget->option('banner_height', 0) > 0) {
+                $vitStyle .= 'height:' . (int) $widget->option('banner_height', 0) . 'px;';
+            }
+        @endphp
+        <a class="nx-wbanner" href="{{ $vitBanner->link ?: '#' }}"{!! $vitTarget !!}
+           style="{{ $vitStyle }}" aria-label="{{ $vitBanner->title ?: 'کیف پول' }}">
+          <img src="{{ nexus_img($vitBanner->image, 1280, 1280) }}" loading="lazy" decoding="async"
+               alt="{{ $vitBanner->image_alt ?: ($vitBanner->title ?: 'کیف پول') }}"
+               style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
+        </a>
       </div>
     </section>
 @elseif($vitFallbackUrl)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <a class="bbox" href="{{ $widget->option('fallback_link', '#') }}"{!! $vitTarget !!}
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <a class="nx-wbanner" href="{{ $widget->option('fallback_link', '#') }}"{!! $vitTarget !!}
            style="border-radius:{{ $vitRadius }}px" aria-label="کیف پول">
           <img src="{{ $vitFallbackUrl }}" loading="lazy" decoding="async" alt="کیف پول"
                style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">

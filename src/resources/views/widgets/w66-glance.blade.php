@@ -1,51 +1,58 @@
 {{-- ============================================================
-    VITRIN Theme — W-66 فروشگاه در یک نگاه
+    NexusTheme — W-66 فروشگاه در یک نگاه (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-66) — grid gc4 از کارت‌های .stat قالب
-              (num + ردیف ستاره‌های طلایی + lbl). بدون sec-head در قالب.
+    مارک‌آپ:  گرید nx-wgrid-4 از کارت‌های .nx-stat قالب (عدد با
+              nx-num/data-count + ردیف ستاره‌ها/آیکون + برچسب).
+              بدون سربرگ در قالب.
     گزینه‌ها:  ۴ اسلات شاخص (slotN_title عدد، slotN_text برچسب، slotN_link،
               slotN_icon آیکون) + head (در قالب سربرگ ندارد؛ نمایش داده نمی‌شود).
-    داده:     فقط اسلات‌های پُر (vitrin_slot_visible)؛ اگر آیکون اسلات «star»
+    داده:     فقط اسلات‌های پُر (nexus_slot_visible)؛ اگر آیکون اسلات «star»
               باشد ردیف ۵ ستارهٔ قالب رندر می‌شود، وگرنه همان آیکون. لینک‌دار →
-              کل کارت .stat لینک می‌شود.
+              کل کارت .nx-stat لینک می‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
+    $attrs = nexus_section_attrs($widget);
 
     $vitSlots = [];
     for ($i = 1; $i <= 4; $i++) {
-        if (vitrin_slot_visible($widget, $i, ['title'])) {
+        if (nexus_slot_visible($widget, $i, ['title'])) {
             $vitSlots[] = [
-                'num'  => vitrin_slot($widget, $i, 'title', ''),
-                'lbl'  => vitrin_slot($widget, $i, 'text', ''),
-                'link' => vitrin_slot($widget, $i, 'link', ''),
-                'icon' => vitrin_slot($widget, $i, 'icon', 'star'),
+                'num'  => nexus_slot($widget, $i, 'title', ''),
+                'lbl'  => nexus_slot($widget, $i, 'text', ''),
+                'link' => nexus_slot($widget, $i, 'link', ''),
+                'icon' => nexus_slot($widget, $i, 'icon', 'star'),
             ];
         }
     }
 @endphp
 @if(count($vitSlots))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="grid gc4">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-wgrid nx-wgrid-4" data-reveal>
           @foreach($vitSlots as $slot)
+            @php $vitNum = trim((string) $slot['num']); @endphp
             @if($slot['link'] !== '')
-              <a class="stat" href="{{ $slot['link'] }}" style="display:block">
+              <a class="nx-stat" href="{{ $slot['link'] }}" style="display:block">
             @else
-              <div class="stat">
+              <div class="nx-stat">
             @endif
-                <div class="num ink">{{ $slot['num'] }}</div>
-                <div class="row g2 jc-center mt6">
+                @if(preg_match('/^\d+$/', $vitNum))
+                  {{-- قرارداد main.js → انیمیشن شمارش روی [data-count] --}}
+                  <b><span data-count="{{ $vitNum }}">۰</span></b>
+                @else
+                  <b>{{ nexus_fa_num($vitNum) }}</b>
+                @endif
+                <div style="display:flex;align-items:center;justify-content:center;gap:2px;margin-top:6px">
                   @if($slot['icon'] === 'star')
                     @for($s = 0; $s < 5; $s++)
-                      <svg class="ic ic14 gold" style="fill:var(--gold)"><use href="#i-star"/></svg>
+                      <svg width="14" height="14" style="fill:var(--amber);color:var(--amber)"><use href="#i-star"/></svg>
                     @endfor
                   @else
-                    <svg class="ic ic14 gold" style="fill:var(--gold)"><use href="#i-{{ $slot['icon'] }}"/></svg>
+                    <svg width="14" height="14" style="fill:var(--amber);color:var(--amber)"><use href="#i-{{ $slot['icon'] }}"/></svg>
                   @endif
                 </div>
                 @if($slot['lbl'] !== '')
-                  <div class="lbl">{{ $slot['lbl'] }}</div>
+                  <span>{{ $slot['lbl'] }}</span>
                 @endif
             @if($slot['link'] !== '')
               </a>

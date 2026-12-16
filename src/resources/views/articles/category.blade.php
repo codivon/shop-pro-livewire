@@ -7,63 +7,57 @@
 @section('content')
 @php
     /* ============================================================
-       صفحهٔ دستهٔ مقالات — بازنویسی بر پایهٔ گرید قالب ویترین
+       صفحهٔ دستهٔ مقالات — زبان طراحی NEXSU
        منطق قدیمی حفظ شده: $category + $posts صفحه‌بندی‌شده از کنترلر
        ============================================================ */
     $vitCatTotal = method_exists($posts, 'total') ? $posts->total() : $posts->count();
 @endphp
 
-<div class="wrap">
-    {{-- مسیر راهنما — همان مسیر قدیمی (خانه / وبلاگ / دسته) --}}
-    @php
-        $vitCrumbs = [
-            ['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => route('front.blog.index')],
-            ['t' => $category->title, 'u' => null],
-        ];
-    @endphp
-    @include('front::partials.vitrin-breadcrumbs')
-</div>
+{{-- مسیر راهنما — همان مسیر قدیمی (خانه / وبلاگ / دسته) --}}
+@php
+    $vitCrumbs = [
+        ['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => route('front.blog.index')],
+        ['t' => $category->title, 'u' => null],
+    ];
+@endphp
+@include('front::partials.nexus-breadcrumbs')
 
-{{-- cat-layout : سایدبار + ستون فهرست --}}
-<section class="sec reveal">
-    <div class="wrap">
-        <div class="cat-layout">
+{{-- nx-blog-layout : سایدبار + ستون فهرست --}}
+<section class="nx-section">
+    <div class="nx-container">
+        <div class="nx-blog-layout">
 
             @include('front::articles.partials.sidebar')
 
-            <div class="col g16">
+            <div class="nx-blog-main">
 
-                {{-- سربرگ دسته --}}
-                <div>
-                    <div class="sec-head">
-                        <div class="row g10">
-                            <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-book"/></svg></span>
-                            <div>
-                                <h2 class="sec-title">{{ $category->title }}</h2>
-                                <div class="sec-sub">{{ vitrin_fa_num($vitCatTotal) }} مقاله در این دسته</div>
-                            </div>
-                        </div>
-                        <a class="sec-more" href="{{ route('front.articles.index', ['cat' => $category->slug]) }}">آرشیو مقالات <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                {{-- سربرگ دسته — nx-sec-head قالب --}}
+                <div class="nx-sec-head">
+                    <div>
+                        <span class="nx-sec-tag">{{ nexus_fa_num($vitCatTotal) }} ARTICLE</span>
+                        <h2 class="nx-sec-title">{{ $category->title }}</h2>
+                        <p class="nx-sec-sub">{{ nexus_fa_num($vitCatTotal) }} مقاله در این دسته</p>
                     </div>
+                    <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ route('front.articles.index', ['cat' => $category->slug]) }}">آرشیو مقالات <svg width="14" height="14"><use href="#i-arrow-left"/></svg></a>
                 </div>
 
-                {{-- گرید مقالات — کارت‌های POSTCARD قالب (فالبک «دسته بندی نشده» در کارت حفظ شده) --}}
+                {{-- گرید مقالات — کارت‌های nx-post-card (فالبک «دسته بندی نشده» در کارت حفظ شده) --}}
                 @if($posts->count())
-                    <div class="grid gc3">
+                    <div class="nxb-grid nxb-grid-3">
                         @foreach ($posts as $post)
                             @include('front::partials.blog-card', ['post' => $post])
                         @endforeach
                     </div>
                 @else
-                    <div class="card p24 tc">
-                        <svg class="ic ic28 sub"><use href="#i-news"/></svg>
-                        <div class="fs13 fw8 mt8">چیزی برای نمایش وجود ندارد</div>
-                        <div class="fs11 sub mt4">به‌زودی مقالات این دسته منتشر می‌شود.</div>
+                    <div class="nx-empty" style="padding:34px;flex-direction:column">
+                        <svg width="28" height="28"><use href="#i-news"/></svg>
+                        <div class="nxb-empty-t">چیزی برای نمایش وجود ندارد</div>
+                        <div class="nxb-empty-s">به‌زودی مقالات این دسته منتشر می‌شود.</div>
                     </div>
                 @endif
 
-                {{-- صفحه‌بندی قالب ویترین --}}
-                @include('front::partials.vitrin-pagination', ['paginator' => $posts])
+                {{-- صفحه‌بندی قالب --}}
+                @include('front::partials.nexus-pagination', ['paginator' => $posts])
 
             </div>
 

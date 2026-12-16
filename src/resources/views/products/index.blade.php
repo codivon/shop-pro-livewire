@@ -8,52 +8,48 @@
 
 @section('content')
     @php
-        /* VITRIN — صفحهٔ آرشیو محصولات (/search بدون q):
+        /* NexusTheme — صفحهٔ آرشیو محصولات (/search بدون q):
            همان منطق قدیمی ProductController::index (فقط دسته‌های ریشهٔ productcat)
-           با مارک‌آپ قالب ویترین (W-13 category-tiles: گرید catcircle) */
-        $vitSofts = ['soft-red', 'soft-violet', 'soft-green', 'soft-orange', 'soft-pink', 'soft-teal', 'soft-gold', 'soft-ink'];
+           با مارک‌آپ قالب NEXSU (کاشی‌های دسته‌بندی nx-cat-tile) */
     @endphp
 
     @php $vitCrumbs = [['t' => 'محصولات', 'u' => null]]; @endphp
-    @include('front::partials.vitrin-breadcrumbs')
+    @include('front::partials.nexus-breadcrumbs')
 
-    <section class="sec reveal">
-        <div class="wrap wrap-shop">
+    <section class="nx-section" style="padding-block:26px 0" data-reveal>
+        <div class="nx-container">
 
-            <div class="sec-head">
-                <div class="row g10">
-                    <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-grid"/></svg></span>
-                    <div>
-                        <h2 class="sec-title">دسته‌بندی‌های فروشگاه</h2>
-                        <div class="sec-sub">از اینجا به هر شاخهٔ کالایی که می‌خواهید بروید</div>
-                    </div>
+            <div class="nx-sec-head">
+                <div>
+                    <span class="nx-sec-tag">STORE CATEGORIES</span>
+                    <h2 class="nx-sec-title" style="font-size:24px">دسته‌بندی‌های فروشگاه</h2>
+                    <div class="nx-sec-sub">از اینجا به هر شاخهٔ کالایی که می‌خواهید بروید</div>
                 </div>
             </div>
 
             @if($categories->count())
                 {{-- کاشی‌های دسته‌بندی — تصویر واقعی دسته؛ اگر تصویر نبود آیکون قالب --}}
-                <div class="grid gc6 pgrid">
+                <div class="nx-pgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
                     @foreach($categories as $category)
-                        <a class="catcircle" href="{{ route('front.products.category', ['category' => $category]) }}"
+                        <a class="nx-cat-tile" href="{{ route('front.products.category', ['category' => $category]) }}"
                            aria-label="{{ $category->title }}">
-                            <span class="cimg {{ $vitSofts[$loop->index % count($vitSofts)] }}">
+                            <span class="nx-cat-img">
                                 @if($category->image)
-                                    <img src="{{ vitrin_img($category->image, 300, 300) }}" alt="{{ $category->title }}"
-                                         loading="lazy" decoding="async"
-                                         style="width:100%;height:100%;object-fit:contain">
+                                    <img src="{{ nexus_img($category->image, 300, 300) }}" alt="{{ $category->title }}"
+                                         loading="lazy" decoding="async">
                                 @else
-                                    <svg class="ic ic20"><use href="#i-{{ vitrin_cat_icon($category->icon ?? '') }}"/></svg>
+                                    <svg><use href="#i-{{ nexus_cat_icon($category->icon ?? '') }}"/></svg>
                                 @endif
                             </span>
-                            <span class="clabel">{{ $category->title }}</span>
+                            <span class="nx-cat-label">{{ $category->title }}</span>
                         </a>
                     @endforeach
                 </div>
             @else
-                <div class="empty-state">
-                    <div class="eico"><svg class="ic ic32"><use href="#i-basket"/></svg></div>
-                    <div class="fs14 fw8">دسته‌بندی‌ای برای نمایش وجود ندارد</div>
-                    <p class="fs12 sub mt8">هنوز دسته‌بندی‌ای ثبت نشده است؛ به‌زودی برمی‌گردیم.</p>
+                <div class="nx-empty">
+                    <svg><use href="#i-basket"/></svg>
+                    <b>دسته‌بندی‌ای برای نمایش وجود ندارد</b>
+                    <p>هنوز دسته‌بندی‌ای ثبت نشده است؛ به‌زودی برمی‌گردیم.</p>
                 </div>
             @endif
 

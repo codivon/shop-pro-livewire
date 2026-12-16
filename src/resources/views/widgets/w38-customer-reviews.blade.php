@@ -1,27 +1,26 @@
 {{-- ============================================================
-    VITRIN Theme — W-38 نظرات مشتریان
+    NexusTheme — W-38 نظرات مشتریان (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-38) — sec-head با data-rail-scope و
-              دات‌ها/فلش‌ها + rail pw-3 با کارت‌های .testi (ستاره‌ها + تِست +
-              آواتار/نام + نشان تأیید).
-    داده:     vitrin_widget_comments($widget) — نقدهای تأییدشدهٔ کالاها از
+    مارک‌آپ:  سربرگ nx-wsec-head + فلش‌های nx-rail-nav + ریل
+              nx-rail با کارت‌های nx-review-card سکشن «نظرات
+              مشتریان» قالب (ستاره‌ها + متن + آواتار/نام + نشان تأیید).
+    داده:     nexus_widget_comments($widget) — نقدهای تأییدشدهٔ کالاها از
               جدول reviews (نه comments؛ comments ستون rating ندارد).
               فیلدها: body / rating (مقیاس ۵) / user / product (کالا).
               نشان کارت «نظر تأییدشده» است (وضعیت accepted — ادعای خرید
               تأییدشده در قالب دادهٔ واقعی نداشت).
-              گزینهٔ autoplay در موتور ریل theme.js قراردادی ندارد و اثر ندارد.
-    فال‌بک:   بدون نظر تأییدشده → ۳ کارت نمونهٔ قالب (W-38) با همان مارک‌آپ
-              .testi — به‌شکل آبجکت‌های ثابت داخل همان حلقه رندر می‌شوند.
+              گزینهٔ autoplay در موتور ریل قراردادی ندارد و اثر ندارد.
+    فال‌بک:   بدون نظر تأییدشده → ۳ کارت نمونهٔ قالب با همان مارک‌آپ —
+              به‌شکل آبجکت‌های ثابت داخل همان حلقه رندر می‌شوند.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $comments = vitrin_widget_comments($widget);
-    $head = vitrin_head_data($widget, 'نظرات مشتریان اوپا', 'تجربه‌های واقعی، بدون فیلتر', 'smile');
+    $attrs = nexus_section_attrs($widget);
+    $comments = nexus_widget_comments($widget);
+    $head = nexus_head_data($widget, 'نظرات مشتریان', 'تجربه‌های واقعی، بدون فیلتر', 'chat');
 
     $vitShowProduct = $widget->option('show_product', 'yes') === 'yes';
-    $vitPalette     = ['#0e9f6e', '#ec4899', '#8b5cf6', '#e62e4d', '#ff7a1a', '#14b8a6'];
 
-    /* فال‌بک محتوایی — بدون نقد تأییدشده، ۳ کارت نمونهٔ قالب (W-38)؛
+    /* فال‌بک محتوایی — بدون نقد تأییدشده، ۳ کارت نمونه؛
        آبجکت‌های ثابت با همان فیلدهای Review تا حلقه دست‌نخورده بماند */
     if (count($comments) === 0) {
         $comments = collect([
@@ -30,58 +29,58 @@
             (object) ['id' => 3, 'rating' => 4, 'body' => 'قیمتش از همه جا بهتر بود و کد تخفیف خبرنامه هم رویش اعمال شد.', 'user' => (object) ['first_name' => 'کیان', 'last_name' => 'از مشهد'], 'product' => null],
         ]);
     }
+
+    $nxRailId = 'nx-rail-w' . ($widget->id ?? uniqid('w'));
 @endphp
 @if(count($comments))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
         @if($head)
-        <div class="sec-head" data-rail-scope>
-          <div class="row g10">
-            <span class="sec-ico soft-green"><svg class="ic ic18"><use href="#i-{{ $head['icon'] }}"/></svg></span>
-            <div>
-              <h2 class="sec-title">{{ $head['title'] }}</h2>
-              @if(trim((string) $head['subtitle']) !== '')
-                <div class="sec-sub">{{ $head['subtitle'] }}</div>
-              @endif
+          <div class="nx-wsec-head" data-reveal>
+            <div class="nx-wsec-head-title">
+              <svg width="18" height="18"><use href="#i-{{ $head['icon'] }}"/></svg>
+              <div>
+                <h2>{{ $head['title'] }}</h2>
+                @if(trim((string) $head['subtitle']) !== '')
+                  <span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>
+                @endif
+              </div>
+            </div>
+            <div class="nx-rail-nav">
+              <button class="nx-icon-btn" data-rail-prev="{{ $nxRailId }}" aria-label="قبلی"><svg width="17" height="17"><use href="#i-chev-right"/></svg></button>
+              <button class="nx-icon-btn" data-rail-next="{{ $nxRailId }}" aria-label="بعدی"><svg width="17" height="17"><use href="#i-chev-left"/></svg></button>
             </div>
           </div>
-          <div class="row g8">
-            <div class="dots" data-dots></div>
-            <button class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
-            <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
-          </div>
-        </div>
         @endif
-        <div class="rail pw-3" data-rail>
-          <div class="rail-track">
-            @foreach($comments as $comment)
-              @php
-                  $vitRating = (int) round((float) ($comment->rating ?? 0));
-                  $vitUser = trim((string) (($comment->user->first_name ?? '') . ' ' . ($comment->user->last_name ?? ''))) ?: 'کاربر اوپا';
-                  $vitColor = $vitPalette[$comment->id % count($vitPalette)];
-              @endphp
-              <div class="testi">
-                @if($vitRating > 0)
-                  <div class="stars">
-                    @for($vitStar = 1; $vitStar <= 5; $vitStar++)
-                      <svg class="ic ic14" style="{{ $vitStar <= $vitRating ? 'fill:var(--gold)' : 'color:var(--sub)' }}"><use href="#i-star"/></svg>
-                    @endfor
-                  </div>
-                @endif
-                <p class="ttxt">{!! nl2br(e($comment->body)) !!}</p>
-                @if($vitShowProduct && $comment->product && trim((string) $comment->product->title) !== '')
-                  <div class="fs11 sub fw6">دربارهٔ {{ $comment->product->title }}</div>
-                @endif
-                <div class="tq">
-                  <div class="row g8">
-                    <span class="avatar av-32" style="background:{{ $vitColor }}">{{ mb_substr($vitUser, 0, 1) }}</span>
-                    <span class="fs12 fw8">{{ $vitUser }}</span>
-                  </div>
-                  <span class="badge b-soft-green">نظر تأییدشده</span>
+        <div class="nx-rail" id="{{ $nxRailId }}" data-reveal>
+          @foreach($comments as $comment)
+            @php
+                $vitRating = (int) round((float) ($comment->rating ?? 0));
+                $vitUser = trim((string) (($comment->user->first_name ?? '') . ' ' . ($comment->user->last_name ?? ''))) ?: 'کاربر';
+                $vitWave = 'nx-wav--' . (($comment->id % 5) + 1);
+            @endphp
+            <div class="nx-review-card">
+              @if($vitRating > 0)
+                <div class="flex aic" style="gap:3px;margin-bottom:10px">
+                  @for($vitStar = 1; $vitStar <= 5; $vitStar++)
+                    <svg width="14" height="14" style="{{ $vitStar <= $vitRating ? 'fill:var(--amber);color:var(--amber)' : 'color:var(--line-2)' }}"><use href="#i-star"/></svg>
+                  @endfor
+                  <span class="nx-num" style="font-size:12px;color:var(--amber);margin-inline-start:6px">{{ nexus_fa_num($vitRating) }}</span>
                 </div>
+              @endif
+              <p class="text-2" style="font-size:12.5px;line-height:2;margin:0">{!! nl2br(e($comment->body)) !!}</p>
+              @if($vitShowProduct && $comment->product && trim((string) $comment->product->title) !== '')
+                <div class="nx-review-meta" style="margin-top:10px"><span>دربارهٔ <b>{{ $comment->product->title }}</b></span></div>
+              @endif
+              <div class="nx-review-foot">
+                <div class="flex aic" style="gap:8px">
+                  <span class="nx-wav nx-wav--sm {{ $vitWave }}">{{ mb_substr($vitUser, 0, 1) }}</span>
+                  <span style="font-size:12px;font-weight:800">{{ $vitUser }}</span>
+                </div>
+                <span class="nx-badge nx-badge--green">نظر تأییدشده</span>
               </div>
-            @endforeach
-          </div>
+            </div>
+          @endforeach
         </div>
       </div>
     </section>

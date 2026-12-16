@@ -1,6 +1,6 @@
 {{-- ============================================================
-     بازه‌های تاریخ ارسال (روش‌های user_select) — نسخهٔ کامل پارشیال قدیمی
-     (با مارک‌آپ قالب ویترین: .co-slot-grid / .co-slot در checkout.html؛
+     بازه‌های تاریخ ارسال (روش‌های user_select) — نسخهٔ کامل پارشال قدیمی
+     (با مارک‌آپ قالب NEXSU: .nxc-slot-grid / .nx-slot در checkout.html؛
       دیتای AllDeliveryDates از MainController::getPrices حفظ شده)
      • کلیدهای carrier_id_store / carrier_id_seller_{id} عیناً حفظ شده‌اند
      • دکمه‌های بازه با data-date / data-jalali / data-group-id
@@ -23,22 +23,22 @@
 @endphp
 @if($showDeliveryDates)
     <div data-carrier-dates="{{ $groupId }}">
-        <div class="co-slot-label">
-            <b><svg class="ic ic16 red"><use href="#i-calendar"/></svg> تاریخ تحویل را انتخاب کنید</b>
-            <span class="fs11 sub">بازهٔ دلخواه برای این مرسوله</span>
+        <div class="nxc-slot-label">
+            <b><svg width="15" height="15"><use href="#i-clock"/></svg> تاریخ تحویل را انتخاب کنید</b>
+            <span>بازهٔ دلخواه برای این مرسوله</span>
         </div>
-        <div class="co-slot-grid">
+        <div class="nxc-slot-grid">
             @foreach($AllDeliveryDates[$carrierKey] as $DeliveryDate)
                 <button type="button"
-                    class="co-slot {{ !$DeliveryDate['is_selectable'] ? 'disabled' : '' }}"
+                    class="nx-slot {{ !$DeliveryDate['is_selectable'] ? 'disabled' : '' }}"
                     data-date="{{ $DeliveryDate['date'] }}"
                     data-jalali="{{ $DeliveryDate['jalali'] }}"
                     data-group-id="{{ $groupId }}"
                     {{ !$DeliveryDate['is_selectable'] ? 'disabled' : '' }}
                     @if(!$DeliveryDate['is_selectable']) style="opacity:.45;cursor:not-allowed" @endif>
-                    <span class="sd">{{ $DeliveryDate['day_name'] }}</span>
-                    <span class="st">{{ $DeliveryDate['displayDate'] }}</span>
-                    <span class="sp">{{ $DeliveryDate['jalali'] }}</span>
+                    <b>{{ $DeliveryDate['displayDate'] }}</b>
+                    <span>{{ $DeliveryDate['day_name'] }}</span>
+                    <span class="nxc-slot-jd">{{ $DeliveryDate['jalali'] }}</span>
                 </button>
             @endforeach
         </div>

@@ -1,16 +1,18 @@
 {{-- ============================================================
-    VITRIN Theme — W-04 دو بنر (نمونهٔ الگو برای ویجت‌های بنر گروهی)
+    NexusTheme — W-04 دو بنر (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-04) — grid gc2 با .bbox قالب.
-    داده:     vitrin_widget_banners($widget) — گروه بنر/تعداد/ترتیب از گزینه‌ها.
+    مارک‌آپ:  nx-wbanner-row--2 با جعبه‌های nx-wbanner قالب NEXSU.
+    داده:     nexus_widget_banners($widget) — گروه بنر/تعداد/ترتیب از گزینه‌ها.
               فال‌بک: اگر گروه خالی بود، فایل فال‌بک (fallback_image) نشان داده می‌شود.
+    گزینه‌ها:  banner_group/banner_count/banner_ordering + banner_height/
+              banner_radius/banner_fit/banner_new_tab
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $banners = vitrin_widget_banners($widget);
+    $attrs = nexus_section_attrs($widget);
+    $banners = nexus_widget_banners($widget);
 
     /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست */
-    $vitFallback = vitrin_fallback_image($widget);
+    $vitFallback = nexus_fallback_image($widget);
     if ($banners->isEmpty() && $vitFallback) {
         $vitFallbackUrl = asset($vitFallback);
     } else {
@@ -22,15 +24,15 @@
     $vitTarget = $widget->option('banner_new_tab', 'no') === 'yes' ? ' target="_blank" rel="noopener"' : '';
 @endphp
 @if(count($banners))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="grid gc2">
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-wbanner-row nx-wbanner-row--2">
           @foreach($banners as $banner)
-            <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
+            <a class="nx-wbanner" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
                style="border-radius:{{ $vitRadius }}px"
                aria-label="{{ $banner->title ?: 'بنر' }}">
-              {{-- فاز ۲۸۵ — نسخهٔ پاسخگو WebP تا ۱۲۸۰px --}}
-              <img src="{{ vitrin_img($banner->image, 1280, 1280) }}"
+              {{-- نسخهٔ پاسخگو WebP تا ۱۲۸۰px --}}
+              <img src="{{ nexus_img($banner->image, 1280, 1280) }}"
                    @if(!$loop->first) loading="lazy" @endif decoding="async"
                    alt="{{ $banner->image_alt ?: ($banner->title ?: 'بنر') }}"
                    style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
@@ -40,10 +42,10 @@
       </div>
     </section>
 @elseif($vitFallbackUrl)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="grid gc2">
-          <a class="bbox" href="{{ $widget->option('fallback_link', '#') }}" style="border-radius:{{ $vitRadius }}px" aria-label="بنر">
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-wbanner-row nx-wbanner-row--2">
+          <a class="nx-wbanner" href="{{ $widget->option('fallback_link', '#') }}" style="border-radius:{{ $vitRadius }}px" aria-label="بنر">
             <img src="{{ $vitFallbackUrl }}" loading="lazy" decoding="async" alt="بنر"
                  style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
           </a>

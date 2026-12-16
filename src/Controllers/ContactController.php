@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Controllers;
+namespace Themes\NexusTheme\src\Controllers;
 
 use App\Models\Admin;
 use App\Models\Contact;

@@ -1,99 +1,88 @@
 {{-- =====================================================================
-    VITRIN Theme — پاسخ AJAX جستجوی زندهٔ هدر (front.products.ajax_search)
-    ------------------------------------------------------------
-    رندر سمت سرور (ProductController::ajax_search → {html: ...}).
-    جستجوی زندهٔ اصلی تم ویترین با fetch از front.products.suggest
-    انجام می‌شود و JS اورلی (theme.js → .srch-ov → سکشن
-    [data-srch-results] → [data-srch-resbody]) چیپ‌ها را خودش می‌سازد؛
-    این ویو فال‌بک سرور همان endpoint قدیمی است و مارک‌آپش عیناً با
-    ساختار نتایج اورلی قالب هماهنگ شده:
-      • سکشن‌ها: .srch-sec + هدر .sst (آیکون + عنوان)
-      • آیتم‌ها: a.schip (تک‌خطی با آیکون/تصویر ۳۴px + فلش #i-chevl)
-      • «مشاهده همه نتایج»: a.schip وسط‌چین با وزن ۸۰۰
-      • حالت خالی: .srch-empty
-    متغیرهای قدیمی کنترلر عیناً حفظ شده‌اند:
-    $searchTerm, $products (id,title,slug,image,sell),
-    $categories (id,title,slug), $brand (id,name,slug,image),
-    $brand_categories (id/title/slug)
-    ===================================================================== --}}
+     NexusTheme — پاسخ AJAX جستجوی زندهٔ هدر (front.products.ajax_search)
+     ------------------------------------------------------------
+     رندر سمت سرور (ProductController::ajax_search → {html: ...}).
+     جستجوی زندهٔ اصلی تم با fetch از front.products.suggest
+     انجام می‌شود (nx-app.js → #nxSuggestResults)؛ این ویو فال‌بک سرور
+     همان endpoint قدیمی است و مارک‌آپش با زبان قالب NEXSU هماهنگ شده:
+       • سکشن‌ها: .nx-search-sec + عنوان <b>
+       • آیتم‌ها: a.nx-search-item (تک‌خطی با تصویر ۳۴px)
+       • «مشاهده همه نتایج»: a.nx-search-item وسط‌چین با وزن ۸۰۰
+       • حالت خالی: .nx-empty
+     متغیرهای قدیمی کنترلر عیناً حفظ شده‌اند:
+     $searchTerm, $products (id,title,slug,image,sell),
+     $categories (id,title,slug), $brand (id,name,slug,image),
+     $brand_categories (id/title/slug)
+     ===================================================================== --}}
 @php
     $searchTerm = $searchTerm ?? '';
 @endphp
 
 @if(isset($products) && $products->count())
-    <section class="srch-sec">
-        <header><span class="sst"><svg class="ic ic15"><use href="#i-basket"/></svg> محصولات</span></header>
-        <div class="srch-pop" style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
-            @foreach($products as $product)
-                <a href="{{ route('front.products.show', ['product' => $product->id ?? $product]) }}" class="schip" style="justify-content:flex-start">
-                    <img src="{{ !empty($product->image) ? asset($product->image) : asset('/no-image-product.svg') }}"
-                         alt="{{ $product->title ?? '' }}" loading="lazy" decoding="async"
-                         style="width:34px;height:34px;object-fit:contain;border-radius:8px">
-                    <span style="flex:1;text-align:right">{{ $product->title ?? '' }}</span>
-                    <svg class="ic ic13"><use href="#i-chevl"/></svg>
-                </a>
-            @endforeach
-        </div>
-    </section>
+    <div class="nx-search-sec">
+        <b>محصولات</b>
+        @foreach($products as $product)
+            <a href="{{ route('front.products.show', ['product' => $product->id ?? $product]) }}" class="nx-search-item">
+                <img src="{{ !empty($product->image) ? asset($product->image) : asset('/no-image-product.svg') }}"
+                     alt="{{ $product->title ?? '' }}" loading="lazy" decoding="async"
+                     style="width:34px;height:34px;object-fit:contain;border-radius:8px">
+                <div style="flex:1"><b>{{ $product->title ?? '' }}</b></div>
+                <svg width="14" height="14" style="color:var(--muted)"><use href="#i-chev-left"/></svg>
+            </a>
+        @endforeach
+    </div>
 @endif
 
 @if(isset($categories) && $categories->count())
-    <section class="srch-sec">
-        <header><span class="sst"><svg class="ic ic15"><use href="#i-grid"/></svg> دسته‌بندی‌ها</span></header>
-        <div class="srch-pop" style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
+    <div class="nx-search-sec">
+        <b>دسته‌بندی‌ها</b>
+        <div class="nx-search-tags">
             @foreach($categories as $category)
                 @if(is_object($category))
-                    <a href="{{ route('front.products.category-products', $category->slug ?? ($category->id ?? '')) }}"
-                       class="schip" style="justify-content:flex-start">
-                        <svg class="ic ic14 red"><use href="#i-grid"/></svg>
-                        <span style="flex:1;text-align:right">{{ $category->title ?? '' }}</span>
-                        <svg class="ic ic13"><use href="#i-chevl"/></svg>
+                    <a href="{{ route('front.products.category-products', $category->slug ?? ($category->id ?? '')) }}" class="nx-chip">
+                        <svg width="12" height="12"><use href="#i-grid"/></svg>
+                        {{ $category->title ?? '' }}
                     </a>
                 @endif
             @endforeach
         </div>
-    </section>
+    </div>
 @endif
 
 @if(isset($brand) && $brand && is_object($brand))
-    <section class="srch-sec">
-        <header><span class="sst"><svg class="ic ic15"><use href="#i-award"/></svg> برند</span></header>
-        <div class="srch-pop" style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
-            <a href="{{ route('front.brands.show', $brand->slug ?? ($brand->id ?? '')) }}" class="schip" style="justify-content:flex-start">
-                <svg class="ic ic14 gold"><use href="#i-tag"/></svg>
-                <span style="flex:1;text-align:right">همه کالاهای برند {{ $brand->name ?? '' }}</span>
-                <svg class="ic ic13"><use href="#i-chevl"/></svg>
-            </a>
-        </div>
-    </section>
+    <div class="nx-search-sec">
+        <b>برند</b>
+        <a href="{{ route('front.brands.show', $brand->slug ?? ($brand->id ?? '')) }}" class="nx-search-item">
+            <svg width="15" height="15" style="color:var(--amber)"><use href="#i-tag"/></svg>
+            <div style="flex:1"><b>همه کالاهای برند {{ $brand->name ?? '' }}</b></div>
+            <svg width="14" height="14" style="color:var(--muted)"><use href="#i-chev-left"/></svg>
+        </a>
+    </div>
 @endif
 
 @php
     $brandCategories = (isset($brand_categories) && is_array($brand_categories)) ? $brand_categories : [];
 @endphp
 @if(count($brandCategories))
-    <section class="srch-sec">
-        <header><span class="sst"><svg class="ic ic15"><use href="#i-search"/></svg> دسته‌های مرتبط با برند</span></header>
-        <div class="srch-pop" style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
+    <div class="nx-search-sec">
+        <b>دسته‌های مرتبط با برند</b>
+        <div class="nx-search-tags">
             @foreach($brandCategories as $brandCategory)
                 @if(is_object($brandCategory))
-                    <a href="{{ route('front.products.index') }}?q={{ urlencode($brandCategory->title ?? '') }}"
-                       class="schip" style="justify-content:flex-start">
-                        <svg class="ic ic14 red"><use href="#i-search"/></svg>
-                        <span style="flex:1;text-align:right">{{ $brandCategory->title ?? '' }}</span>
-                        <svg class="ic ic13"><use href="#i-chevl"/></svg>
+                    <a href="{{ route('front.products.index') }}?q={{ urlencode($brandCategory->title ?? '') }}" class="nx-chip">
+                        {{ $brandCategory->title ?? '' }}
                     </a>
                 @endif
             @endforeach
         </div>
-    </section>
+    </div>
 @endif
 
 @if(trim($searchTerm) !== '')
-    <a href="{{ route('front.products.index') }}?q={{ urlencode($searchTerm) }}" class="schip" style="justify-content:center;font-weight:800">
+    <a href="{{ route('front.products.index') }}?q={{ urlencode($searchTerm) }}" class="nx-search-item" style="justify-content:center;color:var(--volt);font-weight:800">
         مشاهده همه نتایج «{{ $searchTerm }}»
-        <svg class="ic ic13"><use href="#i-chevl"/></svg>
+        <svg width="14" height="14"><use href="#i-chev-left"/></svg>
     </a>
 @else
-    <div class="srch-empty">نتیجه‌ای یافت نشد</div>
+    <div class="nx-empty">نتیجه‌ای یافت نشد</div>
 @endif

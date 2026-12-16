@@ -1,45 +1,46 @@
 {{-- ============================================================
-    VITRIN Theme — W-62 ویترین اوتلت
+    NexusTheme — W-62 اوتلت (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-62) — wfull stripes با sec-head سفارشی
-              (نشان b-red «اوتلت») + grid gc6 pgrid + ردیف توضیح اوتلت در پا.
+    مارک‌آپ:  پنل راه‌راه nx-woutlet با سربرگ سفارشی nx-wsec-head
+              (نشان nx-badge--red «اوتلت») + گرید nx-wgrid-6 کارت‌های
+              محصول + ردیف توضیح اوتلت در پا.
     گزینه‌ها:  head استاندارد + بلوک محصول (source/count/only_*/with_timer/
               show_*/product_categories) — منبع پیش‌فرض «discount».
     کارت:     partial مشترک front::partials.product-card (تایمر/امتیاز/تخفیف/
               علاقه‌مندی/دکمهٔ مشاهده با گزینه‌های ابزارک؛ show_installment
               نشان «اقساطی» می‌گذارد).
-    داده:     vitrin_widget_products($widget).
+    داده:     nexus_widget_products($widget).
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $products = vitrin_widget_products($widget);
-    $head = vitrin_head_data($widget, 'ویترین اوتلت اوپا', 'ارزان‌ترین قیمت‌ها روی کالاهای پلمب', 'tag');
+    $attrs = nexus_section_attrs($widget);
+    $products = nexus_widget_products($widget);
+    $head = nexus_head_data($widget, 'اوتلت', 'ارزان‌ترین قیمت‌ها روی کالاهای پلمب', 'tag');
 
     $vitWithTimer     = $widget->option('with_timer', 'no') === 'yes';
     $vitInstallBadge  = $widget->option('show_installment', 'no') === 'yes' ? 'اقساطی' : null;
 @endphp
 @if(count($products))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="wfull stripes">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-woutlet" data-reveal>
           @if($head)
-            <div class="sec-head">
-              <div class="row g10">
-                <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-{{ $head['icon'] }}"/></svg></span>
+            <div class="nx-wsec-head" style="margin-bottom:16px">
+              <div class="nx-wsec-head-title">
+                <svg width="18" height="18" style="color:var(--magenta)"><use href="#i-{{ $head['icon'] }}"/></svg>
                 <div>
-                  <h2 class="sec-title">{{ $head['title'] }}</h2>
-                  <div class="sec-sub">{{ $head['subtitle'] }}</div>
+                  <h2>{{ $head['title'] }}</h2>
+                  <span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>
                 </div>
               </div>
-              <div class="row g8">
-                <span class="badge b-red">اوتلت</span>
+              <div class="flex aic g8">
+                <span class="nx-badge nx-badge--red">اوتلت</span>
                 @if($head['link'] !== '')
-                  <a class="sec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                  <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14"><use href="#i-arrow-left"/></svg></a>
                 @endif
               </div>
             </div>
           @endif
-          <div class="grid gc6 pgrid">
+          <div class="nx-wgrid nx-wgrid-6">
             @foreach($products as $product)
               @include('front::partials.product-card', [
                   'product'     => $product,
@@ -53,9 +54,9 @@
               ])
             @endforeach
           </div>
-          <div class="row g6 mt12">
-            <svg class="ic ic14 orange shrink0 mt4"><use href="#i-info"/></svg>
-            <span class="fs11 sub fw6">کالاهای اوتلت بسته‌بندی بازشده دارند اما کالا نو، پلمب و دارای گارانتی کامل اوپاشاپ است.</span>
+          <div class="flex" style="gap:6px;margin-top:12px;align-items:flex-start">
+            <svg width="14" height="14" style="color:var(--amber);flex-shrink:0;margin-top:3px"><use href="#i-shield"/></svg>
+            <span style="font-size:11px;color:var(--text-2);font-weight:600">کالاهای اوتلت بسته‌بندی بازشده دارند اما کالا نو، پلمب و دارای گارانتی کامل فروشگاه است.</span>
           </div>
         </div>
       </div>

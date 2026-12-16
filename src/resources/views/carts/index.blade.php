@@ -2,71 +2,74 @@
 
 @section('content')
     {{-- ============================================================
-         سبد خرید — مارک‌آپ قالب ویترین (cart.html)
-         ساختار: crumb → .steps → .cart-layout (کارت مرسوله‌ها + summary-box)
+         سبد خرید — مارک‌آپ قالب NEXSU (cart.html)
+         ساختار: nx-crumbs → nx-co-steps → .nx-cart-grid (کارت مرسوله‌ها + خلاصهٔ سفارش)
          منطق قدیمی حفظ شده: فرم PUT سبد (product-{pivotId})، حذف DELETE،
-         کد تخفیف POST/DELETE و رندر مجدد AJAX ناحیهٔ سبد + سایدبار.
+         رندر مجدد AJAX ناحیهٔ سبد + سایدبار، نوار خرید موبایل و مودال حذف.
     ============================================================ --}}
-    <main class="main-content" data-nomnav>
+    <div class="nxc-cartpage" data-nomnav>
         {{-- data-nomnav: صفحهٔ سبد مطابق cart.html قالب، ناوبری موبایل را نمی‌گیرد (نوار چسبان سبد جای آن را می‌گیرد) --}}
 
-        <div class="wrap-w">
-            <nav class="crumb" aria-label="مسیر صفحه">
-                <a href="{{ route('front.index') }}">خانه</a><span class="sep">/</span>
-                <span class="here">سبد خرید</span>
-            </nav>
-        </div>
+        @php $vitCrumbs = [['t' => 'سبد خرید', 'u' => null]]; @endphp
+        @include('front::partials.nexus-breadcrumbs')
 
-        {{-- مراحل خرید --}}
-        <section class="sec">
-            <div class="wrap">
-                <div class="steps">
-                    <div class="stp cur"><span class="dot">۱</span><span class="sl">سبد خرید</span></div>
-                    <span class="bar"></span>
-                    <div class="stp"><span class="dot">۲</span><span class="sl">اطلاعات ارسال</span></div>
-                    <span class="bar"></span>
-                    <div class="stp"><span class="dot">۳</span><span class="sl">پرداخت</span></div>
+        <section class="nx-section" style="padding-top:10px;padding-bottom:34px">
+            <div class="nx-container">
+
+                {{-- مراحل خرید (زبان nx قالب) --}}
+                <div class="nx-co-steps" aria-label="مراحل خرید">
+                    <div class="nx-step is-active">
+                        <span class="nx-step-dot nx-num">{{ nexus_fa_num(1) }}</span>
+                        <b>سبد خرید</b>
+                    </div>
+                    <span class="nx-step-line"></span>
+                    <div class="nx-step">
+                        <span class="nx-step-dot nx-num">{{ nexus_fa_num(2) }}</span>
+                        <b>اطلاعات ارسال</b>
+                    </div>
+                    <span class="nx-step-line"></span>
+                    <div class="nx-step">
+                        <span class="nx-step-dot nx-num">{{ nexus_fa_num(3) }}</span>
+                        <b>پرداخت</b>
+                    </div>
                 </div>
-            </div>
-        </section>
 
-        {{-- ناحیهٔ اصلی سبد — یا آیتم‌ها یا حالت خالی (برای رندر مجدد AJAX) --}}
-        <section class="sec">
-            <div class="wrap">
+                {{-- ناحیهٔ اصلی سبد — یا آیتم‌ها یا حالت خالی (برای رندر مجدد AJAX) --}}
                 @if($cart && $cart->products()->count())
                     @include('front::carts.partials.cart-page-area', ['cart' => $cart])
                 @else
                     @include('front::carts.partials.cart-empty-area')
                 @endif
+
             </div>
         </section>
-    </main>
+    </div>
 
     {{-- نوار خرید موبایل (sticky cart bar) — فقط وقتی سبد کالا دارد --}}
     @if($cart && $cart->products()->count())
-        <div class="m-cartbar" data-cartbar>
-            <div class="mc">
-                <div class="k">مبلغ قابل پرداخت</div>
-                <div class="v" data-cartbar-total>{{ vitrin_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="fs10 fw7 sub">تومان</small></div>
+        <div class="nxc-mbar" data-cartbar>
+            <div class="nxc-mbar-sum">
+                <span class="nxc-mbar-label">مبلغ قابل پرداخت</span>
+                <span class="nxc-mbar-total" data-cartbar-total>{{ nexus_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="nxc-unit">تومان</small></span>
             </div>
-            <a href="{{ route('front.checkout') }}" class="btn btn-red"><svg class="ic ic16"><use href="#i-check"/></svg> ادامه فرایند خرید</a>
+            <a href="{{ route('front.checkout') }}" class="nx-btn nx-btn--primary"><svg width="16" height="16"><use href="#i-check"/></svg> ادامه فرایند خرید</a>
         </div>
     @endif
 
-    {{-- مودال تأیید حذف محصول از سبد — پوستهٔ مودال قالب (.rv-ov / .rv-modal) --}}
-    <div class="rv-ov" id="delete-modal" hidden>
-        <div class="rv-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-            <div class="rv-head">
-                <b class="rv-title" id="delete-modal-title"><svg class="ic ic16 red"><use href="#i-trash"/></svg> حذف محصول</b>
-                <button type="button" class="rv-x" data-cart-modal-close aria-label="بستن"><svg class="ic ic14"><use href="#i-x"/></svg></button>
+    {{-- مودال تأیید حذف محصول از سبد — پوستهٔ مودال nx (کنترل با اتریبیوت hidden طبق اسکریپت) --}}
+    <div class="nxc-modal" id="delete-modal" hidden>
+        <div class="nxc-modal-panel" style="width:min(420px,100%)" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+            <div class="nxc-modal-head">
+                <b class="nxc-modal-title" id="delete-modal-title"><svg width="15" height="15" style="color:var(--red)"><use href="#i-trash"/></svg> حذف محصول</b>
+                <button type="button" class="nxc-modal-x" data-cart-modal-close aria-label="بستن"><svg width="14" height="14"><use href="#i-x"/></svg></button>
             </div>
-            <div class="rv-body">
-                <p class="fs12 sub" style="line-height:2.1">آیا تمایل به حذف این محصول از سبدخرید دارید؟</p>
-                <form id="delete-form" action="#" method="POST" class="row g8" data-cart-delete-form>
+            <div class="nxc-modal-body">
+                <p style="font-size:12.5px;color:var(--text-2);line-height:2.1;margin-bottom:14px">آیا تمایل به حذف این محصول از سبدخرید دارید؟</p>
+                <form id="delete-form" action="#" method="POST" class="nxc-modal-actions" data-cart-delete-form>
                     @csrf
                     @method('delete')
-                    <button type="submit" class="btn btn-red grow">بله حذف شود</button>
-                    <button type="button" class="btn btn-ghost grow" data-cart-modal-close>لغو</button>
+                    <button type="submit" class="nx-btn nx-btn--danger">بله حذف شود</button>
+                    <button type="button" class="nx-btn nx-btn--ghost" data-cart-modal-close>لغو</button>
                 </form>
             </div>
         </div>
@@ -75,9 +78,10 @@
 
 @push('scripts')
     {{-- اسکریپت‌های صفحات قدیمی (pages/carts/cart.js و pages/cart.js) حذف شده‌اند؛
-         همین منطق (PUT سبد / DELETE آیتم / رندر مجدد AJAX) اینجا با اسکریپت داخلی ادامه می‌یابد --}}
+         همین منطق (PUT سبد / DELETE آیتم / رندر مجدد AJAX) اینجا با اسکریپت داخلی ادامه می‌یابد.
+         سلکتورهای ظاهری با مارک‌آپ nx هماهنگ شده‌اند (.nxc-cartline/.nx-qty/.nxc-mbar/...) --}}
     <script>
-/* VITRIN — منطق سبد خرید (جایگزین js/pages/carts/cart.js + js/pages/cart.js حذف‌شده)
+/* NEXUS — منطق سبد خرید (جایگزین js/pages/carts/cart.js + js/pages/cart.js حذف‌شده)
    قراردادهای قدیمی حفظ شده:
    • PUT  {{ route('front.cart') }}  با فیلدهای product-{pivotId}
    • DELETE  route('front.cart.destroy', id)
@@ -88,22 +92,19 @@
     var CSRF = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
 
     function toast(msg) {
-        if (window.vitrinToast) window.vitrinToast(msg);
+        if (window.nxToast) window.nxToast(msg);
     }
 
     function fa(n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[+d]; }); }
 
-    /* ---- به‌روزرسانی شمارندهٔ سبد در هدر / ناوبری موبایل ---- */
+    /* ---- به‌روزرسانی شمارندهٔ سبد در هدر (بج nx هدر قالب) ---- */
     function syncCounters(count) {
-        document.querySelectorAll('.hcart .cnt').forEach(function (el) {
-            el.textContent = fa(count);
-            el.style.display = count > 0 ? '' : 'none';
-        });
-        document.querySelectorAll('.m-nav .m-fablink .cnt').forEach(function (el) {
-            el.textContent = fa(count);
-        });
         document.querySelectorAll('[data-cart-count]').forEach(function (el) {
             el.setAttribute('data-cart-count', count);
+        });
+        document.querySelectorAll('.nx-dot-badge[data-cart-count]').forEach(function (el) {
+            el.textContent = fa(count);
+            el.style.display = count > 0 ? '' : 'none';
         });
     }
 
@@ -121,11 +122,11 @@
         /* فاز ۲۳۵ — مبلغ نهایی نوار خرید موبایل هم لحظه‌ای به‌روز می‌شود */
         if (typeof payload.final_total !== 'undefined') {
             document.querySelectorAll('[data-cartbar-total]').forEach(function (el) {
-                el.innerHTML = fa(String(parseInt(payload.final_total, 10) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' <small class="fs10 fw7 sub">تومان</small>';
+                el.innerHTML = fa(String(parseInt(payload.final_total, 10) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' <small class="nxc-unit">تومان</small>';
             });
         }
         /* نوار موبایل: بعد از خالی شدن سبد حذف شود */
-        var bar = document.querySelector('.m-cartbar');
+        var bar = document.querySelector('.nxc-mbar[data-cartbar]');
         if (bar && (!payload.cart_count || parseInt(payload.cart_count, 10) === 0)) bar.remove();
     }
 
@@ -180,8 +181,8 @@
        optimistic به‌روز می‌شود و درخواست واقعی با تاخیر کوتاه می‌رود. */
     var qtyTimer = null;
     function bindSteppers() {
-        document.querySelectorAll('.cartline[data-pivot-id] .qty').forEach(function (q) {
-            var line = q.closest('.cartline');
+        document.querySelectorAll('.nxc-cartline[data-pivot-id] .nx-qty').forEach(function (q) {
+            var line = q.closest('.nxc-cartline');
             var input = line.querySelector('input[name^="product-"]');
             if (!input) return;
             var min = parseInt(input.getAttribute('min') || '1', 10) || 1;
@@ -198,13 +199,12 @@
                 if (!lineTotal) return;
                 var unit = parseFloat(lineTotal.getAttribute('data-unit')) || 0;
                 var qty = parseInt(input.value, 10) || min;
-                lineTotal.innerHTML = fa(String(Math.round(unit * qty)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' <small class="fs10 sub fw7">تومان</small>';
+                lineTotal.innerHTML = fa(String(Math.round(unit * qty)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) + ' <small class="nxc-unit">تومان</small>';
             }
 
             q.querySelectorAll('[data-d]').forEach(function (btn) {
                 btn.addEventListener('click', function (e) {
                     e.preventDefault();
-                    /* اجرای واقعی بعد از هندلر نمایشی theme.js (setTimeout آخر اجرا می‌شود) */
                     setTimeout(function () {
                         var cur = parseInt(input.value, 10) || min;
                         var delta = parseInt(btn.getAttribute('data-d'), 10) || 0;
@@ -249,7 +249,7 @@
     }
 
     document.addEventListener('click', function (e) {
-        var rm = e.target.closest('.remove-card');
+        var rm = e.target.closest('.nxc-remove');
         if (rm) { e.preventDefault(); openDelete(rm.getAttribute('data-action')); return; }
         if (e.target.closest('[data-cart-modal-close]')) { e.preventDefault(); closeDelete(); return; }
         if (deleteModal && e.target === deleteModal) { closeDelete(); }

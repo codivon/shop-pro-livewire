@@ -1,35 +1,39 @@
 {{-- ============================================================
-    VITRIN Theme — W-78 خرید خوب، کار خوب
+    NexusTheme — W-78 خرید خوب، کار خوب (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-78) — bbox grad-green با sec-ico سفید
-              + btitle/bsub + دکمهٔ btn-white (کل جعبه لینک است).
-    گزینه‌ها:  title/text/link/link_text + icon (فالبک leaf قالب).
+    مارک‌آپ:  جعبهٔ CTA گرادیانی nx-wcta nx-wcta--green (کل جعبه لینک است)
+              با حباب آیکون + عنوان/زیرعنوان + دکمهٔ سفید nx-wcta-btn.
+    گزینه‌ها:  title/text/link/link_text + icon (فالبک heart).
               link_text روی دکمهٔ داخل جعبه می‌نشیند.
     داده:     option-driven؛ بدون داده رندر نمی‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
+    $attrs = nexus_section_attrs($widget);
+
+    /* نگاشت نام آیکون‌های قدیمی به اسپرایت nx */
+    $vitIconMap = ['leaf'=>'package','shirt'=>'tag','timer'=>'clock','coins'=>'wallet','book'=>'news','sliders'=>'compare','compass'=>'map','layers'=>'compare','crown'=>'trophy','users'=>'user','smartphone'=>'phone'];
+    $vitIco = fn (string $i, string $fb = '') => ($i !== '' ? ($vitIconMap[$i] ?? $i) : $fb);
 
     $vitTitle    = trim((string) $widget->option('title', '')) ?: 'خرید خوب، کار خوب';
     $vitText     = trim((string) $widget->option('text', ''));
     $vitLink     = trim((string) $widget->option('link', ''));
     $vitLinkText = trim((string) $widget->option('link_text', '')) ?: 'بیشتر بدانید';
-    $vitIcon     = trim((string) $widget->option('icon', '')) ?: 'leaf';
+    $vitIcon     = trim((string) $widget->option('icon', '')) ?: 'heart';
 @endphp
 @if($vitTitle !== '' || $vitText !== '' || $vitLink !== '')
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <a class="bbox grad-green" href="{{ $vitLink ?: '#' }}">
-          <div class="row g14" style="position:relative;z-index:2">
-            <span class="sec-ico" style="background:rgba(255,255,255,.2);color:#fff"><svg class="ic ic20"><use href="#i-{{ $vitIcon }}"/></svg></span>
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <a class="nx-wcta nx-wcta--grad nx-wcta--green" href="{{ $vitLink ?: '#' }}">
+          <div class="nx-wcta-body">
+            <span class="nx-wcta-ico"><svg width="21" height="21"><use href="#i-{{ $vitIco($vitIcon, 'heart') }}"/></svg></span>
             <div>
-              <div class="btitle">{{ $vitTitle }}</div>
+              <div class="nx-wcta-title">{{ $vitTitle }}</div>
               @if($vitText !== '')
-                <div class="bsub">{{ $vitText }}</div>
+                <div class="nx-wcta-sub">{{ $vitText }}</div>
               @endif
             </div>
           </div>
-          <span class="btn btn-white btn-sm ms-auto">{{ $vitLinkText }}</span>
+          <span class="nx-btn nx-btn--sm nx-wcta-btn">{{ $vitLinkText }}</span>
         </a>
       </div>
     </section>

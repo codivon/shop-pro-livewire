@@ -1,0 +1,1062 @@
+/* NexusTheme — استایل‌های اختصاصی گروه: extra-widgets (خودکار پر می‌شود) */
+
+/* ============================================================
+   NexusTheme — استایل بخش‌های ابزارک‌ها (nx-wsec)
+   نگاشت گزینه‌های «پس‌زمینهٔ بخش» پنل به زبان طراحی NEXSU
+   helper: nexus_section_attrs()
+   ============================================================ */
+.nx-wsec { padding-block: 26px; }
+.nx-wsec-bg {
+  background: var(--grad-volt);
+  border-radius: var(--r-lg, 18px);
+  padding-block: 30px;
+}
+.nx-grad-red   { background: linear-gradient(140deg, var(--magenta), #ff6a3d); }
+.nx-grad-gold  { background: linear-gradient(140deg, var(--amber), #ff8a3d); }
+.nx-grad-dark  { background: linear-gradient(140deg, var(--surface-3), var(--bg-2)); }
+.nx-grad-green { background: linear-gradient(140deg, var(--green), var(--cyan)); }
+.nx-wsec-soft, .nx-wsec-panel { border-radius: var(--r-lg, 18px); }
+.nx-wsec-pbox {
+  border: 1px solid var(--line-2);
+  box-shadow: var(--shadow);
+}
+
+/* سربرگ بخش — قرارداد helper nexus_head_data(): $head = [title, subtitle, link, link_text, icon, color] */
+.nx-wsec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.nx-wsec-head-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nx-wsec-head-title svg { color: var(--volt); flex: none; }
+.nx-wsec-head h2, .nx-wsec-head .nx-wsec-h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+  line-height: 1.5;
+}
+.nx-wsec-head .nx-wsec-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 3px; }
+.nx-wsec-more {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12.5px; font-weight: 700; color: var(--text-2);
+  white-space: nowrap; transition: color .15s;
+}
+.nx-wsec-more:hover { color: var(--volt); }
+.nx-wsec-more svg { transform: none; }
+
+/* گرید پیش‌فرض کارت‌های محصول داخل ویجت‌ها */
+.nx-wgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  gap: 14px;
+}
+.nx-wgrid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.nx-wgrid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nx-wgrid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nx-wgrid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1200px) {
+  .nx-wgrid-6 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nx-wgrid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .nx-wgrid-6, .nx-wgrid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nx-wgrid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nx-wgrid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .nx-wgrid, .nx-wgrid-6, .nx-wgrid-5, .nx-wgrid-4, .nx-wgrid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* بنرهای تصویری ویجت‌ها */
+.nx-wbanner {
+  display: block; position: relative; overflow: hidden;
+  border-radius: var(--r-lg, 18px);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.nx-wbanner img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .5s ease;
+}
+.nx-wbanner:hover img { transform: scale(1.04); }
+.nx-wbanner-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(5,7,12,.72), rgba(5,7,12,0) 55%);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 18px;
+}
+.nx-wbanner-overlay b { color: #fff; font-size: 16px; font-weight: 800; }
+.nx-wbanner-overlay span { color: rgba(255,255,255,.75); font-size: 12px; margin-top: 4px; }
+
+/* شمارش معکوس روی کارت */
+.nx-countdown--card {
+  display: inline-flex; gap: 4px; direction: ltr;
+}
+.nx-countdown--card .nx-cd-cell {
+  background: var(--volt-dim); color: var(--volt);
+  border-radius: 7px; padding: 3px 7px; text-align: center; min-width: 34px;
+}
+.nx-countdown--card .nx-cd-cell b { display: block; font-family: var(--font-display); font-size: 13px; line-height: 1.2; }
+.nx-countdown--card .nx-cd-cell i { display: none; }
+
+/* قلب علاقه‌مندی روی کارت */
+.nx-pcard .nx-fav, .nx-fav {
+  position: absolute; top: 10px; inset-inline-end: 10px;
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: rgba(5,7,12,.55);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.14);
+  cursor: pointer;
+  transition: all .18s;
+  z-index: 2;
+}
+.nx-fav:hover { background: var(--magenta); border-color: var(--magenta); }
+.nx-fav.is-on { background: var(--magenta); border-color: var(--magenta); }
+[data-theme="light"] .nx-fav { background: rgba(255,255,255,.85); color: var(--text); border-color: var(--line-2); }
+[data-theme="light"] .nx-fav.is-on { background: var(--magenta); color: #fff; }
+
+/* روی پس‌زمینهٔ گرادیانی، متن سربرگ روشن می‌شود */
+.nx-wsec-bg .nx-wsec-head h2, .nx-wsec-bg .nx-wsec-head .nx-wsec-h2 { color: #fff; }
+.nx-wsec-bg .nx-wsec-head .nx-wsec-sub { color: rgba(255,255,255,.75); }
+.nx-wsec-bg .nx-wsec-more { color: rgba(255,255,255,.85); }
+.nx-wsec-bg .nx-wsec-more:hover { color: #fff; }
+
+/* ============================================================
+   NexusTheme — استایل‌های اختصاصی گروه W2 (ویجت‌های w34..w66)
+   همهٔ کلاس‌ها با پیشوند nx- — رنگ‌ها فقط با توکن‌های نکسو
+   ============================================================ */
+
+/* حالت تمام‌عرض ویجت (wrap-w قدیمی) */
+.nx-container--full { max-width: none; }
+
+/* گرید دونیمهٔ ویجت‌ها */
+.nx-wgrid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) {
+  .nx-wgrid-2 { grid-template-columns: 1fr; }
+}
+
+/* گرید دونیمهٔ بنرها (w35) */
+.nx-wb2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 860px) {
+  .nx-wb2 { grid-template-columns: 1fr; }
+}
+
+/* ---------- جعبهٔ CTA گرادیانی ویجت‌ها (جایگزین bbox قالب ویترین) ---------- */
+.nx-wcta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  border-radius: var(--r-lg, 18px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+  transition: transform .25s var(--ease), border-color .25s, box-shadow .25s;
+}
+a.nx-wcta:hover { transform: translateY(-3px); border-color: var(--line-2); box-shadow: var(--shadow); }
+.nx-wcta-main { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 9px; min-width: 0; flex: 1; }
+.nx-wcta-title { font-size: 17px; font-weight: 800; line-height: 1.6; }
+.nx-wcta-sub { font-size: 12.5px; line-height: 1.9; color: var(--text-2); max-width: 560px; }
+.nx-wcta-ico {
+  width: 48px; height: 48px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 15px;
+  background: var(--volt-dim); color: var(--volt);
+  position: relative; z-index: 2;
+}
+.nx-wcta-media { position: absolute; inset-inline-end: 0; top: 0; bottom: 0; width: 38%; z-index: 1; }
+.nx-wcta-media img { width: 100%; height: 100%; object-fit: cover; }
+.nx-wcta-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--surface) 0%, transparent 45%); }
+[dir="rtl"] .nx-wcta-media::after { background: linear-gradient(-90deg, var(--surface) 0%, transparent 45%); }
+.nx-wcta-float {
+  position: absolute; inset-inline-end: 9%; top: calc(50% - 46px);
+  width: 92px; height: 92px;
+  border-radius: 28px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.16);
+  display: grid; place-items: center;
+  overflow: hidden;
+}
+.nx-wcta-float img { width: 100%; height: 100%; object-fit: cover; }
+
+/* گونه‌های گرادیانی — همه روی توکن‌های گرادیان نکسو */
+.nx-wcta--volt   { background: linear-gradient(120deg, var(--volt-dim), transparent 55%), var(--surface); border-color: var(--volt-dim); }
+.nx-wcta--gold   { background: var(--grad-gold); border-color: transparent; color: #fff; }
+.nx-wcta--fire   { background: var(--grad-fire); border-color: transparent; color: #fff; }
+.nx-wcta--deep   { background: var(--grad-deep); border-color: transparent; color: #fff; }
+.nx-wcta--violet { background: var(--grad-violet); border-color: transparent; color: #fff; }
+.nx-wcta--green  { background: var(--grad-green); border-color: transparent; color: #fff; }
+.nx-wcta--dark   { background: linear-gradient(140deg, var(--surface-3), var(--bg-2)); }
+.nx-wcta--gold .nx-wcta-sub, .nx-wcta--fire .nx-wcta-sub, .nx-wcta--deep .nx-wcta-sub,
+.nx-wcta--violet .nx-wcta-sub, .nx-wcta--green .nx-wcta-sub { color: rgba(255,255,255,.82); }
+.nx-wcta--gold .nx-wcta-ico, .nx-wcta--fire .nx-wcta-ico, .nx-wcta--deep .nx-wcta-ico,
+.nx-wcta--violet .nx-wcta-ico, .nx-wcta--green .nx-wcta-ico { background: rgba(255,255,255,.22); color: #fff; }
+.nx-wcta--gold .nx-wcta-title, .nx-wcta--fire .nx-wcta-title, .nx-wcta--deep .nx-wcta-title,
+.nx-wcta--violet .nx-wcta-title, .nx-wcta--green .nx-wcta-title { color: #fff; }
+
+/* دکمهٔ کاغذی روی پس‌زمینهٔ گرادیانی */
+.nx-btn--paper { background: rgba(255,255,255,.94); color: var(--volt-ink, #0d1200); border: none; }
+.nx-btn--paper:hover { background: #fff; }
+
+/* ---------- آیکون‌باکس خطی عمومی ---------- */
+.nx-wico {
+  width: 46px; height: 46px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.nx-wico img { width: 100%; height: 100%; object-fit: cover; }
+.nx-wico--volt    { background: var(--volt-dim);    color: var(--volt); }
+.nx-wico--magenta { background: var(--magenta-dim); color: var(--magenta); }
+.nx-wico--cyan    { background: var(--cyan-dim);    color: var(--cyan); }
+.nx-wico--amber   { background: var(--amber-dim);   color: var(--amber); }
+.nx-wico--green   { background: var(--green-soft);  color: var(--green); }
+.nx-wico--violet  { background: var(--violet-soft); color: var(--violet); }
+
+/* ---------- آواتار حرفی/تصویری ویجت‌ها ---------- */
+.nx-wav {
+  width: 48px; height: 48px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 14px;
+  font-size: 15px; font-weight: 800;
+  overflow: hidden;
+}
+.nx-wav img { width: 100%; height: 100%; object-fit: cover; }
+.nx-wav--sm { width: 34px; height: 34px; border-radius: 11px; font-size: 12.5px; }
+.nx-wav--1 { background: var(--magenta-dim); color: var(--magenta); }
+.nx-wav--2 { background: var(--cyan-dim);    color: var(--cyan); }
+.nx-wav--3 { background: var(--amber-dim);   color: var(--amber); }
+.nx-wav--4 { background: var(--green-soft);  color: var(--green); }
+.nx-wav--5 { background: var(--volt-dim);    color: var(--volt); }
+
+/* ---------- کارت آمار ویجت (nx-hstat داخل کارت) ---------- */
+.nx-wstat {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 18px);
+  padding: 26px 18px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--surface), transparent);
+  display: block;
+}
+.nx-wstat b { margin-inline: auto; }
+.nx-wstat--volt  b { color: var(--volt); }
+.nx-wstat--green b { color: var(--green); }
+.nx-wstat--amber b { color: var(--amber); }
+.nx-wstat--cyan  b { color: var(--cyan); }
+
+/* ---------- کارت ویدیو (w37) + نشان پخش مشترک partial مقاله ---------- */
+.nx-wvid-link { display: block; }
+.nx-wvid-media {
+  position: relative;
+  aspect-ratio: 16/9;
+  display: block;
+  border-radius: var(--r-lg, 18px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.nx-wvid-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.nx-wvid:hover .nx-wvid-media img { transform: scale(1.06); }
+.nx-wvid-title { display: block; margin-top: 10px; font-size: 13px; font-weight: 700; line-height: 1.7; transition: color .2s; }
+.nx-wvid:hover .nx-wvid-title { color: var(--volt); }
+.nx-wvid-dur {
+  position: absolute; bottom: 10px; inset-inline-start: 10px;
+  font-size: 10.5px; font-weight: 700;
+  padding: 4px 9px; border-radius: 8px;
+  background: rgba(5,7,12,.6); color: #fff;
+  backdrop-filter: blur(4px);
+}
+.nx-video-play {
+  position: absolute; inset: 0; margin: auto;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(5,7,12,.55); color: #fff;
+  border: 1px solid rgba(255,255,255,.25);
+  backdrop-filter: blur(6px);
+  transition: transform .25s var(--ease), background .25s;
+}
+.nx-wvid:hover .nx-video-play { transform: scale(1.1); background: var(--magenta); border-color: var(--magenta); }
+
+/* عرض کارت‌های ریل نظرات (w38) */
+.nx-wsec .nx-rail .nx-review-card { width: min(340px, 86vw); }
+
+/* ---------- آکاردئون (w41) — نمایش آیتم بازِ پیش‌فرض تا کلیک اول ---------- */
+.nx-acc.is-open .nx-acc-body { max-height: 640px; }
+
+/* ---------- ردیف شاخص قیمت (w47) ---------- */
+.nx-wpidx {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 13px 2px;
+  border-bottom: 1px dashed var(--line);
+}
+.nx-wpidx:last-child { border-bottom: 0; }
+.nx-wchg {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; font-weight: 800;
+  padding: 4px 10px; border-radius: 8px;
+}
+.nx-wchg svg { width: 12px; height: 12px; }
+.nx-wchg--up   { background: var(--green-soft); color: var(--green); }
+.nx-wchg--down { background: rgba(255,71,87,.14); color: var(--red); }
+.nx-wchg--down svg { transform: rotate(180deg); }
+
+/* ---------- کارت کد تخفیف (w48) و کارت خطی عمومی (w57/w61) ---------- */
+.nx-wcoupon, .nx-wline {
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 18px);
+  background: var(--surface);
+  padding: 16px;
+  transition: border-color .2s;
+}
+.nx-wcoupon:hover, .nx-wline:hover { border-color: var(--line-2); }
+.nx-wcoupon-code {
+  font-family: var(--font-display);
+  font-weight: 700; letter-spacing: 1px; font-size: 12.5px;
+  background: var(--surface-2);
+  border: 1px dashed var(--line-2);
+  border-radius: 9px;
+  padding: 6px 14px;
+  color: var(--volt);
+}
+
+/* ---------- فهرست شعبه‌ها و کارت تصویر (w50) — الگوی nx-branch قالب ---------- */
+.nx-branch {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.nx-branch:last-child { border-bottom: 0; }
+.nx-wstore-pin { color: var(--magenta); margin-top: 3px; flex-shrink: 0; }
+.nx-wstore-card {
+  position: relative; flex-shrink: 0;
+  border-radius: var(--r-lg, 18px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.nx-wstore-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nx-wstore-card > div {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(5,7,12,.55), rgba(5,7,12,.15));
+}
+
+/* ---------- کارت مقایسه (w53) ---------- */
+.nx-wcmp {
+  display: flex; flex-direction: column; gap: 8px;
+  text-align: center;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 18px);
+  background: var(--surface);
+  transition: border-color .2s, transform .2s var(--ease);
+}
+.nx-wcmp:hover { border-color: var(--volt); transform: translateY(-3px); }
+.nx-wcmp img { width: 100%; height: 150px; object-fit: contain; }
+.nx-wcmp-title {
+  font-size: 12px; font-weight: 700; line-height: 1.7;
+  height: 2.9em; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.nx-wcmp-vs {
+  font-family: var(--font-display);
+  font-weight: 700; font-size: 12px;
+  color: var(--muted);
+  width: 38px; height: 38px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border: 1px dashed var(--line-2);
+  border-radius: 50%;
+}
+
+/* ---------- چیدمان دونیمهٔ مجله (w46) + نشان روی رسان ---------- */
+.nx-wmag { display: grid; grid-template-columns: 1.25fr .75fr; gap: 16px; align-items: start; }
+@media (max-width: 1024px) {
+  .nx-wmag { grid-template-columns: 1fr; }
+}
+.nx-wmedia-badge { position: absolute; top: 14px; inset-inline-start: 14px; z-index: 2; }
+
+/* ---------- پنل راه‌راه اوتلت (w62) ---------- */
+.nx-woutlet {
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg, 18px);
+  padding: 22px;
+  background: repeating-linear-gradient(45deg, var(--surface) 0 14px, var(--surface-2) 14px 28px);
+}
+
+/* ---------- داستان برند (w63) ---------- */
+.nx-wstory { display: grid; grid-template-columns: .9fr 1.1fr; gap: 24px; align-items: stretch; }
+.nx-wstory-media {
+  display: block;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  min-height: 240px;
+}
+.nx-wstory-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.nx-wstory-media:hover img { transform: scale(1.04); }
+@media (max-width: 860px) {
+  .nx-wstory { grid-template-columns: 1fr; }
+  .nx-wstory-media { min-height: 200px; }
+}
+
+/* عرض کارت اینفلوئنسر در ریل (w64) */
+.nx-winf { width: 230px; }
+
+/* ---------- کاشی عکس خریداران (w65) ---------- */
+.nx-wugc {
+  position: relative; display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.nx-wugc img { width: 100%; height: 100%; transition: transform .5s var(--ease); }
+.nx-wugc:hover img { transform: scale(1.06); }
+.nx-wugc-tag {
+  position: absolute; bottom: 8px; inset-inline-start: 8px;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700;
+  padding: 4px 8px; border-radius: 8px;
+  background: rgba(5,7,12,.6); color: #fff;
+  backdrop-filter: blur(4px);
+  max-width: calc(100% - 16px);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* تصویر پک اقتصادی (w58) */
+.nx-wpack-img {
+  border-radius: 12px;
+  object-fit: contain;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  padding: 6px;
+}
+
+/* ---------- جعبهٔ کالکشن فصل در ریل (w36) ---------- */
+.nx-wcol {
+  width: 300px;
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  padding: 22px;
+  border-radius: var(--r-lg, 18px);
+  overflow: hidden;
+  color: #fff;
+  border: 1px solid transparent;
+  transition: transform .25s var(--ease), box-shadow .25s;
+}
+.nx-wcol:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.nx-wcol-title { font-size: 15px; font-weight: 800; display: block; }
+.nx-wcol-sub { font-size: 11.5px; color: rgba(255,255,255,.82); display: block; margin-top: 4px; line-height: 1.8; }
+.nx-wcol-img {
+  position: absolute; bottom: 0; inset-inline-end: 0;
+  width: 45%; max-height: 55%;
+  object-fit: contain; object-position: bottom;
+  border-start-start-radius: 18px;
+  z-index: 1;
+}
+.nx-wcol--violet { background: var(--grad-violet); }
+.nx-wcol--dark   { background: linear-gradient(140deg, var(--surface-3), var(--bg-2)); border-color: var(--line); }
+.nx-wcol--dark .nx-wcol-sub { color: var(--text-2); }
+.nx-wcol--fire   { background: var(--grad-fire); }
+
+/* ============================================================
+   گروه W3 — ویوهای ابزارک w67..w91 به زبان طراحی NEXSU
+   کلاس‌های اختصاصی این گروه (پیشوند nx-w*)
+   ============================================================ */
+
+/* حالت تمام‌عرض ویجت‌ها (گزینهٔ container=full) */
+.nx-container--full { max-width: none; }
+
+/* ---------- W-67 پوشش ارسال ---------- */
+.nx-wcov-grid {
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: 18px;
+  align-items: stretch;
+}
+.nx-wcov-main {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+}
+.nx-wcov-list { display: flex; flex-direction: column; }
+.nx-wcov-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 11px;
+}
+.nx-wcov-row + .nx-wcov-row { border-top: 1px solid var(--line); }
+.nx-wcov-row-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.nx-wcov-row-t svg { color: var(--volt); flex: none; }
+.nx-wcov-note { margin-top: 14px; font-size: 11.5px; color: var(--muted); line-height: 2; }
+@media (max-width: 900px) {
+  .nx-wcov-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- جعبهٔ CTA گرادیانی ویجت‌ها (W-67/75/76/78/81) ---------- */
+.nx-wcta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 24px 26px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.nx-wcta-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 220px;
+  position: relative;
+  z-index: 2;
+}
+.nx-wcta-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--volt);
+}
+.nx-wcta-title { font-size: 16.5px; font-weight: 800; color: var(--text); }
+.nx-wcta-sub { font-size: 12.5px; color: var(--text-2); margin-top: 4px; line-height: 1.9; }
+.nx-wcta-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.nx-wcta-input { width: 220px; }
+.nx-wcta-btn { background: #fff; color: #10131a; border: 0; }
+.nx-wcta-btn:hover { background: var(--surface-2); }
+/* پس‌زمینهٔ گرادیانی — متن روشن */
+.nx-wcta--violet { background: var(--grad-violet); border-color: transparent; }
+.nx-wcta--green  { background: var(--grad-green); border-color: transparent; }
+.nx-wcta--deep   { background: var(--grad-deep); border-color: transparent; }
+.nx-wcta--gold   { background: var(--grad-gold); border-color: transparent; }
+.nx-wcta--violet .nx-wcta-title,
+.nx-wcta--green .nx-wcta-title { color: #fff; }
+.nx-wcta--violet .nx-wcta-sub,
+.nx-wcta--green .nx-wcta-sub { color: rgba(255,255,255,.8); }
+.nx-wcta--violet .nx-wcta-ico,
+.nx-wcta--green .nx-wcta-ico {
+  background: rgba(255,255,255,.2);
+  border-color: rgba(255,255,255,.28);
+  color: #fff;
+}
+/* گرادیان‌های روشن (deep سبز-فیروزه‌ای / gold کهربایی) — متن تیرهٔ جوهری */
+.nx-wcta--deep .nx-wcta-title,
+.nx-wcta--gold .nx-wcta-title { color: var(--volt-ink); }
+.nx-wcta--deep .nx-wcta-sub,
+.nx-wcta--gold .nx-wcta-sub { color: rgba(13,18,0,.72); }
+.nx-wcta--deep .nx-wcta-ico,
+.nx-wcta--gold .nx-wcta-ico {
+  background: rgba(13,18,0,.1);
+  border-color: rgba(13,18,0,.18);
+  color: var(--volt-ink);
+}
+/* فرم روی گرادیان */
+.nx-wcta--violet .nx-wcta-input,
+.nx-wcta--green .nx-wcta-input {
+  background: rgba(255,255,255,.12);
+  border-color: rgba(255,255,255,.25);
+  color: #fff;
+}
+.nx-wcta--violet .nx-wcta-input::placeholder,
+.nx-wcta--green .nx-wcta-input::placeholder { color: rgba(255,255,255,.65); }
+.nx-wcta--violet .nx-wcta-input:focus,
+.nx-wcta--green .nx-wcta-input:focus { box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+
+/* ---------- حباب آیکون ویجت‌ها (W-71/77/79/80) ---------- */
+.nx-wico {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.nx-wico--volt    { background: var(--volt-dim);    color: var(--volt); }
+.nx-wico--cyan    { background: var(--cyan-dim);    color: var(--cyan); }
+.nx-wico--magenta { background: var(--magenta-dim); color: var(--magenta); }
+.nx-wico--amber   { background: var(--amber-dim);   color: var(--amber); }
+.nx-wico--red     { background: rgba(255,71,87,.14); color: var(--red); }
+.nx-wico--green   { background: var(--green-soft);  color: var(--green); }
+
+/* ---------- ردیف کارتی افقی (W-77/79/80) ---------- */
+.nx-wrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.nx-wrow-t { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+.nx-wrow-s { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.9; }
+.nx-wrow-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nx-wrow-phone { font-weight: 800; color: var(--text); }
+.nx-wlive {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  display: inline-block;
+}
+
+/* ---------- W-68 جدول قیمت بازار ---------- */
+.nx-wptable {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.nx-wptable tbody th { background: transparent; color: var(--text); font-weight: 700; }
+.nx-wptable tbody th a { transition: color .15s; }
+.nx-wptable tbody th a:hover { color: var(--volt); }
+.nx-wptable .nx-num { color: var(--text); }
+
+/* ---------- W-71 راهنمای سایز ---------- */
+.nx-wsize-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+}
+.nx-wsize-intro { flex: 1; min-width: 220px; }
+.nx-wsize-intro > b { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+.nx-wsize-sub { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.nx-wsize-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.nx-wsize-table {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.nx-wsize-table tbody th { background: transparent; color: var(--text); font-weight: 800; }
+.nx-wsize-table .nx-num { color: var(--text); }
+
+/* ---------- W-72 ریل رنگ‌ها ---------- */
+.nx-wcolor-rail > * { width: 150px; }
+.nx-wcolor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 18px 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition: border-color .2s, transform .2s var(--ease);
+}
+.nx-wcolor:hover { border-color: var(--line-2); transform: translateY(-3px); }
+.nx-wcolor-dot {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.nx-wcolor-dot.is-on { box-shadow: 0 0 0 2px var(--volt); }
+.nx-wcolor b { font-size: 12.5px; font-weight: 800; color: var(--text); }
+.nx-wcolor > span {
+  font-size: 10px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  letter-spacing: .5px;
+}
+
+/* ---------- W-82 حراج معکوس ---------- */
+.nx-wauction {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+}
+.nx-wauction--img { min-height: 200px; }
+.nx-wauction--img::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(5,7,12,.78), rgba(5,7,12,.2) 70%);
+}
+.nx-wauction--img > * { position: relative; z-index: 1; }
+.nx-wauction-badge { position: absolute; top: 14px; inset-inline-start: 14px; }
+.nx-wauction-text { font-size: 13px; color: var(--text-2); line-height: 2.2; margin-top: 10px; }
+.nx-wauction--img .nx-wauction-text { color: #fff; }
+
+/* ---------- W-88/W-91 گرید بنرهای تصویری ---------- */
+.nx-wbanners { display: grid; gap: 14px; }
+.nx-wbanners--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nx-wbanners--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 860px) {
+  .nx-wbanners--2 { grid-template-columns: 1fr; }
+  .nx-wbanners--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .nx-wbanners--4 { grid-template-columns: 1fr; }
+}
+/* بنر خروجی helper nexus_widget_banner_box() با کلاس قدیمی bbox می‌آید؛
+   در همین اسکوپ به ظاهر nx-wbanner هم‌ارزش می‌شود (helperها دست‌نخورده) */
+.nx-wbanners .bbox {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.nx-wbanners .bbox img { transition: transform .5s ease; }
+.nx-wbanners .bbox:hover img { transform: scale(1.04); }
+
+/* ---------- W-89 نوار اعتماد مستقل ---------- */
+/* نسخهٔ فوتر: nx-trust-strip/nx-trust/nx-trust-ico از nx-extra.css */
+.nx-wtrust .nx-trust-strip {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0;
+  padding: 16px 20px;
+}
+
+/* ---------- W-89 پرسش و پاسخ کاربران ---------- */
+.nx-wqa-list { display: flex; flex-direction: column; gap: 10px; }
+.nx-wqa {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+.nx-wqa-q {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.nx-wqa-q svg { color: var(--magenta); flex: none; margin-top: 2px; }
+.nx-wqa-a {
+  padding: 0 16px 14px;
+  padding-inline-start: 41px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 2;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+}
+
+/* ============================================================
+   NexusTheme — گروه ویجت‌ها (W1) — زبان طراحی NEXSU
+   اسلایدرها (nx-hero/nx-fslider/nx-ms)، فلش‌سیل (nx-flash)،
+   دسته‌ها (nx-catcircle)، برندها (nx-brandcard)، اینستاگرام
+   (nx-ugc)، نوار اطلاعیه (nx-notifbar)، بنرهای گروهی
+   (nx-wbanner-row)، ویدیو (nx-wvideo) و موتور صحنهٔ اسلاید
+   ============================================================ */
+
+/* ---------- کانتینر تمام‌عرض ویجت (container=full) ---------- */
+.nx-container--full { max-width: none; }
+/* حالت چسبیده به لبه‌ها (اسلایدر تمام‌صفحه) — بدون فاصلهٔ راست/چپ */
+.nx-container--flush { padding-inline: 0; }
+
+/* ---------- رنگ آیکون سربرگ از گزینهٔ head_color ---------- */
+.nx-wsec-head-title[data-hue="red"] svg,
+.nx-wsec-head-title[data-hue="pink"] svg { color: var(--magenta); }
+.nx-wsec-head-title[data-hue="orange"] svg,
+.nx-wsec-head-title[data-hue="gold"] svg { color: var(--amber); }
+.nx-wsec-head-title[data-hue="green"] svg { color: var(--green); }
+.nx-wsec-head-title[data-hue="teal"] svg,
+.nx-wsec-head-title[data-hue="violet"] svg { color: var(--cyan); }
+.nx-wsec-head-title[data-hue="ink"] svg { color: var(--text-2); }
+
+/* ---------- ریل‌ها داخل ویجت ---------- */
+.nx-wsec .nx-rail { padding-bottom: 12px; }
+.nx-wsec .nx-rail .nx-pcard { width: 246px; }
+.nx-wsec .nx-rail--wide .nx-pcard { width: 280px; }
+.nx-rail-nav { display: flex; gap: 8px; }
+.nx-rail-nav .nx-icon-btn { width: 40px; height: 40px; }
+
+/* ---------- موتور صحنهٔ اسلاید (data-nx-scene) ---------- */
+.nx-scene { position: relative; }
+.nx-scene-slide { display: none; }
+.nx-scene-slide.is-on { display: block; animation: nxSceneIn .55s var(--ease) both; }
+@keyframes nxSceneIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.nx-scene-dots { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; z-index: 6; }
+.nx-scene-dot {
+  appearance: none; width: 26px; height: 6px; padding: 0; cursor: pointer;
+  border-radius: 99px; background: var(--surface-3); border: 1px solid var(--line-2); transition: .25s;
+}
+.nx-scene-dot.is-on { background: var(--volt); border-color: var(--volt); box-shadow: 0 0 14px var(--volt-dim); }
+.nx-scene-arrows { position: absolute; bottom: 10px; inset-inline-end: 14px; display: flex; gap: 8px; z-index: 6; }
+.nx-scene-arrows .nx-icon-btn {
+  width: 40px; height: 40px;
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* ---------- اسلایدر هیرو ویجت (W-01) — nx-hero سینمایی ---------- */
+.nx-hero--wsec { padding-block: 34px; min-height: auto; }
+.nx-hero--wsec .nx-hero-inner { display: block; }
+.nx-hero--wsec .nx-hero-title { font-size: clamp(26px, 3.6vw, 48px); }
+.nx-hero--wsec .nx-hero-sub { font-size: 13.5px; }
+.nx-hero--wsec .nx-hero-visual { height: 360px; }
+.nx-hero-slide { display: none; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; padding-block: 16px; }
+.nx-hero-slide.is-on { display: grid; animation: nxSceneIn .55s var(--ease) both; }
+.nx-hero-stage { position: relative; }
+@media (max-width: 960px) {
+  .nx-hero-slide { grid-template-columns: 1fr; gap: 20px; }
+  .nx-hero--wsec .nx-hero-visual { height: 250px; }
+}
+
+/* ---------- اسلایدر تمام‌صفحه ---------- */
+.nx-fslider { position: relative; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--bg-2); }
+.nx-fslider--full { border-radius: 0; border-inline: 0; }
+.nx-fslider-slide { display: none; position: relative; }
+.nx-fslider-slide.is-on { display: block; animation: nxSceneIn .55s var(--ease) both; }
+.nx-fslider-link { display: block; width: 100%; height: 100%; }
+.nx-fslider-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nx-fslider .nx-hero-slide { padding-block: 20px; }
+
+/* ---------- اسلایدر اصلی + ستون کناری (main-slider) ---------- */
+.nx-ms { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: stretch; }
+.nx-ms--side-left { grid-template-columns: 330px minmax(0, 1fr); }
+.nx-ms--side-left .nx-ms-hero { order: 2; }
+.nx-ms--side-left .nx-ms-side { order: 1; }
+.nx-ms-hero { position: relative; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); min-height: 430px; background: var(--bg-2); }
+.nx-ms-slide { display: none; position: absolute; inset: 0; }
+.nx-ms-slide.is-on { display: block; animation: nxSceneIn .55s var(--ease) both; }
+.nx-ms-slide > a { display: block; width: 100%; height: 100%; }
+.nx-ms-slide img { width: 100%; height: 100%; object-fit: cover; }
+.nx-ms-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,7,12,.35), transparent 40%); pointer-events: none; }
+.nx-ms-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.nx-ms-banner { display: block; position: relative; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--line); flex: 1; min-height: 120px; background: var(--surface-2); }
+.nx-ms-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.nx-ms-banner:hover img { transform: scale(1.05); }
+
+/* پنل شگفت‌انگیز ستون کناری */
+.nx-ms-special {
+  position: relative; flex: 1; display: flex; flex-direction: column; gap: 12px;
+  border: 1px solid rgba(200,255,46,.26); border-radius: var(--r-lg); padding: 16px;
+  background: radial-gradient(420px 200px at 88% 0%, var(--magenta-dim), transparent 60%), var(--surface);
+  overflow: hidden;
+}
+.nx-ms-sp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.nx-ms-sp-logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; font-size: 14.5px; color: var(--text); }
+.nx-ms-sp-logo svg { color: var(--magenta); }
+.nx-ms-live { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; color: var(--magenta); background: var(--magenta-dim); padding: 3px 10px; border-radius: 99px; }
+.nx-ms-live i { width: 6px; height: 6px; border-radius: 99px; background: var(--magenta); animation: nxLive 1.2s infinite; }
+.nx-ms-cd { align-self: center; }
+.nx-ms-cd .nx-cd-cell { min-width: 46px; padding: 6px 4px 5px; }
+.nx-ms-cd b { font-size: 16px; }
+.nx-ms-stage { position: relative; flex: 1; min-height: 300px; }
+.nx-ms-sp-slide { display: none; position: absolute; inset: 0; }
+.nx-ms-sp-slide.is-on { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 9px; animation: nxSceneIn .5s var(--ease) both; }
+.nx-ms-sp-off { position: absolute; top: 0; inset-inline-start: 0; background: var(--magenta); color: #fff; font-family: var(--font-display); font-size: 12px; font-weight: 700; border-radius: 9px; padding: 3px 9px; }
+.nx-ms-sp-off small { font-size: 9.5px; font-weight: 600; margin-inline-start: 3px; }
+.nx-ms-sp-img { max-width: 210px; max-height: 170px; object-fit: contain; }
+.nx-ms-sp-rate { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--amber); font-family: var(--font-display); font-weight: 700; }
+.nx-ms-sp-rate svg { width: 13px; height: 13px; fill: var(--amber); }
+.nx-ms-sp-rate small { color: var(--muted); font-family: var(--font); font-weight: 400; }
+.nx-ms-sp-name { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nx-ms-sp-en { font-size: 10.5px; color: var(--muted); font-family: var(--font-display); letter-spacing: .4px; }
+.nx-ms-sp-price { display: flex; align-items: baseline; gap: 8px; }
+.nx-ms-sp-price b { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--volt); }
+.nx-ms-sp-price b small { font-size: 10px; color: var(--muted); font-family: var(--font); font-weight: 400; }
+.nx-ms-sp-price s { font-size: 11px; color: var(--muted); }
+.nx-ms-dots { position: static; display: flex; justify-content: center; gap: 6px; left: auto; transform: none; }
+.nx-ms-dots .nx-scene-dot { width: 7px; height: 7px; border-radius: 50%; }
+@media (max-width: 1024px) {
+  .nx-ms, .nx-ms--side-left { grid-template-columns: 1fr; }
+  .nx-ms--side-left .nx-ms-hero { order: 1; }
+  .nx-ms--side-left .nx-ms-side { order: 2; }
+  .nx-ms-hero { min-height: 300px; }
+}
+
+/* ---------- فلش‌سیل شگفت‌انگیز (W-03) ---------- */
+.nx-flash {
+  position: relative; border: 1px solid rgba(200,255,46,.28); border-radius: 24px;
+  background: radial-gradient(560px 240px at 12% 0%, var(--magenta-dim), transparent 55%),
+              radial-gradient(420px 200px at 92% 100%, var(--volt-dim), transparent 60%),
+              var(--surface);
+  padding: 20px; overflow: hidden;
+}
+.nx-flash-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.nx-flash-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nx-flash-title h2 { font-size: 19px; font-weight: 900; margin: 0; color: var(--text); line-height: 1.5; }
+.nx-flash-title .nx-wsec-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.nx-flash-side { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.nx-flash-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--magenta); background: var(--magenta-dim); padding: 4px 11px; border-radius: 99px; }
+.nx-flash-live i { width: 6px; height: 6px; border-radius: 99px; background: var(--magenta); animation: nxLive 1.2s infinite; }
+.nx-flash .nx-rail { margin-inline: -6px; padding-inline: 6px; }
+
+/* ---------- تایمر روی گرادیان تیرهٔ فلش‌سیل ---------- */
+.nx-countdown--dark .nx-cd-cell { background: rgba(5,7,12,.5); border-color: rgba(200,255,46,.35); }
+.nx-countdown--dark b { color: var(--volt); }
+
+/* ---------- دسته‌بندی‌های دایره‌ای (W-02/W-13/W-27) ---------- */
+.nx-catcircle {
+  display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center;
+  padding: 12px 8px; border-radius: 18px; border: 1px solid transparent; min-width: 0;
+  transition: transform .25s var(--ease), border-color .25s, background .25s;
+}
+.nx-catcircle:hover { border-color: var(--line); background: var(--surface); transform: translateY(-4px); }
+.nx-catcircle-img {
+  display: grid; place-items: center; border-radius: 50%; overflow: hidden; flex: none;
+  background: var(--volt-dim); color: var(--volt); border: 1px solid var(--line);
+}
+.nx-catcircle-img img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.nx-catcircle-img[data-hue="1"] { color: var(--magenta); background: var(--magenta-dim); }
+.nx-catcircle-img[data-hue="2"] { color: var(--cyan); background: var(--cyan-dim); }
+.nx-catcircle-img[data-hue="3"] { color: var(--amber); background: var(--amber-dim); }
+.nx-catcircle-img[data-hue="4"] { color: var(--green); background: rgba(46,240,142,.13); }
+.nx-catcircle-label { font-size: 12px; font-weight: 700; color: var(--text-2); transition: color .2s; }
+.nx-catcircle:hover .nx-catcircle-label { color: var(--volt); }
+.nx-catcircle-count { font-size: 10.5px; color: var(--muted); font-family: var(--font-display); }
+.nx-catcircle-sub { font-size: 10.5px; color: var(--muted); line-height: 1.7; }
+.nx-catgrid { display: grid; gap: 10px; }
+.nx-catgrid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nx-catgrid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nx-catgrid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .nx-catgrid-5, .nx-catgrid-6 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .nx-catgrid-4, .nx-catgrid-5, .nx-catgrid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .nx-catgrid-4, .nx-catgrid-5, .nx-catgrid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.nx-rail .nx-catcircle { width: 128px; flex-shrink: 0; }
+
+/* ---------- برندها (W-06/W-17) ---------- */
+.nx-brandcard {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 18px 14px; min-height: 104px; text-align: center;
+  transition: transform .25s var(--ease), border-color .25s, box-shadow .25s;
+}
+.nx-brandcard:hover { border-color: var(--volt); transform: translateY(-4px); box-shadow: var(--shadow-volt); }
+.nx-brandcard img { max-width: 100px; max-height: 56px; object-fit: contain; }
+.nx-bname { font-size: 12.5px; font-weight: 700; color: var(--text-2); transition: color .2s; }
+.nx-brandcard:hover .nx-bname { color: var(--volt); }
+.nx-brandsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
+.nx-rail .nx-brandcard { width: 168px; flex-shrink: 0; }
+
+/* ---------- خدمات فروشگاه (W-14) — حالت ردیفی ---------- */
+.nx-inline-service {
+  display: flex; align-items: flex-start; gap: 12px; padding: 16px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
+  transition: transform .25s var(--ease), border-color .25s; color: inherit;
+}
+a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY(-3px); }
+.nx-inline-service .nx-sico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--volt-dim); color: var(--volt); }
+.nx-inline-service .nx-sico[data-hue="1"] { background: var(--magenta-dim); color: var(--magenta); }
+.nx-inline-service .nx-sico[data-hue="2"] { background: var(--cyan-dim); color: var(--cyan); }
+.nx-inline-service .nx-sico[data-hue="3"] { background: var(--amber-dim); color: var(--amber); }
+.nx-inline-service .nx-sico[data-hue="4"] { background: rgba(46,240,142,.13); color: var(--green); }
+.nx-inline-service b { font-size: 13.5px; display: block; color: var(--text); }
+.nx-inline-service .nx-sdesc { font-size: 11.5px; color: var(--muted); display: block; margin-top: 3px; line-height: 1.8; }
+.nx-servgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+
+/* ---------- اینستاگرام (W-16) ---------- */
+.nx-ugc { position: relative; display: block; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--bg-2); aspect-ratio: 1; }
+.nx-ugc img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.nx-ugc:hover img { transform: scale(1.06); }
+.nx-ugc .nx-ulike {
+  position: absolute; bottom: 10px; inset-inline-end: 10px; width: 32px; height: 32px;
+  border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(6px);
+  color: #fff; border: 1px solid var(--line-2); transition: .2s;
+}
+.nx-ugc:hover .nx-ulike { background: var(--magenta); border-color: var(--magenta); }
+.nx-ugcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+/* ---------- خبرنامه (W-18) ---------- */
+.nx-nl-title { font-size: 20px; font-weight: 900; margin: 0; color: var(--text); position: relative; z-index: 2; }
+.nx-nl-desc { font-size: 13px; color: var(--text-2); margin: 8px 0 0; max-width: 560px; line-height: 2; position: relative; z-index: 2; }
+.nx-nl-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; position: relative; z-index: 2; }
+
+/* ---------- نوار اطلاعیه (W-25) ---------- */
+.nx-notifbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  padding: 10px 14px; min-height: 52px;
+}
+.nx-notifbar > svg { color: var(--amber); flex: none; }
+.nx-notifbar-text { font-size: 12.5px; font-weight: 700; color: var(--text); min-width: 0; }
+.nx-notifbar-marquee { overflow: hidden; flex: 1; min-width: 0; }
+.nx-notifbar-marquee .nx-marquee-track {
+  display: flex; gap: 56px; white-space: nowrap; width: max-content;
+  animation: tick 22s linear infinite; font-size: 12.5px; font-weight: 700; color: var(--text);
+}
+.nx-notifbar-side { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+
+/* ---------- بنرهای گروهی (W-04/W-07/W-09/W-24/W-28/W-29/W-31) ---------- */
+.nx-wbanner-row { display: grid; gap: 14px; }
+.nx-wbanner-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nx-wbanner-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) {
+  .nx-wbanner-row--2, .nx-wbanner-row--3 { grid-template-columns: 1fr; }
+}
+.nx-wbanner--cta { display: flex; align-items: center; gap: 14px; padding: 26px 24px; min-height: 118px; }
+.nx-wbanner--grad-green { background: linear-gradient(140deg, var(--green), var(--cyan)); }
+.nx-wbanner--grad-orange { background: linear-gradient(140deg, var(--amber), var(--magenta)); }
+.nx-wbanner--cta .nx-wb-title { font-size: 17px; font-weight: 900; color: #fff; line-height: 1.6; }
+.nx-wbanner--cta .nx-wb-sub { font-size: 12px; color: rgba(255,255,255,.78); margin-top: 4px; line-height: 1.8; }
+.nx-wbanner--cta svg { color: #fff; flex: none; opacity: .9; }
+
+/* ---------- بنر ویدیویی مجله (W-20) ---------- */
+.nx-wvideo { position: relative; display: block; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--line-2); min-height: 260px; background: var(--bg-2); }
+.nx-wvideo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.nx-wvideo:hover img { transform: scale(1.04); }
+.nx-wvideo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,7,12,.72), transparent 55%); }
+.nx-wvideo .nx-wv-play {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--volt); color: var(--volt-ink); box-shadow: var(--shadow-volt);
+  z-index: 2; transition: transform .25s var(--ease);
+}
+.nx-wvideo:hover .nx-wv-play { transform: translate(-50%, -50%) scale(1.1); }
+.nx-wvideo .nx-wv-title { position: absolute; bottom: 16px; inset-inline-start: 20px; inset-inline-end: 20px; color: #fff; font-size: 16px; font-weight: 800; z-index: 2; line-height: 1.7; }
+
+/* ---------- چیپ‌ها و تگ‌های جستجو (W-26) ---------- */
+.nx-wsec .nx-search-tags { display: flex; gap: 8px; flex-wrap: wrap; }

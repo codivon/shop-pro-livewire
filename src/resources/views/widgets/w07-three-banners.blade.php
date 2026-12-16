@@ -1,39 +1,51 @@
 {{-- ============================================================
-    VITRIN Theme — W-07 سه بنر
+    NexusTheme — W-07 سه بنر (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-07) — .b3grid با جعبه‌های .bbox.
-              در قالب جعبه‌ها متنی/گرادیانی‌اند؛ دادهٔ ابزارک بنر است
-              (تصویر + لینک) پس هر بنر یک .bbox تصویری می‌گیرد.
+    مارک‌آپ:  nx-wbanner-row--3 با جعبه‌های nx-wbanner قالب NEXSU.
     گزینه‌ها:  banner_group/banner_count/banner_ordering + banner_height/
-              banner_radius/banner_fit/banner_new_tab (داخل هلپر باکس)
-    داده:     vitrin_widget_banners($widget) + vitrin_widget_banner_box($widget, $banner)
-    فال‌بک:   گروه بنر خالی → سه جعبهٔ تصویری با fallback_image (الگوی w43)؛
-              بدون ردیف گزینه، تصویر واقعی قالب به‌عنوان فال‌بک استفاده می‌شود.
+              banner_radius/banner_fit/banner_new_tab
+    داده:     nexus_widget_banners($widget)
+    فال‌بک:   گروه بنر خالی → سه جعبهٔ تصویری با fallback_image
+              (فقط وقتی مدیر «تصویر فال‌بک» ست کرده باشد؛ وگرنه
+              بخش رندر نمی‌شود).
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $banners = vitrin_widget_banners($widget)->filter(fn ($b) => (string) $b->image !== '')->values();
+    $attrs = nexus_section_attrs($widget);
+    $banners = nexus_widget_banners($widget)->filter(fn ($b) => (string) $b->image !== '')->values();
 
-    /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w43)؛
-       بدون ردیف گزینه، تصویر قالب به‌عنوان پیش‌فرض استفاده می‌شود */
-    /* فاز ۲۵۸ — تصویر فال‌بک خودکارِ قالب حذف شد؛ تصویر قالب جای «بنر اصلی»
-       نمایش داده می‌شد و کاربر تصور می‌کرد بنرش کار نمی‌کند. الان فقط وقتی
-       مدیر خودش «تصویر فال‌بک» را در تنظیمات ابزارک ست کرده باشد نمایش داده
-       می‌شود وگرنه بخش بدون بنر رندر نمی‌شود. */
-    $vitFallback = trim((string) (vitrin_fallback_image($widget)));
+    /* فال‌بک فایل — فقط تصویر فال‌بک ست‌شدهٔ مدیر */
+    $vitFallback = trim((string) (nexus_fallback_image($widget)));
     $vitFallbackUrl = ($banners->isEmpty() && $vitFallback !== '') ? asset($vitFallback) : null;
+
+    $vitRadius = (int) $widget->option('banner_radius', 16);
+    $vitFit    = $widget->option('banner_fit', 'cover') === 'contain' ? 'contain' : 'cover';
+    $vitTarget = $widget->option('banner_new_tab', 'no') === 'yes' ? ' target="_blank" rel="noopener"' : '';
 @endphp
 @if(count($banners) || $vitFallbackUrl)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="b3grid">
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-wbanner-row nx-wbanner-row--3">
           @if(count($banners))
             @foreach($banners as $banner)
-              {!! vitrin_widget_banner_box($widget, $banner, $loop->index + 1) !!}
+              @php
+                  /* همان منطق nexus_widget_banner_box: ارتفاع/گردی/fit/تَبِ جدید */
+                  $vitStyle = 'border-radius:' . $vitRadius . 'px;';
+                  if ((int) $widget->option('banner_height', 0) > 0) {
+                      $vitStyle .= 'height:' . (int) $widget->option('banner_height', 0) . 'px;';
+                  }
+              @endphp
+              <a class="nx-wbanner" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
+                 style="{{ $vitStyle }}"
+                 aria-label="{{ $banner->title ?: 'بنر' }}">
+                <img src="{{ nexus_img($banner->image, 1280, 1280) }}"
+                     @if(!$loop->first) loading="lazy" @endif decoding="async"
+                     alt="{{ $banner->image_alt ?: ($banner->title ?: 'بنر') }}"
+                     style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
+              </a>
             @endforeach
           @else
             @for($vitI = 0; $vitI < 3; $vitI++)
-              <a class="bbox" href="#" aria-label="بنر">
+              <a class="nx-wbanner" href="#" aria-label="بنر">
                 <img src="{{ $vitFallbackUrl }}" loading="lazy" decoding="async" alt="بنر"
                      style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
               </a>

@@ -1,17 +1,17 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Livewire;
+namespace Themes\NexusTheme\src\Livewire;
 
 use App\Models\Newsletter;
 use Livewire\Component;
 use Illuminate\Validation\ValidationException;
 
 /**
- * VitrinTheme — فرم خبرنامهٔ فوتر (لایووایر ۴)
+ * NexusTheme — فرم خبرنامهٔ فوتر (لایووایر ۴)
  * ---------------------------------------------------------------------------
  * فاز ۱۸۵ — منطق همان NewsletterController::subscribe است ولی کاملاً داخل
- * خود تم: کلاس Themes\VitrinTheme\src\Livewire\NewsletterBox + ویو
- * front::livewire.newsletter-box + نام «vitrin-newsletter-box».
+ * خود تم: کلاس Themes\NexusTheme\src\Livewire\NewsletterBox + ویو
+ * front::livewire.newsletter-box + نام «nexus-newsletter-box».
  *
  * مزیت: فرم در هر ناوبری SPA (تعویض فوتر) بدون بایند مجدد jQuery کار می‌کند.
  *

@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\VitrinTheme\src;
+namespace Themes\NexusTheme\src;
 
 use Illuminate\Support\ServiceProvider;
 use App\Models\Banner;
@@ -91,11 +91,11 @@ class ThemeServiceProvider extends ServiceProvider
 
         /* فاز ۲۵۸ — نسخهٔ دادهٔ فرانت: با هر تغییر بنر/اسلایدر/محصول،
            Cache::put روی «vit.data.version» کلیدهای کش ۵ دقیقه‌ای ابزارک‌ها
-           (vitrin_widget_remember) را بی‌درنگ باطل می‌کند تا تغییری که ادمین
+           (nexus_widget_remember) را بی‌درنگ باطل می‌کند تا تغییری که ادمین
            در بنرها می‌دهد همان لحظه در فرانت دیده شود (نه تا ۵ دقیقه بعد). */
         try {
             $vitBumpVersion = function () {
-                Cache::put('vit.data.version', time());
+                Cache::put('nx.data.version', time());
             };
 
             foreach ([Banner::class, Slider::class, Product::class, Review::class] as $vitModel) {
@@ -112,27 +112,27 @@ class ThemeServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/resources/views', 'front');
 
         /* فاز ۱۸۵ — کامپوننت‌های لایووایر ۴ تم ویترین (مستقلِ خودِ تم).
-           همه با پیشوند «vitrin-» ثبت می‌شوند تا با کامپوننت‌های هسته/پنل
+           همه با پیشوند «nexus-» ثبت می‌شوند تا با کامپوننت‌های هسته/پنل
            تداخلی پیش نیاید؛ ویوها از front::livewire.* خوانده می‌شوند. */
         if (class_exists(\Livewire\Livewire::class)) {
-            \Livewire\Livewire::component('vitrin-favorites-button', \Themes\VitrinTheme\src\Livewire\FavoritesButton::class);
-            \Livewire\Livewire::component('vitrin-newsletter-box', \Themes\VitrinTheme\src\Livewire\NewsletterBox::class);
+            \Livewire\Livewire::component('nexus-favorites-button', \Themes\NexusTheme\src\Livewire\FavoritesButton::class);
+            \Livewire\Livewire::component('nexus-newsletter-box', \Themes\NexusTheme\src\Livewire\NewsletterBox::class);
 
             /* فاز ۲۰۸ — کارت اختصاصی «تنظیمات ظاهری قالب» در پنل مدیریت
                (صفحهٔ تنظیمات قالب ← بخش custom قالب فعال) — ذخیرهٔ مستقل
-               پوستهٔ رنگی در option «vitrin_appearance» + تزریق CSS در فرانت. */
-            \Livewire\Livewire::component('vitrin-appearance-settings', \Themes\VitrinTheme\src\Livewire\Admin\AppearanceSettings::class);
+               پوستهٔ رنگی در option «nexus_appearance» + تزریق CSS در فرانت. */
+            \Livewire\Livewire::component('nexus-appearance-settings', \Themes\NexusTheme\src\Livewire\Admin\AppearanceSettings::class);
 
             /* فاز ۲۳۷ — سازندهٔ داینامیک «نوار بالای هدر (Hstrip)»: ردیف‌های
                دلخواه با عنوان/آیکون/لینک + پیکر آیکون؛ ذخیره در option
-               «vitrin_hstrip_items» (JSON) — خالی بودن یعنی پیش‌فرض قالب. */
-            \Livewire\Livewire::component('vitrin-hstrip-settings', \Themes\VitrinTheme\src\Livewire\Admin\HstripSettings::class);
+               «nexus_hstrip_items» (JSON) — خالی بودن یعنی پیش‌فرض قالب. */
+            \Livewire\Livewire::component('nexus-hstrip-settings', \Themes\NexusTheme\src\Livewire\Admin\HstripSettings::class);
         }
 
         /* دستور مدیریتی بازسازی مرتب ابزارک‌های تم (فقط کنسول):
-           php artisan vitrin:reset-widgets [home|posts] */
+           php artisan nexus:reset-widgets [home|posts] */
         if ($this->app->runningInConsole()) {
-            $this->commands([\Themes\VitrinTheme\src\Console\VitrinResetWidgetsCommand::class]);
+            $this->commands([\Themes\NexusTheme\src\Console\NexusResetWidgetsCommand::class]);
         }
 
         // share with views

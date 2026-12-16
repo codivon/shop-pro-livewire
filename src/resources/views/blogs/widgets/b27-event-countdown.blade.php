@@ -1,55 +1,61 @@
 {{-- ============================================================
-    VITRIN Theme — b27-event-countdown — بنر رویداد با تایمر شمارش معکوس
+    NexusTheme — b27-event-countdown — بنر رویداد با تایمر شمارش معکوس
+    زبان طراحی NEXSU: بنر گرادیانی nx-wsec-bg/nx-grad-* + شمارش معکوس
+    nx-countdown قالب با خانه‌های nx-cd-cell و data-countdown (قرارداد
+    main.js). منطق قدیمی حفظ شده: event_date/event_time + Carbon parse.
     فاز ۲۶۸ — تاریخ و زمان جداگانه + شخصی‌سازی بیشتر
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
+    $attrs = nexus_section_attrs($widget);
+    $vitCustomClass = trim((string) nexus_copt($widget, 'custom_class', ''));
+
+    $vitTitle = trim((string) nexus_copt($widget, 'title', ''));
+    $vitShowTitle = nexus_copt($widget, 'show_title', 'yes') === 'yes';
+    $vitSub = trim((string) nexus_copt($widget, 'subtitle', ''));
+    $vitEventDate = trim((string) nexus_copt($widget, 'event_date', ''));
+    $vitEventTime = trim((string) nexus_copt($widget, 'event_time', ''));
+    $vitBtn = trim((string) nexus_copt($widget, 'button_text', 'اطلاعات رویداد'));
+    $vitLink = trim((string) nexus_copt($widget, 'link', '#'));
+    $vitGrad = trim((string) nexus_copt($widget, 'gradient', 'grad-dark'));
+    $vitIcon = trim((string) nexus_copt($widget, 'icon', 'calendar'));
+
+    $vitDateTime = trim($vitEventDate . ' ' . $vitEventTime);
+    $vitSeconds = 0;
+    if ($vitDateTime !== '') {
+        try {
+            $vitSeconds = max(0, \Carbon\Carbon::parse($vitDateTime)->diffInSeconds(now()));
+        } catch (\Throwable $vitE) {
+            $vitSeconds = 0;
+        }
+    }
+
+    /* نگاشت گرادیان و آیکون قدیمی به nx */
+    $vitGradMap = ['grad-dark' => 'nx-grad-dark', 'grad-red' => 'nx-grad-red', 'grad-gold' => 'nx-grad-gold', 'grad-green' => 'nx-grad-green'];
+    $vitIconMap = ['calendar' => 'clock', 'clock' => 'clock', 'event' => 'clock', 'flag' => 'flag', 'rocket' => 'rocket', 'zap' => 'zap', 'gamepad' => 'gamepad', 'trophy' => 'trophy'];
 @endphp
 <section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
-    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
 
-        @php
-            $vitTitle = trim((string) vitrin_copt($widget, 'title', ''));
-            $vitShowTitle = vitrin_copt($widget, 'show_title', 'yes') === 'yes';
-            $vitSub = trim((string) vitrin_copt($widget, 'subtitle', ''));
-            $vitEventDate = trim((string) vitrin_copt($widget, 'event_date', ''));
-            $vitEventTime = trim((string) vitrin_copt($widget, 'event_time', ''));
-            $vitBtn = trim((string) vitrin_copt($widget, 'button_text', 'اطلاعات رویداد'));
-            $vitLink = trim((string) vitrin_copt($widget, 'link', '#'));
-            $vitGrad = trim((string) vitrin_copt($widget, 'gradient', 'grad-dark'));
-            $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'calendar'));
-
-            $vitDateTime = trim($vitEventDate . ' ' . $vitEventTime);
-            $vitSeconds = 0;
-            if ($vitDateTime !== '') {
-                try {
-                    $vitSeconds = max(0, \Carbon\Carbon::parse($vitDateTime)->diffInSeconds(now()));
-                } catch (\Throwable $vitE) {
-                    $vitSeconds = 0;
-                }
-            }
-        @endphp
-        <div class="bbox {{ $vitGrad }} row between wrap-f g14">
-            <div class="row g14">
-                <span class="sec-ico" style="background:rgba(255,255,255,.12)"><svg class="ic ic20 white"><use href="#i-{{ $vitIcon }}"/></svg></span>
+        <div class="nxb-event {{ $vitGradMap[$vitGrad] ?? 'nx-grad-dark' }}">
+            <div class="flex aic g14">
+                <span class="nxb-event-ico"><svg width="18" height="18"><use href="#i-{{ $vitIconMap[$vitIcon] ?? 'clock' }}"/></svg></span>
                 <div>
                     @if($vitShowTitle && $vitTitle !== '')
-                        <div class="btitle">{{ $vitTitle }}</div>
+                        <div class="nxb-event-t">{{ $vitTitle }}</div>
                     @endif
-                    @if($vitSub)<div class="bsub">{{ $vitSub }}</div>@endif
+                    @if($vitSub)<div class="nxb-event-s">{{ $vitSub }}</div>@endif
                 </div>
             </div>
-            <div class="row g14">
+            <div class="flex aic g14" style="flex-wrap:wrap">
                 @if($vitSeconds > 0)
-                    <div class="timer" data-countdown="{{ $vitSeconds }}" dir="ltr">
-                        <span class="cd cd-h">{{ vitrin_fa_num(intdiv($vitSeconds, 3600)) }}</span><i>:</i>
-                        <span class="cd cd-m">{{ vitrin_fa_num(intdiv($vitSeconds % 3600, 60)) }}</span><i>:</i>
-                        <span class="cd cd-s">{{ vitrin_fa_num($vitSeconds % 60) }}</span>
+                    <div class="nx-countdown" data-countdown="{{ $vitSeconds }}" dir="ltr">
+                        <span class="nx-cd-cell"><b class="cd-h">{{ nexus_fa_num(intdiv($vitSeconds, 3600)) }}</b>ساعت</span>
+                        <span class="nx-cd-cell"><b class="cd-m">{{ nexus_fa_num(intdiv($vitSeconds % 3600, 60)) }}</b>دقیقه</span>
+                        <span class="nx-cd-cell"><b class="cd-s">{{ nexus_fa_num($vitSeconds % 60) }}</b>ثانیه</span>
                     </div>
                 @endif
                 @if($vitBtn)
-                    <a class="btn btn-white btn-sm" href="{{ $vitLink }}">{{ $vitBtn }}</a>
+                    <a class="nx-btn nx-btn--primary nx-btn--sm" href="{{ $vitLink }}">{{ $vitBtn }}</a>
                 @endif
             </div>
         </div>

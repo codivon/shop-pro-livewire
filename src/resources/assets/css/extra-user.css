@@ -1,0 +1,365 @@
+/* ============================================================
+   NexusTheme — extra-user.css
+   استایل‌های گروه «پنل مشتری» (گروه U) روی توکن‌های NEXSU.
+   ------------------------------------------------------------
+   • فقط مکمل‌هایی که در style.css/nx-extra.css نیستند؛ هوک‌های
+     رفتاری (pf-*/aw-*/tk-*/js-*/data-*/ID) به nx-profile.css و
+     nx-profile.js وصل‌اند و اینجا بازتعریف نمی‌شوند.
+   • پیشوند کلاس‌های جدیدِ این گروه: nxu-  (کلاس‌های nx-*ِ قالب که
+     فقط در <style> صفحات قالب بودند — qstat/ntf/wstat/… — عیناً
+     با همان نام کپی شده‌اند تا مارک‌آپ با قالب هم‌زبان بماند).
+   ============================================================ */
+
+/* ---------- سربرگ صفحات پنل (زبان profile.html) ---------- */
+.nx-page-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+.nxu-ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; background: var(--volt-dim); color: var(--volt); }
+.mb16 { margin-bottom: 16px; }
+.mt14 { margin-top: 14px; }
+.nx-page-head h1 { font-size: clamp(18px, 2.4vw, 24px); font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.nx-page-head h1 > .nxu-ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; background: var(--volt-dim); color: var(--volt); }
+.nx-page-sub { color: var(--muted); font-size: 12.5px; margin-top: 6px; line-height: 1.9; }
+
+/* ---------- آمار سریع داشبورد ---------- */
+.nx-qstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.nx-qstat { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
+.nx-qstat-ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; }
+.nx-qstat-body { flex: 1; min-width: 0; }
+.nx-qstat-body span { font-size: 11px; color: var(--muted); display: block; }
+.nx-qstat-body b { font-size: 15px; font-weight: 800; line-height: 1.8; }
+.nx-qstat-body small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.nx-qstat-arrow { color: var(--muted); flex-shrink: 0; transition: .2s; }
+.nx-qstat:hover .nx-qstat-arrow { color: var(--volt); transform: translateX(-3px); }
+
+.nx-dash-h { font-size: 15px; font-weight: 800; margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
+.nx-dash-h::before { content: ""; width: 4px; height: 16px; border-radius: 4px; background: var(--grad-volt); }
+
+/* ---------- دسترسی سریع ---------- */
+.nx-shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.nx-shortcut { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.nx-shortcut-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+.nx-shortcut-txt b { font-size: 12.5px; display: block; }
+.nx-shortcut-txt span { font-size: 10.5px; color: var(--muted); }
+@media (max-width: 860px) {
+  .nx-qstats { grid-template-columns: repeat(2, 1fr); }
+  .nx-shortcuts { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .nx-qstats { grid-template-columns: 1fr; }
+  .nx-shortcuts { grid-template-columns: 1fr; }
+}
+
+/* ---------- خروج منوی پنل ---------- */
+.nx-profile-menu a.nx-logout { color: var(--red); }
+.nx-profile-menu a.nx-logout:hover { background: rgba(255, 71, 87, .09); color: var(--red); }
+.pf-menu a.nx-logout { color: var(--red); }
+.pf-menu a.nx-logout:hover { background: rgba(255, 71, 87, .09); color: var(--red); }
+
+/* ---------- کارت کیف پول سایدبار ---------- */
+.nxu-wallet { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(140deg, var(--volt-dim), transparent 70%); }
+.nxu-wallet-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--volt-dim); color: var(--volt); }
+.nxu-wallet-body { flex: 1; min-width: 0; }
+.nxu-wallet-body .k { font-size: 10.5px; color: var(--muted); display: block; }
+.nxu-wallet-body .v { font-size: 13.5px; font-weight: 800; line-height: 1.9; }
+.nxu-wallet-body .v small { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+/* ---------- وضعیت کاربر داخل nx-profile-user (چیدمان از style.css) ---------- */
+.nxu-av { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); flex-shrink: 0; }
+.nxu-edit { position: absolute; top: 14px; inset-inline-end: 14px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); transition: .2s; }
+.nxu-edit:hover { color: var(--volt); border-color: var(--volt); }
+.nxu-level { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 10px; font-weight: 700; color: var(--volt); background: var(--volt-dim); border-radius: 99px; padding: 2px 9px; font-family: var(--font); }
+.pf-menu .mtitle { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: .4px; padding: 10px 10px 6px; }
+
+/* ---------- کارت سفارش داشبورد ---------- */
+.nxu-order { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-top: 12px; }
+.nxu-order-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 13px 16px; border-bottom: 1px dashed var(--line); }
+.nxu-order-head .oid { font-family: var(--font-display); font-weight: 700; font-size: 12.5px; letter-spacing: .3px; }
+.nxu-order-head .odate { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--muted); }
+.nxu-order-body { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; }
+.nxu-order-body .oimgs { display: flex; }
+.nxu-order-body .oimgs img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: var(--bg-2); border: 1px solid var(--line); }
+.nxu-order-body .oimgs img + img { margin-inline-start: -10px; }
+.nxu-order-body .oinfo { flex: 1; min-width: 180px; font-size: 11.5px; color: var(--muted); }
+.nxu-order-body .oinfo b { color: var(--text); }
+.nxu-order-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-inline-start: auto; }
+
+/* ---------- گرید کارت محصول پنل ---------- */
+.nx-fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; margin-top: 4px; }
+.nxu-grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.nxu-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+@media (max-width: 1100px) { .nxu-grid5 { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 900px)  { .nxu-grid5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px)  { .nxu-grid5 { grid-template-columns: repeat(2, 1fr); } .nxu-grid2 { grid-template-columns: 1fr; } }
+
+/* ---------- دکمهٔ شناور حذف روی کارت محصول ---------- */
+.nxu-fav-del { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 5; width: 32px; height: 32px; border: 0; border-radius: 50%; padding: 0; display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow); color: var(--red); cursor: pointer; transition: .2s; }
+.nxu-fav-del:hover { border-color: var(--red); transform: scale(1.08); }
+
+/* ---------- اعلان‌ها (زبان profile-notifications.html) ---------- */
+.nx-ntf-list { display: flex; flex-direction: column; gap: 12px; }
+.nx-ntf { display: flex; gap: 14px; padding: 16px 18px; align-items: flex-start; }
+.nx-ntf:hover { border-color: var(--line-2); }
+.nx-ntile { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; }
+.nx-ntile--volt { background: var(--volt-dim); color: var(--volt); }
+.nx-ntile--green { background: rgba(46, 240, 142, .13); color: var(--green); }
+.nx-ntile--red { background: rgba(255, 71, 87, .14); color: var(--red); }
+.nx-ntile--muted { background: var(--surface-2); color: var(--text-2); }
+.nx-ntf-body { flex: 1; min-width: 0; }
+.nx-ntf-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nx-ntf-title b { font-size: 13.5px; }
+.nx-ntf-body p { font-size: 12px; color: var(--text-2); line-height: 1.9; margin-top: 5px; }
+.nx-ntf-meta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 9px; }
+.nx-ntf-time { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.nx-unread { width: 8px; height: 8px; border-radius: 99px; background: var(--volt); box-shadow: 0 0 10px rgba(200, 255, 46, .55); flex-shrink: 0; display: inline-block; }
+
+/* ردیف خوانده‌نشده — هوک .vit-unread (اسکریپت عیناً کلاس را برمی‌دارد) */
+.pf-panel .vit-unread, .nx-ntf.vit-unread { border-color: var(--volt-dim); background: linear-gradient(140deg, var(--volt-dim), transparent 65%); }
+
+/* ---------- دیدگاه‌های من (زبان profile-comments.html) ---------- */
+.nx-cm-list { display: flex; flex-direction: column; gap: 12px; }
+.nx-cm-product { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+.nx-cm-product img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: var(--bg-2); border: 1px solid var(--line); flex-shrink: 0; }
+.nx-cm-product b { font-size: 12.5px; display: block; }
+.nx-cm-product small { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; }
+.nx-cm-product .nx-badge { margin-inline-start: auto; }
+.nx-cm-text { font-size: 12.5px; color: var(--text-2); line-height: 2; margin-top: 10px; }
+.nx-cm-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
+.nx-cm-points { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 11px; font-weight: 700; }
+.nx-cm-points li { display: inline-flex; align-items: center; gap: 4px; list-style: none; }
+
+/* ---------- سفارش‌های من (زبان profile-orders.html) ---------- */
+.nx-sec-mini { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.nx-sec-mini h2 { font-size: 15px; font-weight: 800; }
+.nx-order-card .nx-order-total { font-size: 12.5px; }
+.nx-order-card .nx-order-item .qty { font-size: 11px; color: var(--muted); display: block; margin-top: 4px; }
+.nx-order-card .chip-sm, .nx-seller-group > b .chip-sm { font-size: 9.5px; padding: 3px 8px; }
+.nxu-order-imgs { display: flex; margin-top: 12px; }
+.nxu-order-imgs img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: var(--bg-2); border: 1px solid var(--line); }
+.nxu-order-imgs img + img { margin-inline-start: -12px; box-shadow: 3px 0 8px rgba(0, 0, 0, .35); }
+.nxu-order-imgs .more { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--line-2); color: var(--muted); font-size: 10px; font-weight: 800; margin-inline-start: -12px; }
+.nxu-order-progress { margin-top: 12px; }
+.nxu-order-eta { font-size: 10.5px; color: var(--muted); }
+.nx-order-card.is-return .nx-progress i { background: linear-gradient(140deg, var(--amber), var(--magenta)); }
+.nx-order-card.is-cancel { opacity: .8; }
+.nx-order-card.is-cancel .nx-status { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--line); }
+
+/* ---------- جزئیات سفارش (زبان profile-order-detail.html) ---------- */
+.nx-detail-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; align-items: start; margin-top: 20px; }
+@media (max-width: 900px) { .nx-detail-grid { grid-template-columns: 1fr; } }
+.nx-meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+@media (max-width: 768px) { .nx-meta-grid { grid-template-columns: repeat(2, 1fr); } }
+.nx-meta { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.nx-meta > span { font-size: 10.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.nx-meta > b { font-size: 12.5px; display: block; margin-top: 6px; line-height: 1.8; }
+.nx-pay-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.nx-timeline .nx-tl-item.is-active::before { border-color: var(--volt); box-shadow: 0 0 0 4px var(--volt-dim); }
+.nx-timeline .nx-tl-item.is-active b { color: var(--volt); }
+.nx-order-item .spec { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.nx-order-item .spec .nx-badge { font-size: 10px; padding: 2px 8px; }
+.nxu-seller-logo { width: 30px; height: 30px; border-radius: 10px; object-fit: cover; background: var(--surface); border: 1px solid var(--line); flex-shrink: 0; }
+.nxu-shipnote { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 11px; color: var(--muted); font-weight: 700; }
+.nxu-shipnote b { color: var(--text); }
+.nxu-returnbox { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; font-weight: 700; }
+.nxu-returnbox--green { border-color: rgba(46, 240, 142, .3); }
+.nxu-returnbox--red { border-color: rgba(255, 71, 87, .3); }
+.nxu-returnbox .sub { color: var(--muted); }
+
+/* ---------- خلاصه‌ها (جایگزین od-sumrow) ---------- */
+.nxu-sumrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.nxu-sumrow:last-child { border-bottom: 0; }
+.nxu-sumrow > span { color: var(--muted); }
+.nxu-sumrow > b { font-weight: 700; text-align: end; }
+.nxu-sumrow.grand { background: var(--volt-dim); margin: 10px -14px -14px; padding: 13px 16px; border-radius: 0 0 18px 18px; border-bottom: 0; }
+.nxu-sumrow.grand > b { color: var(--volt); font-size: 14.5px; }
+.nxu-cardtitle { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 800; margin-bottom: 12px; }
+.nxu-cardtitle svg { color: var(--volt); flex-shrink: 0; }
+
+/* ---------- کیف پول (زبان profile-wallet.html) ---------- */
+.nx-wallet-card { position: relative; overflow: hidden; border: 1px solid var(--line-2); border-radius: 22px; padding: 22px 24px; background: linear-gradient(140deg, var(--surface-2), var(--surface)); }
+.nx-wallet-card::before { content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 4px; background: var(--grad-volt); }
+.nx-wallet-card > b { font-size: 30px; font-weight: 800; display: block; }
+.nx-wallet-card > b small { font-size: 14px; font-family: var(--font); color: var(--text-2); font-weight: 600; }
+.nx-wstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+.nx-wstat { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
+.nx-wstat-ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex-shrink: 0; }
+.nx-wstat-body span { font-size: 11px; color: var(--muted); display: block; }
+.nx-wstat-body b { font-size: 15px; font-weight: 800; line-height: 1.8; }
+.nx-wstat-body small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.nx-wallet-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; margin-top: 20px; }
+@media (max-width: 900px) { .nx-wallet-grid { grid-template-columns: 1fr; } .nx-wstats { grid-template-columns: 1fr; } }
+.nx-tx-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.nx-tx-row:last-child { border-bottom: 0; }
+.nx-tx-row > i { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-2); color: var(--text-2); }
+.nx-tx-row > i.up { background: rgba(46, 240, 142, .13); color: var(--green); }
+.nx-tx-row > i.down { background: rgba(255, 71, 87, .14); color: var(--red); }
+.nx-tx-row > i.t-volt { background: var(--volt-dim); color: var(--volt); }
+.nx-tx-row .ttl { font-size: 12.5px; display: block; }
+.nx-tx-row .meta { font-size: 10.5px; color: var(--muted); }
+.nx-tx-row .amt { font-size: 12.5px; flex-shrink: 0; font-weight: 700; font-family: var(--font-display); }
+.amt-up { color: var(--green); }
+.amt-down { color: var(--red); }
+.amt-volt { color: var(--volt); }
+.nx-rules { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; }
+.nx-rules li { position: relative; padding-inline-start: 22px; font-size: 12.5px; color: var(--text-2); line-height: 2; }
+.nx-rules li::before { content: ""; position: absolute; inset-inline-start: 4px; top: 12px; width: 7px; height: 7px; border-radius: 99px; background: var(--volt); box-shadow: 0 0 8px rgba(200, 255, 46, .5); }
+.nx-note { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 11.5px; color: var(--text-2); line-height: 2; margin-top: 14px; display: flex; gap: 9px; align-items: flex-start; }
+.nx-note svg { flex-shrink: 0; margin-top: 3px; color: var(--volt); }
+
+/* ---------- فیلترهای تراکنش (هوک tx-chip/pf-tx عیناً) ---------- */
+.tx-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.tx-chip { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--text-2); transition: .2s; min-height: 34px; }
+.tx-chip:hover { border-color: var(--volt); color: var(--volt); }
+.tx-chip.on { background: var(--volt-dim); border-color: var(--volt); color: var(--volt); }
+.pf-tx { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.pf-tx:last-child { border-bottom: 0; }
+.pf-tx .tico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-2); color: var(--text-2); }
+.pf-tx .tico.soft-green { background: rgba(46, 240, 142, .13); color: var(--green); }
+.pf-tx .tico.soft-red { background: rgba(255, 71, 87, .14); color: var(--red); }
+.pf-tx .tdate { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.pf-tx .tval { margin-inline-start: auto; font-family: var(--font-display); font-weight: 700; font-size: 12.5px; flex-shrink: 0; }
+.pf-tx .tval.plus { color: var(--green); }
+.pf-tx .tval.minus { color: var(--red); }
+
+/* ---------- آدرس‌ها — قلاب pf-addr/pf-addr-grid/co-addr-new حفظ، ظاهر nx-addr ---------- */
+.pf-addr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.pf-addr { position: relative; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); padding: 16px 18px; transition: .25s; }
+.pf-addr:hover { border-color: var(--line-2); transform: translateY(-3px); box-shadow: var(--shadow); }
+.pf-addr.on { border-color: var(--volt); box-shadow: 0 0 0 3px var(--volt-dim); }
+.pf-addr .ah { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; flex-wrap: wrap; }
+.pf-addr .ah svg { color: var(--volt); flex-shrink: 0; }
+.pf-addr .ab { display: block; font-size: 12px; color: var(--text-2); line-height: 2; margin-top: 8px; }
+.pf-addr .abtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.co-addr-new { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 20px; border: 1.5px dashed var(--line-2); border-radius: 18px; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 700; cursor: pointer; transition: .2s; min-height: 56px; }
+.co-addr-new:hover { border-color: var(--volt); color: var(--volt); background: var(--volt-dim); }
+
+/* ---------- اسکلت چیدمان پنل — قلاب pf-layout/pf-side/pf-main/pf-panel (زیرسیاست hub/sub در nx-profile.css) ---------- */
+.pf-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; align-items: start; }
+.pf-side { position: sticky; top: calc(var(--header-h, 62px) + 16px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); overflow: hidden; padding: 16px; }
+.pf-panel { min-width: 0; }
+@media (max-width: 820px) {
+  .pf-side { position: static; }
+}
+
+/* ---------- لیست تیکت‌ها — قلاب pf-ticket حفظ؛ ظاهر nx-tk-row قالب ---------- */
+.pf-ticket { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); margin-bottom: 12px; flex-wrap: wrap; transition: .25s; }
+.pf-ticket:hover { border-color: var(--volt-dim); transform: translateY(-2px); box-shadow: var(--shadow); }
+.pf-ticket .grow { flex: 1; min-width: 220px; }
+.pf-ticket .grow b { font-size: 13.5px; display: block; color: var(--text); }
+.pf-ticket .tmeta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.pf-ticket .tico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-2); color: var(--text-2); }
+.pf-ticket .tico.soft-green { background: rgba(46, 240, 142, .13); color: var(--green); }
+.pf-ticket .tico.soft-orange { background: var(--amber-dim); color: var(--amber); }
+.pf-ticket .tico.soft-violet { background: var(--magenta-dim); color: var(--magenta); }
+.pf-ticket .tico.soft-ink { background: var(--surface-2); color: var(--text-2); }
+
+/* ---------- تیکت‌ها — قلاب tk-* حفظ؛ بدنه‌های nx ---------- */
+.tk-aside .nx-btn { width: 100%; }
+
+/* ---------- باشگاه مشتریان ---------- */
+.nxu-invite-card { display: flex; gap: 20px; flex-wrap: wrap; }
+.nxu-invite-card > div { flex: 1 1 300px; min-width: 0; }
+.nxu-code-pill { display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 12px; background: var(--volt-dim); border: 1px dashed var(--volt); color: var(--volt); font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 1.5px; direction: ltr; }
+.nxu-giftbox { border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); padding: 14px 16px; }
+.nxu-giftbox .t { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+.nxu-giftbox .t svg { color: var(--volt); }
+.nxu-giftbox .v { font-size: 14px; font-weight: 800; margin-top: 8px; }
+.nxu-giftbox .v small { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+/* ---------- برگهٔ فاکتور چاپی (زبان invoice.html) ---------- */
+.nx-inv-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.nx-inv-band { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding: 22px 24px; border-bottom: 1px solid var(--line); background: linear-gradient(120deg, var(--surface-2), var(--surface)); border-radius: var(--r-lg) var(--r-lg) 0 0; position: relative; overflow: hidden; }
+.nx-inv-band::after { content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 4px; background: var(--grad-volt); }
+.nx-inv-meta { text-align: end; display: flex; flex-direction: column; gap: 6px; }
+.nx-inv-meta .nx-inv-no { font-size: 16px; letter-spacing: 1px; color: var(--text); font-family: var(--font-display); }
+.nx-inv-meta span { font-size: 12px; color: var(--muted); }
+.nx-inv-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+@media (max-width: 640px) { .nx-inv-meta-grid { grid-template-columns: 1fr; } }
+.nx-inv-party { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--surface-2); }
+.nx-inv-party > b { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 12px; }
+.nx-inv-party > b svg { color: var(--volt); }
+.nx-inv-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.nx-inv-kv:last-child { border-bottom: 0; }
+.nx-inv-kv span { color: var(--muted); white-space: nowrap; }
+.nx-inv-kv b { font-weight: 600; text-align: end; line-height: 1.9; }
+.nx-invoice-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 18px; }
+.nx-invoice-table th { text-align: start; padding: 12px 14px; background: var(--surface-2); font-size: 11.5px; color: var(--muted); border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.nx-invoice-table td { padding: 13px 14px; border-bottom: 1px solid var(--line); color: var(--text-2); vertical-align: middle; }
+.nx-invoice-table tr:last-child td { border-bottom: 0; }
+.nx-invoice-table .nx-num { color: var(--text); font-size: 12.5px; white-space: nowrap; }
+.nx-invoice-table .it-name { font-weight: 700; color: var(--text); font-size: 12.5px; line-height: 1.8; }
+.nx-invoice-table .vr { font-size: 10.5px; color: var(--muted); font-weight: 500; margin-top: 3px; }
+.nx-inv-totals { width: min(380px, 100%); margin-inline-start: auto; margin-top: 20px; border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px; background: var(--surface-2); }
+.nx-inv-totals .nx-fact-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.nx-inv-totals .nx-fact-row.grand { background: var(--volt-dim); margin: 8px -18px -6px; padding: 14px 18px; border-radius: 0 0 14px 14px; border-bottom: 0; }
+.nx-inv-totals .nx-fact-row.grand b { font-size: 19px; color: var(--volt); }
+.nxu-inv-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; width: max-content; }
+
+/* نسخهٔ چاپی فاکتور — توکن‌ها روی نسخهٔ روشن سوار می‌شوند */
+.nxu-print-light {
+  --bg: #ffffff; --bg-2: #f4f5f7; --surface: #ffffff; --surface-2: #f4f5f7; --surface-3: #eceef1;
+  --line: rgba(10, 16, 30, .12); --line-2: rgba(10, 16, 30, .18);
+  --text: #10141c; --text-2: #3c4658; --muted: #6b7688;
+  background: #ffffff; color: var(--text);
+}
+@media print {
+  .nxu-inv-toolbar { display: none !important; }
+  .nx-inv-band { border-radius: 0; }
+  @page { size: A4; margin: 12mm; }
+}
+
+/* ---------- مودال‌های پنل (rv-* قلاب است؛ فقط ورودی‌های nx هم‌اندازه شوند) ---------- */
+.rv-ov .nx-input { height: 46px; border-radius: 13px; }
+.rv-ov textarea.nx-input { height: auto; min-height: 84px; padding: 12px 14px; resize: vertical; line-height: 2; }
+.rv-ov select.nx-input { font-family: inherit; font-weight: 700; }
+.aw-form .nx-input { height: 46px; border-radius: 13px; }
+.aw-form textarea.nx-input { height: auto; min-height: 84px; }
+.rv-ov .aw-map { height: 250px; }
+.wl-inputwrap .nx-input { height: 48px; border-radius: 14px; padding-inline-end: 52px; font-weight: 800; }
+.wl-inputwrap--max .nx-input { padding-inline-start: 76px; }
+.rv-ov .rv-body .nxu-alert { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; font-size: 12px; line-height: 2; background: var(--surface-2); }
+.rv-ov .rv-body .nxu-alert--red { border-color: rgba(255, 71, 87, .3); color: var(--red); background: rgba(255, 71, 87, .08); }
+.rv-ov .rv-body .nxu-alert--green { border-color: rgba(46, 240, 142, .3); color: var(--green); background: rgba(46, 240, 142, .07); }
+.rv-ov .rv-body .nxu-alert--amber { border-color: rgba(255, 176, 32, .3); color: var(--amber); background: rgba(255, 176, 32, .07); }
+
+/* فرم آدرس داخل مودال — هوک aw-form حفظ؛ فیلدها با nx-input */
+.aw-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.aw-form .nxu-field { display: flex; flex-direction: column; gap: 7px; }
+.aw-form .nxu-field.wide { grid-column: 1 / -1; }
+.aw-form .nxu-field > label { font-size: 11.5px; font-weight: 800; color: var(--text-2); }
+.aw-form .nxu-field .req { color: var(--red); margin-inline-start: 3px; }
+@media (max-width: 640px) { .aw-form { grid-template-columns: 1fr; } }
+
+/* ---------- ستون‌های فرم عمومی پنل ---------- */
+.nxu-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.nxu-form-grid .nxu-field.wide { grid-column: 1 / -1; }
+@media (max-width: 640px) { .nxu-form-grid { grid-template-columns: 1fr; } }
+.nxu-field { display: flex; flex-direction: column; gap: 7px; }
+.nxu-field > label, .nxu-field > .nxu-flabel { font-size: 12px; font-weight: 700; color: var(--text-2); }
+.nxu-field .req { color: var(--red); margin-inline-start: 3px; }
+.nxu-field .nxu-hint { font-size: 10.5px; color: var(--muted); }
+
+/* ---------- مودال ویرایش دیدگاه (امتیاز ستاره‌ای — هوک‌های vit-* اسکریپت حفظ، ظاهر nx) ---------- */
+.vit-stars, .nxu-stars { display: flex; gap: 4px; direction: ltr; }
+.vit-stars input, .nxu-stars input { display: none; }
+.vit-stars label, .nxu-stars label { cursor: pointer; color: var(--line-2); transition: all .15s; display: grid; place-items: center; }
+.vit-stars label:hover, .nxu-stars label:hover { transform: scale(1.15); }
+.vit-stars input:checked ~ label .ic, .nxu-stars input:checked ~ label .ic { fill: var(--amber); color: var(--amber); }
+.vit-chip-add, .nxu-chip-add { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.vit-point, .nxu-point { display: inline-flex; align-items: center; gap: 5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; color: var(--text); }
+.vit-point button, .nxu-point button { border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.vit-point button:hover, .nxu-point button:hover { color: var(--red); }
+.vit-rv-meta, .nxu-rv-meta { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+/* ---------- فرم ثبت/پاسخ تیکت — هوک nt-*/tk-* حفظ ---------- */
+.nt-up { width: 100%; border: 1.5px dashed var(--line-2); border-radius: 16px; padding: 20px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; cursor: pointer; transition: .2s; background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 700; }
+.nt-up:hover { border-color: var(--volt); background: var(--volt-dim); color: var(--volt); }
+/* پایهٔ ورودی‌های هوک nt-form (کلاس .inp قدیمی پایه‌اش در base.css حذف‌شده بود) */
+.nt-form .inp { width: 100%; background: var(--surface-2); border: 1px solid var(--line); font-family: inherit; font-size: 13px; color: var(--text); transition: border-color .2s, box-shadow .2s; }
+.nt-form .inp:focus { outline: 0; border-color: var(--volt); box-shadow: 0 0 0 3px var(--volt-dim); }
+.nt-form .inp::placeholder { color: var(--muted); }
+
+/* ---------- آیکون‌های کمکی ---------- */
+.nxu-green { color: var(--green); }
+.nxu-red { color: var(--red); }
+.nxu-amber { color: var(--amber); }
+.nxu-cyan { color: var(--cyan); }
+.nxu-magenta { color: var(--magenta); }

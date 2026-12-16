@@ -4,17 +4,16 @@
 
 @section('panel')
 
-    {{-- بازدیدهای اخیر — مارک‌آپ پنل قالب ویترین (pf-fav-grid) + حذف واقعی قدیمی --}}
-    <div class="pf-head">
-        <span class="tico"><svg class="ic ic20"><use href="#i-history"/></svg></span>
+    {{-- بازدیدهای اخیر — گرید کارت محصول زبان قالب NEXSU + حذف واقعی قدیمی --}}
+    <div class="nx-page-head">
         <div>
-            <h2>بازدیدهای اخیر</h2>
-            <p>محصولاتی که به‌تازگی مشاهده کرده‌اید</p>
+            <h1><span class="nxu-ico"><svg width="19" height="19"><use href="#i-history"/></svg></span> بازدیدهای اخیر</h1>
+            <p class="nx-page-sub">محصولاتی که به‌تازگی مشاهده کرده‌اید</p>
         </div>
     </div>
 
     @if(count($products))
-        <div class="pf-fav-grid">
+        <div class="nx-fav-grid">
             @foreach($products as $product)
                 <div style="position:relative">
                     @include('front::partials.product-card', ['product' => $product])
@@ -24,22 +23,21 @@
                           onsubmit="return confirm('آیا از حذف این محصول از بازدیدهای اخیر اطمینان دارید؟')">
                         @csrf
                         @method('delete')
-                        <button type="submit" class="btn btn-ghost btn-sm" aria-label="حذف از بازدیدها"
-                                style="width:32px;height:32px;border-radius:50%;padding:0;background:var(--card);box-shadow:0 4px 12px rgba(23,20,28,0.12)">
-                            <svg class="ic ic14" style="color:var(--red)"><use href="#i-trash"/></svg>
+                        <button type="submit" class="nxu-fav-del" aria-label="حذف از بازدیدها">
+                            <svg width="14" height="14"><use href="#i-trash"/></svg>
                         </button>
                     </form>
                 </div>
             @endforeach
         </div>
 
-        @include('front::partials.vitrin-pagination', ['paginator' => $products])
+        @include('front::partials.nexus-pagination', ['paginator' => $products])
     @else
-        <div class="ot-empty card r18">
-            <svg class="ic"><use href="#i-history"/></svg>
-            <h6 class="fs13 fw9" style="margin-top:10px">چیزی برای نمایش وجود ندارد!</h6>
-            <p class="fs11 fw7" style="margin-top:6px">محصولاتی که مشاهده می‌کنید به‌تدریج در این صفحه نمایش داده می‌شوند.</p>
-            <a href="{{ route('front.products.index') }}" class="btn btn-red btn-sm mt10">شروع خرید</a>
+        <div class="nx-empty nx-card">
+            <svg><use href="#i-history"/></svg>
+            <h6 style="font-size:13px;font-weight:800;margin-top:10px">چیزی برای نمایش وجود ندارد!</h6>
+            <p style="font-size:11.5px;margin-top:6px">محصولاتی که مشاهده می‌کنید به‌تدریج در این صفحه نمایش داده می‌شوند.</p>
+            <a href="{{ route('front.products.index') }}" class="nx-btn nx-btn--primary nx-btn--sm mt16">شروع خرید</a>
         </div>
     @endif
 

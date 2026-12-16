@@ -12,7 +12,7 @@
       • info_ga_id         — Google Analytics 4 (شناسه یا کل اسکریپت)
       • info_meta_pixel    — Meta/Facebook Pixel (شناسه یا کل اسکریپت)
       • info_schema_json   — اسکیمای سفارشی JSON-LD (خام)
-    نکته: این پارشیال بعد از <style data-vitrin-appearance> و قبل از
+    نکته: این پارشیال بعد از <style data-nexus-appearance> و قبل از
     @stack('styles') include می‌شود تا CSS دلخواه مدیر آخرین حرف را بزند.
     ============================================================ --}}
 @php

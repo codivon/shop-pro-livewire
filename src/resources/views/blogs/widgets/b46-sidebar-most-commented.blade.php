@@ -1,34 +1,38 @@
 {{-- ============================================================
-    VITRIN Theme — b46-sidebar-most-commented — پربحث‌ترین‌ها (سایدبار)
-    بازنویسی فاز ۲۶۵ بر اساس قالب خام blog.html — trendrow با تعداد نظر
+    NexusTheme — b46-sidebar-most-commented — پربحث‌ترین‌ها (سایدبار)
+    زبان طراحی NEXSU: nx-side-card + nx-side-title + ردیف‌های nxb-poprow
+    (هم‌خانوادهٔ nx-pop-row قالب blog.html).
     ============================================================ --}}
 @php
-    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
+    $vitCustomClass = trim((string) nexus_copt($widget, 'custom_class', ''));
     /* استایل سفارشی سایدبار — رنگ پس‌زمینه + فاصلهٔ بالا/پایین */
     $vitSStyle = [];
-    if (($vitBgC = trim((string) vitrin_copt($widget, 'bg_custom', ''))) !== '') {
+    if (($vitBgC = trim((string) nexus_copt($widget, 'bg_custom', ''))) !== '') {
         $vitSStyle[] = 'background:' . $vitBgC;
     }
-    if ((int) vitrin_copt($widget, 'mt', 0) > 0) {
-        $vitSStyle[] = 'margin-top:' . (int) vitrin_copt($widget, 'mt', 0) . 'px';
+    if ((int) nexus_copt($widget, 'mt', 0) > 0) {
+        $vitSStyle[] = 'margin-top:' . (int) nexus_copt($widget, 'mt', 0) . 'px';
     }
-    if ((int) vitrin_copt($widget, 'mb', 0) > 0) {
-        $vitSStyle[] = 'margin-bottom:' . (int) vitrin_copt($widget, 'mb', 0) . 'px';
+    if ((int) nexus_copt($widget, 'mb', 0) > 0) {
+        $vitSStyle[] = 'margin-bottom:' . (int) nexus_copt($widget, 'mb', 0) . 'px';
     }
 
-    $vitPosts = vitrin_widget_posts($widget, ['count' => max(3, (int) $widget->option('count', 4))]);
-    $vitTitle = trim((string) vitrin_copt($widget, 'title', 'پربحث‌ترین‌ها'));
-    $vitIcon = trim((string) vitrin_copt($widget, 'icon', 'chat'));
+    $vitPosts = nexus_widget_posts($widget, ['count' => max(3, (int) $widget->option('count', 4))]);
+    $vitTitle = trim((string) nexus_copt($widget, 'title', 'پربحث‌ترین‌ها'));
+    $vitIcon = trim((string) nexus_copt($widget, 'icon', 'chat'));
+
+    /* نگاشت آیکون‌های قدیمی به اسپرایت nx */
+    $vitIconMap = ['chat' => 'chat', 'comment' => 'chat', 'message' => 'chat', 'fire' => 'flame'];
 @endphp
-<div class="swidget{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}"@if(count($vitSStyle)) style="{{ implode(';', $vitSStyle) }}"@endif>
-    <div class="stitle"><svg class="ic ic16 teal"><use href="#i-{{ $vitIcon }}"/></svg> {{ $vitTitle }}</div>
+<div class="nx-side-card{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}"@if(count($vitSStyle)) style="{{ implode(';', $vitSStyle) }}"@endif>
+    <div class="nx-side-title"><svg width="17" height="17"><use href="#i-{{ $vitIconMap[$vitIcon] ?? 'chat' }}"/></svg> {{ $vitTitle }}</div>
     @foreach($vitPosts as $vitP)
-        <a class="trendrow" href="{{ vitrin_article_url($vitP) }}">
-            <span>
-                <span class="tt">{{ $vitP->title }}</span>
-                <span class="tm">
-                    <span class="m"><svg class="ic ic12"><use href="#i-chat"/></svg> {{ vitrin_fa_num($vitP->accepted_comments_count ?? $vitP->acceptedComments()->count()) }} نظر</span>
-                    <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ jdate($vitP->created_at)->ago() }}</span>
+        <a class="nxb-poprow" href="{{ nexus_article_url($vitP) }}">
+            <span class="nxb-pop-body">
+                <span class="nxb-pop-t">{{ $vitP->title }}</span>
+                <span class="nxb-pop-m">
+                    <span><svg width="12" height="12"><use href="#i-chat"/></svg> {{ nexus_fa_num($vitP->accepted_comments_count ?? $vitP->acceptedComments()->count()) }} نظر</span>
+                    <span><svg width="12" height="12"><use href="#i-clock"/></svg> {{ jdate($vitP->created_at)->ago() }}</span>
                 </span>
             </span>
         </a>

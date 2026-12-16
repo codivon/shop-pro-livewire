@@ -4,56 +4,58 @@
 
 @section('panel')
 
-    {{-- اطلاع‌رسانی‌ها — مارک‌آپ pf-notif قالب ویترین + دیتای واقعی + route('front.notifications.mark-as-read') --}}
-    <div class="pf-head">
-        <span class="tico"><svg class="ic ic20"><use href="#i-bell"/></svg></span>
+    {{-- اطلاع‌رسانی‌ها — زبان profile-notifications.html قالب NEXSU + دیتای واقعی + route('front.notifications.mark-as-read')
+         هوک‌های اسکریپت عیناً: #vit-mark-all-read / .js-mark-read / data-notification / .vit-unread --}}
+    <div class="nx-page-head">
         <div>
-            <h2>{{ trans('front::messages.profile.all-notifications') }}</h2>
-            <p>آخرین خبرها و اعلان‌های فروشگاه را اینجا دنبال کنید</p>
+            <h1><span class="nxu-ico"><svg width="19" height="19"><use href="#i-bell"/></svg></span> {{ trans('front::messages.profile.all-notifications') }}</h1>
+            <p class="nx-page-sub">آخرین خبرها و اعلان‌های فروشگاه را اینجا دنبال کنید</p>
         </div>
         @if($notifications->count())
-            <button type="button" id="vit-mark-all-read" class="btn btn-ghost btn-sm ms-auto"><svg class="ic ic14"><use href="#i-checkc"/></svg> همه خوانده شد</button>
+            <button type="button" id="vit-mark-all-read" class="nx-btn nx-btn--ghost nx-btn--sm"><svg width="14" height="14"><use href="#i-check"/></svg> همه خوانده شد</button>
         @endif
     </div>
 
-    <div class="row g10 mb12 wrap-f">
-        <span class="chip">کل اعلان‌ها: <b>{{ vitrin_fa_num($notifications->total() ?? $notifications->count()) }}</b></span>
-        <span class="chip">خوانده‌نشده: <b>{{ vitrin_fa_num(auth('web')->user()->unreadNotifications()->count()) }}</b></span>
+    <div class="flex g8" style="flex-wrap:wrap;margin-bottom:12px">
+        <span class="nx-chip">کل اعلان‌ها: <b>{{ nexus_fa_num($notifications->total() ?? $notifications->count()) }}</b></span>
+        <span class="nx-chip">خوانده‌نشده: <b>{{ nexus_fa_num(auth('web')->user()->unreadNotifications()->count()) }}</b></span>
     </div>
 
     @if($notifications->count())
+        <div class="nx-ntf-list">
         @foreach($notifications as $notification)
             @php
                 $vitIsRead = ! is_null($notification->userRecipients()->first()->read_at);
             @endphp
-            <div class="pf-notif @if(!$vitIsRead) vit-unread @endif" data-notification="{{ $notification->id }}">
-                <span class="nico @if(!$vitIsRead) soft-red @else soft-ink @endif">
-                    <svg class="ic ic20"><use href="#i-{{ !$vitIsRead ? 'bell' : 'checkc' }}"/></svg>
+            <article class="nx-card nx-ntf @if(!$vitIsRead) vit-unread @endif" data-notification="{{ $notification->id }}">
+                <span class="nx-ntile @if(!$vitIsRead) nx-ntile--red @else nx-ntile--muted @endif">
+                    <svg width="20" height="20"><use href="#i-{{ !$vitIsRead ? 'bell' : 'check' }}"/></svg>
                 </span>
-                <div>
-                    <b>
-                        {{ $notification->title }}
+                <div class="nx-ntf-body">
+                    <div class="nx-ntf-title">
+                        <b>{{ $notification->title }}</b>
                         @if(! $vitIsRead)
-                            <span class="badge b-soft-red"><span class="dot" style="width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block"></span> جدید</span>
+                            <span class="nx-badge nx-badge--red"><span class="nx-unread"></span> جدید</span>
                         @endif
-                    </b>
+                    </div>
                     <p>{{ $notification->message }}</p>
+                    <div class="nx-ntf-meta">
+                        <span class="nx-ntf-time"><svg width="12" height="12"><use href="#i-clock"/></svg> {{ nexus_fa_num(jdate($notification->created_at)->ago()) }}</span>
+                        @if(! $vitIsRead)
+                            <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm js-mark-read" data-notification="{{ $notification->id }}">علامت‌گذاری به‌عنوان خوانده‌شده</button>
+                        @endif
+                    </div>
                 </div>
-                <div style="margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-                    <span class="fs10 fw7 sub" style="display:inline-flex;align-items:center;gap:4px"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num(jdate($notification->created_at)->ago()) }}</span>
-                    @if(! $vitIsRead)
-                        <button type="button" class="btn btn-ghost btn-sm js-mark-read" data-notification="{{ $notification->id }}">علامت‌گذاری به‌عنوان خوانده‌شده</button>
-                    @endif
-                </div>
-            </div>
+            </article>
         @endforeach
+        </div>
 
-        @include('front::partials.vitrin-pagination', ['paginator' => $notifications])
+        @include('front::partials.nexus-pagination', ['paginator' => $notifications])
     @else
-        <div class="ot-empty card r18">
-            <svg class="ic"><use href="#i-bell"/></svg>
-            <h6 class="fs13 fw9" style="margin-top:10px">صندوق اعلان شما خالی است</h6>
-            <p class="fs11 fw7" style="margin-top:6px">وقتی اعلان جدیدی دریافت کنید، اینجا نمایش داده می‌شود</p>
+        <div class="nx-empty nx-card">
+            <svg><use href="#i-bell"/></svg>
+            <h6 style="font-size:13px;font-weight:800;margin-top:10px">صندوق اعلان شما خالی است</h6>
+            <p style="font-size:11.5px;margin-top:6px">وقتی اعلان جدیدی دریافت کنید، اینجا نمایش داده می‌شود</p>
         </div>
     @endif
 
@@ -81,7 +83,7 @@
                             var b = row.querySelector('.js-mark-read');
                             if (b) b.remove();
                         }
-                        if (window.vitrinToast && btn) { window.vitrinToast(d.message || 'اعلان خوانده شد'); }
+                        if (window.nxToast && btn) { window.nxToast(d.message || 'اعلان خوانده شد'); }
                     }
                 });
             }

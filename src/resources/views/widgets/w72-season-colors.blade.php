@@ -1,69 +1,68 @@
 {{-- ============================================================
-    VITRIN Theme — W-72 رنگ‌های پرطرفدار فصل
+    NexusTheme — W-72 رنگ‌های پرطرفدار فصل (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-72) — sec-head با data-rail-scope و
-              فلش‌ها/دات‌ها + rail pw-6 با کارت‌های card p12 tc (swatch
-              colorrow 48px + نام رنگ + خط توضیح).
+    مارک‌آپ:  nx-section/nx-container + سربرگ nx-wsec-head با فلش‌های
+              nx-rail-nav (قرارداد main.js: data-rail-prev/next="id") +
+              ریل درگ‌پذیر .nx-rail از کارت‌های nx-wcolor (سواچ گرد +
+              نام رنگ + کد HEX).
     گزینه‌ها:  ۶ اسلات رنگ (slotN_title نام، slotN_code کد HEX پس‌زمینهٔ
-              swatch، slotN_link لینک جستجو) + head استاندارد.
-    داده:     فقط اسلات‌های پُر؛ swatch اول کلاس «on» قالب را می‌گیرد. خط زیر
-              نام رنگ در قالب درصد محبوبیت دارد که فیلد داده ندارد — کد HEX
-              رنگ نشان داده می‌شود. لینک‌دار → کل کارت لینک می‌شود.
+              سواچ، slotN_link لینک جستجو) + head استاندارد.
+    داده:     فقط اسلات‌های پُر؛ سواچ اول حالت is-on می‌گیرد. خط زیر نام
+              رنگ کد HEX است. لینک‌دار → کل کارت لینک می‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $head = vitrin_head_data($widget, 'رنگ‌های پرطرفدار پاییز', 'بر اساس سفارش‌های دو هفته اخیر', 'sparkles');
+    $attrs = nexus_section_attrs($widget);
+    $head = nexus_head_data($widget, 'رنگ‌های پرطرفدار پاییز', 'بر اساس سفارش‌های دو هفته اخیر', 'sparkles');
+
+    /* نگاشت نام آیکون‌های قدیمی به اسپرایت nx */
+    $vitIconMap = ['leaf'=>'package','shirt'=>'tag','timer'=>'clock','coins'=>'wallet','book'=>'news','sliders'=>'compare','compass'=>'map','layers'=>'compare','crown'=>'trophy','users'=>'user','smartphone'=>'phone'];
+    $vitIco = fn (string $i, string $fb = '') => ($i !== '' ? ($vitIconMap[$i] ?? $i) : $fb);
+
+    /* شناسهٔ یکتای ریل برای فلش‌های main.js */
+    $vitRailId = 'nx-w72-rail-' . ($widget->id ?? '0');
 
     $vitSlots = [];
     for ($i = 1; $i <= 6; $i++) {
-        if (vitrin_slot_visible($widget, $i, ['title'])) {
+        if (nexus_slot_visible($widget, $i, ['title'])) {
             $vitSlots[] = [
-                'title' => vitrin_slot($widget, $i, 'title', ''),
-                'code'  => vitrin_slot($widget, $i, 'code', '#e62e4d'),
-                'link'  => vitrin_slot($widget, $i, 'link', ''),
+                'title' => nexus_slot($widget, $i, 'title', ''),
+                'code'  => nexus_slot($widget, $i, 'code', '#e62e4d'),
+                'link'  => nexus_slot($widget, $i, 'link', ''),
             ];
         }
     }
 @endphp
 @if(count($vitSlots))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
         @if($head)
-          <div class="sec-head" data-rail-scope>
-            <div class="row g10">
-              <span class="sec-ico soft-pink"><svg class="ic ic18"><use href="#i-{{ $head['icon'] }}"/></svg></span>
-              <div>
-                <h2 class="sec-title">{{ $head['title'] }}</h2>
-                <div class="sec-sub">{{ $head['subtitle'] }}</div>
-              </div>
+          <div class="nx-wsec-head">
+            <div class="nx-wsec-head-title">
+              <svg width="18" height="18"><use href="#i-{{ $vitIco($head['icon'], 'sparkles') }}"/></svg>
+              <h2>{{ $head['title'] }}@if(trim((string) $head['subtitle']) !== '')<span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>@endif</h2>
             </div>
-            <div class="row g8">
-              <div class="dots" data-dots></div>
-              <button class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
-              <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
+            <div class="nx-rail-nav">
+              <button type="button" class="nx-icon-btn" data-rail-prev="{{ $vitRailId }}" aria-label="قبلی"><svg width="16" height="16"><use href="#i-chev-right"/></svg></button>
+              <button type="button" class="nx-icon-btn" data-rail-next="{{ $vitRailId }}" aria-label="بعدی"><svg width="16" height="16"><use href="#i-chev-left"/></svg></button>
             </div>
           </div>
         @endif
-        <div class="rail pw-6" data-rail>
-          <div class="rail-track">
-            @foreach($vitSlots as $slot)
-              @if($slot['link'] !== '')
-                <a class="card p12 tc col g8" href="{{ $slot['link'] }}">
-              @else
-                <div class="card p12 tc col g8">
-              @endif
-                <div class="row jc-center">
-                  <span class="colorrow"><span class="c {{ $loop->first ? 'on' : '' }}" style="width:48px;height:48px;background:{{ $slot['code'] }}"></span></span>
-                </div>
-                <div class="fs12 fw8 ink">{{ $slot['title'] }}</div>
-                <div class="fs10 sub fw6" dir="ltr">{{ $slot['code'] }}</div>
-              @if($slot['link'] !== '')
-                </a>
-              @else
-                </div>
-              @endif
-            @endforeach
-          </div>
+        <div class="nx-rail nx-wcolor-rail" id="{{ $vitRailId }}">
+          @foreach($vitSlots as $slot)
+            @if($slot['link'] !== '')
+              <a class="nx-wcolor" href="{{ $slot['link'] }}">
+            @else
+              <div class="nx-wcolor">
+            @endif
+              <span class="nx-wcolor-dot{{ $loop->first ? ' is-on' : '' }}" style="background:{{ $slot['code'] }}"></span>
+              <b>{{ $slot['title'] }}</b>
+              <span dir="ltr">{{ $slot['code'] }}</span>
+            @if($slot['link'] !== '')
+              </a>
+            @else
+              </div>
+            @endif
+          @endforeach
         </div>
       </div>
     </section>

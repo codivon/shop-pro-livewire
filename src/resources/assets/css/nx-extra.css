@@ -1,0 +1,341 @@
+/* ============================================================
+   NexusTheme — nx-extra.css
+   لایهٔ سازگاری توکن‌ها + استایل‌های مشترک اپلیکیشنی که در
+   قالب پایهٔ NEXSU وجود ندارند اما فروشگاه به آن‌ها نیاز دارد.
+   ------------------------------------------------------------
+   • توکن‌های قدیمیِ زیرسیستم‌های عملکردی (ویجت شناور fw-*،
+     اعلان‌ها npop*، پنل مشتری pf-*/aw-*/tk-*) روی توکن‌های
+     NEXSU سوار می‌شوند تا آن فایل‌ها بدون تغییر کار کنند.
+   • ظاهرِ صفحه‌ها از style.css (زبان طراحی nx-*) می‌آید.
+   ============================================================ */
+
+/* ---------- لایهٔ سازگاری توکن‌ها ---------- */
+:root {
+  /* رنگ تاکیدی = ولت نکسو (قابل بازنویسی با پوستهٔ پنل مدیریت) */
+  --red: var(--volt);
+  --red-deep: #8fb800;
+  --red-soft: var(--volt-dim);
+  --grad-red: var(--grad-volt);
+  --grad-deep: linear-gradient(140deg, var(--cyan), var(--volt) 70%);
+  --shadow-red: var(--shadow-volt);
+  --grad-gold: linear-gradient(140deg, var(--amber), #ff8a3d);
+  --grad-violet: linear-gradient(140deg, #8b5cf6, var(--magenta));
+  --grad-green: linear-gradient(140deg, var(--green), var(--cyan));
+
+  /* متن و سطوح */
+  --ink: var(--text);
+  --sub: var(--text-2);
+  --card: var(--surface);
+  --soft: var(--surface-2);
+  --soft-2: var(--surface-3);
+  --frame: var(--line);
+  --frame-2: var(--line-2);
+
+  /* پالت فرعی روی توکن‌های نکسو */
+  --gold: var(--amber);
+  --gold-soft: var(--amber-dim);
+  --orange: #ff9d2e;
+  --orange-soft: rgba(255, 157, 46, .14);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, .14);
+  --teal: #2dd4bf;
+  --teal-soft: rgba(45, 212, 191, .14);
+  --green-soft: rgba(46, 240, 142, .14);
+  --blue: var(--cyan);
+  --blue-soft: var(--cyan-dim);
+  --c1: var(--volt);
+  --c2: var(--cyan);
+
+  /* ارتفاع نوار اعلان ویجت شناور */
+  --nx-top-h: 0px;
+  --nx-header-h: 62px;
+}
+
+[data-theme="light"] {
+  --red-deep: #6e9900;
+  --orange: #d97a14;
+  --orange-soft: rgba(217, 122, 20, .12);
+  --violet: #7c5cd6;
+  --violet-soft: rgba(124, 92, 214, .12);
+  --teal: #14a08c;
+  --teal-soft: rgba(20, 160, 140, .12);
+  --green-soft: rgba(35, 190, 120, .12);
+}
+
+/* ---------- پایهٔ فرم‌ها (input/select/textarea با زبان نکسو) ---------- */
+.nx-input,
+.nx-select,
+.nx-textarea {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 10px);
+  color: var(--text);
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.nx-input:focus,
+.nx-select:focus,
+.nx-textarea:focus {
+  border-color: var(--volt);
+  box-shadow: 0 0 0 3px var(--volt-dim);
+}
+
+.nx-input::placeholder,
+.nx-textarea::placeholder { color: var(--muted); }
+
+.nx-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 7px;
+}
+
+.nx-field { margin-bottom: 16px; }
+.nx-field-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.nx-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-2);
+  user-select: none;
+}
+
+.nx-check input[type="checkbox"],
+.nx-check input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--volt);
+  cursor: pointer;
+}
+
+/* ---------- جدول‌های داده با زبان نکسو ---------- */
+.nx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.nx-table th {
+  text-align: right;
+  padding: 11px 14px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-weight: 700;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.nx-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.nx-table tr:hover td { background: var(--surface-2); }
+
+/* ---------- وضعیت‌ها ---------- */
+.nx-empty {
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.nx-empty svg { width: 42px; height: 42px; opacity: .45; margin-bottom: 10px; }
+
+.nx-spinner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid var(--volt-dim);
+  border-top-color: var(--volt);
+  border-radius: 50%;
+  animation: nxSpin .7s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+@keyframes nxSpin { to { transform: rotate(360deg); } }
+
+/* ---------- ری‌ست چاپ ---------- */
+@media print {
+  .nx-header, .nx-footer, .nx-fab-wrap, .fw-wrapper, .npop, .nx-drawer { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+}
+
+/* ============================================================
+   هدر — نوار بالایی (topbar) داینامیک
+   ============================================================ */
+.nx-topbar {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.nx-topbar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  overflow: hidden;
+}
+
+.nx-topbar-side { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.nx-topbar-sep { width: 1px; height: 12px; background: var(--line-2); flex: none; }
+.nx-topbar a { display: inline-flex; align-items: center; gap: 5px; color: var(--text-2); transition: color .15s; }
+.nx-topbar a:hover { color: var(--volt); }
+.nx-topbar-ic { width: 13px; height: 13px; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .nx-topbar-side:first-child { overflow: hidden; flex: 1; }
+  .nx-topbar a { font-size: 11px; }
+}
+
+/* ============================================================
+   هدر — لوگوی دوتایی روشن/تیره (سوییچ بدون JS)
+   ============================================================ */
+.nx-has-darklogo .nx-logo-dark { display: none; }
+.nx-has-darklogo .nx-logo-light { display: inline-flex; }
+[data-theme="light"] .nx-has-darklogo .nx-logo-dark { display: inline-flex; }
+[data-theme="light"] .nx-has-darklogo .nx-logo-light { display: none; }
+
+/* ============================================================
+   هدر — زیرمنوی تک‌ستونه منوی داینامیک پنل
+   ============================================================ */
+.nx-mega--sub { inset-inline-start: auto; inset-inline-end: 0; max-width: min(92vw, 560px); }
+.nx-mega-cols--sub { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.nx-mega-cols--sub .nx-mega-group b a { pointer-events: auto; }
+.nx-mega-cols--sub ul li a { font-size: 12px; }
+
+/* ============================================================
+   منوی موبایل — آکاردئون دسته‌ها + عناوین بخش‌ها
+   ============================================================ */
+.nx-mnav-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: .5px;
+  margin: 18px 2px 8px;
+}
+
+.nx-mnav-cats { display: flex; flex-direction: column; gap: 6px; }
+
+.nx-mnav-cats details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.nx-mnav-cats summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.nx-mnav-cats summary::-webkit-details-marker { display: none; }
+
+.nx-mnav-cic {
+  width: 30px; height: 30px; flex: none;
+  display: grid; place-items: center;
+  background: var(--volt-dim);
+  color: var(--volt);
+  border-radius: 9px;
+}
+
+.nx-mnav-sub { display: flex; flex-direction: column; padding: 4px 14px 12px 14px; }
+
+.nx-mnav-sub a {
+  padding: 7px 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  border-radius: 8px;
+}
+
+.nx-mnav-sub a:hover { background: var(--surface-3); color: var(--text); }
+
+.nx-mnav-subitem {
+  margin-inline-start: 14px;
+  position: relative;
+}
+
+.nx-mnav-subitem::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -2px;
+  top: 50%;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--volt);
+  transform: translateY(-50%);
+  opacity: .55;
+}
+
+/* ============================================================
+   فوتر — نوار اعتماد و نشان‌ها
+   ============================================================ */
+.nx-trust-strip {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+  padding: 18px 0;
+  margin-bottom: 26px;
+}
+
+.nx-trust-strip-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.nx-trust { display: flex; align-items: center; gap: 11px; }
+
+.nx-trust-ico {
+  width: 42px; height: 42px; flex: none;
+  display: grid; place-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.nx-trust b { display: block; font-size: 12.5px; }
+.nx-trust small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.nx-fbadges {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+  .nx-trust { width: calc(50% - 8px); }
+  .nx-trust-strip-in { justify-content: stretch; }
+}
+
+/* فالبک «بدون تصویر» — در تم تاریک معکوس می‌شود (هم‌قرارداد فاز ۲۹۳ ویترین) */
+[data-theme="dark"] img[src*="no-image-product"],
+[data-theme="dark"] img[src$="no-image-product.svg"] {
+  filter: invert(.93) hue-rotate(180deg);
+  opacity: .82;
+}

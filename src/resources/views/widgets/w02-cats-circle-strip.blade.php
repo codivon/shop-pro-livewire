@@ -1,74 +1,74 @@
 {{-- ============================================================
-    VITRIN Theme — W-02 نوار دسته‌بندی‌های دایره‌ای
+    NexusTheme — W-02 نوار دسته‌بندی‌های دایره‌ای (زبان NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-02) — .rail.pw-6[data-rail] با
-              .catcircle (.cimg + .clabel). سربرگ ندارد (طبق قالب).
-    موتور ریل: theme.js → initRails روی .rail-track.
+    مارک‌آپ:  ریل افقی nx-rail از دایره‌های nx-catcircle
+              (.nx-catcircle-img + .nx-catcircle-label). سربرگ
+              ندارد (طبق قالب).
+    موتور ریل: درگ‌پذیر خودکار main.js (.nx-rail) + فلش‌های
+              data-rail-prev/next با شناسهٔ یکتا.
     گزینه‌ها:  product_categories/count (لایهٔ helpers) + show_icons
               + circle_size_pct (اندازهٔ دایره ٪) + circle_radius_pct (گردی ٪)
-    داده:     vitrin_widget_product_categories($widget) — title/image/icon/slug
+              + display (rail/grid) + cols
+    داده:     nexus_widget_product_categories($widget) — title/image/icon/slug
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $cats = vitrin_widget_product_categories($widget);
+    $attrs = nexus_section_attrs($widget);
+    $cats = nexus_widget_product_categories($widget);
 
     $vitIcons = $widget->option('show_icons', 'yes') === 'yes';
 
-    /* فاز ۲۴۱ — اندازهٔ دایره برحسب درصد (۰ تا ۱۰۰) از تنظیمات ابزارک.
-       نگاشت: ۰٪ = ۴۰px … ۶۰٪ = ۸۸px (اندازهٔ پیش‌فرض قالب) … ۱۰۰٪ = ۱۲۰px */
+    /* اندازهٔ دایره برحسب درصد (۰ تا ۱۰۰) از تنظیمات ابزارک.
+       نگاشت: ۰٪ = ۴۰px … ۶۰٪ = ۸۸px (اندازهٔ پیش‌فرض) … ۱۰۰٪ = ۱۲۰px */
     $vitRaw  = $widget->option('circle_size_pct', 60);
     $vitPct  = ($vitRaw === null || $vitRaw === '') ? 60 : max(0, min(100, (int) $vitRaw));
     $vitSize = 40 + (int) round($vitPct * 0.8);
 
-    /* فاز ۲۴۲ — گردی گوشه‌ها (border-radius) برحسب درصد از تنظیمات ابزارک.
-       ۰٪ = مربع کامل … ۱۰۰٪ = دایرهٔ کامل.
-       نگاشت نهایی روی CSS: radius% = pct ÷ ۲  (چون برای مربع، border-radius:50%
-       یعنی دایرهٔ کامل؛ مقدار بالاتر بی‌اثر است) — پیش‌فرض ۱۰۰٪ = دایره. */
+    /* گردی گوشه‌ها (border-radius) برحسب درصد از تنظیمات ابزارک.
+       ۰٪ = مربع کامل … ۱۰۰٪ = دایرهٔ کامل (radius% = pct ÷ ۲). */
     $vitRadRaw = $widget->option('circle_radius_pct', 100);
     $vitRadPct = ($vitRadRaw === null || $vitRadRaw === '') ? 100 : max(0, min(100, (int) $vitRadRaw));
     $vitRadius = (int) round($vitRadPct / 2);
 
-    /* فاز ۲۴۱ — دایره‌ها به هم نزدیک‌تر شوند: عرض هر اسلات ریل به‌جای ۱۹۴px
-       ثابت، متناسب با اندازهٔ دایره است (اندازهٔ دایره + ۲۸px نفس برای برچسب)
-       تا فاصلهٔ بصری بین دایره‌ها فقط ~۴۲px باشد (قبلاً ~۱۲۰px). */
+    /* دایره‌ها به هم نزدیک‌تر: عرض هر اسلات ریل متناسب با اندازهٔ دایره است */
     $vitSlotPx = max(110, $vitSize + 28);
 
     $vitDisplay = $widget->option('display', 'rail') === 'grid' ? 'grid' : 'rail';
     $vitCols    = (int) $widget->option('cols', 6) ?: 6;
-    $vitSoft  = ['soft-red', 'soft-violet', 'soft-green', 'soft-orange', 'soft-pink', 'soft-teal', 'soft-gold', 'soft-ink'];
+
+    $vitRailId = 'nxCatsW' . ($widget->id ?? uniqid());
 @endphp
 @if(count($cats))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
         @if($vitDisplay === 'grid')
-        {{-- فاز ۲۲۶ — حالت گرید چندردیفه (مثل «دسته‌بندی‌های پرطرفدار» نسخهٔ ۲ صفحهٔ اصلی قالب) --}}
-        <div class="grid gc{{ max(3, min(8, $vitCols)) }}">
+        {{-- حالت گرید چندردیفه --}}
+        <div class="nx-catgrid nx-catgrid-{{ max(3, min(6, $vitCols)) }}">
         @else
-        <div class="rail pw-6" data-rail style="--pw: {{ $vitSlotPx }}px">
-          <div class="rail-track">
+        <div class="nx-rail" id="{{ $vitRailId }}">
         @endif
             @foreach($cats as $cat)
-              <a class="catcircle" href="{{ route('front.products.category', ['category' => $cat]) }}">
+              <a class="nx-catcircle" href="{{ route('front.products.category', ['category' => $cat]) }}"
+                 @if($vitDisplay !== 'grid') style="width:{{ $vitSlotPx }}px"@endif>
                 @if($vitIcons)
-                  <span class="cimg {{ $vitSoft[$loop->index % count($vitSoft)] }}" style="width:{{ $vitSize }}px;height:{{ $vitSize }}px;border-radius:{{ $vitRadius }}%">
+                  <span class="nx-catcircle-img" data-hue="{{ ($loop->index % 5) }}"
+                        style="width:{{ $vitSize }}px;height:{{ $vitSize }}px;border-radius:{{ $vitRadius }}%">
                     @if($cat->image)
-                      {{-- فاز ۲۸۵ — نسخهٔ پاسخگو ۲۲۰×۲۲۰ cover (دایرهٔ ≈۹۸px + رتینا؛
-                           object-fit:cover قبلاً همین برش را در مرورگر می‌زد) --}}
-                      <img src="{{ vitrin_img($cat->image, 220, 220, true) }}" width="220" height="220" alt="{{ $cat->title }}"
-                           loading="lazy" decoding="async"
-                           style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
+                      {{-- نسخهٔ پاسخگو ۲۲۰×۲۲۰ cover (دایرهٔ ≈۹۸px + رتینا) --}}
+                      <img src="{{ nexus_img($cat->image, 220, 220, true) }}" width="220" height="220" alt="{{ $cat->title }}"
+                           loading="lazy" decoding="async">
                     @else
-                      <svg class="ic ic20"><use href="#i-{{ vitrin_cat_icon($cat->icon) }}"/></svg>
+                      <svg width="22" height="22"><use href="#i-{{ nexus_cat_icon($cat->icon) }}"/></svg>
                     @endif
                   </span>
                 @endif
-                <span class="clabel">{{ $cat->title }}</span>
+                <span class="nx-catcircle-label">{{ $cat->title }}</span>
               </a>
             @endforeach
-        @if($vitDisplay !== 'grid')
-          </div>
-        @endif
+        @if($vitDisplay === 'grid')
         </div>
+        @else
+        </div>
+        @endif
       </div>
     </section>
 @endif

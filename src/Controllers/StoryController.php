@@ -1,7 +1,7 @@
 <?php
 // app/Http/Controllers/Front/StoryController.php
 
-namespace Themes\VitrinTheme\src\Controllers;
+namespace Themes\NexusTheme\src\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;

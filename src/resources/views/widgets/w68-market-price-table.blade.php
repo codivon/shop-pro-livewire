@@ -1,75 +1,95 @@
 {{-- ============================================================
-    VITRIN Theme — W-68 جدول قیمت بازار
+    NexusTheme — W-68 جدول قیمت بازار (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-68) — wfull با sec-head (coins) + grid
-              gc2 دو ستونه از ردیف‌های .priceidx (p-cur + chg up/down یا
-              badge «ثابت»).
+    مارک‌آپ:  nx-section/nx-container + سربرگ nx-wsec-head + جدول
+              table.nx-table (قرارداد گروه) با ستون‌های کالا/قیمت از/تغییر.
+              چیدمان دو ستونهٔ قدیمی (grid gc2 از ردیف‌های priceidx) به یک
+              جدول کامل تبدیل شده است — ترتیب ردیف‌ها عیناً حفظ شده.
     گزینه‌ها:  ۶ اسلات ردیف (slotN_title کالا، slotN_price قیمت از،
               slotN_change تغییر ٪، slotN_link) + show_change + head استاندارد.
-    داده:     فقط اسلات‌های پُر؛ change عددی: مثبت = chg up، منفی = chg down،
-              صفر/خالی = نشان «ثابت». slotN_link پر باشد کل ردیف لینک می‌شود.
-              تقسیم دو ستون مطابق قالب (نیمهٔ اول / نیمهٔ دوم).
+    داده:     فقط اسلات‌های پُر؛ change عددی: مثبت = نشان سبز، منفی = نشان قرمز،
+              صفر/خالی = نشان «ثابت». slotN_link پر باشد عنوان ردیف لینک می‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
+    $attrs = nexus_section_attrs($widget);
     $vitShowChange = $widget->option('show_change', 'yes') === 'yes';
+
+    /* نگاشت نام آیکون‌های قدیمی به اسپرایت nx */
+    $vitIconMap = ['leaf'=>'package','shirt'=>'tag','timer'=>'clock','coins'=>'wallet','book'=>'news','sliders'=>'compare','compass'=>'map','layers'=>'compare','crown'=>'trophy','users'=>'user','smartphone'=>'phone'];
+    $vitIco = fn (string $i, string $fb = '') => ($i !== '' ? ($vitIconMap[$i] ?? $i) : $fb);
 
     $vitRows = [];
     for ($i = 1; $i <= 6; $i++) {
-        if (vitrin_slot_visible($widget, $i, ['title', 'price'])) {
-            $vitChange = (string) vitrin_slot($widget, $i, 'change', '');
+        if (nexus_slot_visible($widget, $i, ['title', 'price'])) {
+            $vitChange = (string) nexus_slot($widget, $i, 'change', '');
             $vitRows[] = [
-                'title'  => vitrin_slot($widget, $i, 'title', ''),
-                'price'  => vitrin_slot($widget, $i, 'price', ''),
+                'title'  => nexus_slot($widget, $i, 'title', ''),
+                'price'  => nexus_slot($widget, $i, 'price', ''),
                 'change' => $vitChange,
                 'num'    => is_numeric($vitChange) ? (float) $vitChange : null,
-                'link'   => vitrin_slot($widget, $i, 'link', ''),
+                'link'   => nexus_slot($widget, $i, 'link', ''),
             ];
         }
     }
 
-    /* تقسیم دو ستونه مطابق قالب: نیمهٔ اول ستون راست، نیمهٔ دوم ستون چپ */
-    $vitCols = array_chunk($vitRows, (int) max(1, ceil(count($vitRows) / 2)));
+    $head = nexus_head_data($widget, 'جدول قیمت بازار اوپا', 'قیمت لحظه‌ای بازار موبایل', 'wallet');
 @endphp
 @if(count($vitRows))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="wfull">
-          {!! vitrin_section_head($widget, 'جدول قیمت بازار اوپا', 'قیمت لحظه‌ای بازار موبایل', 'coins') !!}
-          <div class="grid gc2">
-            @foreach($vitCols as $vitCol)
-              <div>
-                @foreach($vitCol as $row)
-                  @if($row['link'] !== '')
-                    <a class="priceidx" href="{{ $row['link'] }}">
-                  @else
-                    <div class="priceidx">
-                  @endif
-                    <span class="fs12 fw7 ink">{{ $row['title'] }}</span>
-                    <div class="row g8">
-                      @if($row['price'] !== '')
-                        <span class="p-cur">{{ is_numeric($row['price']) ? vitrin_fa_num(number_format((float) $row['price'])) : $row['price'] }}</span>
-                      @endif
-                      @if($vitShowChange)
-                        @if($row['num'] !== null && $row['num'] != 0)
-                          <span class="chg {{ $row['num'] > 0 ? 'up' : 'down' }}">{{ vitrin_fa_num(str_replace('.', '٫', rtrim(rtrim(number_format(abs($row['num']), 1, '.', ''), '0'), '.'))) }}٪{{ $row['num'] > 0 ? '+' : '−' }}</span>
-                        @elseif($row['num'] !== null || $row['change'] === '')
-                          <span class="badge b-soft-ink">ثابت</span>
-                        @else
-                          <span class="badge b-soft-ink">{{ $row['change'] }}</span>
-                        @endif
-                      @endif
-                    </div>
-                  @if($row['link'] !== '')
-                    </a>
-                  @else
-                    </div>
-                  @endif
-                @endforeach
-              </div>
-            @endforeach
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        @if($head)
+          <div class="nx-wsec-head">
+            <div class="nx-wsec-head-title">
+              <svg width="18" height="18"><use href="#i-{{ $vitIco($head['icon'], 'wallet') }}"/></svg>
+              <h2>{{ $head['title'] }}@if(trim((string) $head['subtitle']) !== '')<span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>@endif</h2>
+            </div>
+            @if(trim((string) $head['link']) !== '')
+              <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14"><use href="#i-chev-left"/></svg></a>
+            @endif
           </div>
-        </div>
+        @endif
+        <table class="nx-table nx-wptable">
+          <thead>
+            <tr>
+              <th scope="col">کالا</th>
+              <th scope="col">قیمت از (تومان)</th>
+              @if($vitShowChange)
+                <th scope="col">تغییر</th>
+              @endif
+            </tr>
+          </thead>
+          <tbody>
+            @foreach($vitRows as $row)
+              <tr>
+                <th scope="row">
+                  @if($row['link'] !== '')
+                    <a href="{{ $row['link'] }}">{{ $row['title'] }}</a>
+                  @else
+                    {{ $row['title'] }}
+                  @endif
+                </th>
+                <td class="nx-num">
+                  @if($row['price'] !== '')
+                    {{ is_numeric($row['price']) ? nexus_fa_num(number_format((float) $row['price'])) : $row['price'] }}
+                  @else
+                    —
+                  @endif
+                </td>
+                @if($vitShowChange)
+                  <td>
+                    @if($row['num'] !== null && $row['num'] != 0)
+                      <span class="nx-badge {{ $row['num'] > 0 ? 'nx-badge--green' : 'nx-badge--red' }}">{{ nexus_fa_num(str_replace('.', '٫', rtrim(rtrim(number_format(abs($row['num']), 1, '.', ''), '0'), '.'))) }}٪{{ $row['num'] > 0 ? '+' : '−' }}</span>
+                    @elseif($row['num'] !== null || $row['change'] === '')
+                      <span class="nx-badge nx-badge--line">ثابت</span>
+                    @else
+                      <span class="nx-badge nx-badge--line">{{ $row['change'] }}</span>
+                    @endif
+                  </td>
+                @endif
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
       </div>
     </section>
 @endif

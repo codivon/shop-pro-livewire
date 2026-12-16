@@ -1,7 +1,7 @@
 {{-- ============================================================
      بازهٔ تاریخ ارسال برای یک مرسوله (روش‌های user_select) — پاسخ ای‌جکسی
-     front.checkout.prices (deliveryDateForOne) — مارک‌آپ قالب ویترین:
-     .co-slot-grid / .co-slot در checkout.html
+     front.checkout.prices (deliveryDateForOne) — مارک‌آپ قالب NEXSU:
+     .nxc-slot-grid / .nx-slot در checkout.html
      • رادیوهای واقعی name="carrier_date_{groupId}" با کلاس delivery-Date
        و data-date / data-jalali / data-group-id (فرم ثبت سفارش حفظ شده)
      • ریشهٔ #send-period-container-{groupId} توسط JS چک‌اوت جایگزین می‌شود

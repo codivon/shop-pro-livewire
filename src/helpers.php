@@ -22,10 +22,10 @@ use App\Models\Tag;
  * provider تکراری)، توابع دوباره تعریف نمی‌شوند و از «Cannot redeclare
  * function» جلوگیری می‌شود.
  */
-if (defined('VITRIN_THEME_HELPERS_LOADED')) {
+if (defined('NX_THEME_HELPERS_LOADED')) {
     return;
 }
-define('VITRIN_THEME_HELPERS_LOADED', 1);
+define('NX_THEME_HELPERS_LOADED', 1);
 
 /**
  * FIX مقیاس: middleware throttle فقط در production — در تست/محیط تست محدودیتی نیست.
@@ -158,35 +158,35 @@ function front_products_freshness(): string
  * مستقیم همین توابع دادهٔ خودش را می‌سازد (کش ۵ دقیقه‌ای با کلید widget.id).
  * ========================================================================== */
 
-if (!function_exists('vitrin_data_version')) {
+if (!function_exists('nexus_data_version')) {
 /**
  * نسخهٔ دادهٔ فرانت — با هر تغییر بنر/اسلایدر/محصول یک بار جلو می‌رود
  * (ThemeServiceProvider رویدادهای مدل را ثبت می‌کند) تا کشِ ۵ دقیقه‌ای
  * ابزارک‌ها بی‌درنگ باطل شود؛ قبلاً تا ۵ دقیقه دادهٔ کهنه (مثلاً «هنوز
  * بنر اصلی نمایش داده نمی‌شود») دیده می‌شد.
  */
-function vitrin_data_version(): int
+function nexus_data_version(): int
 {
     try {
-        return (int) Cache::get('vit.data.version', 0);
+        return (int) Cache::get('nx.data.version', 0);
     } catch (\Throwable $e) {
         return 0;
     }
 }
 }
 
-if (!function_exists('vitrin_widget_remember')) {
+if (!function_exists('nexus_widget_remember')) {
 /**
  * کشِ کوتاهِ دادهٔ هر ابزارک (۵ دقیقه) — کلید شامل id و updated_at ویجت
  * و نسخهٔ دادهٔ فرانت (فاز ۲۵۸) تا تغییر بنر/اسلایدر/محصول بی‌درنگ دیده شود.
  * برای منبع «بازدیدهای اخیر کاربر» از بیرون این تابع bypass می‌شود.
  */
-function vitrin_widget_remember($widget, string $suffix, \Closure $cb)
+function nexus_widget_remember($widget, string $suffix, \Closure $cb)
 {
     try {
-        $key = 'vit.w.' . ($widget->id ?? '0') . '.' . $suffix . '.'
+        $key = 'nx.w.' . ($widget->id ?? '0') . '.' . $suffix . '.'
             . ($widget->updated_at ? $widget->updated_at->timestamp : 0)
-            . '.v' . vitrin_data_version();
+            . '.v' . nexus_data_version();
         return Cache::remember($key, 300, $cb);
     } catch (\Throwable $e) {
         return $cb();
@@ -194,48 +194,50 @@ function vitrin_widget_remember($widget, string $suffix, \Closure $cb)
 }
 }
 
-if (!function_exists('vitrin_section_attrs')) {
+if (!function_exists('nexus_section_attrs')) {
 /**
  * کلاس/استایلِ wrapper بخش از گزینه‌های ابزارک (bg_style / container / mt / mb).
  * خروجی: ['class' => ..., 'style' => ..., 'wrap' => bool]
  */
-function vitrin_section_attrs($widget): array
+function nexus_section_attrs($widget): array
 {
     /* فاز ۲۶۴ نسخهٔ ۲ — خواندن با فالبک به پیش‌فرض کانفیگ (نصب‌های موجود) */
-    $bg      = (string) vitrin_copt($widget, 'bg_style', 'none');
-    $bgCustom = (string) vitrin_copt($widget, 'bg_custom', '');
-    $wrap    = (string) vitrin_copt($widget, 'container', 'wrap') !== 'full';
+    $bg      = (string) nexus_copt($widget, 'bg_style', 'none');
+    $bgCustom = (string) nexus_copt($widget, 'bg_custom', '');
+    $wrap    = (string) nexus_copt($widget, 'container', 'wrap') !== 'full';
     /* فاز ۲۵۶ — فاصلهٔ اضافی از بالا (mt) و از پایین (mb) بر حسب پیکسل */
-    $mt      = (int) vitrin_copt($widget, 'mt', 0);
-    $mb      = (int) vitrin_copt($widget, 'mb', 0);
+    $mt      = (int) nexus_copt($widget, 'mt', 0);
+    $mb      = (int) nexus_copt($widget, 'mb', 0);
 
-    $class  = ['sec', 'reveal'];
+    $class  = ['nx-section', 'nx-wsec'];
     $style  = [];
 
     $gradients = ['grad-red', 'grad-gold', 'grad-dark', 'grad-green'];
     $softs = [
-        'soft-red'    => 'var(--red-soft)',
+        'soft-red'    => 'var(--magenta-dim)',
         'soft-orange' => 'var(--orange-soft)',
-        'soft-gold'   => 'var(--gold-soft)',
+        'soft-gold'   => 'var(--amber-dim)',
         'soft-violet' => 'var(--violet-soft)',
         'soft-teal'   => 'var(--teal-soft)',
         'soft-green'  => 'var(--green-soft)',
-        'soft-pink'   => 'var(--pink-soft)',
+        'soft-pink'   => 'var(--magenta-dim)',
     ];
 
     if (in_array($bg, $gradients, true)) {
-        $class[] = 'grad-' . substr($bg, 5); // grad-red → red
-        $class[] = 'vit-bg';
+        $class[] = 'nx-grad-' . substr($bg, 5); // grad-red → nx-grad-red
+        $class[] = 'nx-wsec-bg';
     } elseif (isset($softs[$bg])) {
         $style[] = 'background:' . $softs[$bg];
-        $class[] = 'vit-bg-soft';
+        $class[] = 'nx-wsec-soft';
     } elseif ($bg === 'panel') {
-        $style[] = 'background:var(--card)';
-        $class[] = 'vit-bg-panel';
+        $style[] = 'background:var(--surface)';
+        $class[] = 'nx-wsec-panel';
     } elseif ($bg === 'pbox') {
-        $style[] = 'background:var(--card)';
-        $class[] = 'vit-bg-panel';
-        $class[] = 'vit-bg-pbox';
+        $style[] = 'background:var(--surface)';
+        $class[] = 'nx-wsec-panel';
+        $class[] = 'nx-wsec-pbox';
+    } elseif ($bg === 'wrap' || $bg === 'none') {
+        // بدون پس‌زمینه — همان رفتار قدیمی
     }
 
     if ($bgCustom !== '') {
@@ -256,50 +258,50 @@ function vitrin_section_attrs($widget): array
 }
 }
 
-if (!function_exists('vitrin_head_data')) {
+if (!function_exists('nexus_head_data')) {
 /**
  * دادهٔ سربرگ بخش (sec-head) از گزینه‌های ابزارک.
  * اگر show_title != yes باشد false برمی‌گرداند (ویو سربرگ نمی‌سازد).
  */
-function vitrin_head_data($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star', string $defaultLink = '', string $defaultLinkText = 'نمایش همه')
+function nexus_head_data($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star', string $defaultLink = '', string $defaultLinkText = 'نمایش همه')
 {
-    if (vitrin_copt($widget, 'show_title', 'yes') !== 'yes') {
+    if (nexus_copt($widget, 'show_title', 'yes') !== 'yes') {
         return false;
     }
 
     /* فاز ۲۶۷ — اگر عنوان خالی باشد، کل سربرگ حذف می‌شود (بدون فالبک) */
-    $title    = trim((string) vitrin_copt($widget, 'title', ''));
+    $title    = trim((string) nexus_copt($widget, 'title', ''));
     if ($title === '') {
         return false;
     }
 
-    $subtitle = trim((string) vitrin_copt($widget, 'subtitle', ''));
+    $subtitle = trim((string) nexus_copt($widget, 'subtitle', ''));
 
     /* فاز ۲۶۷ — اگر title_link خالی باشد ولی defaultLink تنظیم شده باشد،
        از defaultLink استفاده کن (برای ویجت‌های لیست مقالات → /blog/articles) */
-    $link      = (string) vitrin_copt($widget, 'title_link', '');
+    $link      = (string) nexus_copt($widget, 'title_link', '');
     $link      = $link !== '' ? $link : $defaultLink;
-    $link_text = (string) (vitrin_copt($widget, 'title_link_text', '') ?: $defaultLinkText);
+    $link_text = (string) (nexus_copt($widget, 'title_link_text', '') ?: $defaultLinkText);
 
     return [
         'title'     => $title,
         'subtitle'  => $subtitle !== '' ? $subtitle : $fallbackSubtitle,
-        'icon'      => (string) (vitrin_copt($widget, 'icon', '') ?: $fallbackIcon),
+        'icon'      => (string) (nexus_copt($widget, 'icon', '') ?: $fallbackIcon),
         /* فاز ۲۶۴ نسخهٔ ۲ — رنگ مستقل سرصفحه (soft-*)؛ اگر خالی بود = نام آیکون */
-        'color'     => trim((string) vitrin_copt($widget, 'head_color', '')),
+        'color'     => trim((string) nexus_copt($widget, 'head_color', '')),
         'link'      => $link,
         'link_text' => $link_text,
     ];
 }
 }
 
-if (!function_exists('vitrin_slot')) {
+if (!function_exists('nexus_slot')) {
 /**
  * خواندن گزینهٔ اسلات شماره‌دار (slot3_title و ...)
  */
-function vitrin_slot($widget, int $i, string $key, $default = null)
+function nexus_slot($widget, int $i, string $key, $default = null)
 {
-    $v = vitrin_copt($widget, 'slot' . $i . '_' . $key, $default);
+    $v = nexus_copt($widget, 'slot' . $i . '_' . $key, $default);
     if (is_string($v)) {
         $v = trim($v);
     }
@@ -307,14 +309,14 @@ function vitrin_slot($widget, int $i, string $key, $default = null)
 }
 }
 
-if (!function_exists('vitrin_media_url')) {
+if (!function_exists('nexus_media_url')) {
 /**
  * URL نهایی یک مسیر رسانهٔ ذخیره‌شده در DB (اسلایدر/بنر).
- * نسخه‌های قدیمیِ ردیف‌ها «themes/VitrinTheme/src/resources/assets/...»
- * را نوشته بودند؛ مسیر منتشرشده روی public برابر «themes/VitrinTheme/...»
+ * نسخه‌های قدیمیِ ردیف‌ها «themes/NexusTheme/src/resources/assets/...»
+ * را نوشته بودند؛ مسیر منتشرشده روی public برابر «themes/NexusTheme/...»
  * است، پس پیشوند قدیمی اینجا سالم می‌شود (بدون نیاز به اجرای مجدد reset).
  */
-function vitrin_media_url($path): string
+function nexus_media_url($path): string
 {
     $v = trim((string) $path);
 
@@ -322,35 +324,35 @@ function vitrin_media_url($path): string
         return asset('/no-image-product.svg');
     }
 
-    return asset((string) preg_replace('#^themes/VitrinTheme/src/resources/assets/#', 'themes/VitrinTheme/', $v));
+    return asset((string) preg_replace('#^themes/NexusTheme/src/resources/assets/#', 'themes/NexusTheme/', $v));
 }
 }
 
-if (!function_exists('vitrin_fallback_image')) {
+if (!function_exists('nexus_fallback_image')) {
 /**
  * فال‌بک تصویر بنر — مقدار گزینهٔ fallback_image با نرمال‌سازی مسیر.
- * نسخه‌های قدیمیِ ردیف‌ها «themes/VitrinTheme/src/resources/assets/...»
+ * نسخه‌های قدیمیِ ردیف‌ها «themes/NexusTheme/src/resources/assets/...»
  * را نوشته بودند؛ مسیر منتشرشده روی public برابر
- * «themes/VitrinTheme/...» است، پس پیشوند قدیمی اینجا سالم می‌شود
+ * «themes/NexusTheme/...» است، پس پیشوند قدیمی اینجا سالم می‌شود
  * (بدون نیاز به اجرای مجدد reset، عکس‌ها درست نمایش داده می‌شوند).
  */
-function vitrin_fallback_image($widget): string
+function nexus_fallback_image($widget): string
 {
     $v = trim((string) ($widget->options->where('key', 'fallback_image')->first()->value ?? ''));
 
-    return (string) preg_replace('#^themes/VitrinTheme/src/resources/assets/#', 'themes/VitrinTheme/', $v);
+    return (string) preg_replace('#^themes/NexusTheme/src/resources/assets/#', 'themes/NexusTheme/', $v);
 }
 }
 
-if (!function_exists('vitrin_slot_visible')) {
+if (!function_exists('nexus_slot_visible')) {
 /**
  * آیا اسلات i روشن است؟ (فیلد را «پُر» بودن تعیین می‌کند؛ چیزی که خالی
  * ثبت نشده در پنل هم نمایش داده نمی‌شود)
  */
-function vitrin_slot_visible($widget, int $i, array $requiredKeys): bool
+function nexus_slot_visible($widget, int $i, array $requiredKeys): bool
 {
     foreach ($requiredKeys as $k) {
-        if ((string) vitrin_slot($widget, $i, $k, '') !== '') {
+        if ((string) nexus_slot($widget, $i, $k, '') !== '') {
             return true;
         }
     }
@@ -358,11 +360,11 @@ function vitrin_slot_visible($widget, int $i, array $requiredKeys): bool
 }
 }
 
-if (!function_exists('vitrin_widget_category_ids')) {
+if (!function_exists('nexus_widget_category_ids')) {
 /**
  * شناسه‌های دستهٔ انتخاب‌شده در گزینهٔ category-option ابزارک (همراه زیرشاخه‌ها)
  */
-function vitrin_widget_category_ids($widget, string $optionKey = 'product_categories', bool $withSub = true): array
+function nexus_widget_category_ids($widget, string $optionKey = 'product_categories', bool $withSub = true): array
 {
     $filter = $widget->options->where('key', $optionKey)->first();
 
@@ -370,30 +372,30 @@ function vitrin_widget_category_ids($widget, string $optionKey = 'product_catego
 }
 }
 
-if (!function_exists('vitrin_widget_products')) {
+if (!function_exists('nexus_widget_products')) {
 /**
  * محصولات یک ابزارک — بر پایهٔ گزینه‌های source/count/only_* / product_categories.
  * $overrides اجازه می‌دهد ویو مقدار گزینه‌ای را موقتاً override کند
  * (مثلاً تب دوم و05 با source متفاوت از همین تابع می‌خواند).
  */
-function vitrin_widget_products($widget, array $overrides = [])
+function nexus_widget_products($widget, array $overrides = [])
 {
     $opt = fn ($k, $d = null) => $overrides[$k] ?? $widget->option($k, $d);
     $source = (string) $opt('source', 'newest');
 
     /* منبع «بازدیدهای اخیر» وابسته به کوکیِ مرورگر است → نباید کش شود */
     if ($source === 'recent') {
-        return vitrin_widget_products_uncached($widget, $opt);
+        return nexus_widget_products_uncached($widget, $opt);
     }
 
-    return vitrin_widget_remember($widget, 'products.' . md5(json_encode($overrides)), function () use ($widget, $opt) {
-        return vitrin_widget_products_uncached($widget, $opt);
+    return nexus_widget_remember($widget, 'products.' . md5(json_encode($overrides)), function () use ($widget, $opt) {
+        return nexus_widget_products_uncached($widget, $opt);
     });
 }
 }
 
-if (!function_exists('vitrin_widget_products_uncached')) {
-function vitrin_widget_products_uncached($widget, \Closure $opt)
+if (!function_exists('nexus_widget_products_uncached')) {
+function nexus_widget_products_uncached($widget, \Closure $opt)
 {
     $source = (string) $opt('source', 'newest');
 
@@ -455,7 +457,7 @@ function vitrin_widget_products_uncached($widget, \Closure $opt)
 
         case 'recent':
             /* بازدیدهای اخیر کاربر (کوکی vit_recent_products — theme.js) */
-            $ids = vitrin_recent_product_ids();
+            $ids = nexus_recent_product_ids();
             if (empty($ids)) {
                 $query->latest();
             } else {
@@ -474,7 +476,7 @@ function vitrin_widget_products_uncached($widget, \Closure $opt)
     /* فیلتر دسته‌ها (همراه زیرشاخه‌ها) */
     $ids = $opt('category_ids', null);
     if ($ids === null) {
-        $ids = $widget ? vitrin_widget_category_ids($widget, 'product_categories') : [];
+        $ids = $widget ? nexus_widget_category_ids($widget, 'product_categories') : [];
     }
     if (!empty($ids)) {
         $query->where(function ($q) use ($ids) {
@@ -488,12 +490,12 @@ function vitrin_widget_products_uncached($widget, \Closure $opt)
 }
 }
 
-if (!function_exists('vitrin_recent_product_ids')) {
+if (!function_exists('nexus_recent_product_ids')) {
 /**
  * شناسه‌های کالاهایی که کاربر اخیراً دیده (کوکی vit_recent_products —
  * در theme.js هنگام بازدید صفحهٔ محصول ست می‌شود)؛ حداکثر ۱۲ مورد.
  */
-function vitrin_recent_product_ids(): array
+function nexus_recent_product_ids(): array
 {
     try {
         $raw = (string) request()->cookie('vit_recent_products', '');
@@ -509,13 +511,13 @@ function vitrin_recent_product_ids(): array
 }
 }
 
-if (!function_exists('vitrin_widget_posts')) {
+if (!function_exists('nexus_widget_posts')) {
 /**
  * مقالات یک ابزارک مجله — بر پایهٔ source/post_type/post_categories/count
  */
-function vitrin_widget_posts($widget, array $overrides = [])
+function nexus_widget_posts($widget, array $overrides = [])
 {
-    return vitrin_widget_remember($widget, 'posts.' . md5(json_encode($overrides)), function () use ($widget, $overrides) {
+    return nexus_widget_remember($widget, 'posts.' . md5(json_encode($overrides)), function () use ($widget, $overrides) {
         $opt = fn ($k, $d = null) => $overrides[$k] ?? $widget->option($k, $d);
 
         $query = \App\Models\Post::query()
@@ -537,7 +539,7 @@ function vitrin_widget_posts($widget, array $overrides = [])
                 break;
 
             case 'category':
-                $ids = vitrin_widget_category_ids($widget, 'post_categories');
+                $ids = nexus_widget_category_ids($widget, 'post_categories');
                 if (!empty($ids)) {
                     $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids));
                 } else {
@@ -563,11 +565,11 @@ function vitrin_widget_posts($widget, array $overrides = [])
 }
 }
 
-if (!function_exists('vitrin_widget_posts_paginated')) {
+if (!function_exists('nexus_widget_posts_paginated')) {
 /**
  * لیست اصلی صفحه‌بندی‌شدهٔ مجله (ویجت b04/b05) — با احترام به ?cat و ?sort
  */
-function vitrin_widget_posts_paginated($widget, ?int $perPage = null)
+function nexus_widget_posts_paginated($widget, ?int $perPage = null)
 {
     $perPage = $perPage ?: max(1, (int) $widget->option('per_page', 9) ?: 9);
 
@@ -581,7 +583,7 @@ function vitrin_widget_posts_paginated($widget, ?int $perPage = null)
             $query->whereHas('categories', fn ($q) => $q->where('categories.id', $cat->id));
         }
 
-        $ids = vitrin_widget_category_ids($widget, 'post_categories');
+        $ids = nexus_widget_category_ids($widget, 'post_categories');
         if (!empty($ids)) {
             $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $ids));
         }
@@ -625,8 +627,8 @@ function vitrin_widget_posts_paginated($widget, ?int $perPage = null)
  * «همهٔ صفحه‌ها» (خالی) یا همین صفحه را هدف گرفته نمایش داده می‌شود.
  * گارد method_exists = سازگاری با هسته‌های قدیمی‌تر که اسکوپ را ندارند.
  */
-if (!function_exists('vitrin_widget_page_filter')) {
-function vitrin_widget_page_filter($query, $widget)
+if (!function_exists('nexus_widget_page_filter')) {
+function nexus_widget_page_filter($query, $widget)
 {
     $wpId = is_object($widget) ? ($widget->widget_page_id ?? null) : null;
 
@@ -646,8 +648,8 @@ function vitrin_widget_page_filter($query, $widget)
  * ضمناً front_widget_page_context ثبت می‌شود تا option() تنظیمات اختصاصیِ
  * همین صفحه را از تنظیمات قالب بخواند (تنظیمات بر اساس صفحه‌ها در پنل مستر).
  */
-if (!function_exists('vitrin_page_widgets')) {
-function vitrin_page_widgets(string $page): \Illuminate\Support\Collection
+if (!function_exists('nexus_page_widgets')) {
+function nexus_page_widgets(string $page): \Illuminate\Support\Collection
 {
     $theme = current_theme_name();
 
@@ -705,13 +707,13 @@ function vitrin_page_widgets(string $page): \Illuminate\Support\Collection
 }
 }
 
-if (!function_exists('vitrin_widget_banners')) {
+if (!function_exists('nexus_widget_banners')) {
 /**
  * بنرهای یک ابزارک بر پایهٔ «گروه بنر» تنظیم‌شده در خود ابزارک
  * (گروه‌ها در مدیریت بنرها — general.bannerGroups).
  * فال‌بک صفحه: اگر گروهِ این صفحه خالی بود، بنرهای همان گروه بدون محدودیت صفحه.
  */
-function vitrin_widget_banners($widget, ?string $group = null, ?int $count = null)
+function nexus_widget_banners($widget, ?string $group = null, ?int $count = null)
 {
     $group  = $group ?: (string) $widget->option('banner_group', '');
     $count  = $count ?: max(1, (int) $widget->option('banner_count', 1) ?: 1);
@@ -721,10 +723,10 @@ function vitrin_widget_banners($widget, ?string $group = null, ?int $count = nul
         return collect();
     }
 
-    return vitrin_widget_remember($widget, 'banners.' . $group, function () use ($group, $count, $ordering, $widget) {
+    return nexus_widget_remember($widget, 'banners.' . $group, function () use ($group, $count, $ordering, $widget) {
         $page = (string) ($widget->page ?: 'home');
 
-        $query = vitrin_widget_page_filter(Banner::whereJsonContains('groups', $group), $widget)
+        $query = nexus_widget_page_filter(Banner::whereJsonContains('groups', $group), $widget)
             ->where('published', true)
             ->orderBy('ordering', $ordering);
 
@@ -759,19 +761,19 @@ function vitrin_widget_banners($widget, ?string $group = null, ?int $count = nul
 }
 }
 
-if (!function_exists('vitrin_widget_sliders')) {
+if (!function_exists('nexus_widget_sliders')) {
 /**
  * اسلایدهای یک ابزارک از گروه مشخص + فال‌بک اختیاری به fullscreen_slider
  */
-function vitrin_widget_sliders($widget, ?string $group = null, ?int $count = null)
+function nexus_widget_sliders($widget, ?string $group = null, ?int $count = null)
 {
     $group = $group ?: (string) $widget->option('slider_group', 'main_sliders');
     $count = $count ?: max(1, (int) $widget->option('slider_count', 5) ?: 5);
     $ordering = $widget->option('slider_ordering', 'asc') === 'desc' ? 'desc' : 'asc';
     $page = (string) ($widget->page ?: 'home');
 
-    return vitrin_widget_remember($widget, 'sliders.' . $group, function () use ($group, $count, $ordering, $page, $widget) {
-        $query = vitrin_widget_page_filter(Slider::detectLang(), $widget)
+    return nexus_widget_remember($widget, 'sliders.' . $group, function () use ($group, $count, $ordering, $page, $widget) {
+        $query = nexus_widget_page_filter(Slider::detectLang(), $widget)
             ->whereJsonContains('groups', $group)
             ->where('published', true)
             ->orderBy('ordering', $ordering);
@@ -789,7 +791,7 @@ function vitrin_widget_sliders($widget, ?string $group = null, ?int $count = nul
         if ($sliders->isEmpty()
             && $group !== 'fullscreen_slider'
             && $widget->option('fallback_fullscreen', 'no') === 'yes') {
-            $sliders = vitrin_widget_page_filter(Slider::detectLang(), $widget)
+            $sliders = nexus_widget_page_filter(Slider::detectLang(), $widget)
                 ->whereJsonContains('groups', 'fullscreen_slider')
                 ->where('published', true)
                 ->orderBy('ordering', $ordering)
@@ -802,15 +804,15 @@ function vitrin_widget_sliders($widget, ?string $group = null, ?int $count = nul
 }
 }
 
-if (!function_exists('vitrin_widget_brands')) {
+if (!function_exists('nexus_widget_brands')) {
 /**
  * برندها (پرباران‌ترین اول) — نوار برندها / همهٔ برندها
  */
-function vitrin_widget_brands($widget, ?int $count = null)
+function nexus_widget_brands($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 12) ?: 12);
 
-    return vitrin_widget_remember($widget, 'brands.' . $count, function () use ($count, $widget) {
+    return nexus_widget_remember($widget, 'brands.' . $count, function () use ($count, $widget) {
         return Brand::query()
             ->withCount('products')
             ->orderByDesc('products_count')
@@ -820,16 +822,16 @@ function vitrin_widget_brands($widget, ?int $count = null)
 }
 }
 
-if (!function_exists('vitrin_widget_product_categories')) {
+if (!function_exists('nexus_widget_product_categories')) {
 /**
  * دسته‌های محصول برای کاشی‌ها/چیپ‌ها — یا انتخاب ادمین یا دسته‌های show_in_index
  */
-function vitrin_widget_product_categories($widget, ?int $count = null)
+function nexus_widget_product_categories($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 10) ?: 10);
 
-    return vitrin_widget_remember($widget, 'pcats.' . $count, function () use ($count, $widget) {
-        $ids = vitrin_widget_category_ids($widget, 'product_categories', false);
+    return nexus_widget_remember($widget, 'pcats.' . $count, function () use ($count, $widget) {
+        $ids = nexus_widget_category_ids($widget, 'product_categories', false);
 
         $query = \App\Models\Category::query()->where('type', 'productcat');
 
@@ -846,15 +848,15 @@ function vitrin_widget_product_categories($widget, ?int $count = null)
 }
 }
 
-if (!function_exists('vitrin_widget_blog_categories')) {
+if (!function_exists('nexus_widget_blog_categories')) {
 /**
  * دسته‌های مجله با شمارش مقالات منتشرشده
  */
-function vitrin_widget_blog_categories($widget, ?int $count = null)
+function nexus_widget_blog_categories($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 8) ?: 8);
 
-    return vitrin_widget_remember($widget, 'bcats.' . $count, function () use ($count) {
+    return nexus_widget_remember($widget, 'bcats.' . $count, function () use ($count) {
         return \App\Models\Category::query()
             ->where('type', 'postcat')
             ->whereHas('post', fn ($q) => $q->published())
@@ -866,15 +868,15 @@ function vitrin_widget_blog_categories($widget, ?int $count = null)
 }
 }
 
-if (!function_exists('vitrin_widget_sellers')) {
+if (!function_exists('nexus_widget_sellers')) {
 /**
  * فروشندگان برتر — غرفه‌های منتشرشده با بیشترین کالای منتشرشده
  */
-function vitrin_widget_sellers($widget, ?int $count = null)
+function nexus_widget_sellers($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 4) ?: 4);
 
-    return vitrin_widget_remember($widget, 'sellers.' . $count, function () use ($count) {
+    return nexus_widget_remember($widget, 'sellers.' . $count, function () use ($count) {
         return Seller::query()
             ->isFullActive()
             ->with(['seller_info'])
@@ -886,15 +888,15 @@ function vitrin_widget_sellers($widget, ?int $count = null)
 }
 }
 
-if (!function_exists('vitrin_widget_faqs')) {
+if (!function_exists('nexus_widget_faqs')) {
 /**
  * پرسش‌های متداول منتشرشده
  */
-function vitrin_widget_faqs($widget, ?int $count = null)
+function nexus_widget_faqs($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 6) ?: 6);
 
-    return vitrin_widget_remember($widget, 'faqs.' . $count, function () use ($count) {
+    return nexus_widget_remember($widget, 'faqs.' . $count, function () use ($count) {
         return \App\Models\Faq::query()
             ->where('published', true)
             ->orderBy('order', 'asc')
@@ -904,7 +906,7 @@ function vitrin_widget_faqs($widget, ?int $count = null)
 }
 }
 
-if (!function_exists('vitrin_widget_comments')) {
+if (!function_exists('nexus_widget_comments')) {
 /**
  * نظرات تأییدشده برای اسلایدر «نظرات مشتریان»
  *
@@ -914,12 +916,12 @@ if (!function_exists('vitrin_widget_comments')) {
  * (با فیلتر min_rating و ستاره‌ها)، پس باید از Review::query() استفاده کند.
  * Review::product رابطهٔ مستقیم با Product دارد (نه polymorphic commentable).
  */
-function vitrin_widget_comments($widget, ?int $count = null)
+function nexus_widget_comments($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 6) ?: 6);
     $minRating = (int) $widget->option('min_rating', 0);
 
-    return vitrin_widget_remember($widget, 'comments.' . $count . '.' . $minRating, function () use ($count, $minRating) {
+    return nexus_widget_remember($widget, 'comments.' . $count . '.' . $minRating, function () use ($count, $minRating) {
         /* نقدهای تأییدشدهٔ کالاهای منتشرشده — reviews دارای ستون rating است */
         $query = Review::query()
             ->with(['user:id,first_name,last_name', 'product:id,title,slug'])
@@ -937,15 +939,15 @@ function vitrin_widget_comments($widget, ?int $count = null)
 }
 }
 
-if (!function_exists('vitrin_widget_tags')) {
+if (!function_exists('nexus_widget_tags')) {
 /**
  * تگ‌های داغ مجله
  */
-function vitrin_widget_tags($widget, ?int $count = null)
+function nexus_widget_tags($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 12) ?: 12);
 
-    return vitrin_widget_remember($widget, 'tags.' . $count, function () use ($count) {
+    return nexus_widget_remember($widget, 'tags.' . $count, function () use ($count) {
         return Tag::query()
             ->withCount('posts')
             ->orderByDesc('posts_count')
@@ -955,13 +957,13 @@ function vitrin_widget_tags($widget, ?int $count = null)
 }
 }
 
-if (!function_exists('vitrin_widget_stats')) {
+if (!function_exists('nexus_widget_stats')) {
 /**
  * آمار «به روایت عدد» — فقط شمارنده‌های فعال با یک کوئری جمعی
  */
-function vitrin_widget_stats($widget): array
+function nexus_widget_stats($widget): array
 {
-    return vitrin_widget_remember($widget, 'stats', function () use ($widget) {
+    return nexus_widget_remember($widget, 'stats', function () use ($widget) {
         $stats = [];
 
         $stats['products'] = $widget->option('stat_products', 'yes') === 'yes'
@@ -990,13 +992,13 @@ function vitrin_widget_stats($widget): array
 }
 }
 
-if (!function_exists('vitrin_widget_blog_stats')) {
+if (!function_exists('nexus_widget_blog_stats')) {
 /**
  * آمار مجله (ویجت b34)
  */
-function vitrin_widget_blog_stats($widget): array
+function nexus_widget_blog_stats($widget): array
 {
-    return vitrin_widget_remember($widget, 'blogstats', function () use ($widget) {
+    return nexus_widget_remember($widget, 'blogstats', function () use ($widget) {
         return [
             'posts'    => $widget->option('stat_posts', 'yes') === 'yes'
                 ? \App\Models\Post::query()->published()->count() : null,
@@ -1011,15 +1013,15 @@ function vitrin_widget_blog_stats($widget): array
 }
 }
 
-if (!function_exists('vitrin_widget_authors')) {
+if (!function_exists('nexus_widget_authors')) {
 /**
  * نویسندگان مجله (ویجت b14)
  */
-function vitrin_widget_authors($widget, ?int $count = null)
+function nexus_widget_authors($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 5) ?: 5);
 
-    return vitrin_widget_remember($widget, 'authors.' . $count, function () use ($count) {
+    return nexus_widget_remember($widget, 'authors.' . $count, function () use ($count) {
         return \App\Models\Admin::query()
             ->whereHas('posts', fn ($q) => $q->published())
             ->withCount(['posts' => fn ($q) => $q->published()])
@@ -1030,15 +1032,15 @@ function vitrin_widget_authors($widget, ?int $count = null)
 }
 }
 
-if (!function_exists('vitrin_widget_top_commenters')) {
+if (!function_exists('nexus_widget_top_commenters')) {
 /**
  * برترین نظردهندگان مقالات (ویجت b37)
  */
-function vitrin_widget_top_commenters($widget, ?int $count = null)
+function nexus_widget_top_commenters($widget, ?int $count = null)
 {
     $count = $count ?: max(1, (int) $widget->option('count', 4) ?: 4);
 
-    return vitrin_widget_remember($widget, 'topcommenters.' . $count, function () use ($count) {
+    return nexus_widget_remember($widget, 'topcommenters.' . $count, function () use ($count) {
         /* HAVING بدون aggregate در SQLite خطا می‌دهد → شمارش با withCount و فیلتر در PHP */
         return \App\Models\User::query()
             ->select('id', 'first_name', 'last_name')
@@ -1058,33 +1060,33 @@ function vitrin_widget_top_commenters($widget, ?int $count = null)
    نمایشگرهای مشترک (formatting) — همهٔ ویوهای ابزارک
    ========================================================== */
 
-if (!function_exists('vitrin_reading_min')) {
-function vitrin_reading_min($post): int
+if (!function_exists('nexus_reading_min')) {
+function nexus_reading_min($post): int
 {
     return max(1, (int) ceil(str_word_count(strip_tags((string) (($post->body ?: $post->content) ?? ''))) / 200));
 }
 }
 
-if (!function_exists('vitrin_views_fmt')) {
-function vitrin_views_fmt($n): string
+if (!function_exists('nexus_views_fmt')) {
+function nexus_views_fmt($n): string
 {
     $n = (int) $n;
     $s = $n >= 1000000 ? number_format($n / 1000000, 1, '.', '') . 'M'
         : ($n >= 1000 ? number_format($n / 1000, 1, '.', '') . 'K' : (string) $n);
-    return vitrin_fa_num(str_replace('.', '٫', $s));
+    return nexus_fa_num(str_replace('.', '٫', $s));
 }
 }
 
-if (!function_exists('vitrin_avatar_color')) {
-function vitrin_avatar_color($post): string
+if (!function_exists('nexus_avatar_color')) {
+function nexus_avatar_color($post): string
 {
     $palette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
     return $palette[($post->id ?? 0) % count($palette)];
 }
 }
 
-if (!function_exists('vitrin_excerpt')) {
-function vitrin_excerpt($post, int $words = 24): string
+if (!function_exists('nexus_excerpt')) {
+function nexus_excerpt($post, int $words = 24): string
 {
     $text = trim(strip_tags((string) (($post->excerpt ?: $post->short_description ?: $post->body) ?? '')));
     if ($text === '') {
@@ -1098,8 +1100,8 @@ function vitrin_excerpt($post, int $words = 24): string
 }
 }
 
-if (!function_exists('vitrin_article_url')) {
-function vitrin_article_url($post): string
+if (!function_exists('nexus_article_url')) {
+function nexus_article_url($post): string
 {
     try {
         return route('front.articles.show', ['slug' => $post->slug]);
@@ -1109,13 +1111,13 @@ function vitrin_article_url($post): string
 }
 }
 
-if (!function_exists('vitrin_section_head')) {
+if (!function_exists('nexus_section_head')) {
 /**
  * خروجی HTML سربرگ استاندارد بخش (sec-head قالب ویترین) — استفاده در همهٔ ویوها
  */
-function vitrin_section_head($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star', string $defaultLink = '', string $defaultLinkText = 'نمایش همه'): string
+function nexus_section_head($widget, string $fallbackTitle = '', string $fallbackSubtitle = '', string $fallbackIcon = 'star', string $defaultLink = '', string $defaultLinkText = 'نمایش همه'): string
 {
-    $head = vitrin_head_data($widget, $fallbackTitle, $fallbackSubtitle, $fallbackIcon, $defaultLink, $defaultLinkText);
+    $head = nexus_head_data($widget, $fallbackTitle, $fallbackSubtitle, $fallbackIcon, $defaultLink, $defaultLinkText);
 
     if ($head === false || $head['title'] === '') {
         return '';
@@ -1141,14 +1143,14 @@ function vitrin_section_head($widget, string $fallbackTitle = '', string $fallba
 }
 }
 
-if (!function_exists('vitrin_wfull_head')) {
+if (!function_exists('nexus_wfull_head')) {
 /**
  * خواندن گزینهٔ ابزارک با فالبک به «پیش‌فرض کانفیگ» — فاز ۲۶۴ نسخهٔ ۲
  * روی نصب‌های موجود، رکوردهای ابزارک قدیمی گزینه‌های جدید را ندارند؛
  * این helper به‌جای خالی، پیش‌فرض کاتالوگ (config.front.posts-widgets.{key})
  * را برمی‌گرداند تا ظاهر قالب بدون ذخیرهٔ مجدد در پنل درست باشد.
  */
-function vitrin_copt($widget, string $optionKey, $fallback = '')
+function nexus_copt($widget, string $optionKey, $fallback = '')
 {
     try {
         $stored = $widget->option($optionKey, null);
@@ -1169,32 +1171,32 @@ function vitrin_copt($widget, string $optionKey, $fallback = '')
 }
 }
 
-if (!function_exists('vitrin_wfull_head')) {
+if (!function_exists('nexus_wfull_head')) {
 /**
  * سرصفحهٔ ویجت‌های فول‌عرض blog-2 (کلاس wfull > stitle) — فاز ۲۶۴ نسخهٔ ۲
  * مارک‌آپ قالب: <div class="stitle"><svg class="ic ic16 {color}"><use href="#i-{icon}"/></svg> {title}</div>
  * گزینه‌ها: show_title / title / stitle_icon / stitle_color
  */
-function vitrin_wfull_head($widget, string $fallbackTitle = '', string $fallbackIcon = 'star', string $fallbackColor = 'red'): string
+function nexus_wfull_head($widget, string $fallbackTitle = '', string $fallbackIcon = 'star', string $fallbackColor = 'red'): string
 {
-    if (vitrin_copt($widget, 'show_title', 'yes') !== 'yes') {
+    if (nexus_copt($widget, 'show_title', 'yes') !== 'yes') {
         return '';
     }
 
     /* فاز ۲۶۷ — اگر عنوان خالی باشد، کل سربرگ حذف می‌شود (بدون فالبک) */
-    $title = trim((string) vitrin_copt($widget, 'title', ''));
+    $title = trim((string) nexus_copt($widget, 'title', ''));
     if ($title === '') {
         return '';
     }
 
-    $icon  = (string) (vitrin_copt($widget, 'stitle_icon', '') ?: $fallbackIcon);
-    $color = (string) (vitrin_copt($widget, 'stitle_color', '') ?: $fallbackColor);
+    $icon  = (string) (nexus_copt($widget, 'stitle_icon', '') ?: $fallbackIcon);
+    $color = (string) (nexus_copt($widget, 'stitle_color', '') ?: $fallbackColor);
 
     return '<div class="stitle"><svg class="ic ic16 ' . e($color) . '"><use href="#i-' . e($icon) . '"/></svg> ' . e($title) . '</div>';
 }
 }
 
-if (!function_exists('vitrin_price_index')) {
+if (!function_exists('nexus_price_index')) {
 /**
  * شاخص قیمت بازار (b13 / b44) — فاز ۲۶۴ اصلاحیه ۲ + فاز ۲۶۵ اصلاحیهٔ ۱
  * جدول products ستون price ندارد؛ میانگین «قیمت مؤثر» ردیف‌های قابل‌فروش
@@ -1208,9 +1210,9 @@ if (!function_exists('vitrin_price_index')) {
  *  ]
  *  change: درصد عدد صحیح (مثبت = افزایش، منفی = کاهش، صفر = ثابت)
  */
-function vitrin_price_index($widget, int $count = 8, int $periodDays = 7, bool $withPast = true)
+function nexus_price_index($widget, int $count = 8, int $periodDays = 7, bool $withPast = true)
 {
-    return vitrin_widget_remember($widget, 'priceidx.' . $count . '.' . $periodDays, function () use ($widget, $count, $periodDays, $withPast) {
+    return nexus_widget_remember($widget, 'priceidx.' . $count . '.' . $periodDays, function () use ($widget, $count, $periodDays, $withPast) {
         $vitCats = \App\Models\Category::query()
             ->where('type', 'productcat')
             ->take(max(1, $count))
@@ -1276,11 +1278,11 @@ function vitrin_price_index($widget, int $count = 8, int $periodDays = 7, bool $
 }
 }
 
-if (!function_exists('vitrin_banner_box')) {
+if (!function_exists('nexus_banner_box')) {
 /**
  * خروجی HTML یک بنر (bbox قالب ویترین) با گزینه‌های ابزارک
  */
-function vitrin_widget_banner_box($widget, $banner, int $index = 1): string
+function nexus_widget_banner_box($widget, $banner, int $index = 1): string
 {
     $height = (int) $widget->option('banner_height', 0);
     $radius = (int) $widget->option('banner_radius', 16);
@@ -1296,7 +1298,7 @@ function vitrin_widget_banner_box($widget, $banner, int $index = 1): string
        ckeditor (تا ۱٫۳MB) پیش از این دست‌نخورده به مرورگر می‌رسیدند و
        «Avoid enormous network payloads» PageSpeed را منفجر می‌کردند.
        1280×1280 scaleDown = پوشش کامل عرض دسکتاپ + رتینای سلول‌های ربع‌عرض. */
-    $src = $banner->image ? vitrin_img($banner->image, 1280, 1280) : '';
+    $src = $banner->image ? nexus_img($banner->image, 1280, 1280) : '';
     if ($src === '') {
         return '';
     }
@@ -1629,7 +1631,7 @@ if (!function_exists('widget_seeder')) {
 /**
  * بذرپاشی ابزارک‌های پیش‌فرض تم ویترین — نسخهٔ W-01..W-90 / B-01..B-42
  * ------------------------------------------------------------
- * ترتیب پیش‌فرض = ترتیب ظاهری بخش‌ها در قالب vitrin-html-template
+ * ترتیب پیش‌فرض = ترتیب ظاهری بخش‌ها در قالب nexus-html-template
  * (index.html و blog.html). همهٔ گزینه‌ها با مقدار default کانفیگ پر می‌شوند
  * تا صفحهٔ پیش‌فرض دقیقاً شبیه قالب باشد؛ ادمین بعداً هر ابزارک را با
  * بیشترین شخصی‌سازی تنظیم می‌کند.
@@ -1689,17 +1691,17 @@ function widget_seeder()
         'b43-newsletter-cta',
     ];
 
-    vitrin_seed_widget_page($theme, 'home', $homeOrder);
-    vitrin_seed_widget_page($theme, 'posts', $postsOrder);
+    nexus_seed_widget_page($theme, 'home', $homeOrder);
+    nexus_seed_widget_page($theme, 'posts', $postsOrder);
 }
 }
 
-if (!function_exists('vitrin_seed_widget_page')) {
+if (!function_exists('nexus_seed_widget_page')) {
 /**
  * ساخت رکوردهای ابزارک یک صفحه از روی کانفیگ تم — گزینه‌ها = defaultها
  * (گزینه‌های file و product_categories/post_categories بذر نمی‌شوند)
  */
-function vitrin_seed_widget_page(string $theme, string $page, array $order): void
+function nexus_seed_widget_page(string $theme, string $page, array $order): void
 {
     $templates = config('front.' . $page . '-widgets', []);
 
@@ -1778,8 +1780,8 @@ function Get_All_Tags($tag_name)
    (بدون اکسسور/رویداد مدل) کاملاً مقاوم است و گردکردن قیمت را
    مطابق Price::toRoundPrice هسته بازتولید می‌کند.
    ============================================================ */
-if (!function_exists('vitrin_variants_payload')) {
-function vitrin_variants_payload($product): array
+if (!function_exists('nexus_variants_payload')) {
+function nexus_variants_payload($product): array
 {
     try {
         $priceRows = \Illuminate\Support\Facades\DB::table('prices')
@@ -2193,7 +2195,7 @@ if (!function_exists('snr_mdi_glyph_codepoints')) {
     function snr_mdi_glyph_codepoints(): array
     {
         try {
-            return Cache::remember('vitrin_mdi_codepoints_v2', now()->addHours(24), function () {
+            return Cache::remember('nexus_mdi_codepoints_v2', now()->addHours(24), function () {
                 $map = [];
 
                 /* ۱) نقشهٔ آیکون‌پیکر پنل مدیریت — هم‌نسخهٔ فونت v7 تم */
@@ -2304,13 +2306,13 @@ if (!function_exists('snr_mdi_subset_style')) {
    VITRIN Theme — هلپرهای اختصاصی تم ویترین
    ============================================================ */
 
-if (!function_exists('vitrin_cat_icon')) {
+if (!function_exists('nexus_cat_icon')) {
     /**
      * نگاشت آیکون دسته (mdi از پنل ادمین) به کلید آیکون اسپرایت قالب ویترین.
      * قالب ویترین آیکون‌های SVG خودش را دارد (use href="#i-NAME")؛
      * نام mdi دسته‌های منو را به نزدیک‌ترین کلید قالب تبدیل می‌کنیم.
      */
-    function vitrin_cat_icon(?string $mdiIcon): string
+    function nexus_cat_icon(?string $mdiIcon): string
     {
         static $map = [
             'cellphone|mobile|phone|smartphone|sim' => 'smartphone',
@@ -2363,11 +2365,11 @@ if (!function_exists('vitrin_cat_icon')) {
     }
 }
 
-if (!function_exists('vitrin_fa_num')) {
+if (!function_exists('nexus_fa_num')) {
     /**
      * تبدیل ارقام لاتین به فارسی — قالب ویترین همه‌جا ارقام فارسی دارد.
      */
-    function vitrin_fa_num($value): string
+    function nexus_fa_num($value): string
     {
         return str_replace(
             ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ','],
@@ -2382,12 +2384,12 @@ if (!function_exists('vitrin_fa_num')) {
    (Lucide / Material Icons / Font Awesome / MDI / اسپرایت تم)
    ============================================================ */
 
-if (!function_exists('vitrin_menu_published')) {
+if (!function_exists('nexus_menu_published')) {
     /**
      * فیلتر دفاعی «منتشرشده بودن» آیتم منو — اگر ستون published در مدل
      * هسته وجود نداشته باشد (null)، آیتم همیشه پذیرفته می‌شود.
      */
-    function vitrin_menu_published($menu): bool
+    function nexus_menu_published($menu): bool
     {
         try {
             $vitPub = $menu->published;
@@ -2399,26 +2401,26 @@ if (!function_exists('vitrin_menu_published')) {
     }
 }
 
-if (!function_exists('vitrin_menu_top')) {
+if (!function_exists('nexus_menu_top')) {
     /**
      * منوهای ریشه (سطح اول) آمادهٔ رندر در هدر — فقط منتشرشده‌ها، مرتب با ordering.
      */
-    function vitrin_menu_top($menus): \Illuminate\Support\Collection
+    function nexus_menu_top($menus): \Illuminate\Support\Collection
     {
         return collect($menus ?? [])
-            ->filter(fn ($vitMenu) => vitrin_menu_published($vitMenu))
+            ->filter(fn ($vitMenu) => nexus_menu_published($vitMenu))
             ->sortBy('ordering')
             ->values();
     }
 }
 
-if (!function_exists('vitrin_menu_children')) {
+if (!function_exists('nexus_menu_children')) {
     /**
      * فرزندان یک آیتم منو (درخت App\Models\Menu) به‌صورت دفاعی.
      * بسته به نسخهٔ هسته، رابطهٔ فرزندان «childrenmenus» یا «menus» نام دارد؛
      * هر دو بررسی می‌شوند و اولین درختِ غیرخالی برمی‌گردد.
      */
-    function vitrin_menu_children($menu): \Illuminate\Support\Collection
+    function nexus_menu_children($menu): \Illuminate\Support\Collection
     {
         foreach (['childrenmenus', 'menus', 'children'] as $vitRel) {
             try {
@@ -2432,7 +2434,7 @@ if (!function_exists('vitrin_menu_children')) {
             }
 
             $vitKids = $vitKids
-                ->filter(fn ($vitKid) => vitrin_menu_published($vitKid))
+                ->filter(fn ($vitKid) => nexus_menu_published($vitKid))
                 ->sortBy('ordering')
                 ->values();
 
@@ -2445,12 +2447,12 @@ if (!function_exists('vitrin_menu_children')) {
     }
 }
 
-if (!function_exists('vitrin_menu_url')) {
+if (!function_exists('nexus_menu_url')) {
     /**
      * نشانی نهایی آیتم منو — اولویت با لینک دستهٔ متصل (category_id) و سپس
      * لینک دلخواه مدیر؛ در نبود هر دو، «#».
      */
-    function vitrin_menu_url($menu): string
+    function nexus_menu_url($menu): string
     {
         try {
             $vitCat = $menu->category ?? null;
@@ -2467,11 +2469,11 @@ if (!function_exists('vitrin_menu_url')) {
     }
 }
 
-if (!function_exists('vitrin_menu_target')) {
+if (!function_exists('nexus_menu_target')) {
     /**
      * ویژگی target آیتم منو (اگر ستون target در هسته باشد) — خروجی آمادهٔ HTML.
      */
-    function vitrin_menu_target($menu): string
+    function nexus_menu_target($menu): string
     {
         try {
             $vitTarget = trim((string) ($menu->target ?? ''));
@@ -2483,7 +2485,7 @@ if (!function_exists('vitrin_menu_target')) {
     }
 }
 
-if (!function_exists('vitrin_menu_icon_html')) {
+if (!function_exists('nexus_menu_icon_html')) {
     /**
      * رندر همه‌کارهٔ آیکون آیتم‌های منو — «سایت باید Lucide و Material و
      * Font Awesome را ساپورت کند» (فاز ۲۳۳). ترتیب تشخیص:
@@ -2500,11 +2502,11 @@ if (!function_exists('vitrin_menu_icon_html')) {
      *   ۶) MDI                        →  mdi-home | mdi:home (گلیف در زیرمجموعهٔ
      *      داینامیک snr_mdi_subset_style ثبت می‌شود)
      *   ۷) مقدار آیکون‌پیکر هسته      →  IconRegistry::render (اگر کلاس هسته بود)
-     *   ۸) نام سادهٔ لاتین            →  نزدیک‌ترین آیکون اسپرایت تم (vitrin_cat_icon)
+     *   ۸) نام سادهٔ لاتین            →  نزدیک‌ترین آیکون اسپرایت تم (nexus_cat_icon)
      *
      * خروجی: HTML آماده یا رشتهٔ خالی (بدون آیکون).
      */
-    function vitrin_menu_icon_html(?string $value, string $cls = 'ic16'): string
+    function nexus_menu_icon_html(?string $value, string $cls = 'ic16'): string
     {
         global $snr_mdi_glyphs;
 
@@ -2641,7 +2643,7 @@ if (!function_exists('vitrin_menu_icon_html')) {
 
         /* ۸) نام سادهٔ لاتین → نزدیک‌ترین آیکون اسپرایت تم؛ هر چیز دیگر → بدون آیکون */
         if (preg_match('/^[a-z0-9-]+$/i', $vitIcon)) {
-            return '<svg class="ic ' . e($cls) . '"' . $vitStyleAttr . '><use href="#i-' . e(vitrin_cat_icon($vitIcon)) . '"/></svg>';
+            return '<svg class="ic ' . e($cls) . '"' . $vitStyleAttr . '><use href="#i-' . e(nexus_cat_icon($vitIcon)) . '"/></svg>';
         }
 
         return '';
@@ -2658,7 +2660,7 @@ if (!function_exists('get_widget')) {
      * قدیمی WeblakShop وجود داشت و در تم ویترین تعریف نشده بود؛ نتیجه:
      * پیغام خطای «تابع get_widget پیدا نشد» در فرانت صفحات.
      *
-     * ویوهای تم ویترین دادهٔ خودشان را با helperهای vitrin_widget_* و
+     * ویوهای تم ویترین دادهٔ خودشان را با helperهای nexus_widget_* و
      * $widget->option() می‌سازند (متغیر $variables را مصرف نمی‌کنند)، پس:
      *  • اگر ویجتِ هم‌کلید توسط ماژولی در WidgetRegistry ثبت شده باشد،
      *    خروجی همان هندلر برگردانده می‌شود (رفتار هم‌سان با تم قدیمی)؛
@@ -2692,7 +2694,7 @@ if (!function_exists('get_widget_uncached')) {
     }
 }
 
-if (!function_exists('vitrin_widget_stub')) {
+if (!function_exists('nexus_widget_stub')) {
     /**
      * فاز ۲۴۴ — شیء ویجتِ سبک برای رندر ویوهای ابزارک مجله (B-*) بیرون از
      * سامانهٔ مدیریت ویجت‌ها — مثلاً سایدبار چپِ تک‌صفحهٔ مقاله.
@@ -2701,10 +2703,10 @@ if (!function_exists('vitrin_widget_stub')) {
      *   • option($key, $default): اول گزینهٔ ویجتِ واقعی هم‌کلید دیتابیس
      *     (اگر مدیر در پنل تنظیم کرده باشد)، بعد فالبک کانفیگ تم، بعد default
      *   • options: کالکشنِ شبیه OptionWrapper (hasCategory=false) تا
-     *     vitrin_widget_category_ids و مسیرِ فیلتر دسته بی‌خطا فالبک شود
+     *     nexus_widget_category_ids و مسیرِ فیلتر دسته بی‌خطا فالبک شود
      *   • id/title/updated_at: از ردیف دیتابیس هم‌کلید (برای کلید کش)
      */
-    function vitrin_widget_stub(string $key): object
+    function nexus_widget_stub(string $key): object
     {
         return new class($key) {
             public $key;
@@ -2830,8 +2832,8 @@ if (!function_exists('vitrin_widget_stub')) {
  |    ۳) متن پیش‌فرض از نام سایت — تا هیچ صفحه‌ای خالی خروجی ندهد
  |  (متن به‌گونه‌ای ساخته می‌شود که در گوگل و شبکه‌های اجتماعی معنا داشته باشد)
  |  ===================================================================== */
-if (!function_exists('vitrin_meta_description')) {
-    function vitrin_meta_description(?string $pageDescription = null, int $maxChars = 165): string
+if (!function_exists('nexus_meta_description')) {
+    function nexus_meta_description(?string $pageDescription = null, int $maxChars = 165): string
     {
         $candidate = trim((string) $pageDescription);
         if ($candidate === '') {
@@ -2864,11 +2866,11 @@ if (!function_exists('vitrin_meta_description')) {
  *  را از خط لولهٔ /img/{preset}/{path} می‌سازد (ImageController).
  |    • فقط مسیرهای محلی بازنویسی می‌شوند؛ URL خارجی/data-uri عیناً برمی‌گردد
  |    • فایل مبنا موجود نباشد یا GD نباشد → URL اصلی (بدون هیچ ریسکی)
- |  فراخوانی:  vitrin_img($src, 300, 300)          → scaleDown
- |             vitrin_img($src, 1200, 800, true)   → cover (برش مرکزی)
+ |  فراخوانی:  nexus_img($src, 300, 300)          → scaleDown
+ |             nexus_img($src, 1200, 800, true)   → cover (برش مرکزی)
  |  ===================================================================== */
-if (!function_exists('vitrin_img')) {
-    function vitrin_img(?string $src, int $w, int $h, bool $crop = false): string
+if (!function_exists('nexus_img')) {
+    function nexus_img(?string $src, int $w, int $h, bool $crop = false): string
     {
         $original = (string) $src;
 
@@ -2912,15 +2914,15 @@ if (!function_exists('vitrin_img')) {
  |  تا قبل از لود هم نسبت درست باشد (CLS صفر) و بعد از لود کشیده نشود.
  |  یک‌بار getimagesize + کش همیشگی per-path.
  |  ===================================================================== */
-if (!function_exists('vitrin_img_dim')) {
-    function vitrin_img_dim(?string $path): ?array
+if (!function_exists('nexus_img_dim')) {
+    function nexus_img_dim(?string $path): ?array
     {
         $path = ltrim((string) $path, '/');
         if ($path === '' || str_contains($path, '..') || str_contains($path, '://')) {
             return null;
         }
         try {
-            return Cache::rememberForever('vit.imgdim.' . md5($path), function () use ($path) {
+            return Cache::rememberForever('nx.imgdim.' . md5($path), function () use ($path) {
                 $abs = public_path($path);
                 if (!is_file($abs)) {
                     return null;

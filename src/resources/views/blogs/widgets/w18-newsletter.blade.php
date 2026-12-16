@@ -1,47 +1,50 @@
 {{-- ============================================================
-    VITRIN Theme — w18-newsletter — بخش خبرنامه بزرگ پایین صفحه
-    بازنویسی فاز ۲۶۴ نسخهٔ ۳ / فاز ۲۶۷ — فیلد contact + AJAX + پیغام موفق
+    NexusTheme — w18-newsletter — بخش خبرنامه بزرگ پایین صفحه
+    زبان طراحی NEXSU: nx-newsletter قالب (footer/index.html) — جعبهٔ
+    گرادیانی با فرم nx-newsletter-form. منطق AJAX قدیمی عیناً حفظ شده
+    (x-data vitNewsletterMain + route front.newsletter.subscribe).
+    فاز ۲۶۴ نسخهٔ ۳ / فاز ۲۶۷ — فیلد contact + AJAX + پیغام موفق
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
-    $vitTitle = trim((string) vitrin_copt($widget, 'title', 'از تخفیف‌ها جا نمان!'));
-    $vitSub = trim((string) vitrin_copt($widget, 'subtitle', ''));
-    $vitBtn = trim((string) vitrin_copt($widget, 'button_text', 'عضویت'));
-    $vitPh = trim((string) vitrin_copt($widget, 'placeholder', 'ایمیل یا موبایل شما را وارد کنید...'));
+    $attrs = nexus_section_attrs($widget);
+    $vitCustomClass = trim((string) nexus_copt($widget, 'custom_class', ''));
+    $vitTitle = trim((string) nexus_copt($widget, 'title', 'از تخفیف‌ها جا نمان!'));
+    $vitSub = trim((string) nexus_copt($widget, 'subtitle', ''));
+    $vitBtn = trim((string) nexus_copt($widget, 'button_text', 'عضویت'));
+    $vitPh = trim((string) nexus_copt($widget, 'placeholder', 'ایمیل یا موبایل شما را وارد کنید...'));
     $vitChips = [
-        vitrin_copt($widget, 'chip1_text', 'هدیه‌ها'),
-        vitrin_copt($widget, 'chip2_text', 'کد تخفیف'),
-        vitrin_copt($widget, 'chip3_text', 'حراج فصل'),
+        nexus_copt($widget, 'chip1_text', 'هدیه‌ها'),
+        nexus_copt($widget, 'chip2_text', 'کد تخفیف'),
+        nexus_copt($widget, 'chip3_text', 'حراج فصل'),
     ];
     $vitChipIcons = ['gift', 'tag', 'percent'];
 @endphp
 <section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
-    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="newsletter" x-data="vitNewsletterMain()">
+    <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-newsletter" x-data="vitNewsletterMain()">
             <div>
-                @if($vitTitle !== '')<div class="ntitle">{{ $vitTitle }}</div>@endif
-                @if($vitSub)<div class="ndesc">{{ $vitSub }}</div>@endif
-                <div class="row g8 mt16">
+                @if($vitTitle !== '')<div class="nxb-nl-t">{{ $vitTitle }}</div>@endif
+                @if($vitSub)<div class="nxb-nl-d">{{ $vitSub }}</div>@endif
+                <div class="flex g8 mt16" style="flex-wrap:wrap">
                     @foreach($vitChips as $vitIdx => $vitChip)
                         @if($vitChip)
-                            <span class="chip chip-sm" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#fff">
-                                <svg class="ic ic14"><use href="#i-{{ $vitChipIcons[$vitIdx] }}"/></svg> {{ $vitChip }}
+                            <span class="nx-chip nxb-chip-ondark">
+                                <svg width="13" height="13"><use href="#i-{{ $vitChipIcons[$vitIdx] }}"/></svg> {{ $vitChip }}
                             </span>
                         @endif
                     @endforeach
                 </div>
             </div>
-            <form @submit.prevent="submit" class="nform">
+            <form @submit.prevent="submit" class="nx-newsletter-form">
                 @csrf
-                <input class="inp" name="contact" type="text" placeholder="{{ $vitPh }}" required>
-                <button class="btn btn-red" type="submit" :disabled="loading">
+                <input class="nx-input" name="contact" type="text" placeholder="{{ $vitPh }}" required aria-label="ایمیل یا موبایل برای خبرنامه">
+                <button class="nx-btn nx-btn--primary" type="submit" :disabled="loading">
                     <span x-show="!loading">{{ $vitBtn }}</span>
                     <span x-show="loading" x-cloak>در حال ثبت...</span>
                 </button>
                 <div x-show="message" x-cloak
-                     class="fs12 fw8 mt8"
-                     :style="success ? 'color:#0e9f6e' : 'color:#fff;background:rgba(255,255,255,.18);padding:8px 12px;border-radius:10px'"
+                     class="nxb-nl-msg"
+                     :style="success ? 'color:var(--green,#2ef08e)' : 'color:#fff;background:rgba(255,255,255,.18);padding:8px 12px;border-radius:10px'"
                      x-text="message"></div>
             </form>
         </div>

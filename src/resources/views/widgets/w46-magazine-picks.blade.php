@@ -1,15 +1,17 @@
 {{-- ============================================================
-    VITRIN Theme — W-46 مطالب منتخب مجله
+    NexusTheme — W-46 مطالب منتخب مجله (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-46) — sec-head + .b2grid: مطلب شاخص
-              (postrow postcard) در ستون راست + دو کارت postcard در ستون چپ.
-    داده:     vitrin_widget_posts($widget) — منبع پیش‌فرض editor_pick.
+    مارک‌آپ:  سربرگ nx-wsec-head + چیدمان دونیمهٔ nx-wmag:
+              مطلب شاخص (کارت nx-post-card با خلاصه) در ستون راست +
+              دو کارت مقاله nx-post-card (partial مشترک) در ستون چپ.
+    داده:     nexus_widget_posts($widget) — منبع پیش‌فرض editor_pick.
               مطلب اول → شاخص؛ مطلب ۲ و ۳ → کارت‌های جانبی.
               نشان دسته از نخستین دستهٔ مقاله؛ نویسنده از رابطهٔ admin.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $posts = vitrin_widget_posts($widget);
+    $attrs = nexus_section_attrs($widget);
+    $posts = nexus_widget_posts($widget);
+    $head = nexus_head_data($widget, 'داغ‌ترین مطالب مجله', 'پرخواننده‌ترین‌های هفته گذشته', 'flame');
 
     $vitShowExcerpt = $widget->option('show_excerpt', 'yes') === 'yes';
     $vitShowAuthor  = $widget->option('show_author', 'yes') === 'yes';
@@ -21,78 +23,73 @@
     $vitSide     = $posts->skip(1)->take(2)->values();
 @endphp
 @if($vitFeatured)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        {!! vitrin_section_head($widget, 'داغ‌ترین مطالب مجله', 'پرخواننده‌ترین‌های هفته گذشته', 'flame') !!}
-        <div class="b2grid" style="align-items:start">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        @if($head)
+          <div class="nx-wsec-head" data-reveal>
+            <div class="nx-wsec-head-title">
+              <svg width="18" height="18"><use href="#i-{{ $head['icon'] }}"/></svg>
+              <div>
+                <h2>{{ $head['title'] }}</h2>
+                @if(trim((string) $head['subtitle']) !== '')
+                  <span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>
+                @endif
+              </div>
+            </div>
+            @if(trim((string) $head['link']) !== '')
+              <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14"><use href="#i-arrow-left"/></svg></a>
+            @endif
+          </div>
+        @endif
+        <div class="nx-wmag" data-reveal>
           @php
               $vitFeatCat = $vitFeatured->categories->first()->title ?? '';
               $vitAuthor  = $vitFeatured->admin->full_name ?? 'ناشناس';
           @endphp
-          <article class="postrow {{ $vitStyle === 'editorial' ? '' : 'postcard' }}">
-            <a href="{{ vitrin_article_url($vitFeatured) }}" class="pimg" style="width:340px;min-height:260px">
-              <img src="{{ $vitFeatured->image ? asset($vitFeatured->image) : asset('/no-image-product.svg') }}"
-                   loading="lazy" decoding="async" alt="{{ $vitFeatured->title }}">
-            </a>
-            <div class="pbody">
+          <article class="nx-post-card">
+            <div class="nx-post-media">
+              <a href="{{ nexus_article_url($vitFeatured) }}" aria-label="{{ $vitFeatured->title }}">
+                <img src="{{ $vitFeatured->image ? asset($vitFeatured->image) : asset('/no-image-product.svg') }}"
+                     loading="lazy" decoding="async" alt="{{ $vitFeatured->title }}">
+              </a>
               @if(trim($vitFeatCat) !== '')
-                <span class="badge b-soft-red" style="width:fit-content">{{ $vitFeatCat }}</span>
+                <span class="nx-badge nx-badge--magenta nx-wmedia-badge">{{ $vitFeatCat }}</span>
               @endif
-              <a href="{{ vitrin_article_url($vitFeatured) }}" class="ptitle">{{ $vitFeatured->title }}</a>
+            </div>
+            <div class="nx-post-body">
+              <h3><a href="{{ nexus_article_url($vitFeatured) }}">{{ $vitFeatured->title }}</a></h3>
               @if($vitShowExcerpt)
-                @php $vitDesc = vitrin_excerpt($vitFeatured, 28); @endphp
+                @php $vitDesc = nexus_excerpt($vitFeatured, 28); @endphp
                 @if($vitDesc !== '')
-                  <p class="pdesc fs11 sub" style="line-height:2.2">{{ $vitDesc }}</p>
+                  <p style="line-height:2.2">{{ $vitDesc }}</p>
                 @endif
               @endif
-              @if($vitShowAuthor || $vitShowReading || $vitShowViews)
-                <div class="pfoot">
-                  @if($vitShowAuthor)
-                    <div class="pauthor">
-                      <span class="avatar av-24" style="background:{{ vitrin_avatar_color($vitFeatured) }}">{{ mb_substr($vitAuthor, 0, 1) }}</span>
-                      <span class="n">{{ $vitAuthor }}</span>
-                    </div>
-                  @endif
-                  @if($vitShowReading || $vitShowViews)
-                    <div class="pmeta">
-                      @if($vitShowReading)
-                        <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num(vitrin_reading_min($vitFeatured)) }} دقیقه</span>
-                      @endif
-                      @if($vitShowViews)
-                        <span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ vitrin_views_fmt($vitFeatured->view ?? 0) }}</span>
-                      @endif
-                    </div>
-                  @endif
-                </div>
-              @endif
+              <div class="nx-post-meta">
+                @if($vitShowAuthor)
+                  <span>
+                    <span class="nx-wav nx-wav--sm {{ 'nx-wav--' . ((intval($vitFeatured->id ?? 0) % 5) + 1) }}" style="width:20px;height:20px;border-radius:6px;font-size:10px">{{ mb_substr($vitAuthor, 0, 1) }}</span>
+                    {{ $vitAuthor }}
+                  </span>
+                @endif
+                @if($vitShowReading)
+                  <span><svg width="13" height="13"><use href="#i-clock"/></svg> {{ nexus_fa_num(nexus_reading_min($vitFeatured)) }} دقیقه</span>
+                @endif
+                @if($vitShowViews)
+                  <span><svg width="13" height="13"><use href="#i-eye"/></svg> {{ nexus_views_fmt($vitFeatured->view ?? 0) }}</span>
+                @endif
+              </div>
             </div>
           </article>
           @if(count($vitSide))
-            <div class="col g14">
+            <div style="display:flex;flex-direction:column;gap:14px">
               @foreach($vitSide as $post)
-                @php $vitCat = $post->categories->first()->title ?? ''; @endphp
-                <article class="{{ $vitStyle === 'editorial' ? 'postrow' : 'postcard' }}">
-                  <a href="{{ vitrin_article_url($post) }}" class="pimg" style="{{ $vitStyle === 'editorial' ? 'width:190px' : 'height:120px' }}">
-                    <img src="{{ $post->image ? asset($post->image) : asset('/no-image-product.svg') }}"
-                         loading="lazy" decoding="async" alt="{{ $post->title }}">
-                    @if(trim($vitCat) !== '' && $vitStyle !== 'editorial')
-                      <span class="pcat">{{ $vitCat }}</span>
-                    @endif
-                  </a>
-                  <div class="pbody">
-                    <a href="{{ vitrin_article_url($post) }}" class="ptitle{{ $vitStyle === 'editorial' ? '' : ' clamp2' }}" style="height:auto">{{ $post->title }}</a>
-                    @if($vitShowViews || $vitShowReading)
-                      <div class="pmeta">
-                        @if($vitShowViews)
-                          <span class="m"><svg class="ic ic12"><use href="#i-eye"/></svg> {{ vitrin_views_fmt($post->view ?? 0) }}</span>
-                        @endif
-                        @if($vitShowReading)
-                          <span class="m"><svg class="ic ic12"><use href="#i-clock"/></svg> {{ vitrin_fa_num(vitrin_reading_min($post)) }} دقیقه</span>
-                        @endif
-                      </div>
-                    @endif
-                  </div>
-                </article>
+                @include('front::partials.blog-card', [
+                    'post'        => $post,
+                    'showCat'     => $vitStyle === 'postcard',
+                    'showAuthor'  => false,
+                    'showViews'   => $vitShowViews,
+                    'showReading' => $vitShowReading,
+                ])
               @endforeach
             </div>
           @endif

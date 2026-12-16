@@ -2,26 +2,29 @@
 
 @section('content')
     {{-- ============================================================
-         یادآوری کلمه عبور — مارک‌آپ auth.html قالب ویترین
+         یادآوری کلمه عبور — مارک‌آپ auth.html قالب NEXSU
          فرم واقعی قدیمی حفظ شده: route('password.send') + data-redirect
-         برای js/pages/forgot-password.js + کپچا
-         فاز ۲۶۲ — کپچا از تنظیمات تب امنیت (نقطهٔ forgot_password) خوانده می‌شود:
+         + کپچا از تنظیمات تب امنیت (نقطهٔ forgot_password):
          وقتی کپچای اصلی خاموش است یا این نقطه خاموش است، ویجت رندر نمی‌شود.
     ============================================================ --}}
 
-    <h2 class="fs18 mb16" style="text-align:center">یاد آوری کلمه عبور</h2>
+    <div class="nx-auth-head">
+        <h1>یاد آوری کلمه عبور</h1>
+        <p>شماره موبایلی که با آن ثبت‌نام کرده‌اید را وارد کنید؛ کد تایید برای بازیابی رمز پیامک می‌شود.</p>
+    </div>
 
-    <p class="fs12 sub tc mb16" style="line-height:2">شماره موبایلی که با آن ثبت‌نام کرده‌اید را وارد کنید؛ کد تایید برای بازیابی رمز پیامک می‌شود.</p>
-
-    <form id="forgot-password-form" data-redirect="{{ route('one-time-login') }}" action="{{ route('password.send') }}" method="POST">
+    <form id="forgot-password-form" data-redirect="{{ route('one-time-login') }}" action="{{ route('password.send') }}" method="POST" class="mt24">
         @csrf
 
-        <div class="field">
-            <label for="mobile">شماره موبایل</label>
-            <input class="inp" type="text" name="mobile" id="mobile" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
+        <div class="nx-field">
+            <label class="nx-label" for="mobile">شماره موبایل</label>
+            <div class="nx-input-wrap nx-phone-wrap">
+                <svg class="nx-input-icon" aria-hidden="true"><use href="#i-phone"/></svg>
+                <input class="nx-input" type="text" name="mobile" id="mobile" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
+            </div>
         </div>
         @error('mobile')
-            <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+            <span class="nxa-error-inline" role="alert"><strong>{{ $message }}</strong></span>
         @enderror
 
         {{-- کپچای چنددرایوره — نقطهٔ forgot_password از تب امنیت.
@@ -33,16 +36,15 @@
                 <x-captcha point="forgot_password" />
             </div>
             @error($fpField)
-                <span class="fs11 red mt8" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+                <span class="nxa-error-inline" role="alert"><strong>{{ $message }}</strong></span>
             @enderror
         @endif
 
-        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-shield"/></svg> درخواست کد تایید</button>
+        <button type="submit" class="nx-btn nx-btn--primary nx-btn--glow nx-btn--block nx-btn--lg mt16"><svg width="17" height="17"><use href="#i-shield"/></svg> درخواست کد تایید</button>
     </form>
 
-    <div class="fs11 sub tc mt16">رمز خود را به یاد دارید؟ <a href="{{ route('login') }}" class="red fw8">وارد شوید</a></div>
+    <div class="text-muted mt16" style="font-size:11.5px;text-align:center">رمز خود را به یاد دارید؟ <a href="{{ route('login') }}" class="nxa-link">وارد شوید</a></div>
 @endsection
 
 @push('scripts')
-    <script src="{{ theme_asset('js/pages/forgot-password.js') }}?v=2"></script>
 @endpush

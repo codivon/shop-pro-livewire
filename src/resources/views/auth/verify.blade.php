@@ -7,30 +7,31 @@
 
 @section('content')
     {{-- ============================================================
-         تایید شماره همراه (کد تایید OTP) — مارک‌آپ auth.html قالب ویترین
+         تایید شماره همراه (کد تایید OTP) — مارک‌آپ auth.html قالب NEXSU
          فرم واقعی قدیمی حفظ شده: POST route('front.verify.verifyCode') + @csrf
          فیلد با name واقعی قدیمی (verify_code) به‌صورت hidden و
-         ردیف otp-row قالب (۵ خانه) با همگام‌سازی جاوااسکریپت
+         ردیف nx-otp (۵ خانه) با همگام‌سازی جاوااسکریپت
     ============================================================ --}}
 
-    <h2 class="fs18 mb16" style="text-align:center">تایید شماره همراه</h2>
-
-    {{-- اعلان ارسال کد (marcup iconline قالب) --}}
-    <div class="iconline mb16" style="background:var(--green-soft);border-color:rgba(60,180,120,.3)">
-        <span class="ico soft-green"><svg class="ic ic18"><use href="#i-smartphone"/></svg></span>
-        <div>
-            <div class="t1" style="font-size:12.5px">برای شماره همراه <b dir="ltr">{{ auth('web')->user()->username }}</b> کد تایید ارسال گردید</div>
-            <a href="{{ route('front.verify.showChangeUsername') }}" class="fs11 fw7" style="color:var(--red)">ویرایش شماره</a>
-        </div>
+    <div class="nx-auth-head">
+        <h1>تایید شماره همراه</h1>
     </div>
 
-    <form id="verify-username-form" action="{{ route('front.verify.verifyCode') }}" method="POST">
+    {{-- اعلان ارسال کد (زبان nx-otp-note قالب) --}}
+    <div class="nx-otp-note nx-otp-note--green">
+        <svg width="15" height="15"><use href="#i-phone"/></svg>
+        <span>برای شماره همراه <b dir="ltr">{{ auth('web')->user()->username }}</b> کد تایید ارسال گردید
+            <a href="{{ route('front.verify.showChangeUsername') }}" class="nx-otp-edit">ویرایش شماره</a>
+        </span>
+    </div>
+
+    <form id="verify-username-form" action="{{ route('front.verify.verifyCode') }}" method="POST" class="mt24">
         @csrf
 
-        <div class="field">
-            <label for="verify_code">کد ۵ رقمی پیامک‌شده</label>
-            <div class="otp-row mt8" data-otp-sync>
-                <input type="text" maxlength="1" inputmode="numeric" aria-label="رقم اول">
+        <div class="nx-field">
+            <label class="nx-label" for="verify_code">کد ۵ رقمی پیامک‌شده</label>
+            <div class="nx-otp mt8" data-otp-sync aria-label="کد پنج رقمی تأیید">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="رقم اول">
                 <input type="text" maxlength="1" inputmode="numeric" aria-label="رقم دوم">
                 <input type="text" maxlength="1" inputmode="numeric" aria-label="رقم سوم">
                 <input type="text" maxlength="1" inputmode="numeric" aria-label="رقم چهارم">
@@ -42,16 +43,16 @@
 
         @error('verify_code')
             {{-- فاز ۲۳۴ — آلرت زیبا با فونت قرمز به‌جای متن ساده --}}
-            <div class="vit-form-error" role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span>{{ $message }}</span></div>
+            <div class="nxa-error" role="alert"><svg width="15" height="15"><use href="#i-x"/></svg><span>{{ $message }}</span></div>
         @enderror
 
         {{-- فاز ۲۳۴ — جعبهٔ خطای AJAX (کد اشتباه بدون رفرش صفحه اینجا قرمز نمایش داده می‌شود) --}}
-        <div class="vit-form-error" id="vit-verify-error" hidden role="alert"><svg class="ic ic16"><use href="#i-alert"/></svg><span></span></div>
+        <div class="nxa-error" id="vit-verify-error" hidden role="alert"><svg width="15" height="15"><use href="#i-x"/></svg><span></span></div>
 
-        {{-- تایمر ارسال مجدد کد (همان #countdown-verify-end قدیمی برای js/pages/verify.js) --}}
-        <div class="fs11 sub tc mt12"><svg class="ic ic12" style="vertical-align:-2px"><use href="#i-timer"/></svg> ارسال مجدد کد تا <span id="countdown-verify-end"></span> دیگر</div>
+        {{-- تایمر ارسال مجدد کد (همان #countdown-verify-end قدیمی — رندر با زیرساخت لایوت) --}}
+        <div class="nxa-resend"><svg width="13" height="13"><use href="#i-clock"/></svg> ارسال مجدد کد تا <b class="nx-num" id="countdown-verify-end"></b> دیگر</div>
 
-        <button type="submit" class="btn btn-red btn-block mt16"><svg class="ic ic16"><use href="#i-check"/></svg> تایید شماره همراه</button>
+        <button type="submit" class="nx-btn nx-btn--primary nx-btn--glow nx-btn--block nx-btn--lg mt16"><svg width="17" height="17"><use href="#i-check"/></svg> تایید شماره همراه</button>
     </form>
 @endsection
 
@@ -65,14 +66,14 @@
     @if($errors->has('verify_code'))
         <script>
             window.addEventListener('DOMContentLoaded', function () {
-                if (window.vitrinToast) vitrinToast(@js($errors->first('verify_code')), null, 'error');
+                if (window.nxToast) nxToast(@js($errors->first('verify_code')), 'error');
             });
         </script>
     @endif
 
-    {{-- همگام‌سازی otp-row قالب با فیلد واقعی قدیمی (verify_code) --}}
+    {{-- همگام‌سازی خانه‌های کد تایید با فیلد واقعی قدیمی (verify_code) --}}
     <script>
-/* VITRIN — همگام‌سازی خانه‌های کد تایید با name واقعی فرم */
+/* NexusTheme — همگام‌سازی خانه‌های کد تایید با name واقعی فرم */
 (function () {
     'use strict';
     document.querySelectorAll('[data-otp-sync]').forEach(function (row) {
@@ -113,7 +114,4 @@
     });
 })();
     </script>
-
-    <script src="{{ theme_asset('js/vendor/countdown.min.js') }}"></script>
-    <script src="{{ theme_asset('js/pages/verify.js?v=3') }}"></script>
 @endpush

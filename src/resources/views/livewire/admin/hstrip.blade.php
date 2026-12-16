@@ -1,5 +1,5 @@
 {{-- ============================================================
-    VitrinTheme — سازندهٔ داینامیک «نوار بالای هدر (Hstrip)» (فاز ۲۳۷)
+    NexusTheme — سازندهٔ داینامیک «نوار بالای هدر (Hstrip)» (فاز ۲۳۷)
     ------------------------------------------------------------
     به‌جای فیلدهای ثابت، ردیف‌های دلخواه با عنوان + آیکون + لینک + سمت:
       • دکمهٔ «افزودن مورد» → ردیف تازه (wire:click="addItem")
@@ -19,20 +19,20 @@
         }
         if (str_starts_with($val, '#i-')) {
             $name = substr($val, 3);
-            $set = \Themes\VitrinTheme\src\Livewire\Admin\HstripSettings::iconSet();
+            $set = \Themes\NexusTheme\src\Livewire\Admin\HstripSettings::iconSet();
             if (isset($set[$name])) {
                 return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="' . e($cls) . '">' . $set[$name]['path'] . '</svg>';
             }
             return '';
         }
         try {
-            return vitrin_menu_icon_html($val, $cls);
+            return nexus_menu_icon_html($val, $cls);
         } catch (\Throwable $e) {
             return '';
         }
     };
 @endphp
-<div id="vitrin-hstrip" class="ap-card overflow-hidden p-0">
+<div id="nexus-hstrip" class="ap-card overflow-hidden p-0">
     {{-- ===== سربرگ کارت ===== --}}
     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <div class="flex items-center gap-3">
@@ -209,7 +209,7 @@
 
         document.addEventListener('submit', (e) => {
             const vitForm = e.target;
-            if (!vitForm || !vitForm.querySelector || !vitForm.querySelector('#vitrin-appearance, #vitrin-hstrip')) return;
+            if (!vitForm || !vitForm.querySelector || !vitForm.querySelector('#nexus-appearance, #nexus-hstrip')) return;
 
             // re-dispatch داخلی (فقط وقتی window.Livewire در دسترس نیست): بگذار مسیر عادی ادامه یابد
             if (window.__vitInternalSubmit === true) {
@@ -231,7 +231,7 @@
                 // ۱) ذخیرهٔ بی‌صدای همهٔ بخش‌های اختصاصی قالب (پوسته + نوار Hstrip)
                 const vitSavers = window.__vitSectionSavers || [];
                 for (const vitSaver of vitSavers) {
-                    try { await vitSaver(); } catch (vitErr) { console.error('vitrin-theme: section save failed', vitErr); }
+                    try { await vitSaver(); } catch (vitErr) { console.error('nexus-theme: section save failed', vitErr); }
                 }
 
                 // ۲) ذخیرهٔ تنظیمات قالب (اکشن والد — toast و لودینگِ خودش را دارد)

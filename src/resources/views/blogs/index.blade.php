@@ -6,12 +6,12 @@
 
 @section('content')
     {{-- ============================================================
-         مجلهٔ تم ویترین — رندر ویجت‌محور (فاز ۲۶۴ نسخهٔ ۳٫۲)
+         مجلهٔ NexusTheme — رندر ویجت‌محور (زبان طراحی NEXSU)
          ------------------------------------------------------------
-         قواعد چیدمان:
+         قواعد چیدمان (رفتار قدیمی عیناً حفظ شده):
          • هر ویجتِ اصلی که گزینهٔ «نمایش سایدبار کنار ویجت» (sidebar_active)
-           آن «بله» باشد، در cat-layout رندر می‌شود؛ ستون سایدبار (aside —
-           ۲۸۰px سمت راست در RTL) همیشه و به‌صورت «رزرو» ظاهر می‌شود —
+           آن «بله» باشد، در nx-blog-layout رندر می‌شود؛ ستون سایدبار (aside —
+           ۳۲۰px سمت راست در RTL) همیشه و به‌صورت «رزرو» ظاهر می‌شود —
            چه ویجتی در ناحیهٔ سایدبار تعریف شده باشد، چه نشده باشد.
          • ویجت‌های ناحیهٔ sidebar فقط داخل ستون سایدبار ظاهر می‌شوند؛ برای
            جلوگیری از تکرار، آن‌ها کنار «اولین» ویجتِ دارای «بله» رندر می‌شوند
@@ -20,7 +20,7 @@
            اصلیِ دارای «بله» وجود نداشته باشد، سایدبار کنار اولین گروه
            ویجت‌های اصلی رندر می‌شود تا ابزارک‌های سایدبار هرگز گم نشوند.
          • ویجت‌های اصلی با sidebar_active = no فول‌عرض رندر می‌شوند.
-         • top و bottom همیشه فول‌عرض‌اند (مثل blog.html).
+         • top و bottom همیشه فول‌عرض‌اند (مثل blog.html قالب NEXSU).
          ============================================================ --}}
     @php
         $vitArea = fn ($w) => (string) config('front.posts-widgets.' . $w->key . '.area', 'main');
@@ -67,11 +67,9 @@
         }
     @endphp
 
-    {{-- مسیر راهنما --}}
-    <div class="wrap">
-        @php $vitCrumbs = [['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => null]]; @endphp
-        @include('front::partials.vitrin-breadcrumbs')
-    </div>
+    {{-- مسیر راهنما (nx-crumbs قالب) --}}
+    @php $vitCrumbs = [['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => null]]; @endphp
+    @include('front::partials.nexus-breadcrumbs')
 
     {{-- ناحیهٔ top — همیشه فول‌عرض --}}
     @foreach ($vitTop as $vitW)
@@ -83,10 +81,10 @@
         @if ($vitGroup['on'])
             {{-- گروه سایدباردار: aside همیشه رندر می‌شود (حتی خالی)؛
                  ویجت‌های سایدبار فقط در اولین گروه «بله» نمایش داده می‌شوند --}}
-            <section class="sec reveal">
-                <div class="wrap">
-                    <div class="cat-layout">
-                        <aside class="col g16">
+            <section class="nx-section">
+                <div class="nx-container">
+                    <div class="nx-blog-layout">
+                        <aside class="nx-blog-side" aria-label="ابزارک‌های مجله">
                             @unless ($vitSidebarPlaced)
                                 @foreach ($vitSidebar as $vitW)
                                     <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
@@ -94,7 +92,7 @@
                                 @php $vitSidebarPlaced = true; @endphp
                             @endunless
                         </aside>
-                        <div class="col g16">
+                        <div class="nx-blog-main">
                             @foreach ($vitGroup['items'] as $vitW)
                                 <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
                             @endforeach
@@ -112,15 +110,15 @@
 
     {{-- فالبک نهایی: فقط ویجت سایدبار وجود دارد و هیچ ویجت اصلی نیست --}}
     @if (! $vitSidebarPlaced && $vitSidebar->count() > 0)
-        <section class="sec reveal">
-            <div class="wrap">
-                <div class="cat-layout">
-                    <aside class="col g16">
+        <section class="nx-section">
+            <div class="nx-container">
+                <div class="nx-blog-layout">
+                    <aside class="nx-blog-side" aria-label="ابزارک‌های مجله">
                         @foreach ($vitSidebar as $vitW)
                             <div id="widget-{{ $vitW->id }}">{!! $vitRenderPostWidget($vitW) !!}</div>
                         @endforeach
                     </aside>
-                    <div class="col g16"></div>
+                    <div class="nx-blog-main"></div>
                 </div>
             </div>
         </section>

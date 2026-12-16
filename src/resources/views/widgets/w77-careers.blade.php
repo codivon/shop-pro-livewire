@@ -1,13 +1,18 @@
 {{-- ============================================================
-    VITRIN Theme — W-77 فرصت‌های شغلی
+    NexusTheme — W-77 فرصت‌های شغلی (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-77) — iconline قالب (ico سبزآبی +
-              t1/t2 + دکمهٔ btn-ghost btn-sm «مشاهده فرصت‌ها»).
-    گزینه‌ها:  title/text/link/link_text + icon (آیکون خط؛ فالبک award قالب).
+    مارک‌آپ:  کارت افقی nx-card nx-card-pad + nx-wrow (حباب آیکون
+              nx-wico--cyan + عنوان/زیرعنوان + دکمهٔ nx-btn--ghost
+              nx-btn--sm «مشاهده فرصت‌ها»).
+    گزینه‌ها:  title/text/link/link_text + icon (آیکون خط؛ فالبک award).
     داده:     option-driven؛ link خالی = دکمهٔ ساده.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
+    $attrs = nexus_section_attrs($widget);
+
+    /* نگاشت نام آیکون‌های قدیمی به اسپرایت nx */
+    $vitIconMap = ['leaf'=>'package','shirt'=>'tag','timer'=>'clock','coins'=>'wallet','book'=>'news','sliders'=>'compare','compass'=>'map','layers'=>'compare','crown'=>'trophy','users'=>'user','smartphone'=>'phone'];
+    $vitIco = fn (string $i, string $fb = '') => ($i !== '' ? ($vitIconMap[$i] ?? $i) : $fb);
 
     $vitTitle    = trim((string) $widget->option('title', '')) ?: 'به تیم اوپا بپیوند';
     $vitText     = trim((string) $widget->option('text', ''));
@@ -16,20 +21,22 @@
     $vitIcon     = trim((string) $widget->option('icon', '')) ?: 'award';
 @endphp
 @if($vitTitle !== '' || $vitText !== '')
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="iconline">
-          <span class="ico soft-teal"><svg class="ic ic20"><use href="#i-{{ $vitIcon }}"/></svg></span>
-          <div class="grow">
-            <div class="t1">{{ $vitTitle }}</div>
-            @if($vitText !== '')
-              <div class="t2">{{ $vitText }}</div>
-            @endif
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-card nx-card-pad nx-wrow">
+          <div class="nx-wcta-body">
+            <span class="nx-wico nx-wico--cyan"><svg width="20" height="20"><use href="#i-{{ $vitIco($vitIcon, 'award') }}"/></svg></span>
+            <div>
+              <b class="nx-wrow-t">{{ $vitTitle }}</b>
+              @if($vitText !== '')
+                <span class="nx-wrow-s">{{ $vitText }}</span>
+              @endif
+            </div>
           </div>
           @if($vitLink !== '')
-            <a class="btn btn-ghost btn-sm" href="{{ $vitLink }}">{{ $vitLinkText }}</a>
+            <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ $vitLink }}">{{ $vitLinkText }}</a>
           @else
-            <button class="btn btn-ghost btn-sm" type="button">{{ $vitLinkText }}</button>
+            <button class="nx-btn nx-btn--ghost nx-btn--sm" type="button">{{ $vitLinkText }}</button>
           @endif
         </div>
       </div>

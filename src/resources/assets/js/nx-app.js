@@ -1,0 +1,151 @@
+/* ============================================================
+   NexusTheme — nx-app.js (چسبِ فروشگاه به هستهٔ NEXSU)
+   ------------------------------------------------------------
+   • جستجوی زندهٔ اورلی (front.products.suggest) با مارک‌آپ nx
+   • شمارندهٔ سبد سراسری (بج‌های [data-cart-count])
+   • لایت‌باکس عمومی (nxLightboxOpen) برای صفحات محصول
+   • کمکی‌های AJAX با CSRF
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var fa = function (n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); };
+
+  function endpoints() {
+    var meta = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.getAttribute('content') : ''; };
+    return {
+      suggest: meta('nexus-suggest'),
+      search: meta('nexus-search'),
+      login: meta('nexus-login')
+    };
+  }
+  window.nxEndpoints = endpoints;
+
+  window.nxSetCartCount = function (n) {
+    $$('[data-cart-count]').forEach(function (b) {
+      b.textContent = fa(n);
+      b.style.display = n > 0 ? 'grid' : 'none';
+    });
+  };
+
+  window.nxLightboxOpen = function (src, title) {
+    var lb = $('#nxLightbox');
+    if (!lb) return;
+    var img = lb.querySelector('.nx-lightbox-img');
+    if (img && src) img.src = src;
+    var cap = lb.querySelector('.nx-lightbox-cap');
+    if (cap && title) cap.textContent = title;
+    lb.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.nxHeaders = function () {
+    return {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') || {}).getAttribute ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : ''
+    };
+  };
+
+  /* ---------------- جستجوی زندهٔ اورلی ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderResults(data) {
+    var box = $('#nxSuggestResults');
+    if (!box) return;
+    var html = '';
+
+    if (data.products && data.products.length) {
+      html += '<div class="nx-search-sec"><b>محصولات</b>';
+      data.products.forEach(function (p) {
+        html += '<a href="' + esc(p.url) + '" class="nx-search-item">' +
+          '<img src="' + esc(p.image || '/no-image-product.svg') + '" alt="" loading="lazy">' +
+          '<div style="flex:1"><b>' + esc(p.title) + '</b>' +
+          (p.context ? '<span>' + esc(p.context) + '</span>' : '') + '</div>' +
+          '<svg width="14" height="14" style="color:var(--muted);transform:scaleX(-1)"><use href="#i-chev-left"/></svg></a>';
+      });
+      if (data.all) {
+        html += '<a href="' + esc(data.all) + '" class="nx-search-item" style="justify-content:center;color:var(--volt);font-weight:700">مشاهدهٔ همهٔ نتایج</a>';
+      }
+      html += '</div>';
+    }
+
+    if (data.categories && data.categories.length) {
+      html += '<div class="nx-search-sec"><b>دسته‌بندی‌ها</b><div class="nx-search-tags">';
+      data.categories.forEach(function (c) {
+        html += '<a href="' + esc(c.url) + '" class="nx-chip">' + esc(c.title) + '</a>';
+      });
+      html += '</div></div>';
+    }
+
+    if (data.brands && data.brands.length) {
+      html += '<div class="nx-search-sec"><b>برندها</b><div class="nx-search-tags">';
+      data.brands.forEach(function (b) {
+        html += '<a href="' + esc(b.url) + '" class="nx-chip">' + esc(b.name) + '</a>';
+      });
+      html += '</div></div>';
+    }
+
+    if (data.popular && data.popular.length) {
+      html += '<div class="nx-search-sec"><b>جستجوهای پرطرفدار</b><div class="nx-search-tags">';
+      data.popular.forEach(function (w) {
+        html += '<button class="nx-chip" data-search-tag>' + esc(w) + '</button>';
+      });
+      html += '</div></div>';
+    }
+
+    box.innerHTML = html;
+    box.style.display = html ? '' : 'none';
+    /* چیپ‌های تازه‌ساخته را به هسته وصل کن */
+    if (window.nxReinit) window.nxReinit();
+  }
+
+  var timer = null, lastQ = '';
+  function bindSuggest() {
+    var ov = $('#nxSearch');
+    if (!ov || ov.__nxsuggest) return;
+    ov.__nxsuggest = true;
+    var inp = ov.querySelector('input');
+    if (!inp) return;
+    inp.addEventListener('input', function () {
+      var q = inp.value.trim();
+      clearTimeout(timer);
+      if (q.length < 2) {
+        lastQ = '';
+        var box = $('#nxSuggestResults');
+        if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+        return;
+      }
+      timer = setTimeout(function () {
+        if (q === lastQ) return;
+        lastQ = q;
+        var url = endpoints().suggest + '?q=' + encodeURIComponent(q);
+        fetch(url, { headers: { 'Accept': 'application/json' } })
+          .then(function (r) { return r.json(); })
+          .then(renderResults)
+          .catch(function () { /* بی‌صدا */ });
+      }, 260);
+    });
+    /* ثبت جستجو در «اخیر» هنگام سابمیت فرم */
+    var form = inp.closest('form');
+    if (form) form.addEventListener('submit', function () {
+      var q = inp.value.trim();
+      if (q && window.nxAddRecentSearch) window.nxAddRecentSearch(q);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindSuggest);
+  } else {
+    bindSuggest();
+  }
+  document.addEventListener('nexus:navigated', function () {
+    requestAnimationFrame(bindSuggest);
+  });
+})();

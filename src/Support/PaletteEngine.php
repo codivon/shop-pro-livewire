@@ -1,9 +1,9 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Support;
+namespace Themes\NexusTheme\src\Support;
 
 /* ============================================================
-   VitrinTheme — PaletteEngine (فاز ۲۰۸ — فاز ۲۱۰)
+   NexusTheme — PaletteEngine (فاز ۲۰۸ — فاز ۲۱۰)
    موتور پالت‌های رنگی «تنظیمات ظاهری قالب»:
    • پالت‌های آماده + شخصی‌سازی (رنگ دلخواه مدیر)
    • اسلایدر گرمی/سردی: چرخش Hue به سمت گرم (نارنجی/سرخ) یا سرد (آبی)
@@ -12,7 +12,7 @@ namespace Themes\VitrinTheme\src\Support;
    • فاز ۲۱۰ — رنگ فونت (متن) سایت، جدا برای حالت روشن و تم شب؛
      خالی بودن هرکدام = پیش‌فرض قالب (#۳۳۳ در روشن / روشن در تم شب).
    • خروجیِ نهایی (payload) همان چیزی است که در option
-     «vitrin_appearance» ذخیره و در master.blade.php به‌صورت
+     «nexus_appearance» ذخیره و در master.blade.php به‌صورت
      متغیرهای CSS تزریق می‌شود — فرانت هیچ محاسبه‌ای ندارد.
 
    همین ریاضی، نسخهٔ جاوااسکریپتِ مشابهی هم دارد (داخل ویو
@@ -23,13 +23,13 @@ namespace Themes\VitrinTheme\src\Support;
 class PaletteEngine
 {
     /** کلید option ذخیرهٔ پوسته (در non_language_options هسته ثبت شده — مستقل از زبان) */
-    public const OPTION_KEY = 'vitrin_appearance';
+    public const OPTION_KEY = 'nexus_appearance';
 
     /** پالت پیش‌فرض — قرمز برند ویترین (رنگ اصلی قالب) */
-    public const DEFAULT_PALETTE = 'vitrin';
+    public const DEFAULT_PALETTE = 'nexus';
 
     /** رنگ اصلی پیش‌فرض حالت شخصی‌سازی — قرمز برند ویترین */
-    public const DEFAULT_CUSTOM = '#e62e4d';
+    public const DEFAULT_CUSTOM = '#c8ff2e';
 
     /** رنگ فونت پیش‌فرض قالب (متغیر --color-site در style.css) — حالت روشن */
     public const DEFAULT_FONT_COLOR = '#333333';
@@ -46,13 +46,13 @@ class PaletteEngine
     {
         return [
             [
-                'key'            => 'vitrin',
-                'title'          => 'قرمز ویترین',
-                'desc'           => 'رنگ اصلی و پیش‌فرض قالب ویترین',
-                'base'           => '#e62e4d',
-                'swatch'         => ['#ff5a72', '#e62e4d', '#9e1330'],
-                'gradient'       => ['#ff5a72', '#e62e4d', '#9e1330'],
-                'gradient_angle' => 140,
+                'key'            => 'nexus',
+                'title'          => 'سبز ولت نکسو',
+                'desc'           => 'رنگ اصلی و پیش‌فرض قالب نکسو',
+                'base'           => '#c8ff2e',
+                'swatch'         => ['#d9ff5c', '#c8ff2e', '#8fb800'],
+                'gradient'       => ['#c8ff2e', '#38e1ff'],
+                'gradient_angle' => 120,
                 'default'        => true,
             ],
             [
@@ -473,13 +473,13 @@ class PaletteEngine
     {
         return ($payload['palette'] ?? '') === self::DEFAULT_PALETTE
             && (int) ($payload['warmth'] ?? 0) === 0
-            && ($payload['mode'] ?? 'light') === 'light';
+            && ($payload['mode'] ?? 'dark') === 'dark';
     }
 
     /** پوشهٔ پیش‌فرض (وقتی هنوز چیزی ذخیره نشده یا مقدار خراب است) */
     public static function defaultPayload(): array
     {
-        $payload = self::resolve(self::DEFAULT_PALETTE, 0, self::DEFAULT_CUSTOM, 'light', [
+        $payload = self::resolve(self::DEFAULT_PALETTE, 0, self::DEFAULT_CUSTOM, 'dark', [
             'font_color'      => self::DEFAULT_FONT_COLOR,
             'font_color_dark' => self::DEFAULT_FONT_COLOR_DARK,
         ]);
@@ -512,7 +512,7 @@ class PaletteEngine
                 'palette'     => self::DEFAULT_PALETTE,
                 'warmth'      => 0,
                 'custom'      => self::DEFAULT_CUSTOM,
-                'mode'        => 'light',
+                'mode'        => 'dark',
                 'font_color'  => '',
                 'font_color_dark' => '',
                 'label'       => 'گرادیان اینستاگرامی (پیش‌فرض)',

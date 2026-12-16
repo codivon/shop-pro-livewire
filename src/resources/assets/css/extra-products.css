@@ -1,0 +1,504 @@
+/* ============================================================================
+   NexusTheme — extra-products.css
+   استایل‌های اختصاصی گروه «محصولات»: تک‌محصول (PDP)، آرشیو/فیلتر، مقایسه،
+   دیدگاه‌ها، محصول دانلودی و کامپوننت‌های نظرات/پرسش‌وپاسخ.
+   همهٔ کلاس‌ها با پیشوند nx- (یا nxp- برای مختصات این گروه) — زبان طراحی NEXSU.
+   توکن‌ها و کامپوننت‌های پایه از style.css / nx-extra.css خوانده می‌شوند.
+   ============================================================================ */
+
+/* ---------- کمکی‌های گروه (گپ‌ها/رنگ‌های متنی که توکن عمومی ندارند) ---------- */
+.g4{gap:4px}.g6{gap:6px}.g10{gap:10px}.g14{gap:14px}.g20{gap:20px}
+.wrap-f{flex-wrap:wrap}
+.nx-t-muted{color:var(--muted)}
+.nx-t-2{color:var(--text-2)}
+.nx-t-red{color:var(--red)}
+.nx-t-green{color:var(--green)}
+.nx-t-amber{color:var(--amber)}
+.nx-t-cyan{color:var(--cyan)}
+.nx-t-volt{color:var(--volt)}
+.nx-note{font-size:11.5px;font-weight:600;color:var(--muted);line-height:2}
+.nx-note b{color:var(--text)}
+.nx-clamp{position:relative;max-height:320px;overflow:hidden;transition:max-height .35s var(--ease)}
+.nx-clamp::after{content:"";position:absolute;inset-inline:0;bottom:0;height:74px;background:linear-gradient(to top,var(--surface) 10%,transparent);pointer-events:none}
+.nx-clamp.is-open{max-height:4000px}
+.nx-clamp.is-open::after{display:none}
+.nx-avatar{width:40px;height:40px;border-radius:13px;display:inline-grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex-shrink:0;object-fit:cover}
+.nx-avatar--sm{width:32px;height:32px;border-radius:11px;font-size:12px}
+.nx-avatar--lg{width:48px;height:48px;border-radius:15px}
+.nx-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+
+/* ============================================================================
+   [P1] صفحهٔ تک‌محصول — گرید و گالری
+   ============================================================================ */
+.nx-pdp-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;align-items:start}
+.nx-pdp-grid>.nx-pdp-wide{grid-column:1/-1}
+.nx-buybox{position:sticky;top:calc(var(--header-h) + 14px);z-index:5}
+.nx-pdp-badges{position:absolute;top:12px;inset-inline-start:12px;display:flex;flex-direction:column;gap:6px;z-index:3;align-items:flex-start}
+.nx-gallery-main{cursor:zoom-in}
+.nx-pdp-zoom{position:absolute;bottom:12px;inset-inline-end:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line-2);color:var(--text-2);font-size:11px;font-weight:700;transition:.2s}
+.nx-pdp-zoom:hover{color:var(--volt);border-color:var(--volt)}
+
+/* نوار «پیشنهاد شگفت‌انگیز» بالای صفحهٔ محصول — تایمر پایان ویژه */
+.nx-amazing-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--magenta-dim);border:1px solid color-mix(in srgb,var(--magenta) 35%,transparent);border-radius:16px;padding:12px 16px;margin-top:14px}
+.nx-amazing-bar .nx-amz-main{display:flex;align-items:center;gap:10px;min-width:0}
+.nx-amazing-bar .nx-amz-flame{width:36px;height:36px;border-radius:12px;background:var(--grad-fire);color:#fff;display:grid;place-items:center;flex-shrink:0}
+.nx-amazing-bar .nx-amz-main>b{font-size:13.5px;font-weight:900;color:var(--magenta);white-space:nowrap}
+.nx-amazing-bar .nx-amz-sep{width:1.5px;align-self:stretch;background:color-mix(in srgb,var(--magenta) 40%,transparent);border-radius:2px}
+.nx-amazing-bar .nx-amz-desc{font-size:11.5px;font-weight:700;color:var(--text-2)}
+.nx-amazing-bar .cd{display:flex;align-items:center;gap:4px;direction:ltr}
+.nx-amazing-bar .cd span{min-width:30px;height:26px;padding-inline:4px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--magenta);font-weight:700;font-size:13px;display:grid;place-items:center;font-family:var(--font-display)}
+.nx-amazing-bar .cd i{color:var(--magenta);font-style:normal;font-weight:700}
+@media (max-width:640px){.nx-amazing-bar{padding:10px 12px;gap:10px}.nx-amazing-bar .nx-amz-desc{display:none}}
+
+/* نوار عنوان موبایل تک‌محصول */
+.nx-pdp-appbar{display:none;position:sticky;top:var(--header-h);z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:9px 14px;align-items:center;gap:10px}
+.nx-pdp-appbar>b{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-pdp-appbar .nx-icon-btn{width:38px;height:38px}
+@media (max-width:1024px){.nx-pdp-appbar{display:flex}}
+
+/* ============================================================================
+   [P1] باکس خرید (buybox) — فروشنده، گارانتی/ارسال، موجودی، قیمت، اکشن‌ها
+   ============================================================================ */
+.nx-seller-line{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.nx-seller-line .nx-grow{flex:1;min-width:0}
+.nx-seller-line .nx-seller-name{font-size:12.5px;font-weight:700;color:var(--text-2)}
+.nx-seller-line .nx-seller-name a{color:var(--text);font-weight:800}
+.nx-seller-line .nx-seller-name a:hover{color:var(--volt)}
+.nx-seller-score{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:4px}
+.nx-seller-score svg{width:12px;height:12px;fill:var(--amber);color:var(--amber)}
+.nx-seller-score a{display:inline-flex;align-items:center;gap:4px;color:var(--cyan);font-weight:700}
+.nx-others-link{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--cyan);margin-top:4px}
+.nx-others-link:hover{color:var(--volt)}
+.nx-others-link[hidden]{display:none}
+.nx-buy-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;margin-top:10px}
+.nx-buy-row .nx-bl{color:var(--muted);font-weight:700;flex-shrink:0}
+.nx-buy-row .nx-bv{display:inline-flex;align-items:center;gap:6px;color:var(--text-2);font-weight:600;text-align:end}
+.nx-buy-row .nx-bv svg{width:14px;height:14px}
+.nx-stockbar{height:8px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:12px}
+.nx-stockbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--red))}
+.nx-price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nx-price-row .nx-price b{font-size:22px}
+.nx-price-row .nx-price del{font-size:12px}
+.nx-fav-row{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.nx-fav-row>.nx-btn{flex:1;min-width:0}
+.nx-fav-row>.nx-fav-btn{flex:1;min-width:0;height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-2);color:var(--text-2);font-size:12px;font-weight:800;cursor:pointer;transition:.2s;padding-inline:14px}
+.nx-fav-row>.nx-fav-btn:hover{border-color:var(--red);color:var(--red)}
+.nx-fav-row>.nx-fav-btn.is-on{border-color:var(--red);color:var(--red);background:rgba(255,71,87,.12)}
+.nx-fav-row>.nx-fav-btn.is-on svg{fill:var(--red)}
+.nx-fav-row>.nx-fav-btn.busy{opacity:.55;pointer-events:none}
+.nx-fav-row>.nx-fav-btn svg{width:16px;height:16px}
+.nx-icon-actions{display:flex;gap:8px}
+.nx-icon-actions .nx-btn{width:52px;justify-content:center;padding-inline:0}
+.nx-share-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.nx-share-links[hidden]{display:none}
+.nx-share-links .nx-btn{flex:1;min-width:100px;justify-content:center}
+
+/* ============================================================================
+   [P1] تنوع‌ها (رنگ/سایز/گارانتی) — چیپ‌های nx-chip با دات رنگ
+   ============================================================================ */
+.nx-vg{margin-top:16px}
+.nx-vg-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text-2);margin-bottom:8px}
+.nx-vg-label b{color:var(--volt);font-weight:800}
+.nx-vg-row{display:flex;gap:8px;flex-wrap:wrap}
+.nx-vg-row .nx-chip{cursor:pointer;position:relative}
+.nx-vg-row .nx-chip input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.nx-vg-row .nx-chip.is-on{background:var(--volt-dim);border-color:var(--volt);color:var(--volt)}
+.nx-vg-row .nx-chip[style*="opacity"]{cursor:not-allowed}
+.nx-vg-row .nx-chip.hidden-chip{display:none}
+.nx-cdot{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid var(--line-2);flex-shrink:0}
+.nx-variants-constant{display:none}
+.nx-pdp-specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.nx-pdp-specs .nx-spec-chip{display:flex;align-items:center;gap:6px;justify-content:space-between;font-size:11.5px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
+.nx-pdp-specs .nx-spec-chip .k{color:var(--muted)}
+.nx-pdp-specs .nx-spec-chip .v{color:var(--text);font-weight:700;text-align:end}
+.nx-spec-hidden{display:none}
+.nx-more-toggle{cursor:pointer}
+.nx-more-toggle .show-less{display:none}
+.nx-more-toggle.is-open .show-more{display:none}
+.nx-more-toggle.is-open .show-less{display:inline}
+
+/* ============================================================================
+   [P1] فروشندگان این کالا (sec-stores)
+   ============================================================================ */
+#sec-stores[hidden]{display:none!important}
+.nx-store-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:13px 16px;margin-bottom:10px;transition:border-color .2s}
+.nx-store-row:hover{border-color:var(--line-2)}
+.nx-store-row .nx-store-id{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
+.nx-store-row .nx-store-name{font-size:12.5px;font-weight:800;display:block}
+.nx-store-row .nx-store-name a:hover{color:var(--volt)}
+.nx-store-row .nx-store-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.nx-store-row .nx-store-guarantee{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2);min-width:150px}
+.nx-store-row .nx-store-guarantee svg{width:14px;height:14px;color:var(--green)}
+.nx-store-row .nx-store-price{text-align:end;min-width:130px}
+.nx-store-row .nx-store-price .old{display:block;font-size:11px;color:var(--muted);text-decoration:line-through}
+.nx-store-row .nx-store-price .new{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--volt)}
+.nx-store-row .nx-store-price .new small{font-size:10px;color:var(--muted);font-family:var(--font);font-weight:400}
+.nx-store-row .nx-btn{flex-shrink:0}
+.nx-store-hidden{display:none}
+.nx-sellers-note{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--muted);margin-top:12px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px}
+.nx-sellers-note svg{width:14px;height:14px;flex-shrink:0;color:var(--cyan)}
+
+/* ============================================================================
+   [P1] نوار تب‌های چسبان + بخش‌های محتوایی
+   ============================================================================ */
+.nx-ptabs-wrap{position:sticky;top:calc(var(--header-h) + 8px);z-index:55;margin-top:26px;padding-block:8px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-block:1px solid var(--line)}
+.nx-ptabs-wrap .nx-tabs{max-width:100%;margin-inline:auto}
+.nx-ptab-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-inline-start:6px;border-radius:99px;background:var(--volt-dim);color:var(--volt);font-size:10px;font-family:var(--font-display);font-weight:700}
+.nx-ptabs-wrap .nx-tabs button.is-on .nx-ptab-count{background:var(--volt-ink);color:var(--volt)}
+.nx-pdp-sec{margin-top:30px}
+.nx-pdp-sec .nx-sec-title{font-size:21px}
+.nx-chart-wrap{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface-2);margin-top:14px}
+.nx-chart-wrap svg{width:100%;height:240px;display:block}
+.nx-chart-labels{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;list-style:none;padding:0}
+.nx-chart-chip{display:inline-block;border:1.5px solid var(--line);background:var(--surface-2);border-radius:99px;padding:7px 14px;font-size:11px;font-weight:800;color:var(--text-2);cursor:pointer;transition:.2s}
+.nx-chart-chip:hover{border-color:var(--volt);color:var(--volt)}
+.nx-chart-chip.on{border-color:var(--volt);color:var(--volt);background:var(--volt-dim)}
+.nx-kw-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.nx-kw-chips .nx-chip:hover{transform:translateY(-2px)}
+
+/* ============================================================================
+   [P1] امتیاز و دیدگاه‌ها (sec-reviews) + کارت دیدگاه nx-review-card
+   ============================================================================ */
+.nx-rev-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
+.nx-rev-side{position:sticky;top:calc(var(--header-h) + 70px)}
+.nx-rev-score{text-align:center;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.nx-rev-score .v{font-family:var(--font-display);font-size:46px;font-weight:700;color:var(--volt);line-height:1.1;display:block}
+.nx-rev-score .v small{font-size:11px;color:var(--muted);font-family:var(--font);font-weight:400;margin-inline-start:4px}
+.nx-rev-score .st{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.nx-rev-score .st svg{width:15px;height:15px;fill:var(--line-2);color:var(--line-2)}
+.nx-rev-score .st svg.is-on{fill:var(--amber);color:var(--amber)}
+.nx-rev-score .c{font-size:11px;color:var(--muted);margin-top:6px;display:block}
+.nx-rev-bars{margin-top:14px;display:grid;gap:10px}
+.nx-subrates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px dashed var(--line);padding-top:12px}
+.nx-subrate{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--muted)}
+.nx-subrate .nx-progress{flex:1;height:5px}
+.nx-subrate>b{color:var(--volt);font-family:var(--font-display);font-size:10.5px;white-space:nowrap}
+.nx-rev-note{font-size:11.5px;color:var(--text-2);line-height:2}
+@media (max-width:1024px){.nx-rev-layout{grid-template-columns:1fr}.nx-rev-side{position:static}}
+@media (max-width:768px){.nx-subrates{grid-template-columns:1fr}}
+
+/* کارت دیدگاه — ساختار nx-review-card (style.css) + پیوست‌های گروه */
+.nx-review-card .nx-review-head .nx-avatar{width:42px;height:42px;border-radius:12px}
+.nx-review-card .nx-review-head>span{margin-inline-start:auto}
+.nx-rbuy{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.nx-rb-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)}
+.nx-rb-chip svg{width:12px;height:12px}
+.nx-rb-chip.is-ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 35%,transparent);background:rgba(46,240,142,.1)}
+.nx-rb-chip.is-no{color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,transparent);background:rgba(255,71,87,.1)}
+.nx-rb-chip.is-neutral{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 35%,transparent);background:var(--amber-dim)}
+.nx-rattribs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.nx-rattr{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:99px}
+.nx-rattr svg{width:12px;height:12px}
+.nx-rattr.pos{color:var(--green);background:rgba(46,240,142,.1)}
+.nx-rattr.neg{color:var(--red);background:rgba(255,71,87,.1)}
+.nx-review-body{font-size:12.5px;line-height:2;color:var(--text-2)}
+.nx-review-title{font-size:12.5px;font-weight:900;color:var(--text);margin-bottom:6px}
+.nx-like{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--muted);padding:5px 12px;border-radius:9px;border:1px solid var(--line);cursor:pointer;transition:.2s;background:none}
+.nx-like:hover{color:var(--volt);border-color:var(--volt-dim)}
+.nx-like.is-on{color:var(--volt);border-color:var(--volt);background:var(--volt-dim)}
+.nx-like svg{width:12px;height:12px}
+.nx-comments-likes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nx-comments-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+.nx-comments-list>li{list-style:none}
+.nx-rev-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;border:1px dashed var(--line-2);border-radius:16px;padding:16px 18px;background:var(--surface-2)}
+.nx-rev-cta h3{font-size:14.5px;font-weight:900}
+.nx-footer-product-id{display:flex;justify-content:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);margin-top:14px}
+
+/* ============================================================================
+   [P1] پرسش و پاسخ (sec-questions / nx-qa) + کارت پرسش
+   ============================================================================ */
+.nx-qa-card{border-inline-start:3px solid var(--volt-dim)}
+.nx-qa-card .nx-qa-question{font-size:13.5px;color:var(--text);display:flex;gap:8px;align-items:flex-start;line-height:2}
+.nx-qa-card .nx-qa-question svg{width:16px;height:16px;flex-shrink:0;color:var(--volt);margin-top:4px}
+.nx-qa-card .nx-qa-meta{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);font-weight:700;margin-top:6px}
+.nx-qa-card .nx-qa-answer{margin-top:10px;margin-inline-start:26px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:12px;line-height:2;color:var(--text-2)}
+.nx-qa-card .nx-qa-answer p{margin-top:4px}
+.nx-qa-card .question-answer-name{font-size:11px;font-weight:800;margin-top:6px}
+.nx-qa-card .nx-qa-reply{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;margin-top:12px;transition:.2s}
+.nx-qa-card .nx-qa-reply:hover{color:var(--volt)}
+.nx-qa-card .nx-qa-reply svg{width:14px;height:14px}
+.nx-qa-item{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px 16px}
+.nx-qa-item .q{font-size:12.5px;font-weight:800;color:var(--text);display:flex;gap:8px;align-items:flex-start;line-height:2}
+.nx-qa-item .q svg{width:15px;height:15px;color:var(--red);flex-shrink:0;margin-top:3px}
+.nx-qa-item .a{margin-top:10px;margin-inline-start:26px;background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:12px;line-height:2;color:var(--text-2)}
+
+/* ============================================================================
+   [P1] مودال ثبت دیدگاه — ستاره‌ها، تکه‌های نقاط قوت/ضعف
+   ============================================================================ */
+.nx-stars{display:flex;gap:4px;direction:ltr}
+.nx-stars input{display:none}
+.nx-stars label{cursor:pointer;color:var(--line-2);transition:all .15s;display:inline-grid;place-items:center}
+.nx-stars label svg{width:22px;height:22px}
+.nx-stars label:hover{transform:scale(1.15)}
+.nx-stars input:checked~label svg{fill:var(--amber);color:var(--amber)}
+.nx-stars[data-ability]{gap:3px}
+.nx-stars[data-ability] button{border:0;background:none;cursor:pointer;color:var(--line-2);padding:2px;display:grid;place-items:center;transition:.15s}
+.nx-stars[data-ability] button svg{width:16px;height:16px;fill:currentColor}
+.nx-stars[data-ability] button:hover{transform:scale(1.15);color:var(--amber)}
+.nx-stars[data-ability] button.sel{color:var(--amber)}
+.nx-rv-meta{font-size:11px;font-weight:700;color:var(--muted);line-height:2.1}
+.nx-points-add{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.nx-points-add:empty{display:none}
+.nx-point{display:inline-flex;align-items:center;gap:5px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:11px;font-weight:800;color:var(--text)}
+.nx-point button{border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.nx-point button:hover{color:var(--red)}
+.nx-point button svg{width:12px;height:12px}
+.nx-rv-guide{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);overflow:hidden;margin-top:12px}
+.nx-rv-guide summary{cursor:pointer;padding:12px 16px;font-size:12px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px;list-style:none}
+.nx-rv-guide summary::-webkit-details-marker{display:none}
+.nx-rv-guide summary svg{width:14px;height:14px;color:var(--cyan)}
+.nx-rv-guide>div{padding:0 16px 14px;font-size:11.5px;font-weight:600;color:var(--text-2);line-height:2.2}
+.nx-rv-guide h3{font-size:12.5px;font-weight:900;color:var(--text);margin:0 0 6px}
+.nx-rv-guide p{margin:6px 0}
+.nx-comment-replay{background:var(--amber-dim);color:var(--amber);border-radius:10px;padding:8px 12px;font-size:11px;font-weight:800;margin-top:10px}
+.nx-comment-replay a{color:var(--red);cursor:pointer}
+.nx-comment-replay[style*="none"]{display:none}
+
+/* ============================================================================
+   [P1] کارت خرید شناور دسکتاپ (p3) + نوار خرید چسبان موبایل
+   ============================================================================ */
+.nx-pdp-lower-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start;margin-top:6px}
+@media (max-width:1024px){.nx-pdp-lower-grid{grid-template-columns:1fr}.nx-p3-side{display:none}}
+.nx-p3-side{position:sticky;top:calc(var(--header-h) + 14px)}
+.nx-float-card{text-align:center}
+.nx-float-img{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2);aspect-ratio:1/.85}
+.nx-float-img img{width:100%;height:100%;object-fit:cover}
+.nx-float-title{font-size:13px;font-weight:800;display:block;margin-top:12px;line-height:1.8}
+.nx-float-colors{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.nx-float-colors .lbl{font-size:11px;color:var(--muted);font-weight:700}
+.nx-fdot{width:22px;height:22px;border-radius:99px;border:2px solid var(--line-2);cursor:pointer;transition:.2s;padding:0}
+.nx-fdot.on{border-color:var(--volt);transform:scale(1.12)}
+.nx-float-rows{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:8px}
+.nx-float-row{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--text-2);text-align:start}
+.nx-float-row svg{width:14px;height:14px;flex-shrink:0}
+.nx-sticky-cta{position:fixed;bottom:0;inset-inline:0;z-index:930;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line-2);padding:10px 0;transform:translateY(110%);transition:transform .35s var(--ease);box-shadow:var(--shadow)}
+.nx-sticky-cta.is-shown{transform:none}
+.nx-sticky-cta .nx-container{display:flex;align-items:center;gap:12px}
+.nx-sticky-cta .nx-sticky-price{flex:1;min-width:0}
+.nx-sticky-cta .nx-sticky-price>b{font-family:var(--font-display);font-size:16px;color:var(--volt)}
+.nx-sticky-cta .nx-sticky-price small{display:block;font-size:10px;color:var(--muted)}
+@media (min-width:1025px){.nx-sticky-cta{display:none}}
+
+/* ============================================================================
+   [P2] آرشیو — هیرو، چیدمان سایدبار/فیلتر، گرید، کاشی دسته/برند
+   ============================================================================ */
+.nx-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.nx-pgrid--wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.cat-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start}
+.cat-side{position:sticky;top:calc(var(--header-h) + 16px)}
+.cat-side .nx-label{display:block;margin-bottom:10px}
+.cat-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.cat-toolbar .nx-icon-btn.is-on{color:var(--volt);border-color:var(--volt);background:var(--volt-dim)}
+.cat-filter-btn{display:none}
+.cat-count{font-size:12px;color:var(--muted)}
+@media (max-width:1024px){
+  .cat-layout{grid-template-columns:1fr}
+  .cat-side{display:none}
+  .cat-filter-btn{display:inline-flex}
+}
+@media (max-width:640px){
+  .nx-pgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .cat-count{display:none}
+}
+.nx-cat-tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);transition:.25s var(--ease);text-align:center}
+.nx-cat-tile:hover{border-color:var(--volt);transform:translateY(-4px);box-shadow:var(--shadow)}
+.nx-cat-tile .nx-cat-img{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;color:var(--volt)}
+.nx-cat-tile .nx-cat-img svg{width:30px;height:30px}
+.nx-cat-tile .nx-cat-img img{width:100%;height:100%;object-fit:contain}
+.nx-cat-tile .nx-cat-label{font-size:12.5px;font-weight:700;color:var(--text-2)}
+.nx-cat-tile:hover .nx-cat-label{color:var(--volt)}
+.nx-brand-tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);transition:.25s var(--ease)}
+.nx-brand-tile:hover{border-color:var(--volt);transform:translateY(-4px)}
+.nx-brand-tile img{width:56px;height:56px;object-fit:contain;border-radius:14px;background:var(--surface-2);padding:6px}
+.nx-brand-tile .nx-avatar{width:56px;height:56px;border-radius:16px;background:var(--surface-2);color:var(--volt)}
+.nx-brand-tile .nx-brand-name{font-size:12px;font-weight:700;color:var(--text-2)}
+.nx-seo-card h2{font-size:19px;font-weight:900;margin-bottom:12px}
+.nx-seo-card p{font-size:13px;color:var(--text-2);line-height:2.1;margin-bottom:10px}
+
+/* هیرو صفحهٔ شگفت‌انگیز */
+.nx-amz-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--magenta) 30%,transparent);background:linear-gradient(120deg,var(--magenta-dim),var(--amber-dim));border-radius:var(--r-lg);padding:20px 22px}
+.nx-amz-hero .nx-amz-flame-lg{width:52px;height:52px;border-radius:18px;background:var(--grad-fire);color:#fff;display:grid;place-items:center;flex-shrink:0}
+.nx-amz-hero .nx-amz-flame-lg svg{width:26px;height:26px}
+.nx-amz-hero .nx-amz-t{font-size:18px;font-weight:900}
+.nx-amz-hero .nx-amz-s{font-size:12px;color:var(--text-2);margin-top:4px}
+.nx-amz-hero .nx-amz-timer{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nx-amz-hero .nx-amz-timer .lbl{font-size:11px;color:var(--text-2);font-weight:700}
+.nx-amz-note{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:600;color:var(--text-2);border:1px dashed var(--line-2);border-radius:14px;padding:11px 16px}
+.nx-amz-note svg{width:16px;height:16px;color:var(--cyan);flex-shrink:0}
+
+/* ============================================================================
+   [P3] صفحهٔ مقایسه
+   ============================================================================ */
+.nx-cmp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch;margin-bottom:14px}
+.nx-cmp-col{min-width:0}
+.nx-cmp-product{border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:12px;position:relative;display:flex;flex-direction:column;gap:8px;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.nx-cmp-product:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:var(--shadow)}
+.nx-cmp-product .nx-cmp-img{display:block;aspect-ratio:1;border-radius:14px;background:var(--surface-2);overflow:hidden}
+.nx-cmp-product .nx-cmp-img img{width:100%;height:100%;object-fit:contain;transition:transform .25s var(--ease)}
+.nx-cmp-product:hover .nx-cmp-img img{transform:scale(1.05)}
+.nx-cmp-product .nx-cmp-title{font-size:12px;font-weight:800;color:var(--text);line-height:1.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:color .2s}
+.nx-cmp-product:hover .nx-cmp-title{color:var(--volt)}
+.nx-cmp-product .nx-cmp-cat{font-size:10.5px;font-weight:700;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.nx-cmp-remove{position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;border-radius:9px;background:rgba(255,71,87,.14);color:var(--red);display:grid;place-items:center;transition:.2s;z-index:2}
+.nx-cmp-remove:hover{background:var(--red);color:#fff}
+.nx-cmp-remove svg{width:12px;height:12px}
+.nx-cmp-add{border:1.5px dashed var(--line-2);border-radius:18px;background:var(--surface-2);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;cursor:pointer;transition:.2s var(--ease);color:var(--text-2);width:100%}
+.nx-cmp-add:hover{border-color:var(--volt);background:var(--volt-dim);color:var(--volt)}
+.nx-cmp-add .nx-cmp-ico{width:52px;height:52px;border-radius:16px;background:var(--volt-dim);color:var(--volt);display:grid;place-items:center;transition:.2s}
+.nx-cmp-add:hover .nx-cmp-ico{background:var(--volt);color:var(--volt-ink);transform:scale(1.06)}
+.nx-cmp-add .nx-cmp-ico svg{width:22px;height:22px}
+.nx-cmp-add .chbtn{pointer-events:none}
+.nx-cmp-cta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:2px}
+.nx-cmp-cta .nx-cmp-lbl{display:flex;align-items:center}
+.nx-cmp-cta .nx-cmp-lbl span{font-size:12px;font-weight:800;color:var(--muted)}
+.nx-cmp-cta .nx-btn{justify-content:center}
+.nx-cmp-table td.nx-cmp-diff{color:var(--text);font-weight:800;background:var(--volt-dim)}
+.nx-cmp-table td.nx-cmp-same{color:var(--muted)}
+.nx-spec-group{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;margin-top:22px;margin-bottom:10px}
+.nx-spec-group svg{width:16px;height:16px;color:var(--volt)}
+.nx-spec-table-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+@media (max-width:860px){
+  .nx-cmp-grid,.nx-cmp-cta{gap:8px}
+  .nx-cmp-product{padding:8px;border-radius:14px;gap:6px}
+  .nx-cmp-product .nx-cmp-title{font-size:9.5px;line-height:1.7}
+  .nx-cmp-product .nx-cmp-cat{display:none}
+  .nx-cmp-remove{width:22px;height:22px}
+  .nx-cmp-add{border-radius:14px;padding:8px;gap:8px}
+  .nx-cmp-add .nx-cmp-ico{width:42px;height:42px}
+  .nx-cmp-add .chint,.nx-cmp-add .chbtn{display:none}
+  .nx-cmp-cta .nx-btn{padding-inline:0}
+  .nx-cmp-cta .ctatxt{display:none}
+}
+#compareModal .nx-modal-panel{width:min(820px,94vw)}
+#compareModal .nx-modal-body{display:grid;gap:14px}
+.nx-cmp-search{display:flex;gap:10px}
+.nx-cmp-search .nx-input{flex:1;min-width:0}
+.nx-cmp-search .nx-btn{flex-shrink:0}
+#compareModal .nx-cmp-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+#compareModal .nx-cmp-item{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:8px;transition:.18s var(--ease);min-width:0}
+#compareModal .nx-cmp-item:hover{transform:translateY(-3px);border-color:var(--volt);box-shadow:var(--shadow)}
+#compareModal .nx-cmp-item a{display:block;position:relative}
+#compareModal .nx-cmp-item img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:var(--surface);border-radius:10px;padding:6px}
+#compareModal .nx-cmp-item .nx-cmp-plus{position:absolute;top:14px;inset-inline-start:14px;width:24px;height:24px;border-radius:8px;background:var(--volt);color:var(--volt-ink);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:.18s}
+#compareModal .nx-cmp-item:hover .nx-cmp-plus,#compareModal .nx-cmp-item:focus-within .nx-cmp-plus{opacity:1;transform:none}
+@media (hover:none){#compareModal .nx-cmp-item .nx-cmp-plus{opacity:1;transform:none}}
+#compareModal .nx-cmp-item .nx-cmp-item-title{margin:7px 0 0;font-size:10.5px;font-weight:800;color:var(--text);line-height:1.75;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#compareModal .nx-cmp-empty{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;padding:18px;background:var(--surface-2);border-radius:14px;font-size:12px;font-weight:700;color:var(--muted)}
+#compareModal .nx-cmp-empty svg{width:16px;height:16px}
+
+/* ============================================================================
+   [DL] محصول دانلودی — ردیف فایل‌ها + گرید مرتبط روی مارک‌آپ قدیمی product-block
+   ============================================================================ */
+.nx-dfile{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:14px 16px;margin-top:10px}
+.nx-dfile .nx-dfile-ico{width:44px;height:44px;border-radius:14px;background:var(--cyan-dim);color:var(--cyan);display:grid;place-items:center;flex-shrink:0}
+.nx-dfile .nx-dfile-ico svg{width:20px;height:20px}
+.nx-dfile .nx-dfile-name{flex:1;min-width:180px;font-size:13px;font-weight:800;color:var(--text);line-height:1.8}
+.nx-dfile .nx-dfile-size{font-size:11px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:5px;margin-top:4px}
+.nx-dfile .nx-dfile-size svg{width:12px;height:12px}
+.nx-dfile .nx-dfile-price{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nx-dfile .nx-dfile-price .old{font-size:11.5px;color:var(--muted);text-decoration:line-through}
+.nx-dfile .nx-dfile-price .new{font-size:14px;font-weight:900;color:var(--text);font-family:var(--font-display)}
+.nx-dfile .nx-dfile-price .new small{font-size:10px;font-weight:700;color:var(--muted);font-family:var(--font)}
+.nx-file-hidden{display:none}
+.nx-dl-related{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+.nx-dl-related .owl-item{list-style:none}
+.nx-dl-related .owl-item>.item{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding-bottom:10px;transition:border-color .2s}
+.nx-dl-related .owl-item>.item:hover{border-color:var(--line-2)}
+.nx-dl-related .owl-item>.item>a{display:block;aspect-ratio:1;background:var(--surface-2)}
+.nx-dl-related .owl-item>.item>a img{width:100%;height:100%;object-fit:contain}
+.nx-dl-related .post-title{font-size:11.5px;font-weight:800;color:var(--text);line-height:1.8;padding:8px 10px 0;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nx-dl-related .price{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 0;font-size:12px;font-weight:800;color:var(--text)}
+.nx-dl-related .price del{color:var(--muted);font-size:10.5px;font-weight:700}
+
+/* ============================================================================
+   [QA] چیدمان بخش پرسش و پاسخ (رندر مستقیم پاسخ AJAX)
+   ============================================================================ */
+.nx-qa .nx-qa-head{display:flex;align-items:center;gap:12px}
+.nx-qa .nx-qa-sort{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.nx-qa .nx-qa-sort .sl{font-size:11px;font-weight:700;color:var(--muted)}
+.nx-qa #myTab{display:flex;gap:8px;list-style:none;padding:0;margin:0;flex-wrap:wrap}
+.nx-qa #myTab .nx-chip{cursor:pointer}
+.nx-qa .paginationPager{margin-top:14px}
+
+/* ============================================================================
+   [P2] پیوست‌های گروه محصولات — فیلتر آرشیو، پرسش‌وپاسخ، عنوان PDP
+   (کلاس‌های مصرف‌شده در category-products / components.comments /
+    components.question-answer-data / components.paginate / reviews /
+    compare / download-product — همه با پیشوند nx-)
+   ============================================================================ */
+
+/* نوار دکوری بازهٔ قیمت در فرم فیلتر دسته (جایگزین price-range قدیمی) */
+.nx-prange{position:relative;height:6px;border-radius:99px;background:var(--surface-3);margin-top:12px}
+.nx-prange::before{content:"";position:absolute;inset-inline:26%;top:0;height:100%;border-radius:99px;background:var(--volt-dim)}
+.nx-prange .knob{position:absolute;top:50%;transform:translate(-50%,-50%);inset-inline-start:12%;width:16px;height:16px;border-radius:99px;background:var(--volt);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--volt)}
+.nx-prange .knob.k2{inset-inline-start:auto;inset-inline-end:30%;transform:translate(50%,-50%)}
+
+/* بدنهٔ مودال فیلتر موبایل — فرم کلون‌شده از سایدبار */
+#cat-filter-clone{max-height:min(64vh,560px);overflow-y:auto;padding-inline-end:4px}
+#cat-filter-clone .nx-field{margin-top:12px}
+
+/* عنوان‌های ستون اطلاعات تک‌محصول (PDP) — show و download-product */
+.nx-pdp-title{display:flex;flex-direction:column;gap:4px}
+.nx-pdp-title-en{font-size:11.5px;letter-spacing:.3px}
+
+/* فهرست کارت‌های پرسش و پاسخ (components.question-answer-data) */
+.nx-qa-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+.nx-qa-list>li{list-style:none}
+.nx-qa-card .nx-qa-question .question-body{font-weight:800}
+.nx-qa-vote-row{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+
+/* نوار مرتب‌سازی پرسش‌ها (components.comments) — وضعیت‌های is-on|active
+   که اسکریپت میزبان toggle می‌کند (هر دو کلاس برای سازگاری هر دو صفحه) */
+.nx-qa #myTab .nav-link{transition:.2s}
+.nx-qa #myTab .nav-link.is-on,
+.nx-qa #myTab .nav-link.active{background:var(--volt-dim);border-color:var(--volt);color:var(--volt)}
+
+/* کارت پرسش در حالت مودال/کلون — ارتفاع محتوا */
+#product-comment-list{scroll-margin-top:120px}
+#product-reviews-list{scroll-margin-top:120px}
+
+/* ============================================================
+   فروشگاه فروشنده (sellerStore) — هوک‌های JS حفظ شده است
+   ============================================================ */
+.nx-seller-head { margin-bottom: 18px; }
+.nx-seller-avatar {
+  width: 64px; height: 64px; flex: none;
+  border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--line-2);
+  display: inline-grid;
+}
+.nxc-seller-layout {
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .nxc-seller-layout { grid-template-columns: 1fr; }
+  .nxc-seller-filters { order: 2; }
+}
+.nxc-filter-list {
+  display: flex; flex-direction: column; gap: 9px;
+  max-height: 240px; overflow: auto;
+  padding-inline-start: 2px;
+}
+
+/* نوار مرتب‌سازی — کلاس‌ها هوک JS هستند (sortbar/sopt) */
+.sortbar {
+  display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px 8px;
+}
+.sortbar .sl { font-size: 11.5px; color: var(--muted); font-weight: 700; padding-inline-end: 6px; }
+.sortbar .sopt {
+  border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 700;
+  color: var(--text-2);
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: all .15s;
+}
+.sortbar .sopt:hover { color: var(--text); background: var(--surface-2); }
+.sortbar .sopt.on { background: var(--volt-dim); color: var(--volt); }

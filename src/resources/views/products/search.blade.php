@@ -2,12 +2,12 @@
 
 @section('content')
     @php
-        /* VITRIN — صفحهٔ نتایج جستجو با اسکلت category.html قالب:
-           هدر (عنوان + آمار واقعی کنترلر) + نوار چیپ‌های چسبان (.sortbar)
-           + گرید pcard محصولات + بخش‌های «دسته‌ها / برندها / مقالات» مرتبط
-           با sec-head قالب + صفحه‌بندی vitrin-pagination.
+        /* NexusTheme — صفحهٔ نتایج جستجو با اسکلت آرشیو NEXSU:
+           هدر (عنوان + آمار واقعی کنترلر) + نوار چیپ‌های چسبان (nx-tabs)
+           + گرید nx-pcard محصولات + بخش‌های «دسته‌ها / برندها / مقالات» مرتبط
+           با nx-sec-head + صفحه‌بندی nexus-pagination.
            منطق قدیمی ۱۰۰٪ حفظ شده: متغیرهای $q / $products / $categories /
-           $brands / $posts / $stats، روت‌ها، empty-state و
+           $brands / $posts / $stats، روت‌ها، nx-empty و
            $products->appends(request()->all()) برای حفظ q در صفحات بعدی.
            توجه: کوئری جستجو (ProductController::search) مرتب‌سازی سمت سرور
            ندارد؛ بنابراین چیپ‌های نوار چسبان، پرش به بخش‌های نتیجه‌اند
@@ -17,111 +17,106 @@
             ['t' => 'جستجو برای «' . $q . '»', 'u' => null],
         ];
     @endphp
-    @include('front::partials.vitrin-breadcrumbs')
+    @include('front::partials.nexus-breadcrumbs')
 
-    <section class="sec reveal">
-        <div class="wrap wrap-shop">
+    <section class="nx-section" style="padding-block:26px 0" data-reveal>
+        <div class="nx-container">
 
             {{-- هدر نتایج: عنوان + آمار واقعی کنترلر --}}
-            <div class="row between wrap-f g16 mb16">
-                <div class="row g12 wrap-f">
-                    <h1 class="fs22">نتایج جستجو</h1>
-                    <span class="fs13 sub fw7">«{{ $q }}»</span>
+            <div class="flex aic jbc wrap-f g16" style="margin-bottom:16px">
+                <div class="flex aic g12 wrap-f">
+                    <h1 style="font-size:24px;font-weight:900;margin:0">نتایج جستجو</h1>
+                    <span class="nx-note">«{{ $q }}»</span>
                 </div>
-                <div class="row g8 wrap-f">
+                <div class="flex g8 wrap-f">
                     @if($stats['products_count'])
-                        <span class="badge b-soft-ink">{{ vitrin_fa_num($stats['products_count']) }} محصول</span>
+                        <span class="nx-badge nx-badge--line">{{ nexus_fa_num($stats['products_count']) }} محصول</span>
                     @endif
                     @if($stats['categories_count'])
-                        <span class="badge b-soft-violet">{{ vitrin_fa_num($stats['categories_count']) }} دسته</span>
+                        <span class="nx-badge nx-badge--cyan">{{ nexus_fa_num($stats['categories_count']) }} دسته</span>
                     @endif
                     @if($stats['brands_count'])
-                        <span class="badge b-soft-green">{{ vitrin_fa_num($stats['brands_count']) }} برند</span>
+                        <span class="nx-badge nx-badge--green">{{ nexus_fa_num($stats['brands_count']) }} برند</span>
                     @endif
                     @if($stats['posts_count'])
-                        <span class="badge b-soft-gold">{{ vitrin_fa_num($stats['posts_count']) }} مقاله</span>
+                        <span class="nx-badge nx-badge--amber">{{ nexus_fa_num($stats['posts_count']) }} مقاله</span>
                     @endif
                 </div>
             </div>
 
-            {{-- نوار چیپ‌های چسبان (.sortbar قالب — در موبایل sticky زیر هدر)
-                 پرش نرم به بخش‌های نتیجه با data-res-jump --}}
-            <div class="sortbar" role="navigation" aria-label="بخش‌های نتایج جستجو">
-                <span class="sl">نتایج:</span>
-                <button type="button" class="sopt on" data-res-jump="res-products">
-                    <svg class="ic ic14"><use href="#i-basket"/></svg> محصولات
+            {{-- نوار چیپ‌های چسبان — پرش نرم به بخش‌های نتیجه با data-res-jump --}}
+            <div class="nx-tabs" role="navigation" aria-label="بخش‌های نتایج جستجو" style="margin-bottom:18px">
+                <button type="button" class="is-on" data-res-jump="res-products">
+                    <svg width="14" height="14"><use href="#i-basket"/></svg> محصولات
                     @if($stats['products_count'])
-                        ({{ vitrin_fa_num($stats['products_count']) }})
+                        ({{ nexus_fa_num($stats['products_count']) }})
                     @endif
                 </button>
                 @if($categories->count() > 0)
-                    <button type="button" class="sopt" data-res-jump="res-categories">
-                        <svg class="ic ic14"><use href="#i-layers"/></svg> دسته‌ها
-                        ({{ vitrin_fa_num($categories->count()) }})
+                    <button type="button" data-res-jump="res-categories">
+                        <svg width="14" height="14"><use href="#i-box"/></svg> دسته‌ها
+                        ({{ nexus_fa_num($categories->count()) }})
                     </button>
                 @endif
                 @if($brands->count() > 0)
-                    <button type="button" class="sopt" data-res-jump="res-brands">
-                        <svg class="ic ic14"><use href="#i-award"/></svg> برندها
-                        ({{ vitrin_fa_num($brands->count()) }})
+                    <button type="button" data-res-jump="res-brands">
+                        <svg width="14" height="14"><use href="#i-award"/></svg> برندها
+                        ({{ nexus_fa_num($brands->count()) }})
                     </button>
                 @endif
                 @if($posts->count() > 0)
-                    <button type="button" class="sopt" data-res-jump="res-posts">
-                        <svg class="ic ic14"><use href="#i-news"/></svg> مقالات
-                        ({{ vitrin_fa_num($posts->count()) }})
+                    <button type="button" data-res-jump="res-posts">
+                        <svg width="14" height="14"><use href="#i-news"/></svg> مقالات
+                        ({{ nexus_fa_num($posts->count()) }})
                     </button>
                 @endif
             </div>
 
             {{-- ================= بخش محصولات — گرید اصلی قالب ================= --}}
-            <div id="res-products" class="mt16" style="scroll-margin-top:70px">
+            <div id="res-products" class="mt16" style="scroll-margin-top:80px">
                 @if($products->count() > 0)
-                    <div class="grid gc4 pgrid">
+                    <div class="nx-pgrid">
                         @foreach($products as $product)
                             @include('front::partials.product-card', ['product' => $product, 'withTimer' => false])
                         @endforeach
                     </div>
 
                     {{-- صفحه‌بندی — پارامترهای جستجو (q و…) در لینک صفحات حفظ می‌شود (منطق قدیمی) --}}
-                    @include('front::partials.vitrin-pagination', ['paginator' => $products->appends(request()->all())])
+                    @include('front::partials.nexus-pagination', ['paginator' => $products->appends(request()->all())])
                 @else
-                    <div class="empty-state" style="padding:40px 20px">
-                        <div class="eico"><svg class="ic ic32"><use href="#i-search"/></svg></div>
-                        <div class="fs14 fw8">محصولی برای «{{ $q }}» یافت نشد</div>
-                        <p class="fs12 sub mt8">املای عبارت را بررسی کنید یا عبارت کوتاه‌تری بنویسید.</p>
+                    <div class="nx-empty" style="padding:40px 20px">
+                        <svg><use href="#i-search"/></svg>
+                        <b>محصولی برای «{{ $q }}» یافت نشد</b>
+                        <p>املای عبارت را بررسی کنید یا عبارت کوتاه‌تری بنویسید.</p>
                     </div>
                 @endif
             </div>
 
             {{-- ================= بخش دسته‌بندی‌های مرتبط ================= --}}
             @if($categories->count() > 0)
-                <div class="sec-head mt30" id="res-categories" style="scroll-margin-top:70px">
-                    <div class="row g10">
-                        <span class="sec-ico soft-violet"><svg class="ic ic18"><use href="#i-layers"/></svg></span>
-                        <div>
-                            <h2 class="sec-title">دسته‌بندی‌های مرتبط</h2>
-                            <div class="sec-sub">{{ vitrin_fa_num($categories->count()) }} دسته با عنوان مشابه «{{ $q }}»</div>
-                        </div>
+                <div class="nx-sec-head mt32" id="res-categories" style="scroll-margin-top:80px">
+                    <div>
+                        <span class="nx-sec-tag">MATCHING CATEGORIES</span>
+                        <h2 class="nx-sec-title" style="font-size:22px">دسته‌بندی‌های مرتبط</h2>
+                        <div class="nx-sec-sub">{{ nexus_fa_num($categories->count()) }} دسته با عنوان مشابه «{{ $q }}»</div>
                     </div>
-                    <a class="sec-more" href="{{ route('front.products.index') }}">
-                        همه دسته‌ها <svg class="ic ic14"><use href="#i-chevl"/></svg>
+                    <a class="nx-sec-link" href="{{ route('front.products.index') }}">
+                        همه دسته‌ها <svg width="14" height="14"><use href="#i-chev-left"/></svg>
                     </a>
                 </div>
-                <div class="grid gc5 pgrid mt16">
+                <div class="nx-pgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
                     @foreach($categories as $category)
-                        <a class="catcircle" href="{{ route('front.products.category-products', $category->slug) }}"
+                        <a class="nx-cat-tile" href="{{ route('front.products.category-products', $category->slug) }}"
                            aria-label="{{ $category->title }}">
-                            <span class="cimg soft-violet">
+                            <span class="nx-cat-img">
                                 @if($category->image)
-                                    <img src="{{ vitrin_img($category->image, 300, 300) }}" alt="{{ $category->title }}"
-                                         loading="lazy" decoding="async"
-                                         style="width:100%;height:100%;object-fit:contain">
+                                    <img src="{{ nexus_img($category->image, 300, 300) }}" alt="{{ $category->title }}"
+                                         loading="lazy" decoding="async">
                                 @else
-                                    <svg class="ic ic20"><use href="#i-{{ vitrin_cat_icon($category->icon ?? '') }}"/></svg>
+                                    <svg><use href="#i-{{ nexus_cat_icon($category->icon ?? '') }}"/></svg>
                                 @endif
                             </span>
-                            <span class="clabel">{{ $category->title }}</span>
+                            <span class="nx-cat-label">{{ $category->title }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -129,43 +124,39 @@
 
             {{-- ================= بخش برندهای مرتبط ================= --}}
             @if($brands->count() > 0)
-                <div class="sec-head mt30" id="res-brands" style="scroll-margin-top:70px">
-                    <div class="row g10">
-                        <span class="sec-ico soft-gold"><svg class="ic ic18"><use href="#i-award"/></svg></span>
-                        <div>
-                            <h2 class="sec-title">برندهای مرتبط</h2>
-                            <div class="sec-sub">{{ vitrin_fa_num($brands->count()) }} برند با نام مشابه «{{ $q }}»</div>
-                        </div>
+                <div class="nx-sec-head mt32" id="res-brands" style="scroll-margin-top:80px">
+                    <div>
+                        <span class="nx-sec-tag">MATCHING BRANDS</span>
+                        <h2 class="nx-sec-title" style="font-size:22px">برندهای مرتبط</h2>
+                        <div class="nx-sec-sub">{{ nexus_fa_num($brands->count()) }} برند با نام مشابه «{{ $q }}»</div>
                     </div>
                 </div>
-                <div class="grid gc5 pgrid mt16">
+                <div class="nx-pgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
                     @foreach($brands as $brand)
                         @php $vitBrandName = $brand->name; @endphp
-                        <a class="brandcard" href="{{ route('front.brands.show', $brand->slug ?? $brand->id) }}"
+                        <a class="nx-brand-tile" href="{{ route('front.brands.show', $brand->slug ?? $brand->id) }}"
                            aria-label="{{ $vitBrandName }}">
                             @if($brand->image)
-                                <img src="{{ vitrin_img($brand->image, 200, 200) }}" alt="{{ $vitBrandName }}" loading="lazy" decoding="async">
+                                <img src="{{ nexus_img($brand->image, 200, 200) }}" alt="{{ $vitBrandName }}" loading="lazy" decoding="async">
                             @else
-                                <span class="avatar av-48" style="background:var(--soft);color:var(--red)">{{ mb_substr(trim($vitBrandName), 0, 1) }}</span>
+                                <span class="nx-avatar nx-avatar--lg">{{ mb_substr(trim($vitBrandName), 0, 1) }}</span>
                             @endif
-                            <span class="bname">{{ $vitBrandName }}</span>
+                            <span class="nx-brand-name">{{ $vitBrandName }}</span>
                         </a>
                     @endforeach
                 </div>
             @endif
 
-            {{-- ================= بخش مقالات مرتبط — گرید postcard قالب ================= --}}
+            {{-- ================= بخش مقالات مرتبط ================= --}}
             @if($posts->count() > 0)
-                <div class="sec-head mt30" id="res-posts" style="scroll-margin-top:70px">
-                    <div class="row g10">
-                        <span class="sec-ico soft-ink"><svg class="ic ic18"><use href="#i-news"/></svg></span>
-                        <div>
-                            <h2 class="sec-title">مقالات مرتبط</h2>
-                            <div class="sec-sub">{{ vitrin_fa_num($posts->count()) }} مقاله با موضوع مشابه «{{ $q }}»</div>
-                        </div>
+                <div class="nx-sec-head mt32" id="res-posts" style="scroll-margin-top:80px">
+                    <div>
+                        <span class="nx-sec-tag">MATCHING ARTICLES</span>
+                        <h2 class="nx-sec-title" style="font-size:22px">مقالات مرتبط</h2>
+                        <div class="nx-sec-sub">{{ nexus_fa_num($posts->count()) }} مقاله با موضوع مشابه «{{ $q }}»</div>
                     </div>
-                    <a class="sec-more" href="{{ route('front.articles.index') }}">
-                        همه مقالات <svg class="ic ic14"><use href="#i-chevl"/></svg>
+                    <a class="nx-sec-link" href="{{ route('front.articles.index') }}">
+                        همه مقالات <svg width="14" height="14"><use href="#i-chev-left"/></svg>
                     </a>
                 </div>
                 <div class="mt16">
@@ -180,10 +171,10 @@
 
 @push('scripts')
     <script>
-    /* VITRIN — پرش نرم به بخش‌های نتیجه از نوار چیپ‌های چسبان (search) */
+    /* NexusTheme — پرش نرم به بخش‌های نتیجه از نوار چیپ‌های چسبان (search) */
     (function () {
         'use strict';
-        document.querySelectorAll('.sortbar [data-res-jump]').forEach(function (btn) {
+        document.querySelectorAll('[data-res-jump]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var target = document.getElementById(btn.getAttribute('data-res-jump'));
                 if (!target) return;

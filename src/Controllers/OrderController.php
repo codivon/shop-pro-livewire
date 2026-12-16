@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Controllers;
+namespace Themes\NexusTheme\src\Controllers;
 
 use App\Events\OrderCancelled;
 use App\Events\OrderCreated;
@@ -46,7 +46,7 @@ use Modules\PayYar\Http\Controllers\SnappPayController;
 use Morilog\Jalali\Jalalian;
 use Shetabit\Multipay\Invoice;
 use Shetabit\Payment\Facade\Payment;
-use Themes\VitrinTheme\src\Requests\StoreOrderRequest;
+use Themes\NexusTheme\src\Requests\StoreOrderRequest;
 
 class OrderController extends Controller
 {

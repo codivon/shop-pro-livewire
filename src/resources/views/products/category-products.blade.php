@@ -17,11 +17,13 @@
 
 @section('content')
     @php
-        /* VITRIN — صفحهٔ لیست محصولات دسته (برگ یا والد با گرید) — اسکلت category.html قالب:
-           .cat-layout + سایدبار .filters (فرم GET واقعی قدیمی) + ستون اصلی
-           (h1 + تعداد کالا + sortbar واقعی + چیپ‌های زیردسته + گرید pcard + صفحه‌بندی).
-           theme.js شیت فیلتر موبایل را از همین .cat-layout .filters کلون می‌کند؛
-           این دو کلاس باید عیناً حفظ شوند. */
+        /* NexusTheme — صفحهٔ لیست محصولات دسته (برگ یا والد با گرید) — اسکلت category.html قالب NEXSU:
+           .cat-layout + سایدبار .cat-side (فرم GET واقعی قدیمی) + ستون اصلی
+           (h1 + تعداد کالا + نوار مرتب‌سازی واقعی + چیپ‌های زیردسته + گرید nx-pgrid + صفحه‌بندی nx).
+           دکمهٔ فیلتر موبایل (.cat-filter-btn) با data-modal-open مودال nx-modal را باز می‌کند؛
+           اسکریپت انتهای صفحه، فرم فیلتر را داخل مودال کلون می‌کند (همان رفتار شیت قدیمی theme.js).
+           هوک‌های JS عیناً حفظ شده‌اند: #category-products-div / #products-filter-form /
+           .attribute_group_input / .in_stock / .price_filter / .js-price-input / [data-filter-reset] */
         $vitHasFilter = $category->getFilter();
         $vitStaticCtx = front_filter_static_context($category);
         $vitCrumbs = [['t' => 'محصولات', 'u' => route('front.products.index')]];
@@ -30,18 +32,22 @@
         }
         $vitCrumbs[] = ['t' => $category->title, 'u' => null];
     @endphp
-    @include('front::partials.vitrin-breadcrumbs')
+    @include('front::partials.nexus-breadcrumbs')
 
-    <section class="sec reveal">
-        <div class="wrap wrap-shop">
-            <div class="cat-layout">
+    <section class="nx-section" style="padding-top:16px" data-reveal>
+        <div class="nx-container cat-layout">
 
-                {{-- ================= سایدبار فیلترها (فرم GET واقعی قدیمی) ================= --}}
-                @if ($vitHasFilter)
-                    <aside class="filters">
-                        <div class="ftitle">
-                            <span class="row g8"><svg class="ic ic16 red"><use href="#i-sliders"/></svg> فیلترها</span>
-                            <button type="button" class="btn btn-ghost btn-sm" data-filter-reset>حذف فیلترها</button>
+            {{-- ================= سایدبار فیلترها (فرم GET واقعی قدیمی) ================= --}}
+            @if ($vitHasFilter)
+                <aside class="cat-side" aria-label="فیلتر محصولات">
+                    <div class="nx-card nx-card-pad">
+                        <div class="flex aic jbc" style="margin-bottom:16px">
+                            <b style="font-size:14.5px;display:flex;align-items:center;gap:8px">
+                                <svg width="16" height="16" style="color:var(--volt)"><use href="#i-filter"/></svg> فیلترها
+                            </b>
+                            <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm" data-filter-reset>
+                                <svg width="14" height="14"><use href="#i-refresh"/></svg> حذف فیلترها
+                            </button>
                         </div>
 
                         <form class="products-filter-form" id="products-filter-form"
@@ -49,10 +55,13 @@
                               action="{{ route('front.products.category-products', ['category' => $category]) }}">
 
                             {{-- جستجو در نتایج — پارامتر s واقعی (frontFilter قدیمی) --}}
-                            <div class="fgroup">
-                                <div class="ftitle">جستجو در این دسته</div>
-                                <input type="text" class="inp" name="s" value="{{ request('s') }}"
-                                       placeholder="نام محصول مورد نظر را بنویسید...">
+                            <div class="nx-field">
+                                <label class="nx-label" for="filter-search-input">جستجو در این دسته</label>
+                                <div class="nx-input-wrap">
+                                    <svg class="nx-input-icon" width="18" height="18"><use href="#i-search"/></svg>
+                                    <input type="text" class="nx-input" name="s" id="filter-search-input" value="{{ request('s') }}"
+                                           placeholder="نام محصول مورد نظر را بنویسید...">
+                                </div>
                             </div>
 
                             {{-- حلقهٔ فیلترهای واقعی دسته — همان منطق category-filters-body قدیمی --}}
@@ -66,16 +75,14 @@
                                         @endphp
 
                                         @if (count($vitSpecValues))
-                                            <div class="fgroup">
-                                                <div class="ftitle">{{ $filter->filterable->name }}</div>
+                                            <div class="nx-divider" style="margin-block:16px"></div>
+                                            <b class="nx-label">{{ $filter->filterable->name }}</b>
+                                            <div style="margin-top:10px">
                                                 @foreach ($vitSpecValues as $vitSpecVal)
-                                                    <label class="fitem">
-                                                        <span class="checkbox">
-                                                            <input type="checkbox"
-                                                                   name="filters[{{ $filter->id }}][{{ $vitSpecVal }}]"
-                                                                   {{ request('filters.' . $filter->id . '.' . $vitSpecVal) ? 'checked' : '' }}>
-                                                            <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
-                                                        </span>
+                                                    <label class="nx-check" style="margin-bottom:10px">
+                                                        <input type="checkbox"
+                                                               name="filters[{{ $filter->id }}][{{ $vitSpecVal }}]"
+                                                               {{ request('filters.' . $filter->id . '.' . $vitSpecVal) ? 'checked' : '' }}>
                                                         <span>{{ $vitSpecVal }}</span>
                                                     </label>
                                                 @endforeach
@@ -89,20 +96,20 @@
                                         @endphp
 
                                         @if ($vitGroupValues->count())
-                                            <div class="fgroup">
-                                                <div class="ftitle">{{ $filter->filterable->name }}</div>
+                                            <div class="nx-divider" style="margin-block:16px"></div>
+                                            <b class="nx-label">{{ $filter->filterable->name }}</b>
+                                            <div style="margin-top:10px">
                                                 @foreach ($vitGroupValues as $vitGroupVal)
-                                                    <label class="fitem">
-                                                        <span class="checkbox">
-                                                            <input class="attribute_group_input" type="checkbox"
-                                                                   name="filters[{{ $filter->id }}][{{ $vitGroupVal->id }}]"
-                                                                   {{ request('filters.' . $filter->id . '.' . $vitGroupVal->id) ? 'checked' : '' }}>
-                                                            <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
+                                                    <label class="nx-check" style="margin-bottom:10px">
+                                                        <input class="attribute_group_input" type="checkbox"
+                                                               name="filters[{{ $filter->id }}][{{ $vitGroupVal->id }}]"
+                                                               {{ request('filters.' . $filter->id . '.' . $vitGroupVal->id) ? 'checked' : '' }}>
+                                                        <span style="display:inline-flex;align-items:center;gap:6px">
+                                                            {{ $vitGroupVal->name }}
+                                                            @if ($vitGroupVal->group->type == "color")
+                                                                <i class="nx-cdot" style="background:{{ $vitGroupVal->value }}" title="{{ $vitGroupVal->name }}"></i>
+                                                            @endif
                                                         </span>
-                                                        <span>{{ $vitGroupVal->name }}</span>
-                                                        @if ($vitGroupVal->group->type == "color")
-                                                            <span class="c" style="background:{{ $vitGroupVal->value }};box-shadow:0 0 0 1.5px var(--line)" title="{{ $vitGroupVal->name }}"></span>
-                                                        @endif
                                                     </label>
                                                 @endforeach
                                             </div>
@@ -114,13 +121,11 @@
                                         @switch($filter->filterable->type)
 
                                             @case('stock')
-                                                <div class="fgroup">
-                                                    <div class="ftitle">وضعیت کالا</div>
-                                                    <label class="fitem">
-                                                        <span class="checkbox">
-                                                            <input class="in_stock" type="checkbox" name="in_stock" {{ request('in_stock') ? 'checked' : '' }}>
-                                                            <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
-                                                        </span>
+                                                <div class="nx-divider" style="margin-block:16px"></div>
+                                                <b class="nx-label">وضعیت کالا</b>
+                                                <div style="margin-top:10px">
+                                                    <label class="nx-check">
+                                                        <input class="in_stock" type="checkbox" name="in_stock" {{ request('in_stock') ? 'checked' : '' }}>
                                                         <span>فقط کالاهای موجود</span>
                                                     </label>
                                                 </div>
@@ -134,16 +139,14 @@
                                                 @endphp
 
                                                 @if ($vitBrands->count())
-                                                    <div class="fgroup">
-                                                        <div class="ftitle">برند</div>
+                                                    <div class="nx-divider" style="margin-block:16px"></div>
+                                                    <b class="nx-label">برند</b>
+                                                    <div style="margin-top:10px">
                                                         @foreach ($vitBrands as $vitBrand)
-                                                            <label class="fitem">
-                                                                <span class="checkbox">
-                                                                    <input type="checkbox"
-                                                                           name="filters[{{ $filter->id }}][{{ $vitBrand->id }}]"
-                                                                           {{ request('filters.' . $filter->id . '.' . $vitBrand->id) ? 'checked' : '' }}>
-                                                                    <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
-                                                                </span>
+                                                            <label class="nx-check" style="margin-bottom:10px">
+                                                                <input type="checkbox"
+                                                                       name="filters[{{ $filter->id }}][{{ $vitBrand->id }}]"
+                                                                       {{ request('filters.' . $filter->id . '.' . $vitBrand->id) ? 'checked' : '' }}>
                                                                 <span>{{ $vitBrand->name }}</span>
                                                             </label>
                                                         @endforeach
@@ -153,16 +156,14 @@
 
                                             @case('child_category')
                                                 @if ($category->childrenCategories->count())
-                                                    <div class="fgroup">
-                                                        <div class="ftitle">دسته‌بندی</div>
+                                                    <div class="nx-divider" style="margin-block:16px"></div>
+                                                    <b class="nx-label">دسته‌بندی</b>
+                                                    <div style="margin-top:10px">
                                                         @foreach ($category->childrenCategories as $vitChildCategory)
-                                                            <label class="fitem">
-                                                                <span class="checkbox">
-                                                                    <input type="checkbox"
-                                                                           name="filters[{{ $filter->id }}][{{ $vitChildCategory->id }}]"
-                                                                           {{ request('filters.' . $filter->id . '.' . $vitChildCategory->id) ? 'checked' : '' }}>
-                                                                    <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
-                                                                </span>
+                                                            <label class="nx-check" style="margin-bottom:10px">
+                                                                <input type="checkbox"
+                                                                       name="filters[{{ $filter->id }}][{{ $vitChildCategory->id }}]"
+                                                                       {{ request('filters.' . $filter->id . '.' . $vitChildCategory->id) ? 'checked' : '' }}>
                                                                 <span>{{ $vitChildCategory->title }}</span>
                                                             </label>
                                                         @endforeach
@@ -171,29 +172,26 @@
                                             @break
 
                                             @case('price')
-                                                <div class="fgroup">
-                                                    <div class="ftitle">محدوده قیمت</div>
-                                                    <label class="fitem">
-                                                        <span class="checkbox">
-                                                            <input class="price_filter" type="checkbox" name="price_filter" {{ request('price_filter') ? 'checked' : '' }}>
-                                                            <span class="box"><svg class="ic ic12 white"><use href="#i-check"/></svg></span>
-                                                        </span>
+                                                <div class="nx-divider" style="margin-block:16px"></div>
+                                                <b class="nx-label">محدوده قیمت</b>
+                                                <div style="margin-top:10px">
+                                                    <label class="nx-check">
+                                                        <input class="price_filter" type="checkbox" name="price_filter" {{ request('price_filter') ? 'checked' : '' }}>
                                                         <span>فیلتر بر اساس قیمت</span>
                                                     </label>
-                                                    <div class="price-range" aria-hidden="true">
-                                                        <span class="sel"></span>
-                                                        <span class="knob" style="inset-inline-start:12%"></span>
-                                                        <span class="knob k2" style="inset-inline-end:30%"></span>
+                                                    <div class="nx-prange" aria-hidden="true">
+                                                        <i class="knob" style="inset-inline-start:12%"></i>
+                                                        <i class="knob k2" style="inset-inline-end:30%"></i>
                                                     </div>
-                                                    <div class="row g8 mt8">
-                                                        <input type="text" class="inp js-price-input" name="min_price"
+                                                    <div class="flex aic g8 mt8">
+                                                        <input type="text" class="nx-input js-price-input" name="min_price"
                                                                value="{{ request('min_price') }}"
-                                                               placeholder="{{ vitrin_fa_num(number_format((int) $vitStaticCtx['min_price'])) }}"
+                                                               placeholder="{{ nexus_fa_num(number_format((int) $vitStaticCtx['min_price'])) }}"
                                                                inputmode="numeric" style="text-align:center" aria-label="از قیمت">
-                                                        <span class="fs11 sub fw7">تا</span>
-                                                        <input type="text" class="inp js-price-input" name="max_price"
+                                                        <span class="nx-note">تا</span>
+                                                        <input type="text" class="nx-input js-price-input" name="max_price"
                                                                value="{{ request('max_price') }}"
-                                                               placeholder="{{ vitrin_fa_num(number_format((int) $vitStaticCtx['max_price'])) }}"
+                                                               placeholder="{{ nexus_fa_num(number_format((int) $vitStaticCtx['max_price'])) }}"
                                                                inputmode="numeric" style="text-align:center" aria-label="تا قیمت">
                                                     </div>
                                                 </div>
@@ -205,77 +203,106 @@
                                 @endswitch
                             @endforeach
 
-                            <div class="mt12">
-                                <button type="submit" class="btn btn-red btn-sm btn-block">اعمال فیلتر</button>
-                            </div>
+                            <button type="submit" class="nx-btn nx-btn--primary nx-btn--block mt24">
+                                <svg width="15" height="15"><use href="#i-filter"/></svg> اعمال فیلتر
+                            </button>
                         </form>
-                    </aside>
+                    </div>
+                </aside>
+            @endif
+
+            {{-- ================= ستون اصلی ================= --}}
+            <div>
+                {{-- هدر: عنوان + نوار مرتب‌سازی واقعی (sort_type قدیمی) + دکمهٔ فیلتر موبایل --}}
+                <div class="cat-toolbar">
+                    <h1 style="font-size:22px;font-weight:900;margin:0">{{ $category->title }}</h1>
+                    <div class="flex aic g8">
+                        <div class="nx-tabs" role="tablist" aria-label="مرتب‌سازی محصولات">
+                            <button type="button" class="{{ request('sort_type') == 'latest' || !request('sort_type') ? 'is-on' : '' }}" data-sort="latest">جدیدترین</button>
+                            <button type="button" class="{{ request('sort_type') == 'view' ? 'is-on' : '' }}" data-sort="view">پربازدیدترین</button>
+                            <button type="button" class="{{ request('sort_type') == 'sale' ? 'is-on' : '' }}" data-sort="sale">پرفروش‌ترین</button>
+                            <button type="button" class="{{ request('sort_type') == 'cheapest' ? 'is-on' : '' }}" data-sort="cheapest">ارزان‌ترین</button>
+                            <button type="button" class="{{ request('sort_type') == 'expensivest' ? 'is-on' : '' }}" data-sort="expensivest">گران‌ترین</button>
+                        </div>
+                        @if ($vitHasFilter)
+                            <button type="button" class="nx-btn nx-btn--outline nx-btn--sm cat-filter-btn"
+                                    data-modal-open="cat-filter-modal" aria-label="باز کردن فیلترها">
+                                <svg width="15" height="15"><use href="#i-filter"/></svg> فیلترها
+                            </button>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- فاز ۲۲۳ — نوار چیپ‌های زیردسته در صفحهٔ دستهٔ والد؛
+                     بیرون از شبکهٔ محصولات ولی داخل ناحیهٔ ایجکس محتوا می‌ماند --}}
+                @if (!empty($taxonomy) && !empty($subcategories) && count($subcategories))
+                    <div class="flex g8 wrap-f" role="navigation" aria-label="زیردسته‌های {{ $category->title }}" style="margin-bottom:16px">
+                        <a class="nx-chip is-on" href="{{ route('front.products.category-products', ['category' => $category]) }}">
+                            <svg width="13" height="13"><use href="#i-basket"/></svg> همه محصولات
+                        </a>
+                        @foreach ($subcategories as $cat)
+                            <a class="nx-chip" href="{{ route('front.products.category', ['category' => $cat]) }}">{{ $cat->title }}</a>
+                        @endforeach
+                    </div>
                 @endif
 
-                {{-- ================= ستون اصلی ================= --}}
                 <div id="category-products-div"
                      data-action="{{ route('front.products.category-products', ['category' => $category]) }}">
 
-                    {{-- هدر: عنوان + تعداد کالا + نوار مرتب‌سازی واقعی (sort_type قدیمی) --}}
-                    <div class="row between wrap-f g16 mb16">
-                        <div class="row g12 wrap-f">
-                            <h1 class="fs22">{{ $category->title }}</h1>
-                            <span class="fs13 sub fw7">{{ vitrin_fa_num($products->total()) }} کالا</span>
-                        </div>
-                        <div class="sortbar">
-                            <span class="sl">مرتب‌سازی:</span>
-                            <button type="button" class="sopt {{ request('sort_type') == 'latest' || !request('sort_type') ? 'on' : '' }}" data-sort="latest">جدیدترین</button>
-                            <button type="button" class="sopt {{ request('sort_type') == 'view' ? 'on' : '' }}" data-sort="view">پربازدیدترین</button>
-                            <button type="button" class="sopt {{ request('sort_type') == 'sale' ? 'on' : '' }}" data-sort="sale">پرفروش‌ترین</button>
-                            <button type="button" class="sopt {{ request('sort_type') == 'cheapest' ? 'on' : '' }}" data-sort="cheapest">ارزان‌ترین</button>
-                            <button type="button" class="sopt {{ request('sort_type') == 'expensivest' ? 'on' : '' }}" data-sort="expensivest">گران‌ترین</button>
-                        </div>
+                    {{-- تعداد کالاها — داخل ناحیهٔ ایجکس تا پس از هر فیلتر به‌روز شود --}}
+                    <div class="cat-count" style="margin-bottom:12px">
+                        <svg width="13" height="13" style="vertical-align:-2px;color:var(--volt)"><use href="#i-box"/></svg>
+                        {{ nexus_fa_num($products->total()) }} کالا
                     </div>
 
-                    {{-- فاز ۲۲۳ — نوار چیپ‌های زیردسته در صفحهٔ دستهٔ والد؛
-                         بیرون از شبکهٔ محصولات ولی داخل ناحیهٔ ایجکس محتوا می‌ماند --}}
-                    @if (!empty($taxonomy) && !empty($subcategories) && count($subcategories))
-                        <div class="row g8 wrap-f subcat-chips mb16" role="navigation" aria-label="زیردسته‌های {{ $category->title }}">
-                            <a class="chip on" href="{{ route('front.products.category-products', ['category' => $category]) }}">
-                                <svg class="ic ic14"><use href="#i-basket"/></svg> همه محصولات
-                            </a>
-                            @foreach ($subcategories as $cat)
-                                <a class="chip" href="{{ route('front.products.category', ['category' => $cat]) }}">{{ $cat->title }}</a>
-                            @endforeach
-                        </div>
-                    @endif
-
                     @if($products->count())
-                        {{-- فاز ۲۳۰ — با سایدبار فیلتر: ۴تایی؛ بدون سایدبار: ۵تایی --}}
-                        <div class="grid {{ $vitHasFilter ? 'gc4' : 'gc5' }} pgrid mt16">
+                        {{-- فاز ۲۳۰ — گرید کارت‌های nx-pcard؛ با سایدبار فیلتر عرض کمتر --}}
+                        <div class="nx-pgrid {{ $vitHasFilter ? '' : 'nx-pgrid--wide' }}">
                             @foreach($products as $product)
                                 @include('front::partials.product-card', ['product' => $product, 'withTimer' => false])
                             @endforeach
                         </div>
 
-                        @include('front::partials.vitrin-pagination', ['paginator' => $products->appends(request()->all())])
+                        @include('front::partials.nexus-pagination', ['paginator' => $products->appends(request()->all())])
                     @else
-                        <div class="empty-state" style="padding:40px 20px">
-                            <div class="eico"><svg class="ic ic32"><use href="#i-basket"/></svg></div>
-                            <div class="fs14 fw8">محصولی با این فیلترها پیدا نشد</div>
-                            <p class="fs12 sub mt8">فیلترها را تغییر دهید یا عبارت دیگری جستجو کنید.</p>
+                        <div class="nx-empty" style="padding:40px 20px">
+                            <svg><use href="#i-basket"/></svg>
+                            <b>محصولی با این فیلترها پیدا نشد</b>
+                            <p>فیلترها را تغییر دهید یا عبارت دیگری جستجو کنید.</p>
                         </div>
                     @endif
                 </div>
 
-            </div>
+                {{-- توضیح سئوی دسته — همان {!! $category->description !!} قدیمی با nx-seo-card --}}
+                @if ($category->description)
+                    <div class="nx-card nx-card-pad nx-seo-card nx-clamp mt32" id="cat-seo-block">
+                        <h2>راهنمای خرید {{ $category->title }}</h2>
+                        {!! $category->description !!}
+                        <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm mt8" data-moreless="#cat-seo-block">نمایش بیشتر</button>
+                    </div>
+                @endif
 
-            {{-- توضیح سئوی دسته — همان {!! $category->description !!} قدیمی با قالب seo-block --}}
-            @if ($category->description)
-                <div class="seo-block vit-clamp vit-clamped mt30" id="cat-seo-block">
-                    <h2>راهنمای خرید {{ $category->title }}</h2>
-                    {!! $category->description !!}
-                    <button class="btn btn-ghost btn-sm mt8" data-moreless="#cat-seo-block">نمایش بیشتر</button>
-                </div>
-            @endif
+            </div>
 
         </div>
     </section>
+
+    {{-- ================= مودال فیلتر موبایل (nx-modal) ================= --}}
+    {{-- فرم واقعی از سایدبار کلون می‌شود (اسکریپت پایین) تا یک منبع واحد بماند --}}
+    @if ($vitHasFilter)
+        <div class="nx-modal" id="cat-filter-modal" role="dialog" aria-modal="true" aria-label="فیلتر محصولات">
+            <div class="nx-modal-panel">
+                <div class="nx-modal-head">
+                    <span style="width:34px;height:34px;border-radius:11px;background:var(--volt-dim);color:var(--volt);display:grid;place-items:center;flex-shrink:0"><svg width="17" height="17"><use href="#i-filter"/></svg></span>
+                    فیلتر محصولات
+                    <button type="button" class="nx-icon-btn" style="width:38px;height:38px;margin-inline-start:auto" data-overlay-close aria-label="بستن">
+                        <svg width="16" height="16"><use href="#i-x"/></svg>
+                    </button>
+                </div>
+                <div class="nx-modal-body" id="cat-filter-clone"></div>
+            </div>
+        </div>
+    @endif
 @endsection
 
 @push('scripts')
@@ -284,7 +311,8 @@
          ۲) تیک‌خوردن فیلتر ویژگی → تیک «موجودی» (رفتار attribute_group_input قدیمی)
          ۳) تایپ بازهٔ قیمت → تیک «فیلتر قیمت» (رفتار noUiSlider قدیمی)
          ۴) واکشی ایجکس #category-products-div + pushState + اسکرول نرم
-         ۵) صفحه‌بندی داخل ناحیه هم ایجکس می‌شود --}}
+         ۵) صفحه‌بندی داخل ناحیه هم ایجکس می‌شود
+         ۶) کلون فرم فیلتر داخل مودال موبایل (nx-modal با data-modal-open) --}}
     <script>
     (function () {
         'use strict';
@@ -321,7 +349,15 @@
                 .finally(function () { box.style.opacity = ''; });
         }
 
-        /* ارسال فرم فیلتر — دسکتاپ (دکمهٔ اعمال) و شیت موبایل کلون‌شده */
+        /* کلون فرم فیلتر داخل مودال موبایل — یک‌بار در لود صفحه
+           (شنونده‌های submit/change سطح document برای کلون هم کار می‌کنند) */
+        var cloneBox = document.getElementById('cat-filter-clone');
+        var srcForm = document.getElementById('products-filter-form');
+        if (cloneBox && srcForm && !cloneBox.firstChild) {
+            cloneBox.appendChild(srcForm.cloneNode(true));
+        }
+
+        /* ارسال فرم فیلتر — دسکتاپ (دکمهٔ اعمال) و مودال موبایل کلون‌شده */
         document.addEventListener('submit', function (e) {
             var f = e.target.closest && e.target.closest('.products-filter-form');
             if (!f) return;
@@ -345,32 +381,47 @@
 
         /* دکمه‌های مرتب‌سازی + صفحه‌بندی ایجکس داخل ناحیه */
         document.addEventListener('click', function (e) {
-            var sopt = e.target.closest && e.target.closest('.sortbar .sopt[data-sort]');
+            var sopt = e.target.closest && e.target.closest('.cat-toolbar .nx-tabs button[data-sort]');
             if (sopt) {
                 currentSort = sopt.getAttribute('data-sort');
-                document.querySelectorAll('.sortbar .sopt[data-sort]').forEach(function (b) {
-                    b.classList.toggle('on', b === sopt);
+                document.querySelectorAll('.cat-toolbar .nx-tabs button[data-sort]').forEach(function (b) {
+                    b.classList.toggle('is-on', b === sopt);
                 });
                 reloadProductsList(buildUrl());
                 return;
             }
-            var pag = e.target.closest && e.target.closest('#category-products-div .pagination a');
+            var pag = e.target.closest && e.target.closest('#category-products-div .nx-pagination a');
             if (pag) {
                 e.preventDefault();
                 reloadProductsList(pag.getAttribute('href'));
             }
         });
 
-        /* حذف فیلترها — بازگشت به URL بدون پارامتر */
-        var reset = document.querySelector('[data-filter-reset]');
-        if (reset) {
+        /* حذف فیلترها — بازگشت به URL بدون پارامتر (سایدبار و مودال کلون) */
+        document.querySelectorAll('[data-filter-reset]').forEach(function (reset) {
             reset.addEventListener('click', function () {
                 window.location.href = action + (currentSort && currentSort !== 'latest' ? '?sort_type=' + encodeURIComponent(currentSort) : '');
             });
-        }
+        });
 
         /* رفتار popstate قدیمی */
         window.addEventListener('popstate', function () { location.reload(); });
     })();
+    </script>
+
+    <script>
+        /* NexusTheme — نمایش بیشتر/کمتر بلوک سئو دسته (nx-clamp) */
+        (function () {
+            'use strict';
+            document.querySelectorAll('[data-moreless]').forEach(function (btn) {
+                if (btn.__nxMoreless) return; btn.__nxMoreless = true;
+                btn.addEventListener('click', function () {
+                    var target = document.querySelector(btn.getAttribute('data-moreless'));
+                    if (!target) return;
+                    var open = target.classList.toggle('is-open');
+                    btn.textContent = open ? 'نمایش کمتر' : 'نمایش بیشتر';
+                });
+            });
+        })();
     </script>
 @endpush

@@ -4,15 +4,15 @@
 
 @section('panel')
 
-    {{-- ثبت تیکت جدید — مارک‌آپ profile-ticket-new.html قالب ویترین + فرم واقعی route('front.tickets.store')
+    {{-- ثبت تیکت جدید — زبان profile-ticket-new.html قالب NEXSU + فرم واقعی route('front.tickets.store')
+         قلاب‌های عیناً: #ticket-create-form / .js-prio-input / .nt-prio(.on) / [data-nt-area] / [data-nt-chars] / data-redirect
          فیلدهای واقعی قدیمی: subject / priority (low|medium|hight) / message / upload_files[] --}}
-    <div class="pf-head">
-        <span class="tico"><svg class="ic ic20"><use href="#i-headset"/></svg></span>
+    <div class="nx-page-head">
         <div>
-            <h2>ثبت تیکت جدید</h2>
-            <p>پرسش یا مشکل خود را برای تیم پشتیبانی ارسال کنید</p>
+            <h1><span class="nxu-ico"><svg width="19" height="19"><use href="#i-headset"/></svg></span> ثبت تیکت جدید</h1>
+            <p class="nx-page-sub">پرسش یا مشکل خود را برای تیم پشتیبانی ارسال کنید</p>
         </div>
-        <a href="{{ route('front.tickets.index') }}" class="btn btn-ghost btn-sm ms-auto"><svg class="ic ic14"><use href="#i-arrowr"/></svg> بازگشت به لیست</a>
+        <a href="{{ route('front.tickets.index') }}" class="nx-btn nx-btn--ghost nx-btn--sm"><svg width="14" height="14"><use href="#i-chevr"/></svg> بازگشت به لیست</a>
     </div>
 
     <div class="nt-grid">
@@ -39,15 +39,15 @@
                 </div>
                 <div class="fcell wide">
                     <label class="flabel">فایل‌های پیوست (اختیاری)</label>
-                    <label class="nt-up" for="nt-files"><svg class="ic"><use href="#i-download"/></svg> افزودن فایل یا تصویر — حداکثر ۵ مگابایت</label>
+                    <label class="nt-up" for="nt-files"><svg width="16" height="16"><use href="#i-download"/></svg> افزودن فایل یا تصویر — حداکثر ۵ مگابایت</label>
                     <input type="file" id="nt-files" name="upload_files[]" multiple accept="image/png,image/jpeg,.zip" style="display:none">
                 </div>
                 <div class="fcell wide">
-                    <div class="nt-note"><svg class="ic"><use href="#i-info"/></svg> تیکت‌های «زیاد» در اولویت پاسخ‌گویی قرار می‌گیرند. از ثبت تیکت تکراری برای یک موضوع خودداری کنید.</div>
+                    <div class="nt-note"><svg class="ic"><use href="#i-help"/></svg> تیکت‌های «زیاد» در اولویت پاسخ‌گویی قرار می‌گیرند. از ثبت تیکت تکراری برای یک موضوع خودداری کنید.</div>
                 </div>
                 <div class="fcell wide">
-                    <button id="submit-btn" type="submit" class="btn btn-red" style="height:48px;display:flex;align-items:center;justify-content:center;gap:8px">
-                        <svg class="ic ic16"><use href="#i-send"/></svg> ایجاد تیکت
+                    <button id="submit-btn" type="submit" class="nx-btn nx-btn--primary" style="height:48px;width:100%">
+                        <svg width="16" height="16"><use href="#i-send"/></svg> ایجاد تیکت
                     </button>
                 </div>
             </form>
@@ -57,9 +57,9 @@
             <div class="tk-acard">
                 <h3><svg class="ic"><use href="#i-zap"/></svg> پاسخ سریع‌تر بخواهید؟</h3>
                 <div class="tk-rows">
-                    <div class="tk-row"><span>موضوع را دقیق بنویسید</span><svg class="ic ic16 green"><use href="#i-checkc"/></svg></div>
-                    <div class="tk-row"><span>کد سفارش را ذکر کنید</span><svg class="ic ic16 green"><use href="#i-checkc"/></svg></div>
-                    <div class="tk-row"><span>تصویر مشکل را پیوست کنید</span><svg class="ic ic16 green"><use href="#i-checkc"/></svg></div>
+                    <div class="tk-row"><span>موضوع را دقیق بنویسید</span><svg class="ic ic16 green"><use href="#i-check"/></svg></div>
+                    <div class="tk-row"><span>کد سفارش را ذکر کنید</span><svg class="ic ic16 green"><use href="#i-check"/></svg></div>
+                    <div class="tk-row"><span>تصویر مشکل را پیوست کنید</span><svg class="ic ic16 green"><use href="#i-check"/></svg></div>
                 </div>
             </div>
             <div class="tk-acard">
@@ -108,14 +108,14 @@
                     .then(function (r) {
                         if (r.ok) {
                             /* حالت موفقیت قدیمی: پیام «تیکت با موفقیت ایجاد شد» سپس ریدایرکت */
-                            if (window.vitrinToast) { window.vitrinToast('تیکت با موفقیت ایجاد شد', null); }
+                            if (window.nxToast) { window.nxToast('تیکت با موفقیت ایجاد شد', null); }
                             window.location.href = form.getAttribute('data-redirect');
                             return null;
                         }
                         return r.json().catch(function () { return null; }).then(function (d) {
                             var msg = (d && d.message) ? d.message : 'ثبت تیکت ناموفق بود؛ فیلدهای ستاره‌دار را کامل کنید.';
                             if (d && d.errors) { var first = Object.values(d.errors)[0]; if (first && first[0]) msg = first[0]; }
-                            if (window.vitrinToast) { window.vitrinToast(msg); } else { alert(msg); }
+                            if (window.nxToast) { window.nxToast(msg); } else { alert(msg); }
                             if (btn) btn.disabled = false;
                         });
                     })

@@ -1,47 +1,52 @@
 {{-- ============================================================
-    VITRIN Theme — b01-featured-hero — بنر قهرمان صفحه با کارت اصلی + مینی
-    بازنویسی فاز ۲۶۴ نسخهٔ ۳ بر اساس قالب خام blog-2.html / blog.html
+    NexusTheme — b01-featured-hero — بنر قهرمان صفحه با کارت اصلی + مینی
+    زبان طراحی NEXSU: nx-post-hero قالب (blog.html [NB-003]) برای کارت
+    اصلی و مینی‌های کناری (نمای دوستونی feat با گرید nxb-feat).
+    منطق قدیمی حفظ شده: nexus_section_attrs / nexus_widget_posts /
+    گزینه‌های count و mini_count و show_cat_badge / nexus_article_url.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $vitCustomClass = trim((string) vitrin_copt($widget, 'custom_class', ''));
+    $attrs = nexus_section_attrs($widget);
+    $vitCustomClass = trim((string) nexus_copt($widget, 'custom_class', ''));
 @endphp
 <section class="{{ $attrs['class'] }}{{ $vitCustomClass ? ' ' . $vitCustomClass : '' }}" style="{{ $attrs['style'] }}">
-    <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
 
         @php
-            $vitHeroPosts = vitrin_widget_posts($widget, ['count' => max(1, (int) $widget->option('count', 1)) + max(0, (int) $widget->option('mini_count', 2))]);
+            $vitHeroPosts = nexus_widget_posts($widget, ['count' => max(1, (int) $widget->option('count', 1)) + max(0, (int) $widget->option('mini_count', 2))]);
             $vitMain = $vitHeroPosts->first();
             $vitMinis = $vitHeroPosts->slice(1, (int) $widget->option('mini_count', 2));
             $vitShowCat = $widget->option('show_cat_badge', 'yes') === 'yes';
         @endphp
         @if($vitMain)
-            <div class="feat-hero">
-                <a href="{{ vitrin_article_url($vitMain) }}" class="feat-main">
-                    <img src="{{ $vitMain->image ? vitrin_img($vitMain->image, 800, 800) : theme_asset('img/blog/hero1.jpg') }}" alt="{{ $vitMain->title }}">
-                    <span class="shade"></span>
-                    <div class="fbody">
-                        <div class="ftags">
-                            @foreach($vitMain->categories->take(2) as $vitCat)
-                                <span class="ftag">{{ $vitCat->title }}</span>
-                            @endforeach
-                        </div>
-                        <h2 class="ftitle">{{ $vitMain->title }}</h2>
-                        <div class="fmeta">
+            <div class="nxb-feat">
+                <a href="{{ nexus_article_url($vitMain) }}" class="nx-post-hero nxb-feat-main">
+                    <img src="{{ $vitMain->image ? nexus_img($vitMain->image, 800, 800) : theme_asset('img/blog-1.jpg') }}" alt="{{ $vitMain->title }}">
+                    <div>
+                        @if($vitShowCat)
+                            <div class="flex g8" style="flex-wrap:wrap">
+                                @foreach($vitMain->categories->take(2) as $vitCat)
+                                    <span class="nx-badge nx-badge--volt" style="width:max-content">{{ $vitCat->title }}</span>
+                                @endforeach
+                            </div>
+                        @endif
+                        <h2 class="nxb-feat-title">{{ $vitMain->title }}</h2>
+                        <div class="nxb-feat-meta">
                             @php $vitAuthor = $vitMain->author ?? $vitMain->admin; @endphp
-                            <span class="m"><span class="avatar av-24" style="background:{{ vitrin_avatar_color($vitMain) }}">{{ mb_substr($vitAuthor->full_name ?? '?', 0, 1) }}</span> {{ $vitAuthor->full_name ?? '' }}</span>
-                            <span class="m"><svg class="ic ic14"><use href="#i-clock"/></svg> {{ vitrin_fa_num(vitrin_reading_min($vitMain)) }} دقیقه</span>
-                            <span class="m"><svg class="ic ic14"><use href="#i-eye"/></svg> {{ vitrin_views_fmt((int)($vitMain->view ?? 0)) }}</span>
+                            <span><svg width="13" height="13"><use href="#i-user"/></svg> {{ $vitAuthor->full_name ?? '' }}</span>
+                            <span><svg width="13" height="13"><use href="#i-clock"/></svg> {{ nexus_fa_num(nexus_reading_min($vitMain)) }} دقیقه</span>
+                            <span><svg width="13" height="13"><use href="#i-eye"/></svg> {{ nexus_views_fmt((int)($vitMain->view ?? 0)) }}</span>
                         </div>
                     </div>
                 </a>
                 @if($vitMinis->count())
-                    <div class="feat-side">
+                    <div class="nxb-feat-side">
                         @foreach($vitMinis as $vitMini)
-                            <a href="{{ vitrin_article_url($vitMini) }}" class="feat-mini">
-                                <img src="{{ $vitMini->image ? vitrin_img($vitMini->image, 320, 320) : theme_asset('img/blog/news.jpg') }}" alt="{{ $vitMini->title }}">
-                                <span class="shade"></span>
-                                <div class="ft">{{ $vitMini->title }}</div>
+                            <a href="{{ nexus_article_url($vitMini) }}" class="nx-post-hero nxb-feat-mini">
+                                <img src="{{ $vitMini->image ? nexus_img($vitMini->image, 320, 320) : theme_asset('img/blog-2.jpg') }}" alt="{{ $vitMini->title }}">
+                                <div>
+                                    <div class="nxb-feat-mini-t">{{ $vitMini->title }}</div>
+                                </div>
                             </a>
                         @endforeach
                     </div>

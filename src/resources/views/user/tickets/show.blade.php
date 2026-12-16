@@ -4,15 +4,15 @@
 
 @section('panel')
 
-    {{-- مشاهده تیکت — مارک‌آپ profile-ticket-detail.html قالب ویترین (گفت‌وگوی واقعی + فرم پاسخ) --}}
+    {{-- مشاهده تیکت — زبان profile-ticket-detail.html قالب NEXSU (قلاب tk-* عیناً حفظ؛ گفت‌وگوی واقعی + فرم پاسخ) --}}
     <div class="tk-hero">
         <div class="tk-hero-top">
             <span class="tk-hero-ic"><svg class="ic"><use href="#i-headset"/></svg></span>
             <div class="tk-hero-t">
                 <h2>{{ $ticket->subject }}</h2>
                 <div class="tkmeta">
-                    <span><svg class="ic ic12" style="width:12px;height:12px"><use href="#i-ticket"/></svg> کد تیکت: <b>{{ vitrin_fa_num($ticket->id) }}</b></span>
-                    <span>ثبت: {{ vitrin_fa_num(jdate($ticket->created_at)->format('%d %B %Y')) }}</span>
+                    <span><svg class="ic ic12" style="width:12px;height:12px"><use href="#i-file"/></svg> کد تیکت: <b>{{ nexus_fa_num($ticket->id) }}</b></span>
+                    <span>ثبت: {{ nexus_fa_num(jdate($ticket->created_at)->format('%d %B %Y')) }}</span>
                 </div>
             </div>
             <div class="tk-hero-chips">
@@ -21,13 +21,13 @@
                         <span class="tk-chip"><svg class="ic"><use href="#i-clock"/></svg> در انتظار پاسخ</span>
                         @break
                     @case('answered')
-                        <span class="tk-chip"><svg class="ic"><use href="#i-checkc"/></svg> پاسخ داده شده</span>
+                        <span class="tk-chip"><svg class="ic"><use href="#i-check"/></svg> پاسخ داده شده</span>
                         @break
                     @case('open')
                         <span class="tk-chip"><svg class="ic"><use href="#i-chat"/></svg> باز</span>
                         @break
                     @default
-                        <span class="tk-chip"><svg class="ic"><use href="#i-checkc"/></svg> بسته</span>
+                        <span class="tk-chip"><svg class="ic"><use href="#i-check"/></svg> بسته</span>
                 @endswitch
                 <span class="tk-chip">{{ $ticket->priorityText() }}</span>
             </div>
@@ -41,8 +41,8 @@
                 <div class="tk-chat-head">
                     <span class="tk-agent"><svg class="ic"><use href="#i-headset"/></svg></span>
                     <div>
-                        <b>گفت‌وگوی تیکت {{ vitrin_fa_num($ticket->id) }}</b>
-                        <small><svg class="ic"><use href="#i-info"/></svg> پاسخ پشتیبانی در همین گفت‌وگو ثبت می‌شود</small>
+                        <b>گفت‌وگوی تیکت {{ nexus_fa_num($ticket->id) }}</b>
+                        <small><svg class="ic"><use href="#i-help"/></svg> پاسخ پشتیبانی در همین گفت‌وگو ثبت می‌شود</small>
                     </div>
                 </div>
 
@@ -50,7 +50,7 @@
                     {{-- Messages — همان حلقهٔ قدیمی با پارشال message.blade.php --}}
                     @foreach ($ticket->messages()->oldest()->get() as $message)
                         @if ($loop->first)
-                            <span class="tk-day">{{ vitrin_fa_num(jdate($message->created_at)->format('%d %B %Y')) }}</span>
+                            <span class="tk-day">{{ nexus_fa_num(jdate($message->created_at)->format('%d %B %Y')) }}</span>
                         @endif
 
                         @if ($message->admin_id)
@@ -74,7 +74,7 @@
                         <textarea rows="1" name="message" placeholder="پیام خود را بنویسید..." aria-label="متن پیام"></textarea>
                         <button type="submit" class="tk-send" aria-label="ارسال پیام"><svg class="ic"><use href="#i-send"/></svg></button>
                     </div>
-                    <div class="tk-hint"><svg class="ic ic12"><use href="#i-info"/></svg> پاسخ شما در همین گفت‌وگو ثبت می‌شود؛ برای پیوست فایل از دکمه گیره استفاده کنید (حداکثر ۵ مگابایت).</div>
+                    <div class="tk-hint"><svg class="ic ic12"><use href="#i-help"/></svg> پاسخ شما در همین گفت‌وگو ثبت می‌شود؛ برای پیوست فایل از دکمه گیره استفاده کنید (حداکثر ۵ مگابایت).</div>
                 </form>
             </div>
         </div>
@@ -82,9 +82,9 @@
         {{-- ستون کناری --}}
         <aside class="tk-aside">
             <div class="tk-acard">
-                <h3><svg class="ic"><use href="#i-info"/></svg> اطلاعات تیکت</h3>
+                <h3><svg class="ic"><use href="#i-help"/></svg> اطلاعات تیکت</h3>
                 <div class="tk-rows">
-                    <div class="tk-row"><span>کد تیکت</span><b>{{ vitrin_fa_num($ticket->id) }}</b></div>
+                    <div class="tk-row"><span>کد تیکت</span><b>{{ nexus_fa_num($ticket->id) }}</b></div>
                     <div class="tk-row"><span>موضوع</span><b>{{ $ticket->subject }}</b></div>
                     <div class="tk-row"><span>اولویت</span><b>{{ $ticket->priorityText() }}</b></div>
                     <div class="tk-row">
@@ -98,7 +98,7 @@
                             @endswitch
                         </b>
                     </div>
-                    <div class="tk-row"><span>تاریخ ثبت</span><b>{{ vitrin_fa_num(jdate($ticket->created_at)->format('%d %B %Y')) }}</b></div>
+                    <div class="tk-row"><span>تاریخ ثبت</span><b>{{ nexus_fa_num(jdate($ticket->created_at)->format('%d %B %Y')) }}</b></div>
                 </div>
             </div>
             <div class="tk-acard">
@@ -106,7 +106,7 @@
                 <div class="tk-rows">
                     <div class="tk-row"><span>گفت‌وگوی آنلاین</span><b class="green">۲۴ ساعته</b></div>
                 </div>
-                <a class="btn btn-ghost btn-block mt10" href="{{ route('front.tickets.index') }}"><svg class="ic ic16"><use href="#i-arrowr"/></svg> بازگشت به لیست تیکت‌ها</a>
+                <a class="nx-btn nx-btn--ghost nx-btn--block mt10" href="{{ route('front.tickets.index') }}"><svg width="16" height="16"><use href="#i-chevr"/></svg> بازگشت به لیست تیکت‌ها</a>
             </div>
         </aside>
     </div>
@@ -131,7 +131,7 @@
                         return r.json().catch(function () { return null; }).then(function (d) {
                             var msg = (d && d.message) ? d.message : 'ثبت پیام ناموفق بود.';
                             if (d && d.errors) { var first = Object.values(d.errors)[0]; if (first && first[0]) msg = first[0]; }
-                            if (window.vitrinToast) { window.vitrinToast(msg); } else { alert(msg); }
+                            if (window.nxToast) { window.nxToast(msg); } else { alert(msg); }
                             if (btn) btn.disabled = false;
                         });
                     })

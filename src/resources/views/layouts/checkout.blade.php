@@ -1,16 +1,13 @@
 {{-- ============================================================
-     VITRIN Theme — لایهٔ مستقل چک‌اوت (بر پایهٔ checkout.html قالب)
+     NexusTheme — لایهٔ مستقل چک‌اوت (بر پایهٔ checkout.html قالب NEXSU)
      ------------------------------------------------------------
      • طبق نیاز محصول: نه هدر اصلی سایت و نه فوتر — فقط نوار کمینهٔ
        «لوگو + مراحل خرید» (ch-top) و محتوای فرم تسویه
-     • تم روشن/تیره: کوکی vit-theme (سمت سرور روی <html> رندر می‌شود)
-       + localStorage «vit-theme» — theme-init قبل از رندر اجرا می‌شود
-       تا اگر تم شب فعال بود صفحه از همان قاب اول تیره رندر شود
-       (الگوی layouts/master.blade.php)
-     • پوستهٔ رنگی پنل (PaletteEngine → option سانیار_appearance)
-       به‌صورت override متغیرهای CSS قالب (--red و ...) تزریق می‌شود
-     • اسکریپت‌های لازم چک‌اوت: theme.js قالب (اسپرایت آیکون‌ها +
-       vitrinToast + toggle تم نوار) + Livewire (با گارد نصب نبودن پکیج)
+     • تم روشن/تیره: کوکی nx-theme (سمت سرور روی <html> رندر می‌شود)
+       + localStorage «nx-theme» — main.js قبل از رندر اجرا می‌شود
+     • پوستهٔ رنگی پنل (PaletteEngine → option nexus_appearance)
+       به‌صورت override متغیرهای CSS قالب (--volt و ...) تزریق می‌شود
+     • اسکریپت‌های لازم چک‌اوت: main.js + nx-app.js + Livewire
      • Section/Stackها که صفحهٔ چک‌اوت پر می‌کند:
        @section('content') | @section('ch-step') (پیش‌فرض ۲)
        @push('styles') | @push('scripts-top-js') | @push('scripts')
@@ -19,57 +16,63 @@
 
 @php
     /* ---- تم روشن/تیره: کوکی کاربر مقدم بر انتخاب مدیر ---- */
-    $vit_theme_cookie = $_COOKIE['vit-theme'] ?? '';
+    $nx_theme_cookie = $_COOKIE['nx-theme'] ?? '';
 
     try {
-        $vit_appearance_state = \Themes\VitrinTheme\src\Support\PaletteEngine::stateFromOption();
+        $vit_appearance_state = \Themes\NexusTheme\src\Support\PaletteEngine::stateFromOption();
     } catch (\Throwable $vit_appearance_error) {
         $vit_appearance_state = null;
     }
 
-    $vit_appearance_payload = $vit_appearance_state['payload'] ?? null;
+    $nx_appearance_payload = $vit_appearance_state['payload'] ?? null;
 
-    if (! is_array($vit_appearance_payload) || empty($vit_appearance_payload['base'])) {
-        $vit_appearance_payload = [
-            'base'            => '#e62e4d',
-            'hover'           => '#9e1330',
-            'dark_base'       => '#ff5a72',
-            'dark_hover'      => '#c01d3d',
+    if (! is_array($nx_appearance_payload) || empty($nx_appearance_payload['base'])) {
+        $nx_appearance_payload = [
+            'base'            => '#c8ff2e',
+            'hover'           => '#8fb800',
+            'dark_base'       => '#c8ff2e',
+            'dark_hover'      => '#d9ff5c',
             'scale'           => [],
-            'gradient'        => ['#ff5a72', '#e62e4d', '#9e1330'],
-            'gradient_angle'  => 140,
-            'mode'            => 'light',
+            'gradient'        => ['#c8ff2e', '#38e1ff'],
+            'gradient_angle'  => 120,
+            'mode'            => 'dark',
             'font_color'      => null,
             'font_color_dark' => null,
         ];
     }
 
-    $vit_theme_attr = match ($vit_theme_cookie) {
+    $vit_theme_attr = match ($nx_theme_cookie) {
         'dark'  => 'dark',
         'light' => 'light',
-        default => ($vit_appearance_payload['mode'] ?? 'light') === 'dark' ? 'dark' : 'light',
+        default => ($nx_appearance_payload['mode'] ?? 'dark') === 'light' ? 'light' : 'dark',
     };
 
-    /* ---- رنگ‌های پوسته برای تزریق متغیرهای CSS قالب ویترین ---- */
-    $vit_base  = $vit_appearance_payload['base'] ?? '#e62e4d';
-    $vit_hover = $vit_appearance_payload['hover'] ?? '#9e1330';
-    $vit_dark_base  = $vit_appearance_payload['dark_base'] ?? '#ff5a72';
-    $vit_dark_hover = $vit_appearance_payload['dark_hover'] ?? '#c01d3d';
+    /* ---- رنگ‌های پوسته برای تزریق متغیرهای CSS قالب نکسو ---- */
+    $vit_base  = $nx_appearance_payload['base'] ?? '#c8ff2e';
+    $vit_hover = $nx_appearance_payload['hover'] ?? '#8fb800';
+    $vit_dark_base  = $nx_appearance_payload['dark_base'] ?? '#c8ff2e';
+    $vit_dark_hover = $nx_appearance_payload['dark_hover'] ?? '#d9ff5c';
 
     try {
-        $vit_engine  = \Themes\VitrinTheme\src\Support\PaletteEngine::class;
+        $vit_engine  = \Themes\NexusTheme\src\Support\PaletteEngine::class;
         $vit_rgb     = $vit_engine::hexToRgbString($vit_base);
         $vit_rgb_dk  = $vit_engine::hexToRgbString($vit_dark_base);
     } catch (\Throwable $vit_rgb_error) {
-        $vit_rgb    = '230, 46, 77';
-        $vit_rgb_dk = '255, 90, 114';
+        $vit_rgb    = '200, 255, 46';
+        $vit_rgb_dk = '200, 255, 46';
     }
 
-    $vit_font      = $vit_appearance_payload['font_color'] ?? null;
-    $vit_font_dark = $vit_appearance_payload['font_color_dark'] ?? null;
+    /* گرادیان دلخواه مدیر */
+    $nx_gradient_co = collect($nx_appearance_payload['gradient'] ?? [])->filter()->values();
+    $nx_grad_css_co = $nx_gradient_co->count() >= 2
+        ? 'linear-gradient(' . (int) ($nx_appearance_payload['gradient_angle'] ?? 120) . 'deg, ' . $nx_gradient_co->take(2)->implode(', ') . ')'
+        : 'linear-gradient(120deg,#c8ff2e 0%,#38e1ff 100%)';
+
+    $vit_font      = $nx_appearance_payload['font_color'] ?? null;
+    $vit_font_dark = $nx_appearance_payload['font_color_dark'] ?? null;
 
     /* ---- برند و تماس (دیتای واقعی فروشگاه) ---- */
-    $vitSiteTitle  = option('info_site_title', 'اوپاشاپ');
+    $vitSiteTitle  = option('info_site_title', 'فروشگاه');
     $vitSupportTel = trim((string) option('info_support_phone', '')) ?: trim((string) option('info_tel', ''));
     $vitLogo       = trim((string) option('info_logo', ''));
 
@@ -94,7 +97,7 @@
         var theme = 'light';
         try {
             if (document.documentElement.getAttribute('data-theme') === 'dark') theme = 'dark';
-            var s = localStorage.getItem('vit-theme');
+            var s = localStorage.getItem('nx-theme');
             theme = s === 'dark' ? 'dark' : (s === 'light' ? 'light' : theme);
         } catch (e) { /* localStorage در دسترس نیست */ }
         return theme;
@@ -102,8 +105,8 @@
     function applyTheme() { document.documentElement.setAttribute('data-theme', currentTheme()); }
     applyTheme();
     try {
-        if (document.cookie.indexOf('vit-theme=' + currentTheme()) === -1) {
-            document.cookie = 'vit-theme=' + currentTheme() + ';path=/;max-age=31536000;SameSite=Lax';
+        if (document.cookie.indexOf('nx-theme=' + currentTheme()) === -1) {
+            document.cookie = 'nx-theme=' + currentTheme() + ';path=/;max-age=31536000;SameSite=Lax';
         }
     } catch (e) { /* کوکی در دسترس نیست */ }
 })();
@@ -119,39 +122,38 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ option('info_icon', theme_asset('img/logo.png')) }}">
     <link rel="apple-touch-icon" sizes="144x144" href="{{ option('info_icon', theme_asset('img/logo.png')) }}">
 
-    {{-- Styles — ترتیب دقیق قالب ویترین (+ pages برای pay-failbox و profile برای مودال نقشه/آدرس) --}}
-    <link rel="stylesheet" href="{{ theme_asset('css/vazirmatn.css') }}?v={{ config('front.version') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/base.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/shop.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/blog.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/pages.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/profile.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('css/mobile.min.css') }}">
+    {{-- Styles — قالب NEXSU (+ nx-profile برای مودال نقشه/آدرس) --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/fonts.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/style.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/nx-extra.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/extra-carts.css') }}?v={{ config('front.version') }}">
+    <link rel="stylesheet" href="{{ theme_asset('css/nx-profile.css') }}?v={{ config('front.version') }}">
 
-    {{-- پوستهٔ رنگی پنل — بعد از همهٔ CSSها تا override کند (مثل master) --}}
-    <style data-vitrin-appearance>
+    {{-- پوستهٔ رنگی پنل — بعد از همهٔ CSSها تا override کند (مثل master)
+         نکسو دارک بومی است؛ :root = حالت تیره، [data-theme=light] = حالت روشن --}}
+    <style data-nexus-appearance>
         :root {
-            --red: {{ $vit_base }};
-            --red-deep: {{ $vit_hover }};
-            --red-soft: rgba({{ $vit_rgb }}, 0.10);
-            --grad-red: linear-gradient(140deg, {{ $vit_base }}, {{ $vit_hover }});
-            --grad-deep: linear-gradient(140deg, {{ $vit_hover }}, {{ $vit_base }} 65%);
-            --shadow-red: 0 10px 20px -6px rgba({{ $vit_rgb }}, 0.55);
-            @if(!empty($vit_font))
-            --ink: {{ $vit_font }};
-            @endif
-        }
-        html[data-theme="dark"] {
-            --red: {{ $vit_dark_base }};
-            --red-deep: {{ $vit_dark_hover }};
-            --red-soft: rgba({{ $vit_rgb_dk }}, 0.17);
-            --grad-red: linear-gradient(140deg, {{ $vit_dark_base }}, {{ $vit_dark_hover }});
-            --grad-deep: linear-gradient(140deg, {{ $vit_dark_hover }}, {{ $vit_dark_base }} 65%);
-            --shadow-red: 0 10px 26px -6px rgba({{ $vit_rgb_dk }}, 0.5);
+            --volt: {{ $vit_dark_base }};
+            --volt-strong: {{ $vit_dark_hover }};
+            --volt-dim: rgba({{ $vit_rgb_dk }}, 0.14);
+            --grad-volt: {{ $nx_grad_css_co }};
+            --shadow-volt: 0 12px 42px -10px rgba({{ $vit_rgb_dk }}, 0.35);
             @if(!empty($vit_font_dark))
-            --ink: {{ $vit_font_dark }};
+            --text: {{ $vit_font_dark }};
             @endif
         }
+        html[data-theme="light"] {
+            --volt: {{ $vit_base }};
+            --volt-strong: {{ $vit_hover }};
+            --volt-dim: rgba({{ $vit_rgb }}, 0.13);
+            @if(!empty($vit_font))
+            --text: {{ $vit_font }};
+            @endif
+        }
+        html[data-accent="magenta"] { --volt: #ff2d78 !important; --volt-dim: rgba(255,45,120,.14) !important; }
+        html[data-accent="cyan"] { --volt: #38e1ff !important; --volt-dim: rgba(56,225,255,.13) !important; }
+        html[data-accent="amber"] { --volt: #ffb020 !important; --volt-dim: rgba(255,176,32,.15) !important; }
+        html[data-accent="red"] { --volt: #ff4757 !important; --volt-dim: rgba(255,71,87,.14) !important; }
     </style>
 
     @stack('styles')
@@ -175,19 +177,16 @@
 {{-- data-nomnav: صفحهٔ چک‌اوت ناوبری موبایل قالب را نمی‌گیرد (رفتار cart.html/checkout.html قالب) --}}
 <body data-nomnav>
 
-<div class="page co-page">
+<div class="nx-checkout-page">
 
     {{-- ═══════════ نوار کمینهٔ چک‌اوت: فقط لوگو + مراحل خرید + تماس ═══════════ --}}
     <header class="ch-top">
-        <div class="wrap">
-            <a class="brandlogo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
+        <div class="nx-container ch-top-in">
+            <a class="nx-logo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
                 @if($vitLogo)
-                    <img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-height:44px">
+                    <img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-height:40px;width:auto">
                 @else
-                    <span class="mark">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-                    </span>
-                    <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">{{ $vitSiteTitle }}</span></span>
+                    <span><b>{{ strtoupper($vitSiteTitle) }}</b><small>{{ $vitSiteTitle }}</small></span>
                 @endif
             </a>
 
@@ -197,11 +196,11 @@
                         <span class="ch-line {{ $vitCoStep >= $vitCoStepIndex ? 'on' : '' }}"></span>
                     @endif
                     @if($vitCoStepIndex < $vitCoStep)
-                        <span class="done"><svg class="ic ic12"><use href="#i-check"/></svg><i>{{ $vitCoStepLabel }}</i></span>
+                        <span class="done"><svg width="13" height="13"><use href="#i-check"/></svg><i>{{ $vitCoStepLabel }}</i></span>
                     @elseif($vitCoStepIndex === $vitCoStep)
-                        <span class="cur"><b>{{ vitrin_fa_num($vitCoStepIndex) }}</b><i>{{ $vitCoStepLabel }}</i></span>
+                        <span class="cur"><b class="nx-num">{{ nexus_fa_num($vitCoStepIndex) }}</b><i>{{ $vitCoStepLabel }}</i></span>
                     @else
-                        <span><b>{{ vitrin_fa_num($vitCoStepIndex) }}</b><i>{{ $vitCoStepLabel }}</i></span>
+                        <span><b class="nx-num">{{ nexus_fa_num($vitCoStepIndex) }}</b><i>{{ $vitCoStepLabel }}</i></span>
                     @endif
                 @endforeach
             </div>
@@ -209,11 +208,14 @@
             <div class="ch-actions">
                 @if($vitSupportTel)
                     <a class="ch-support" href="tel:{{ preg_replace('/\s+/', '', $vitSupportTel) }}">
-                        <svg class="ic ic16 green"><use href="#i-headset"/></svg> <span dir="ltr">{{ vitrin_fa_num($vitSupportTel) }}</span>
+                        <svg width="15" height="15" style="color:var(--green)"><use href="#i-headset"/></svg> <span dir="ltr">{{ nexus_fa_num($vitSupportTel) }}</span>
                     </a>
                 @endif
-                <span class="ch-secure"><svg class="ic ic16"><use href="#i-shield"/></svg> درگاه امن شاپرک</span>
-                <span class="ch-theme"></span>{{-- toggle تم توسط theme.js تزریق می‌شود --}}
+                <span class="ch-secure"><svg width="15" height="15"><use href="#i-shield"/></svg> درگاه امن شاپرک</span>
+                <button class="nx-icon-btn nx-theme-btn" data-theme-toggle aria-label="تغییر تم">
+                    <svg class="i-moon" width="17" height="17"><use href="#i-moon"/></svg>
+                    <svg class="i-sun" width="17" height="17"><use href="#i-sun"/></svg>
+                </button>
             </div>
         </div>
     </header>
@@ -222,17 +224,20 @@
 
 </div>{{-- /.page.co-page --}}
 
+<!-- اسپرایت آیکون‌های قالب -->
+@include('front::partials.nx-sprite')
+
 <script>
     var BASE_URL = "{{ route('front.index') }}";
     var IS_RTL = {{ $current_local['direction'] == 'rtl' ? 1 : 0 }};
     var site_title = @js($vitSiteTitle);
 </script>
 
-{{-- اسکریپت قالب ویترین (اسپرایت آیکون‌ها + vitrinToast + toggle تم نوار چک‌اوت)
-     فاز ۲۳۹ — data-navigate-once + نسخه‌دار مثل master تا اجرای مجدد/کش درست باشد --}}
-{{-- فاز ۲۷۲ — jQuery برای پکیج‌ها --}}
-<script src="{{ theme_asset('js/jquery.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
-<script src="{{ theme_asset('js/theme.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+{{-- هستهٔ قالب NEXSU + چسب فروشگاه -- data-navigate-once + نسخه‌دار مثل master --}}
+{{-- jQuery برای پکیج‌ها --}}
+<script src="{{ theme_asset('vendor/jquery/jquery.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+<script src="{{ theme_asset('js/main.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+<script src="{{ theme_asset('js/nx-app.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 
 {{-- ═══ فاز ۲۳۹ — شیمِ Bootstrap-Modal برای پکیج‌های پرداخت اقساطی/اعتباری ═══
      علت: پکیج‌های InstallmentPayment/CreditPay مارک‌آپ بوت‌استرپی دارند و
@@ -391,9 +396,9 @@
     <livewire:scripts />
 @endif
 
-{{-- فاز ۲۳۹ — موتور SPA (بعد از livewire:scripts؛ برگشت «بازگشت به سبد خرید» هم نرم می‌شود) --}}
+{{-- موتور SPA (بعد از livewire:scripts؛ برگشت «بازگشت به سبد خرید» هم نرم می‌شود) --}}
 @if (class_exists(\Livewire\Livewire::class))
-    <script src="{{ theme_asset('js/vit-spa.min.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+    <script src="{{ theme_asset('js/nx-spa.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
 @endif
 
 @stack('scripts')
@@ -403,13 +408,13 @@
 
 {{-- توست‌های سرور با موتور توست قالب ویترین --}}
 @if(session('toast-success'))
-    <script>window.addEventListener('DOMContentLoaded',function(){ if(window.vitrinToast) window.vitrinToast(@js(session('toast-success'))); });</script>
+    <script>window.addEventListener('DOMContentLoaded',function(){ if(window.nxToast) window.nxToast(@js(session('toast-success'))); });</script>
 @endif
 @if(session('toast-error'))
-    <script>window.addEventListener('DOMContentLoaded',function(){ if(window.vitrinToast) window.vitrinToast(@js(session('toast-error'))); });</script>
+    <script>window.addEventListener('DOMContentLoaded',function(){ if(window.nxToast) window.nxToast(@js(session('toast-error'))); });</script>
 @endif
 @if(session('toast-warning'))
-    <script>window.addEventListener('DOMContentLoaded',function(){ if(window.vitrinToast) window.vitrinToast(@js(session('toast-warning'))); });</script>
+    <script>window.addEventListener('DOMContentLoaded',function(){ if(window.nxToast) window.nxToast(@js(session('toast-warning'))); });</script>
 @endif
 
 </body>

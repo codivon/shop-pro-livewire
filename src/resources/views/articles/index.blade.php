@@ -7,12 +7,12 @@
 @section('content')
 @php
     /* ============================================================
-       آرشیو مقالات — بازنویسی بر پایهٔ گرید قالب ویترین
+       آرشیو مقالات — زبان طراحی NEXSU
        منطق قدیمی حفظ شده: فیلترهای cat/search/tag/profile کنترلر +
        مرتب‌سازی sort (جدیدترین/پربازدید/محبوب‌ترین/پربحث‌ترین/انتخاب سردبیر)
        ============================================================ */
 
-    /* مقادیر مرتب‌سازی قدیمی — دکمه‌های sopt با همان پارامتر sort */
+    /* مقادیر مرتب‌سازی قدیمی — دکمه‌های data-sort با همان پارامتر sort */
     $vitSort = request()->get('sort', 'latest');
 
     /* فرمت فشردهٔ بازدید + رنگ آواتار */
@@ -20,7 +20,7 @@
         $n = (int) $n;
         $s = $n >= 1000000 ? number_format($n / 1000000, 1, '.', '') . 'M'
             : ($n >= 1000 ? number_format($n / 1000, 1, '.', '') . 'K' : (string) $n);
-        return vitrin_fa_num(str_replace('.', '٫', $s));
+        return nexus_fa_num(str_replace('.', '٫', $s));
     };
     $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
 
@@ -36,37 +36,35 @@
         : (request('tag') ? 'مقالات برچسب «' . request('tag') . '»' : 'آرشیو مقالات'));
 @endphp
 
-<div class="wrap">
-    {{-- مسیر راهنما --}}
-    @php
-        $vitCrumbs = [['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => route('front.blog.index')]];
-        $vitCrumbs[] = ['t' => $theAuthor ? 'مقالات ' . ($theAuthor->full_name ?? 'نویسنده') : $vitSearchLabel, 'u' => null];
-    @endphp
-    @include('front::partials.vitrin-breadcrumbs')
-</div>
+{{-- مسیر راهنما --}}
+@php
+    $vitCrumbs = [['t' => 'مجله ' . option('info_site_title', 'اوپاشاپ'), 'u' => route('front.blog.index')]];
+    $vitCrumbs[] = ['t' => $theAuthor ? 'مقالات ' . ($theAuthor->full_name ?? 'نویسنده') : $vitSearchLabel, 'u' => null];
+@endphp
+@include('front::partials.nexus-breadcrumbs')
 
 @if($theAuthor)
-    {{-- کارت نویسنده — مارک‌آپ authorbox قالب با دادهٔ واقعی --}}
-    <section class="sec reveal">
-        <div class="wrap">
-            <div class="authorbox">
-                <span class="avatar av-64" style="background:{{ $vitPalette[($theAuthor->id ?? 0) % count($vitPalette)] }}">{{ mb_substr($theAuthor->full_name ?? 'ن', 0, 1) }}</span>
-                <div class="grow">
-                    <div class="row g8 wrap-f">
-                        <span class="fs14 fw9">{{ $theAuthor->full_name ?? 'ناشناس' }}</span>
-                        <span class="badge b-red"><svg class="ic ic12"><use href="#i-checkc"/></svg> مدیریت</span>
+    {{-- کارت نویسنده — نویسندهٔ آرشیو با دادهٔ واقعی --}}
+    <section class="nx-section" style="padding-block:26px 0">
+        <div class="nx-container">
+            <div class="nxb-authorhero">
+                <span class="nxb-av nxb-av--lg" style="background:{{ $vitPalette[($theAuthor->id ?? 0) % count($vitPalette)] }}">{{ mb_substr($theAuthor->full_name ?? 'ن', 0, 1) }}</span>
+                <div style="flex:1;min-width:0">
+                    <div class="name">
+                        <span>{{ $theAuthor->full_name ?? 'ناشناس' }}</span>
+                        <span class="nx-badge nx-badge--magenta" style="width:max-content"><svg width="12" height="12"><use href="#i-check"/></svg> مدیریت</span>
                     </div>
-                    <p class="adesc">{{ $theAuthor->bio ?? 'توضیحاتی برای نویسنده ثبت نشده است.' }}</p>
-                    <div class="astats">
-                        <span class="m"><svg class="ic ic14"><use href="#i-news"/></svg> {{ vitrin_fa_num($theAuthor->published_posts_count) }} مقاله</span>
-                        <span class="m"><svg class="ic ic14"><use href="#i-calendar"/></svg> عضویت: {{ jdate($theAuthor->created_at)->format('d F Y') }}</span>
-                        <span class="m row g8">
+                    <p class="bio">{{ $theAuthor->bio ?? 'توضیحاتی برای نویسنده ثبت نشده است.' }}</p>
+                    <div class="stats">
+                        <span class="m"><svg width="14" height="14"><use href="#i-news"/></svg> {{ nexus_fa_num($theAuthor->published_posts_count) }} مقاله</span>
+                        <span class="m"><svg width="14" height="14"><use href="#i-clock"/></svg> عضویت: {{ jdate($theAuthor->created_at)->format('d F Y') }}</span>
+                        <span class="m socials">
                             @foreach(['instagram', 'whatsapp', 'telegram', 'twitter', 'facebook', 'rubika', 'eitaa', 'bale'] as $vitPlatform)
                                 @php $vitSocialLink = $theAuthor->getSocialLink($vitPlatform); @endphp
                                 @if($vitSocialLink)
-                                    <a href="{{ $vitSocialLink }}" class="sharebtn" style="width:30px;height:30px"
+                                    <a href="{{ $vitSocialLink }}"
                                        title="{{ $vitPlatform }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $vitPlatform }}">
-                                        <svg class="ic ic14"><use href="#i-{{ $vitSocialIcons[$vitPlatform] ?? 'external' }}"/></svg>
+                                        <svg width="14" height="14"><use href="#i-{{ $vitSocialIcons[$vitPlatform] ?? 'external' }}"/></svg>
                                     </a>
                                 @endif
                             @endforeach
@@ -78,41 +76,39 @@
     </section>
 @endif
 
-{{-- cat-layout : سایدبار + ستون فهرست --}}
-<section class="sec reveal">
-    <div class="wrap">
-        <div class="cat-layout">
+{{-- nx-blog-layout : سایدبار + ستون فهرست --}}
+<section class="nx-section">
+    <div class="nx-container">
+        <div class="nx-blog-layout">
 
             @include('front::articles.partials.sidebar')
 
-            <div class="col g16">
+            <div class="nx-blog-main">
 
-                {{-- sortbar — همان مرتب‌سازی قدیمی (پارامتر sort) --}}
-                <div class="sortbar" id="articles-sortbar">
-                    <span class="sl">مرتب‌سازی:</span>
-                    <button type="button" class="sopt {{ $vitSort === 'latest' ? 'on' : '' }}" data-sort="latest">جدیدترین</button>
-                    <button type="button" class="sopt {{ $vitSort === 'most_viewed' ? 'on' : '' }}" data-sort="most_viewed">پربازدید</button>
-                    <button type="button" class="sopt {{ $vitSort === 'most_popular' ? 'on' : '' }}" data-sort="most_popular">محبوب‌ترین</button>
-                    <button type="button" class="sopt {{ $vitSort === 'most_commented' ? 'on' : '' }}" data-sort="most_commented">پربحث‌ترین</button>
-                    <button type="button" class="sopt {{ $vitSort === 'editor_pick' ? 'on' : '' }}" data-sort="editor_pick">انتخاب سردبیر</button>
-                    <div class="viewtoggle ms-auto" id="articles-viewtoggle">
-                        <button type="button" class="on" data-view="grid" aria-label="نمایش شبکه‌ای"><svg class="ic ic16"><use href="#i-grid"/></svg></button>
-                        <button type="button" data-view="list" aria-label="نمایش لیستی"><svg class="ic ic16"><use href="#i-list"/></svg></button>
+                {{-- نوار مرتب‌سازی — همان مرتب‌سازی قدیمی (پارامتر sort) --}}
+                <div class="nxb-sortbar" id="articles-sortbar">
+                    <span class="nxb-sort-l">مرتب‌سازی:</span>
+                    <button type="button" class="nx-chip nxb-chip-sm {{ $vitSort === 'latest' ? 'is-on' : '' }}" data-sort="latest">جدیدترین</button>
+                    <button type="button" class="nx-chip nxb-chip-sm {{ $vitSort === 'most_viewed' ? 'is-on' : '' }}" data-sort="most_viewed">پربازدید</button>
+                    <button type="button" class="nx-chip nxb-chip-sm {{ $vitSort === 'most_popular' ? 'is-on' : '' }}" data-sort="most_popular">محبوب‌ترین</button>
+                    <button type="button" class="nx-chip nxb-chip-sm {{ $vitSort === 'most_commented' ? 'is-on' : '' }}" data-sort="most_commented">پربحث‌ترین</button>
+                    <button type="button" class="nx-chip nxb-chip-sm {{ $vitSort === 'editor_pick' ? 'is-on' : '' }}" data-sort="editor_pick">انتخاب سردبیر</button>
+                    <div class="flex aic g8" style="margin-inline-start:auto" id="articles-viewtoggle">
+                        <button type="button" class="nx-icon-btn nxb-viewbtn {{ 'on' }}" data-view="grid" aria-label="نمایش شبکه‌ای" style="width:38px;height:38px"><svg width="16" height="16"><use href="#i-grid"/></svg></button>
+                        <button type="button" class="nx-icon-btn nxb-viewbtn" data-view="list" aria-label="نمایش لیستی" style="width:38px;height:38px"><svg width="16" height="16"><use href="#i-menu"/></svg></button>
                     </div>
-                    <span class="fs11 sub fw7">{{ vitrin_fa_num($posts->total()) }} مقاله</span>
+                    <span class="nxb-sort-total">{{ nexus_fa_num($posts->total()) }} مقاله</span>
                 </div>
 
-                {{-- گرید مقالات — کارت‌های POSTCARD قالب --}}
+                {{-- سربرگ گرید مقالات — nx-sec-head قالب --}}
                 <div>
-                    <div class="sec-head">
-                        <div class="row g10">
-                            <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-news"/></svg></span>
-                            <div>
-                                <h2 class="sec-title">{{ $theAuthor ? 'مطالب منتشرشده توسط نویسنده' : $vitSearchLabel }}</h2>
-                                <div class="sec-sub">آخرین مطالب منتشرشده در مجله</div>
-                            </div>
+                    <div class="nx-sec-head">
+                        <div>
+                            <span class="nx-sec-tag">FRESH DROP</span>
+                            <h2 class="nx-sec-title">{{ $theAuthor ? 'مطالب منتشرشده توسط نویسنده' : $vitSearchLabel }}</h2>
+                            <p class="nx-sec-sub">آخرین مطالب منتشرشده در مجله</p>
                         </div>
-                        <a class="sec-more" href="{{ route('front.blog.index') }}">نمایش همه <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
+                        <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ route('front.blog.index') }}">نمایش همه <svg width="14" height="14"><use href="#i-arrow-left"/></svg></a>
                     </div>
 
                     <div id="articles-container">
@@ -120,7 +116,7 @@
                     </div>
                 </div>
 
-                {{-- صفحه‌بندی قالب ویترین --}}
+                {{-- صفحه‌بندی قالب --}}
                 <div id="pagination-container">
                     @include('front::articles.partials.pagination', ['posts' => $posts])
                 </div>
@@ -135,7 +131,7 @@
 @push('scripts')
     {{-- مرتب‌سازی: همان مقادیر قدیمی sort — ناوبری با حفظ بقیهٔ پارامترها (cat/search/tag/profile) --}}
     <script>
-        document.querySelectorAll('.sortbar .sopt[data-sort]').forEach(function (btn) {
+        document.querySelectorAll('#articles-sortbar [data-sort]').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var url = new URL(window.location.href);
                 if (btn.dataset.sort === 'latest') { url.searchParams.delete('sort'); }

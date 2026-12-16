@@ -1,60 +1,59 @@
 {{-- ============================================================
-    VITRIN Theme — W-31 بنر تازگی هر روز
+    NexusTheme — W-31 بنر تازگی هر روز (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-31) — .b2grid با جعبه‌های .bbox متنی
-              (grad-green/grad-orange + آیکون سبد + btitle/bsub).
-    داده:     vitrin_widget_banners($widget) — عنوان/توضیح/لینک/تصویر هر بنر.
-              بنر دارای تصویر → جعبهٔ تصویری (الگوی w04)؛ بنر متنی → جعبهٔ CTA
-              قالب با کلاس‌های گرادیان چرخشی. فال‌بک: fallback_image (الگوی w04).
+    مارک‌آپ:  nx-wbanner-row--2 با جعبه‌های قالب NEXSU:
+              بنر دارای تصویر → جعبهٔ تصویری nx-wbanner؛
+              بنر متنی → جعبهٔ CTA گرادیانی nx-wbanner--cta
+              (grad-green/grad-orange چرخشی + آیکون سبد + عنوان/توضیح).
+    داده:     nexus_widget_banners($widget) — عنوان/توضیح/لینک/تصویر هر بنر.
+              فال‌بک: fallback_image (فقط وقتی مدیر ست کرده باشد).
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $vitBanners = vitrin_widget_banners($widget);
+    $attrs = nexus_section_attrs($widget);
+    $vitBanners = nexus_widget_banners($widget);
 
-    /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست (الگوی w04) */
-    $vitFallback = vitrin_fallback_image($widget);
-    $vitFallbackUrl = ($vitBanners->isEmpty() && $vitFallback) ? vitrin_img($vitFallback, 1280, 1280) : null;
+    /* فال‌بک فایل — وقتی هیچ بنری در گروه نیست */
+    $vitFallback = nexus_fallback_image($widget);
+    $vitFallbackUrl = ($vitBanners->isEmpty() && $vitFallback) ? nexus_img($vitFallback, 1280, 1280) : null;
 
     $vitRadius = (int) $widget->option('banner_radius', 16);
     $vitHeight = (int) $widget->option('banner_height', 0);
     $vitFit    = $widget->option('banner_fit', 'cover') === 'contain' ? 'contain' : 'cover';
     $vitTarget = $widget->option('banner_new_tab', 'no') === 'yes' ? ' target="_blank" rel="noopener"' : '';
 
-    /* گرادیان‌های قالب W-31 به ترتیب */
-    $vitGrads = ['grad-green', 'grad-orange'];
+    /* گرادیان‌های چرخشی جعبه‌های متنی */
+    $vitGrads = ['nx-wbanner--grad-green', 'nx-wbanner--grad-orange'];
 @endphp
 @if(count($vitBanners) || $vitFallbackUrl)
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="b2grid">
+    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif>
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div class="nx-wbanner-row nx-wbanner-row--2">
           @if(count($vitBanners))
             @foreach($vitBanners as $banner)
               @if($banner->image)
-                <a class="bbox" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
+                <a class="nx-wbanner" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
                    style="border-radius:{{ $vitRadius }}px{{ $vitHeight > 0 ? ';height:' . $vitHeight . 'px' : '' }}"
                    aria-label="{{ $banner->title ?: 'بنر' }}">
-                  <img src="{{ vitrin_img($banner->image, 1280, 1280) }}" loading="lazy" decoding="async"
+                  <img src="{{ nexus_img($banner->image, 1280, 1280) }}" loading="lazy" decoding="async"
                        alt="{{ $banner->title ?: 'بنر' }}"
                        style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
                 </a>
               @else
-                <a class="bbox {{ $vitGrads[$loop->index % count($vitGrads)] }}" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
+                <a class="nx-wbanner nx-wbanner--cta {{ $vitGrads[$loop->index % count($vitGrads)] }}" href="{{ $banner->link ?: '#' }}"{!! $vitTarget !!}
                    style="border-radius:{{ $vitRadius }}px"
-                   aria-label="{{ $banner->title ?: 'بنر' }}">
+                   aria-label="{{ $banner->title ?: 'تازه‌های هر روز' }}">
+                  <svg width="26" height="26"><use href="#i-basket"/></svg>
                   <div>
-                    <div class="row g8">
-                      <svg class="ic ic24 white"><use href="#i-basket"/></svg>
-                      <div class="btitle">{{ $banner->title ?: 'تازه‌های هر روز' }}</div>
-                    </div>
+                    <div class="nx-wb-title">{{ $banner->title ?: 'تازه‌های هر روز' }}</div>
                     @if(trim((string) $banner->description) !== '')
-                      <div class="bsub">{{ $banner->description }}</div>
+                      <div class="nx-wb-sub">{{ $banner->description }}</div>
                     @endif
                   </div>
                 </a>
               @endif
             @endforeach
           @else
-            <a class="bbox" href="#"{!! $vitTarget !!} style="border-radius:{{ $vitRadius }}px{{ $vitHeight > 0 ? ';height:' . $vitHeight . 'px' : '' }}" aria-label="بنر">
+            <a class="nx-wbanner" href="#"{!! $vitTarget !!} style="border-radius:{{ $vitRadius }}px{{ $vitHeight > 0 ? ';height:' . $vitHeight . 'px' : '' }}" aria-label="بنر">
               <img src="{{ $vitFallbackUrl }}" loading="lazy" decoding="async" alt="بنر"
                    style="width:100%;height:100%;object-fit:{{ $vitFit }};border-radius:inherit">
             </a>

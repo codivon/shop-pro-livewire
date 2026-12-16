@@ -1,18 +1,18 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Livewire;
+namespace Themes\NexusTheme\src\Livewire;
 
 use App\Models\Favorite;
 use App\Models\Product;
 use Livewire\Component;
 
 /**
- * VitrinTheme — دکمهٔ «علاقه‌مندی» صفحهٔ تک‌محصول (لایووایر ۴)
+ * NexusTheme — دکمهٔ «علاقه‌مندی» صفحهٔ تک‌محصول (لایووایر ۴)
  * ---------------------------------------------------------------------------
  * فاز ۱۸۵ — هر چیزی که لازم دارد داخل خودِ تم است:
- *   • کلاس: Themes\VitrinTheme\src\Livewire\FavoritesButton
+ *   • کلاس: Themes\NexusTheme\src\Livewire\FavoritesButton
  *   • ویو:  front::livewire.favorites-button
- *   • ثبت با نام «vitrin-favorites-button» در ThemeServiceProvider
+ *   • ثبت با نام «nexus-favorites-button» در ThemeServiceProvider
  *
  * رفتار:
  *   • کاربر واردشده → افزودن/حذف درجا (بدون رفرش، state با wire:click)

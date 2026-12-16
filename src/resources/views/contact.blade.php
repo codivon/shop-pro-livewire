@@ -11,13 +11,13 @@
 @endpush
 
 @php
-    /* ---- شبکه‌های اجتماعی تنظیم‌شده در پنل (منطق قدیمی حفظ شده؛ آیکن‌ها به ست آیکون قالب ویترین نگاشت شده‌اند) ---- */
+    /* ---- شبکه‌های اجتماعی تنظیم‌شده در پنل (منطق قدیمی حفظ شده؛ آیکن‌ها به اسپرایت قالب NEXSU نگاشت شده‌اند) ---- */
     $cnt_socials = [];
     foreach ([
         'social_telegram'  => ['تلگرام',    'send'],
         'social_whatsapp'  => ['واتساپ',    'message'],
         'social_instagram' => ['اینستاگرام', 'instagram'],
-        'social_youtube'   => ['یوتیوب',    'play'],
+        'social_youtube'   => ['یوتیوب',    'youtube'],
         'social_twitter'   => ['توییتر/ایکس', 'share'],
     ] as $key => $conf) {
         if (option($key)) {
@@ -28,226 +28,239 @@
 
 @section('content')
     <main>
-        <div class="wrap">
-            {{-- متغیرهای نقشه برای js/pages/blog/contact-page-vars.js (بدون اسکریپت اینلاین)
-                 فاز ۲۹۲ — کلید نشان (neshan_web_api) و زوم (info_map_zoom) هم پاس می‌شود
-                 تا نقشهٔ نشان که در تنظیمات فعال است واقعاً رندر شود؛ بدون کلید وب نشان
-                 به فالبک iframe بدون‌کلید (OpenStreetMap) با همان مختصات می‌افتیم --}}
-            <div id="contact-page-vars" hidden
-                 data-map-type="{{ option('info_map_type', 'google') }}"
-                 data-latitude="{{ option('info_latitude', '38.07709880960678') }}"
-                 data-longitude="{{ option('info_Longitude', '46.28582686185837') }}"
-                 data-zoom="{{ option('info_map_zoom', '16') }}"
-                 data-site-title="{{ option('info_site_title', 'فروشگاه') }}"
-                 data-mapir-key="{{ option('map_api') }}"
-                 data-neshan-key="{{ option('neshan_web_api') ?: option('map_api') }}"></div>
+        {{-- متغیرهای نقشه برای js/pages/blog/contact-page-vars.js (بدون اسکریپت اینلاین)
+             فاز ۲۹۲ — کلید نشان (neshan_web_api) و زوم (info_map_zoom) هم پاس می‌شود
+             تا نقشهٔ نشان که در تنظیمات فعال است واقعاً رندر شود؛ بدون کلید وب نشان
+             به فالبک iframe بدون‌کلید (OpenStreetMap) با همان مختصات می‌افتیم --}}
+        <div id="contact-page-vars" hidden
+             data-map-type="{{ option('info_map_type', 'google') }}"
+             data-latitude="{{ option('info_latitude', '38.07709880960678') }}"
+             data-longitude="{{ option('info_Longitude', '46.28582686185837') }}"
+             data-zoom="{{ option('info_map_zoom', '16') }}"
+             data-site-title="{{ option('info_site_title', 'فروشگاه') }}"
+             data-mapir-key="{{ option('map_api') }}"
+             data-neshan-key="{{ option('neshan_web_api') ?: option('map_api') }}"></div>
 
-            {{-- بردکرامب (crumb قالب) --}}
-            <nav class="crumb" aria-label="مسیر صفحه">
-                <a href="{{ route('front.index') }}">خانه</a>
-                <span class="sep"><svg class="ic ic12"><use href="#i-chevl"/></svg></span>
-                <span class="here">تماس با ما</span>
-            </nav>
+        {{-- هیرو صفحه (nx-page-hero قالب — contact.html) --}}
+        <section class="nx-page-hero" aria-label="تماس با ما">
+            <div class="nx-hero-bg" aria-hidden="true"></div>
+            <div class="nx-grid-bg" aria-hidden="true"></div>
+            <div class="nx-container nx-hero-layer">
+                <nav class="nx-crumbs" aria-label="مسیر صفحه">
+                    <a href="{{ route('front.index') }}"><svg width="13" height="13"><use href="#i-home"/></svg> خانه</a>
+                    <span class="is-current">تماس با ما</span>
+                </nav>
+                <h1 style="margin-top:12px">تماس با ما</h1>
+                <p>هر سوالی دارید بپرسید؛ تیم ما در سریع‌ترین زمان ممکن پاسخ می‌دهد. از راه‌های ارتباطی زیر یا فرم همین صفحه می‌توانید با ما در تماس باشید.</p>
+            </div>
+        </section>
 
-            {{-- هیرو صفحه (sp-hero قالب) --}}
-            <section class="sp-hero">
-                <span class="h-eyebrow"><svg class="ic ic14"><use href="#i-headset"/></svg> پشتیبانی ۲۴/۷</span>
-                <h1>تماس با ما</h1>
-                <p class="h-sub">هر سوالی دارید بپرسید؛ تیم ما در سریع‌ترین زمان ممکن پاسخ می‌دهد. از راه‌های ارتباطی زیر یا فرم همین صفحه می‌توانید با ما در تماس باشید.</p>
-                <span class="h-art" aria-hidden="true"><svg class="ic"><use href="#i-headset"/></svg></span>
+        @if (option('dt_show_contact_top_description'))
+            <section class="nx-section" style="padding-block:26px 0">
+                <div class="nx-container">
+                    <div class="nx-card nx-card-pad">
+                        <div class="nxb-prose" style="background:none;border:0;padding:0;border-radius:0">{!! option('dt_show_contact_top_description') !!}</div>
+                    </div>
+                </div>
             </section>
+        @endif
 
-            @if (option('dt_show_contact_top_description'))
-                <section class="card sec" style="padding:20px 24px">
-                    <div class="a-body">{!! option('dt_show_contact_top_description') !!}</div>
-                </section>
-            @endif
-
-            {{-- کارت‌های راه‌های ارتباطی — اطلاعات واقعی از optionها (sp-cards قالب) --}}
-            <section class="sp-cards sec" aria-label="راه‌های ارتباط با فروشگاه">
-                @if (option('info_tel'))
-                    <div class="sp-card">
-                        <span class="sc-ico soft-green"><svg class="ic ic20"><use href="#i-phone"/></svg></span>
-                        <h3 class="sc-t">تلفن تماس</h3>
-                        <div class="sc-v dir-ltr"><a href="tel:{{ preg_replace('/\s+/', '', option('info_tel')) }}">{{ vitrin_fa_num(option('info_tel')) }}</a></div>
-                        <div class="sc-v">پاسخگویی در ساعات کاری</div>
-                    </div>
-                @endif
-
-                @if (option('info_email'))
-                    <div class="sp-card">
-                        <span class="sc-ico soft-orange"><svg class="ic ic20"><use href="#i-mail"/></svg></span>
-                        <h3 class="sc-t">ایمیل</h3>
-                        <div class="sc-v dir-ltr"><a href="mailto:{{ option('info_email') }}">{{ option('info_email') }}</a></div>
-                        <div class="sc-v">پاسخ حداکثر تا ۲۴ ساعت</div>
-                    </div>
-                @endif
-
-                @if (option('info_address'))
-                    <div class="sp-card">
-                        <span class="sc-ico soft-red"><svg class="ic ic20"><use href="#i-pin"/></svg></span>
-                        <h3 class="sc-t">آدرس فروشگاه</h3>
-                        <div class="sc-v">{{ option('info_address') }}</div>
-                        @if (option('info_postal_code'))
-                            <div class="sc-v dir-ltr">کد پستی: {{ vitrin_fa_num(option('info_postal_code')) }}</div>
-                        @endif
-                    </div>
-                @endif
-
-                @if (count($cnt_socials))
-                    <div class="sp-card">
-                        <span class="sc-ico soft-violet"><svg class="ic ic20"><use href="#i-chat"/></svg></span>
-                        <h3 class="sc-t">شبکه‌های اجتماعی</h3>
-                        <div class="sc-v">پاسخ در پیام‌رسان‌ها سریع‌تر است</div>
-                        <div class="sp-social mt4">
-                            @foreach ($cnt_socials as $social)
-                                <a href="{{ $social['url'] }}" target="_blank" rel="noopener" aria-label="{{ $social['label'] }}" title="{{ $social['label'] }}"><svg class="ic ic18"><use href="#i-{{ $social['icon'] }}"/></svg></a>
-                            @endforeach
+        {{-- کارت‌های راه‌های ارتباطی — اطلاعات واقعی از optionها (nx-quick-grid قالب) --}}
+        <section class="nx-section" style="padding-block:34px 0" aria-label="راه‌های ارتباط با فروشگاه">
+            <div class="nx-container">
+                <div class="nx-quick-grid">
+                    @if (option('info_tel'))
+                        <div class="nx-serv-card">
+                            <i class="v1"><svg width="22" height="22"><use href="#i-phone"/></svg></i>
+                            <b>تلفن تماس</b>
+                            <p><span class="nx-num" style="font-size:14px;color:var(--volt)" dir="ltr"><a href="tel:{{ preg_replace('/\s+/', '', option('info_tel')) }}" style="color:inherit;text-decoration:none">{{ nexus_fa_num(option('info_tel')) }}</a></span><br>پاسخگویی در ساعات کاری</p>
                         </div>
-                    </div>
-                @endif
-            </section>
+                    @endif
 
-            {{-- فرم تماس + اطلاعات دفتر + نقشه (sp-cols قالب) --}}
-            <section class="sp-cols sec">
+                    @if (option('info_email'))
+                        <div class="nx-serv-card">
+                            <i class="v2"><svg width="22" height="22"><use href="#i-send"/></svg></i>
+                            <b>ایمیل</b>
+                            <p><span style="font-size:12.5px;color:var(--cyan)" dir="ltr"><a href="mailto:{{ option('info_email') }}" style="color:inherit;text-decoration:none">{{ option('info_email') }}</a></span><br>پاسخ حداکثر تا ۲۴ ساعت</p>
+                        </div>
+                    @endif
+
+                    @if (option('info_address'))
+                        <div class="nx-serv-card">
+                            <i class="v3"><svg width="22" height="22"><use href="#i-pin"/></svg></i>
+                            <b>آدرس فروشگاه</b>
+                            <p>{{ option('info_address') }}
+                            @if (option('info_postal_code'))
+                                <br>کد پستی: <span class="nx-num">{{ nexus_fa_num(option('info_postal_code')) }}</span>
+                            @endif
+                            </p>
+                        </div>
+                    @endif
+
+                    @if (count($cnt_socials))
+                        <div class="nx-serv-card">
+                            <i class="v4"><svg width="22" height="22"><use href="#i-chat"/></svg></i>
+                            <b>شبکه‌های اجتماعی</b>
+                            <p>پاسخ در پیام‌رسان‌ها سریع‌تر است</p>
+                            <div class="nx-social mt8" style="flex-wrap:wrap">
+                                @foreach ($cnt_socials as $social)
+                                    <a href="{{ $social['url'] }}" target="_blank" rel="noopener" aria-label="{{ $social['label'] }}" title="{{ $social['label'] }}"><svg width="16" height="16"><use href="#i-{{ $social['icon'] }}"/></svg></a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+
+        {{-- فرم تماس + اطلاعات دفتر + نقشه (nx-contact-grid قالب) --}}
+        <section class="nx-section" aria-label="فرم تماس و اطلاعات تماس">
+            <div class="nx-container nx-contact-grid">
                 @if (option('dt_show_form_in_contact', 'yes') == 'yes')
                     {{-- فرم واقعی تماس — id/nameهای قدیمی برای js/pages/contact.js حفظ شده --}}
-                    <form class="card sp-form" id="contact-form" action="{{ route('front.contact.store') }}" method="POST">
+                    <form class="nx-card nx-card-pad" id="contact-form" action="{{ route('front.contact.store') }}" method="POST">
                         @csrf
-                        <h2 class="fs18">فرم تماس با ما</h2>
-                        <p class="fs12 sub fw5" style="margin-top:-6px;line-height:2">پیام شما مستقیم به تیم پشتیبانی ارسال می‌شود و معمولاً در کمتر از ۲۴ ساعت پاسخ می‌گیرید؛ فیلدهای ستاره‌دار الزامی‌اند.</p>
+                        <span class="nx-sec-tag">SEND MESSAGE</span>
+                        <h2 style="font-size:18px;font-weight:900;color:var(--text);margin-top:8px">فرم تماس با ما</h2>
+                        <p style="font-size:12px;color:var(--muted);line-height:2;margin-top:6px">پیام شما مستقیم به تیم پشتیبانی ارسال می‌شود و معمولاً در کمتر از ۲۴ ساعت پاسخ می‌گیرید؛ فیلدهای ستاره‌دار الزامی‌اند.</p>
 
                         @if ($errors->any())
-                            <div style="background:var(--red-soft);border:1.5px solid rgba(230,46,77,.25);border-radius:14px;padding:12px 16px">
-                                <div class="col g4">
+                            <div class="nxm-alert nxm-alert--error" style="margin-top:14px">
+                                <div style="display:flex;flex-direction:column;gap:4px">
                                     @foreach ($errors->all() as $error)
-                                        <span class="fs11 red" role="alert"><svg class="ic ic12" style="vertical-align:-2px"><use href="#i-info"/></svg> {{ $error }}</span>
+                                        <span class="nxm-alert-line" role="alert"><svg width="12" height="12"><use href="#i-help"/></svg> {{ $error }}</span>
                                     @endforeach
                                 </div>
                             </div>
                         @endif
 
-                        <div class="frm-grid2">
-                            <div class="field">
-                                <label for="name">نام و نام‌خانوادگی <span class="red">*</span></label>
-                                <input class="inp" id="name" type="text" name="name" value="{{ old('name') }}" autocomplete="name" placeholder="مثلاً: سارا محمدی">
+                        <div class="nxb-frow mt16">
+                            <div class="nx-field">
+                                <label class="nx-label" for="name">نام و نام‌خانوادگی <span style="color:var(--red,#ff4757)">*</span></label>
+                                <input class="nx-input" id="name" type="text" name="name" value="{{ old('name') }}" autocomplete="name" placeholder="مثلاً: سارا محمدی">
                             </div>
-                            <div class="field">
-                                <label for="email">ایمیل <span class="red">*</span></label>
-                                <input class="inp" id="email" type="email" name="email" value="{{ old('email') }}" dir="ltr" autocomplete="email" placeholder="you@example.com">
+                            <div class="nx-field">
+                                <label class="nx-label" for="email">ایمیل <span style="color:var(--red,#ff4757)">*</span></label>
+                                <input class="nx-input" id="email" type="email" name="email" value="{{ old('email') }}" dir="ltr" autocomplete="email" placeholder="you@example.com">
                             </div>
                         </div>
                         @error('name')
-                            <span class="fs11 red" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+                            <span class="nxm-alert-line" style="display:flex;color:var(--red,#ff4757)" role="alert"><strong>{{ $message }}</strong></span>
                         @enderror
                         @error('email')
-                            <span class="fs11 red" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+                            <span class="nxm-alert-line" style="display:flex;color:var(--red,#ff4757)" role="alert"><strong>{{ $message }}</strong></span>
                         @enderror
 
-                        <div class="field">
-                            <label for="subject">موضوع <span class="red">*</span></label>
-                            <input class="inp" id="subject" type="text" name="subject" value="{{ old('subject') }}" placeholder="موضوع پیام">
+                        <div class="nx-field mt16">
+                            <label class="nx-label" for="subject">موضوع <span style="color:var(--red,#ff4757)">*</span></label>
+                            <input class="nx-input" id="subject" type="text" name="subject" value="{{ old('subject') }}" placeholder="موضوع پیام">
                         </div>
                         @error('subject')
-                            <span class="fs11 red" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+                            <span class="nxm-alert-line" style="display:flex;color:var(--red,#ff4757)" role="alert"><strong>{{ $message }}</strong></span>
                         @enderror
 
-                        <div class="field">
-                            <label for="message">متن پیام <span class="red">*</span></label>
-                            <textarea class="inp" id="message" name="message" placeholder="سوال یا توضیح خود را بنویسید؛ اگر سفارش دارید کد سفارش را هم ذکر کنید.">{{ old('message') }}</textarea>
+                        <div class="nx-field mt16">
+                            <label class="nx-label" for="message">متن پیام <span style="color:var(--red,#ff4757)">*</span></label>
+                            <textarea class="nx-input" id="message" name="message" placeholder="سوال یا توضیح خود را بنویسید؛ اگر سفارش دارید کد سفارش را هم ذکر کنید.">{{ old('message') }}</textarea>
                         </div>
                         @error('message')
-                            <span class="fs11 red" style="display:block" role="alert"><strong>{{ $message }}</strong></span>
+                            <span class="nxm-alert-line" style="display:flex;color:var(--red,#ff4757)" role="alert"><strong>{{ $message }}</strong></span>
                         @enderror
 
                         <x-captcha />
 
-                        <button class="btn btn-red btn-block" type="submit"><svg class="ic ic16"><use href="#i-send"/></svg> ثبت و ارسال پیام</button>
-                        <p class="fs9 sub tc">با ارسال این فرم، اطلاعات شما فقط برای پاسخ‌گویی استفاده می‌شود و نزد ما محفوظ می‌ماند.</p>
+                        <button class="nx-btn nx-btn--primary nx-btn--block" type="submit" style="margin-top:16px"><svg width="16" height="16"><use href="#i-send"/></svg> ثبت و ارسال پیام</button>
+                        <p class="nxb-side-note" style="text-align:center;margin-top:10px">با ارسال این فرم، اطلاعات شما فقط برای پاسخ‌گویی استفاده می‌شود و نزد ما محفوظ می‌ماند.</p>
                     </form>
                 @endif
 
-                <div class="col g14">
-                    {{-- اطلاعات تماس واقعی از optionها (sp-info قالب) --}}
-                    <div class="card sp-info">
+                <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+                    {{-- اطلاعات تماس واقعی از optionها --}}
+                    <div class="nx-card nx-card-pad">
                         @if (option('info_address'))
-                            <div class="if-row">
-                                <span class="if-ico soft-red"><svg class="ic ic18"><use href="#i-pin"/></svg></span>
-                                <div><div class="if-k">دفتر مرکزی</div><div class="if-v">{{ option('info_address') }}</div></div>
+                            <div class="nxm-info-row">
+                                <span class="nxm-info-ico nxm-info-ico--magenta"><svg width="17" height="17"><use href="#i-pin"/></svg></span>
+                                <div><div class="nxm-info-k">دفتر مرکزی</div><div class="nxm-info-v">{{ option('info_address') }}</div></div>
                             </div>
                         @endif
                         @if (option('info_tel'))
-                            <div class="if-row">
-                                <span class="if-ico soft-green"><svg class="ic ic18"><use href="#i-phone"/></svg></span>
-                                <div><div class="if-k">تلفن</div><div class="if-v dir-ltr">{{ vitrin_fa_num(option('info_tel')) }}</div></div>
+                            <div class="nxm-info-row">
+                                <span class="nxm-info-ico nxm-info-ico--green"><svg width="17" height="17"><use href="#i-phone"/></svg></span>
+                                <div><div class="nxm-info-k">تلفن</div><div class="nxm-info-v" dir="ltr">{{ nexus_fa_num(option('info_tel')) }}</div></div>
                             </div>
                         @endif
                         @if (option('info_email'))
-                            <div class="if-row">
-                                <span class="if-ico soft-orange"><svg class="ic ic18"><use href="#i-mail"/></svg></span>
-                                <div><div class="if-k">ایمیل</div><div class="if-v dir-ltr">{{ option('info_email') }}</div></div>
+                            <div class="nxm-info-row">
+                                <span class="nxm-info-ico nxm-info-ico--amber"><svg width="17" height="17"><use href="#i-send"/></svg></span>
+                                <div><div class="nxm-info-k">ایمیل</div><div class="nxm-info-v" dir="ltr">{{ option('info_email') }}</div></div>
                             </div>
                         @endif
-                        <div class="if-row">
-                            <span class="if-ico soft-teal"><svg class="ic ic18"><use href="#i-clock"/></svg></span>
-                            <div><div class="if-k">ساعت پاسخگویی</div><div class="if-v">همه‌روزه از ۸ تا ۲۴</div></div>
+                        <div class="nxm-info-row">
+                            <span class="nxm-info-ico nxm-info-ico--cyan"><svg width="17" height="17"><use href="#i-clock"/></svg></span>
+                            <div><div class="nxm-info-k">ساعت پاسخگویی</div><div class="nxm-info-v">همه‌روزه از ۸ تا ۲۴</div></div>
                         </div>
                     </div>
 
                     {{-- نقشه — id="map" قدیمی برای js/pages/contact.js حفظ شده؛
-                         مارک‌آپ تزئینی sp-map قالب به‌عنوان پیش‌نمایش قبل از بارگذاری نقشه
+                         پیش‌نمایش تزئینی nx-mini-map قالب قبل از بارگذاری نقشه
                          فاز ۲۹۲ — JS نقشه را داخل همین عنصر می‌سازد (نشان/گوگل/مپ/فالبک OSM) --}}
                     @if (option('dt_show_map_in_contact') == 'yes')
-                        <div class="sp-map" id="map" role="application" aria-label="نقشهٔ موقعیت فروشگاه">
-                            <span class="m-grid" aria-hidden="true"></span>
-                            <span class="m-road" aria-hidden="true"></span>
-                            <span class="m-pin" aria-hidden="true"><svg class="ic" style="width:100%;height:100%"><use href="#i-pin"/></svg></span>
-                            <div class="m-label"><svg class="ic ic14 red"><use href="#i-pin"/></svg> {{ option('info_address', 'موقعیت فروشگاه') }}</div>
+                        <div class="nxm-map" id="map" role="application" aria-label="نقشهٔ موقعیت فروشگاه">
+                            <i class="nxm-map-pin" aria-hidden="true"><svg width="13" height="13"><use href="#i-pin"/></svg></i>
+                            <div class="nxm-map-label"><svg width="14" height="14" style="color:var(--volt)"><use href="#i-pin"/></svg> {{ option('info_address', 'موقعیت فروشگاه') }}</div>
                         </div>
                     @endif
 
                     {{-- دعوت به شبکه‌های اجتماعی --}}
                     @if (count($cnt_socials))
-                        <div class="card" style="padding:16px 18px">
-                            <div class="row between wrap-f g12">
+                        <div class="nx-card nx-card-pad">
+                            <div class="flex aic jbc g12" style="flex-wrap:wrap">
                                 <div>
-                                    <div class="fs12 fw8">ما را دنبال کنید</div>
-                                    <div class="fs9 sub mt4">خبرهای شگفت‌انگیز و کدهای تخفیف</div>
+                                    <div style="font-size:12.5px;font-weight:800;color:var(--text)">ما را دنبال کنید</div>
+                                    <div class="nxb-side-note" style="margin-top:4px">خبرهای شگفت‌انگیز و کدهای تخفیف</div>
                                 </div>
-                                <div class="sp-social">
+                                <div class="nx-social">
                                     @foreach ($cnt_socials as $social)
-                                        <a href="{{ $social['url'] }}" target="_blank" rel="noopener" aria-label="{{ $social['label'] }}" title="{{ $social['label'] }}"><svg class="ic ic18"><use href="#i-{{ $social['icon'] }}"/></svg></a>
+                                        <a href="{{ $social['url'] }}" target="_blank" rel="noopener" aria-label="{{ $social['label'] }}" title="{{ $social['label'] }}"><svg width="16" height="16"><use href="#i-{{ $social['icon'] }}"/></svg></a>
                                     @endforeach
                                     @if (option('info_email'))
-                                        <a href="mailto:{{ option('info_email') }}" aria-label="ایمیل"><svg class="ic ic18"><use href="#i-mail"/></svg></a>
+                                        <a href="mailto:{{ option('info_email') }}" aria-label="ایمیل"><svg width="16" height="16"><use href="#i-send"/></svg></a>
                                     @endif
                                 </div>
                             </div>
                         </div>
                     @endif
                 </div>
-            </section>
+            </div>
+        </section>
 
-            {{-- نوار راهنما (از contact.html قالب) --}}
-            <section class="card sec" style="padding:20px 24px">
-                <div class="row between wrap-f g12">
-                    <div class="row-s g14">
-                        <span class="soft-teal shrink0" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center"><svg class="ic ic20"><use href="#i-help"/></svg></span>
-                        <div>
-                            <h2 class="fs15">پاسخ سریع‌تر می‌خواهید؟</h2>
-                            <p class="fs12 sub fw5 mt4" style="line-height:2">پرتکرارترین سوال‌های مشتریان را با جواب کامل و مرحله‌به‌مرحله در صفحه سوالات متداول ببینید؛ شاید بدون تماس، همان‌جا جواب بگیرید.</p>
+        {{-- نوار راهنما (از contact.html قالب) --}}
+        <section class="nx-section" style="padding-top:0">
+            <div class="nx-container">
+                <div class="nx-card nx-card-pad">
+                    <div class="flex aic jbc g12" style="flex-wrap:wrap">
+                        <div class="flex aic g14" style="flex-wrap:wrap">
+                            <span class="nxm-info-ico nxm-info-ico--cyan" style="width:46px;height:46px;border-radius:14px"><svg width="20" height="20"><use href="#i-help"/></svg></span>
+                            <div>
+                                <h2 style="font-size:15px;font-weight:900;color:var(--text)">پاسخ سریع‌تر می‌خواهید؟</h2>
+                                <p class="nxb-side-note" style="margin-top:4px">پرتکرارترین سوال‌های مشتریان را با جواب کامل و مرحله‌به‌مرحله در صفحه سوالات متداول ببینید؛ شاید بدون تماس، همان‌جا جواب بگیرید.</p>
+                            </div>
                         </div>
+                        <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ url('pages/faq') }}"><svg width="15" height="15"><use href="#i-help"/></svg> سوالات متداول</a>
                     </div>
-                    <a class="btn btn-soft-red shrink0" href="{{ url('pages/faq') }}"><svg class="ic ic16"><use href="#i-help"/></svg> سوالات متداول</a>
+                </div>
+            </div>
+        </section>
+
+        @if (option('dt_show_contact_bottom_description') == 'yes')
+            <section class="nx-section" style="padding-top:0">
+                <div class="nx-container">
+                    <div class="nx-card nx-card-pad">
+                        <div class="nxb-prose" style="background:none;border:0;padding:0;border-radius:0">{!! option('dt_contact_bottom_description') !!}</div>
+                    </div>
                 </div>
             </section>
-
-            @if (option('dt_show_contact_bottom_description') == 'yes')
-                <section class="card sec" style="padding:20px 24px">
-                    <div class="a-body">{!! option('dt_contact_bottom_description') !!}</div>
-                </section>
-            @endif
-        </div>
+        @endif
     </main>
 @endsection
 

@@ -1,38 +1,38 @@
 {{-- ============================================================
-     انتخاب شیوهٔ پرداخت — مارک‌آپ قالب ویترین (کارت‌های .co-paym در checkout.html)
+     انتخاب شیوهٔ پرداخت — مارک‌آپ قالب NEXSU (کارت‌های nx-pay-row در checkout.html)
      • درگاه‌های واقعی (Gateway::active) با رادیو name="gateway"
      • کیف پول واقعی (موجودی کاربر) — کلاس/شناسه‌های قدیمی wallet-select و
        wallet-balance و has-balance / increase-balance حفظ شده‌اند
      • هوک‌های پکیج‌های CreditPay و DigiPay (شرط‌های قدیمی) حفظ شده‌اند
+       (کلاس vit-inst-hub و co-pay-list به‌عنوان هوک JS لایه/پکیج‌ها حفظ شده است)
      • کد تخفیف واقعی (POST front.discount.store / DELETE front.discount.destroy)
        با همان شناسه‌های قدیمی discount-inline-*
        (داخل فرم چک‌اوت هستیم؛ فرم تو در تو مجاز نیست → ثبت/حذف ای‌جکسی)
 ============================================================ --}}
-<div class="card r20">
-    <div class="row g10 p16" style="border-bottom:1px solid var(--line)">
-        <span class="sec-ico soft-red"><svg class="ic ic18"><use href="#i-card"/></svg></span>
-        <div class="grow">
-            <div class="fs14 fw9">روش پرداخت</div>
-            <div class="fs11 sub mt4">انتخاب شده: <b class="ink" data-co-pay-label>{{ $gateways->first()->name ?? 'پرداخت اینترنتی' }}</b></div>
+<div class="nx-card nxc-paycard">
+    <header class="nxc-card-head">
+        <span class="nxc-card-ico"><svg width="18" height="18"><use href="#i-card"/></svg></span>
+        <div class="nxc-card-tt">
+            <div class="nxc-card-title">روش پرداخت</div>
+            <div class="nxc-card-sub">انتخاب شده: <b data-co-pay-label>{{ $gateways->first()->name ?? 'پرداخت اینترنتی' }}</b></div>
         </div>
-        <span class="badge b-soft-green"><svg class="ic ic12"><use href="#i-shield"/></svg> درگاه امن شاپرک</span>
-    </div>
+        <span class="nx-badge nx-badge--green nxc-card-tag"><svg width="12" height="12"><use href="#i-shield"/></svg> درگاه امن شاپرک</span>
+    </header>
 
-    <div class="p16 co-pay-list">
+    <div class="co-pay-list nxc-opt-list" style="padding:16px 18px">
 
         {{-- پرداخت اقساطی/اعتباری (پکیج CreditPay): طبق درخواست صریح کاربر
              حتماً باید در «بالای» انتخاب شیوه پرداخت باشد؛ درست زیر تیتر اصلی و
              پیش از درگاه‌های آنلاین و کیف پول رندر می‌شود.
-             فاز ۲۳۸ — ظاهر مدرن (vit-inst-hub) + پل Bootstrap در checkout-bridge.css:
-             مودال پکیج‌ها با کلیک روی سوییچ اقساط باز می‌شود. --}}
+             هوک JS لایه (vit-inst-hub) برای شیم مودال بوت‌استرپ حفظ شده است. --}}
         @if(module_is_ready('CreditPay', ['installment_excluded_products'])
             || module_is_ready('CreditPay', ['credit_product_markups']))
-            <div class="vit-inst-hub">
-                <div class="vi-head">
-                    <span class="vi-ico"><svg class="ic ic20"><use href="#i-calendar"/></svg></span>
-                    <div class="grow">
-                        <div class="fs13 fw9">پرداخت اقساطی و اعتباری</div>
-                        <div class="fs11 sub mt4">خرید در قالب اقساط یا طرح‌های اعتباری؛ برای تنظیم اقساط، سوییچ را روشن کنید</div>
+            <div class="nxc-inst-hub vit-inst-hub">
+                <div class="nxc-inst-head">
+                    <span class="nxc-inst-ico"><svg width="20" height="20"><use href="#i-clock"/></svg></span>
+                    <div>
+                        <b>پرداخت اقساطی و اعتباری</b>
+                        <small>خرید در قالب اقساط یا طرح‌های اعتباری؛ برای تنظیم اقساط، سوییچ را روشن کنید</small>
                     </div>
                 </div>
 
@@ -52,8 +52,8 @@
 
         {{-- درگاه‌های پرداخت آنلاین به‌صورت کارت‌های رادیویی
              (با تصویر درگاه اگر موجود بود، در غیر این صورت آیکون پیش‌فرض) --}}
-        <div class="row g8 fs13 fw9 mb8"><svg class="ic ic16"><use href="#i-card"/></svg> پرداخت اینترنتی</div>
-        <div class="fs11 sub mb10">آنلاین با کلیه کارت‌های عضو شتاب</div>
+        <div class="nxc-opt-label"><svg width="16" height="16"><use href="#i-card"/></svg> پرداخت اینترنتی</div>
+        <p class="nxc-opt-sub">آنلاین با کلیه کارت‌های عضو شتاب</p>
 
         @foreach ($gateways as $gateway)
             @php
@@ -73,23 +73,23 @@
                     }
                 }
             @endphp
-            <label class="co-paym {{ $loop->first ? 'on' : '' }}" for="{{ $gateway->key }}">
-                <span class="co-radio"></span>
+            <label class="nx-pay-opt {{ $loop->first ? 'on' : '' }}" for="{{ $gateway->key }}">
+                <span class="nx-radio"></span>
                 <input type="radio" hidden name="gateway" id="{{ $gateway->key }}"
                     value="{{ $gateway->key }}" {{ $loop->first ? 'checked' : '' }} autocomplete="off">
-                <span class="pico soft-red">
+                <span class="nxc-opt-ico">
                     @if($gwUrl)
-                        <img src="{{ $gwUrl }}" alt="{{ $gateway->name }}" style="max-width:26px;max-height:26px;object-fit:contain" loading="lazy">
+                        <img src="{{ $gwUrl }}" alt="{{ $gateway->name }}" loading="lazy">
                     @else
-                        <svg class="ic ic20"><use href="#i-card"/></svg>
+                        <svg><use href="#i-card"/></svg>
                     @endif
                 </span>
-                <span class="grow">
+                <span class="nxc-opt-t">
                     <b>{{ $gateway->name }}</b>
-                    <span class="pdesc">درگاه پرداخت اینترنتی</span>
+                    <small>درگاه پرداخت اینترنتی</small>
                 </span>
                 @if($loop->first)
-                    <span class="ptag badge b-red">پیشنهاد فروشگاه</span>
+                    <span class="nx-badge nx-badge--volt nxc-card-tag">پیشنهاد فروشگاه</span>
                 @endif
             </label>
         @endforeach
@@ -104,64 +104,64 @@
              نکتهٔ JS: کلاس wallet-select و شناسهٔ wallet-balance و کلاس‌های
              has-balance / increase-balance توسط اسکریپت داخلی چک‌اوت استفاده می‌شوند. --}}
         @if ($wallet->balance)
-            <div class="row g8 fs13 fw9 mt14 mb8"><svg class="ic ic16 green"><use href="#i-wallet"/></svg> کیف پول</div>
+            <div class="nxc-opt-label" style="margin-top:14px"><svg width="16" height="16" style="color:var(--green)"><use href="#i-wallet"/></svg> کیف پول</div>
             <div class="wallet-select">
-                <label class="co-paym" for="wallet">
-                    <span class="co-radio"></span>
+                <label class="nx-pay-opt" for="wallet">
+                    <span class="nx-radio"></span>
                     <input type="radio" hidden name="gateway" id="wallet" value="wallet" autocomplete="off">
-                    <span class="pico soft-green"><svg class="ic ic20"><use href="#i-wallet"/></svg></span>
-                    <span class="grow">
+                    <span class="nxc-opt-ico" style="color:var(--green)"><svg width="20" height="20"><use href="#i-wallet"/></svg></span>
+                    <span class="nxc-opt-t">
                         <b>پرداخت با کیف پول</b>
-                        <span class="pdesc">
+                        <small>
                             موجودی:
-                            <strong id="wallet-balance" data-value="{{ $wallet->balance }}">{{ vitrin_fa_num(number_format($wallet->balance)) }}</strong>
+                            <strong id="wallet-balance" data-value="{{ $wallet->balance }}">{{ nexus_fa_num(number_format($wallet->balance)) }}</strong>
                             تومان
-                        </span>
+                        </small>
                     </span>
-                    <span class="ptag col g4" style="text-align:end">
-                        <span class="has-balance badge b-soft-green">موجودی کافی است</span>
-                        <a href="{{ route('front.wallet.index') }}" class="increase-balance fs10 fw8 red">موجودی کافی نیست؛ افزایش موجودی</a>
+                    <span class="nxc-opt-cost">
+                        <span class="has-balance nx-badge nx-badge--green">موجودی کافی است</span>
+                        <a href="{{ route('front.wallet.index') }}" class="increase-balance">موجودی کافی نیست؛ افزایش موجودی</a>
                     </span>
                 </label>
             </div>
         @endif
 
-        {{-- کد تخفیف: زیر شیوه‌های پرداخت و جدا با hr
+        {{-- کد تخفیف: زیر شیوه‌های پرداخت و جدا با جداکننده
              نکته: داخل فرم چک‌اوت هستیم؛ فرم تو در تو مجاز نیست، پس ثبت/حذف کد
              با ایجکسی و از طریق دکمه انجام می‌شود (اسکریپت داخلی چک‌اوت) --}}
-        <hr class="divider mt14 mb14">
+        <div class="nxc-sep" role="separator"></div>
 
         <div id="discount-inline-box"
             data-store-url="{{ route('front.discount.store') }}"
             @if($cart->discount) data-remove-url="{{ route('front.discount.destroy') }}" @endif>
 
-            <div class="card r20 ov-h">
-                <div class="co-disc">
-                    <span class="dico"><svg class="ic ic20"><use href="#i-percent"/></svg></span>
-                    <div class="grow">
+            <div class="nx-card nxc-disc-card">
+                <div class="nxc-disc">
+                    <span class="nxc-disc-ico"><svg width="20" height="20"><use href="#i-percent"/></svg></span>
+                    <div class="nxc-disc-t">
                         <b>کد تخفیف یا گیفت‌کارت</b>
                         <p>اگر کد تخفیف دارید، برای اعمال تخفیف وارد کنید</p>
                     </div>
                     @if($cart->discount)
-                        <button type="button" id="discount-inline-remove" class="btn btn-ghost btn-sm">
-                            <svg class="ic ic14"><use href="#i-trash"/></svg> حذف کد تخفیف
+                        <button type="button" id="discount-inline-remove" class="nx-btn nx-btn--ghost nx-btn--sm">
+                            <svg width="14" height="14"><use href="#i-trash"/></svg> حذف کد تخفیف
                         </button>
                     @else
-                        <div class="co-disc-form">
-                            <input type="text" id="discount-inline-code" class="inp"
+                        <div class="nxc-disc-row">
+                            <input type="text" id="discount-inline-code" class="nx-input"
                                 placeholder="مثلاً OPASHOP14" autocomplete="off">
-                            <button type="button" id="discount-inline-submit" class="btn btn-red btn-sm">اعمال کد</button>
+                            <button type="button" id="discount-inline-submit" class="nx-btn nx-btn--dark">اعمال کد</button>
                         </div>
                     @endif
                 </div>
                 @if($cart->discount)
-                    <div class="co-disc-msg" style="border-top:1px solid var(--line)">
-                        <svg class="ic ic16"><use href="#i-checkc"/></svg>
+                    <div class="nxc-disc-msg">
+                        <svg width="16" height="16"><use href="#i-check"/></svg>
                         <span>کد تخفیف ثبت‌شده: <b>{{ $cart->discount->code }}</b></span>
                     </div>
                 @endif
-                <div id="discount-inline-msg" class="co-disc-msg" hidden>
-                    <svg class="ic ic16"><use href="#i-info"/></svg>
+                <div id="discount-inline-msg" class="nxc-disc-msg" hidden>
+                    <svg width="16" height="16"><use href="#i-help"/></svg>
                     <span></span>
                 </div>
             </div>

@@ -44,8 +44,7 @@
         });
     @endphp
 
-    {{-- جزیرهٔ داده اعلان‌ها — JS بیرونی (popup-notifications.js) این را می‌خواند؛
-        حتی بدون اعلان پاپ‌آپی باید موجود باشد (کانتر بلادرنگ Pusher از آن تغذیه می‌شود) --}}
+@php /* {{-- جزیرهٔ داده اعلان‌ها — JS بیرونی (popup-notifications.js) این را می‌خواند؛ حتی بدون اعلان پاپ‌آپی باید موجود باشد (کانتر بلادرنگ Pusher از آن تغذیه می‌شود) */ @endphp
     <script type="application/json" id="npop-data"
             data-notifications-route="{{ $notificationsRoute }}"
             data-mark-read-url="{{ route('front.notifications.mark-as-read') }}"

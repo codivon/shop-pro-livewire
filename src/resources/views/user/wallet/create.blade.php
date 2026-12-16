@@ -4,34 +4,33 @@
 
 @section('panel')
 
-    {{-- افزایش موجودی کیف پول — صفحهٔ مستقل با مارک‌آپ فرم قالب ویترین --}}
-    <div class="pf-head">
-        <span class="tico"><svg class="ic ic20"><use href="#i-plus"/></svg></span>
+    {{-- افزایش موجودی کیف پول — صفحهٔ مستقل با فرم واقعی قدیمی (زبان فرم قالب NEXSU) --}}
+    <div class="nx-page-head">
         <div>
-            <h2>افزایش موجودی کیف پول</h2>
-            <p>مبلغ موردنظر را وارد و درگاه پرداخت را انتخاب کنید</p>
+            <h1><span class="nxu-ico"><svg width="19" height="19"><use href="#i-plus"/></svg></span> افزایش موجودی کیف پول</h1>
+            <p class="nx-page-sub">مبلغ موردنظر را وارد و درگاه پرداخت را انتخاب کنید</p>
         </div>
-        <a href="{{ route('front.wallet.index') }}" class="btn btn-ghost btn-sm ms-auto"><svg class="ic ic14"><use href="#i-arrowr"/></svg> بازگشت</a>
+        <a href="{{ route('front.wallet.index') }}" class="nx-btn nx-btn--ghost nx-btn--sm"><svg width="14" height="14"><use href="#i-chevr"/></svg> بازگشت</a>
     </div>
 
     @if ($errors->any())
-        <div class="qa-box mb12" style="background:var(--red-soft);color:var(--red)">
+        <div class="qa-box mb16" style="background:var(--red-soft);color:var(--red)">
             <svg class="ic"><use href="#i-x"/></svg>
             <span>@foreach ($errors->all() as $vitError)<b>{{ $vitError }}</b><br>@endforeach</span>
         </div>
     @endif
 
-    <div class="card r18 p20">
+    <div class="nx-card nx-card-pad">
         <form id="wallet-create-form" action="{{ route('front.wallet.store') }}" method="POST">
             @csrf
-            <div class="pf-form">
-                <div class="fcell">
-                    <div class="flabel">مبلغ (تومان)<span class="req" style="color:var(--red)">*</span></div>
-                    <input type="number" class="inp wfull amount-input" name="amount" id="amount" min="1000" max="500000000" placeholder="مثال: ۱۰۰۰۰۰">
+            <div class="nxu-form-grid">
+                <div class="nxu-field">
+                    <label for="amount">مبلغ (تومان)<span class="req">*</span></label>
+                    <input type="number" class="nx-input" name="amount" id="amount" min="1000" max="500000000" placeholder="مثال: ۱۰۰۰۰۰">
                 </div>
-                <div class="fcell">
-                    <div class="flabel">انتخاب درگاه پرداخت<span class="req" style="color:var(--red)">*</span></div>
-                    <select class="inp wfull" name="gateway" id="gateway" required>
+                <div class="nxu-field">
+                    <label for="gateway">انتخاب درگاه پرداخت<span class="req">*</span></label>
+                    <select class="nx-input" name="gateway" id="gateway" required>
                         <option value="">انتخاب کنید</option>
                         @foreach ($gateways as $gateway)
                             <option value="{{ $gateway->key }}">{{ $gateway->name }}</option>
@@ -39,8 +38,8 @@
                     </select>
                 </div>
             </div>
-            <div class="row g10 mt16">
-                <button id="submit-btn" type="submit" class="btn btn-red"><svg class="ic ic16"><use href="#i-arrowl"/></svg> افزایش موجودی</button>
+            <div class="flex g8 mt16">
+                <button id="submit-btn" type="submit" class="nx-btn nx-btn--primary"><svg width="16" height="16"><use href="#i-arrowl"/></svg> افزایش موجودی</button>
             </div>
         </form>
     </div>

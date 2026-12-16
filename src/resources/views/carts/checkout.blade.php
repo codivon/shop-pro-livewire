@@ -1,5 +1,5 @@
 {{-- ============================================================
-     چک‌اوت — مارک‌آپ قالب ویترین (checkout.html) روی لایهٔ مستقل
+     چک‌اوت — مارک‌آپ قالب NEXSU (checkout.html) روی لایهٔ مستقل
      layouts/checkout (بدون هدر/فوتر سایت — فقط نوار لوگو + مراحل خرید)
      ------------------------------------------------------------
      • فرم واقعی ثبت سفارش: POST front.orders.store با @csrf
@@ -14,212 +14,223 @@
 @section('content')
     <main data-checkout>
 
-        <div class="wrap">
-            <div class="co-hero">
-                <a class="co-back" href="{{ route('front.cart') }}"><svg class="ic ic14"><use href="#i-chevr"/></svg> بازگشت به سبد خرید</a>
-                <div class="co-hero-t">
-                    <span class="tico"><svg class="ic ic20"><use href="#i-truck"/></svg></span>
+        <div class="nx-container">
+
+            {{-- سربرگ صفحه --}}
+            <div class="nxc-co-head">
+                <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ route('front.cart') }}"><svg width="14" height="14"><use href="#i-chev-right"/></svg> بازگشت به سبد خرید</a>
+                <div class="nxc-co-hero">
+                    <span class="nxc-co-hero-ico"><svg width="24" height="24"><use href="#i-truck"/></svg></span>
                     <div>
                         <h1>آدرس و زمان ارسال</h1>
                         <p>سفارش خود را در ۳ گام ساده تکمیل کنید؛ انتخاب آدرس، روش ارسال و پرداخت</p>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <section class="sec">
-            <div class="wrap">
-                <div class="co-layout">
+            <div class="nx-co-grid">
 
-                    {{-- ======================= ستون اصلی ======================= --}}
-                    <div class="co-main">
+                {{-- ======================= ستون اصلی ======================= --}}
+                <div class="nxc-co-main">
 
-                        <form id="checkout-form" data-price-action="{{ route('front.checkout.prices') }}"
-                            action="{{ route('front.orders.store') }}" method="POST">
-                            @csrf
+                    <form id="checkout-form" data-price-action="{{ route('front.checkout.prices') }}"
+                        action="{{ route('front.orders.store') }}" method="POST" class="nxc-co-form">
+                        @csrf
 
-                            @php
-                                /* ضد پیغام تکراری: وقتی کنترلر هم session('error')
-                                   را ست می‌کند و هم $errors را برمی‌گرداند، همان پیغام دو
-                                   کادر پشت سر هم رندر می‌شد (مشکل گزارش‌شده). حالا اگر متن
-                                   session('error') از قبل بین خطاهای $errors باشد، فقط
-                                   کادر $errors نمایش داده می‌شود. */
-                                $sessionError = session('error');
-                                $sessionErrorDuplicated = $sessionError && $errors->any()
-                                    && in_array($sessionError, $errors->all());
-                            @endphp
+                        @php
+                            /* ضد پیغام تکراری: وقتی کنترلر هم session('error')
+                               را ست می‌کند و هم $errors را برمی‌گرداند، همان پیغام دو
+                               کادر پشت سر هم رندر می‌شد (مشکل گزارش‌شده). حالا اگر متن
+                               session('error') از قبل بین خطاهای $errors باشد، فقط
+                               کادر $errors نمایش داده می‌شود. */
+                            $sessionError = session('error');
+                            $sessionErrorDuplicated = $sessionError && $errors->any()
+                                && in_array($sessionError, $errors->all());
+                        @endphp
 
-                            @if($sessionError && !$sessionErrorDuplicated)
-                                <div class="pay-failbox mb16" role="alert">
-                                    <svg class="ic ic16 shrink0"><use href="#i-info"/></svg>
-                                    <span>{{ $sessionError }}</span>
-                                </div>
-                            @endif
+                        @if($sessionError && !$sessionErrorDuplicated)
+                            <div class="nxc-alert" role="alert">
+                                <svg width="16" height="16"><use href="#i-help"/></svg>
+                                <span>{{ $sessionError }}</span>
+                            </div>
+                        @endif
 
-                            @if ($errors->any())
-                                <div class="pay-failbox mb16" role="alert">
-                                    <svg class="ic ic16 shrink0"><use href="#i-info"/></svg>
-                                    <span class="col g4">
-                                        @foreach ($errors->all() as $error)
-                                            <span>{{ $error }}</span>
-                                        @endforeach
-                                    </span>
-                                </div>
-                            @endif
+                        @if ($errors->any())
+                            <div class="nxc-alert" role="alert">
+                                <svg width="16" height="16"><use href="#i-help"/></svg>
+                                <span style="display:flex;flex-direction:column;gap:4px">
+                                    @foreach ($errors->all() as $error)
+                                        <span>{{ $error }}</span>
+                                    @endforeach
+                                </span>
+                            </div>
+                        @endif
 
-                            @if(!$discount_status['status'])
-                                <div class="pay-failbox mb16" role="alert">
-                                    <svg class="ic ic16 shrink0"><use href="#i-percent"/></svg>
-                                    <span>کد تخفیف وارد شده معتبر نیست. {{ $discount_status['message'] }}</span>
-                                </div>
-                            @endif
+                        @if(!$discount_status['status'])
+                            <div class="nxc-alert" role="alert">
+                                <svg width="16" height="16"><use href="#i-percent"/></svg>
+                                <span>کد تخفیف وارد شده معتبر نیست. {{ $discount_status['message'] }}</span>
+                            </div>
+                        @endif
 
-                            @php
-                                $hasPhysical = isset($sellerGroups) && count($sellerGroups) > 0;
+                        @php
+                            $hasPhysical = isset($sellerGroups) && count($sellerGroups) > 0;
 
-                                /* آدرس فعال برای نوار «ارسال به آدرس انتخاب‌شده» */
-                                $vitDefaultAddress = $addresses->firstWhere('active', 1);
+                            /* آدرس فعال برای نوار «ارسال به آدرس انتخاب‌شده» */
+                            $vitDefaultAddress = $addresses->firstWhere('active', 1);
 
-                                /* ---- نقشهٔ استان → شهرهای واقعی برای مودال آدرس ----
-                                   (روابط cities مدل Province — دیتای واقعی، بدون endpoint جدید) */
-                                try {
-                                    $provinces->load('cities');
-                                } catch (\Throwable $vitCitiesError) { /* در دسترس نبود رابطه */ }
-                                $vitCityMap = [];
-                                foreach ($provinces as $vitProvince) {
-                                    $vitCityMap[$vitProvince->id] = $vitProvince->cities
-                                        ->map(fn ($vitCity) => ['id' => $vitCity->id, 'name' => $vitCity->name])
-                                        ->values()->all();
-                                }
-                            @endphp
+                            /* ---- نقشهٔ استان → شهرهای واقعی برای مودال آدرس ----
+                               (روابط cities مدل Province — دیتای واقعی، بدون endpoint جدید) */
+                            try {
+                                $provinces->load('cities');
+                            } catch (\Throwable $vitCitiesError) { /* در دسترس نبود رابطه */ }
+                            $vitCityMap = [];
+                            foreach ($provinces as $vitProvince) {
+                                $vitCityMap[$vitProvince->id] = $vitProvince->cities
+                                    ->map(fn ($vitCity) => ['id' => $vitCity->id, 'name' => $vitCity->name])
+                                    ->values()->all();
+                            }
+                        @endphp
 
-                            @if($hasPhysical)
-                                {{-- آدرس انتخابی --}}
-                                <div class="co-addrbar mb16">
-                                    <span class="atico"><svg class="ic ic22" style="width:22px;height:22px"><use href="#i-pin"/></svg></span>
-                                    <div class="grow">
-                                        <div class="alabel"><svg class="ic ic12"><use href="#i-checkc"/></svg> ارسال به آدرس انتخاب‌شده</div>
-                                        <div class="atext" data-co-addr-text>
-                                            @if($vitDefaultAddress)
-                                                {{ $vitDefaultAddress->province_name }}، {{ $vitDefaultAddress->city_name }}، {{ $vitDefaultAddress->address }}
-                                            @else
-                                                برای ادامه، آدرس تحویل سفارش را انتخاب نمایید
-                                            @endif
+                        @if($hasPhysical)
+                            {{-- کارت انتخاب آدرس --}}
+                            <section class="nx-card nxc-step-card">
+                                <header class="nxc-card-head">
+                                    <span class="nxc-card-ico"><svg width="18" height="18"><use href="#i-pin"/></svg></span>
+                                    <div class="nxc-card-tt">
+                                        <div class="nxc-card-title">آدرس تحویل سفارش</div>
+                                        <div class="nxc-card-sub">ارسال به آدرس انتخاب‌شده در ادامه ثبت می‌شود</div>
+                                    </div>
+                                    <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm nxc-card-tag" data-co-addr-toggle><svg width="14" height="14"><use href="#i-pin"/></svg> تغییر آدرس</button>
+                                </header>
+
+                                <div style="padding:16px 18px">
+                                    {{-- نوار آدرس انتخابی --}}
+                                    <div class="nxc-addrbar">
+                                        <span class="nxc-addrbar-ico"><svg width="20" height="20"><use href="#i-pin"/></svg></span>
+                                        <div class="nxc-addrbar-tt">
+                                            <div class="nxc-addrbar-label"><svg width="12" height="12"><use href="#i-check"/></svg> ارسال به آدرس انتخاب‌شده</div>
+                                            <div class="nxc-addrbar-text" data-co-addr-text>
+                                                @if($vitDefaultAddress)
+                                                    {{ $vitDefaultAddress->province_name }}، {{ $vitDefaultAddress->city_name }}، {{ $vitDefaultAddress->address }}
+                                                @else
+                                                    برای ادامه، آدرس تحویل سفارش را انتخاب نمایید
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
-                                    <button type="button" class="btn btn-ghost btn-sm co-changer" data-co-addr-toggle><svg class="ic ic14"><use href="#i-pin"/></svg> تغییر آدرس</button>
-                                </div>
 
-                                {{-- کارت‌های آدرس (دیتای واقعی) --}}
-                                <div class="co-addr-picker mb16" data-co-addr-picker hidden>
-                                    @include('front::carts.partials.address-list', ['addresses' => $addresses])
-                                </div>
-                            @else
-                                {{-- پیام برای محصولات دانلودی --}}
-                                <div class="co-notice mb16">
-                                    <span class="nico"><svg class="ic ic20"><use href="#i-download"/></svg></span>
-                                    <div class="grow">
-                                        <b>محصولات شما دانلودی هستند</b>
-                                        <p>نیازی به ثبت آدرس و انتخاب شیوهٔ ارسال ندارید؛ پس از پرداخت، لینک دانلود در اختیار شما قرار می‌گیرد.</p>
+                                    {{-- کارت‌های آدرس (دیتای واقعی) --}}
+                                    <div class="nxc-addr-picker" style="margin-top:14px" data-co-addr-picker hidden>
+                                        @include('front::carts.partials.address-list', ['addresses' => $addresses])
                                     </div>
                                 </div>
-                            @endif
-
-                            {{-- نکته: id="checkout-carrier-container" روی ریشه‌ی خود پارشال است؛
-                                 چون بعد از هر AJAX کل آن replaceWith می‌شود و
-                                 برای اینکه id بعد از جایگزینی هم باقی بماند باید داخل HTML پاسخ باشد. --}}
-                            @include('front::carts.partials.carriers-container', ['cart' => $cart, 'sellerGroups' => $sellerGroups])
-
-                            <div class="mt16">
-                                @include('front::carts.partials.payment-method', ['cart' => $cart])
+                            </section>
+                        @else
+                            {{-- پیام برای محصولات دانلودی --}}
+                            <div class="nxc-alert nxc-alert--info" role="status">
+                                <svg width="20" height="20"><use href="#i-download"/></svg>
+                                <span>
+                                    <b>محصولات شما دانلودی هستند</b>
+                                    <span style="display:block;margin-top:4px">نیازی به ثبت آدرس و انتخاب شیوهٔ ارسال ندارید؛ پس از پرداخت، لینک دانلود در اختیار شما قرار می‌گیرد.</span>
+                                </span>
                             </div>
-                        </form>
+                        @endif
 
-                        {{-- ردیف اعتماد (svc — مطابق checkout.html قالب) --}}
-                        <div class="grid gc5 mt16">
-                            <div class="svc"><span class="ico soft-green"><svg class="ic ic20"><use href="#i-shield"/></svg></span><span class="t1">ضمانت اصالت کالا</span><span class="t2">روی همه سفارش‌ها</span></div>
-                            <div class="svc"><span class="ico soft-red"><svg class="ic ic20"><use href="#i-truck"/></svg></span><span class="t1">ارسال سریع</span><span class="t2">به سراسر ایران</span></div>
-                            <div class="svc"><span class="ico soft-gold"><svg class="ic ic20"><use href="#i-card"/></svg></span><span class="t1">پرداخت امن</span><span class="t2">درگاه معتبر بانکی</span></div>
-                            <div class="svc"><span class="ico soft-teal"><svg class="ic ic20"><use href="#i-headset"/></svg></span><span class="t1">پشتیبانی ۲۴/۷</span><span class="t2">همیشه پاسخگو</span></div>
-                            <div class="svc"><span class="ico soft-orange"><svg class="ic ic20"><use href="#i-refresh"/></svg></span><span class="t1">۷ روز بازگشت</span><span class="t2">بدون قید و شرط</span></div>
-                        </div>
+                        {{-- نکته: id="checkout-carrier-container" روی ریشه‌ی خود پارشال است؛
+                             چون بعد از هر AJAX کل آن replaceWith می‌شود و
+                             برای اینکه id بعد از جایگزینی هم باقی بماند باید داخل HTML پاسخ باشد. --}}
+                        @include('front::carts.partials.carriers-container', ['cart' => $cart, 'sellerGroups' => $sellerGroups])
 
-                    </div>
+                        @include('front::carts.partials.payment-method', ['cart' => $cart])
+                    </form>
 
-                    {{-- ======================= سایدبار ======================= --}}
-                    <div>
-                        @include('front::carts.partials.checkout-sidebar')
+                    {{-- ردیف اعتماد (مطابق checkout.html قالب) --}}
+                    <div class="nxc-trust">
+                        <div class="nx-trust-item"><svg width="18" height="18" style="color:var(--green)"><use href="#i-shield"/></svg> ضمانت اصالت کالا</div>
+                        <div class="nx-trust-item"><svg width="18" height="18" style="color:var(--volt)"><use href="#i-truck"/></svg> ارسال سریع</div>
+                        <div class="nx-trust-item"><svg width="18" height="18" style="color:var(--cyan)"><use href="#i-lock"/></svg> پرداخت امن بانکی</div>
+                        <div class="nx-trust-item"><svg width="18" height="18" style="color:var(--magenta)"><use href="#i-headset"/></svg> پشتیبانی ۲۴/۷</div>
+                        <div class="nx-trust-item"><svg width="18" height="18" style="color:var(--amber)"><use href="#i-refresh"/></svg> ۷ روز بازگشت</div>
                     </div>
 
                 </div>
+
+                {{-- ======================= سایدبار ======================= --}}
+                <aside class="nx-co-side">
+                    @include('front::carts.partials.checkout-sidebar')
+                </aside>
+
             </div>
-        </section>
+        </div>
 
         {{-- نوار ثبت سفارش موبایل --}}
-        <div class="co-mbar">
-            <div class="mcol2">
-                <div class="mtotal">مبلغ قابل پرداخت</div>
-                <div class="mval">{{ vitrin_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="fs10 fw7 sub">تومان</small></div>
+        <div class="nxc-mbar">
+            <div class="nxc-mbar-sum">
+                <span class="nxc-mbar-label">مبلغ قابل پرداخت</span>
+                <span class="nxc-mbar-total">{{ nexus_fa_num(number_format($finalPrice ?? $cart->finalPrice())) }} <small class="nxc-unit">تومان</small></span>
             </div>
-            <button type="submit" form="checkout-form" class="btn co-submit">
+            <button type="submit" form="checkout-form" class="nx-btn nx-btn--primary nxc-submit">
                 <span class="when-state">انتخاب روش ارسال</span>
-                <span class="ready-state"><svg class="ic ic16"><use href="#i-check"/></svg> ثبت سفارش</span>
+                <span class="ready-state"><svg width="15" height="15"><use href="#i-check"/></svg> ثبت سفارش</span>
             </button>
         </div>
 
         {{-- ============================================================
-             مودال ثبت / ویرایش آدرس + نقشه — پوستهٔ مودال قالب (.rv-ov / .rv-modal)
+             مودال ثبت / ویرایش آدرس + نقشه — پوستهٔ مودال nx
              data-store-url: مسیر ذخیرهٔ آدرس برای بازنشانی اکشن فرم
              هنگام بستن مودال (رفع خطای ۴۰۵ پس از خالی‌شدن اکشن)
         ============================================================ --}}
-        <div class="rv-ov" id="add-edit-address-modal" hidden
+        <div class="nxc-modal" id="add-edit-address-modal" hidden
             data-store-url="{{ route('front.addresses.store') }}">
-            <div class="rv-modal" style="width:min(640px,94vw)" role="dialog" aria-modal="true" aria-labelledby="address-modal-title">
+            <div class="nxc-modal-panel" style="width:min(640px,94vw)" role="dialog" aria-modal="true" aria-labelledby="address-modal-title">
 
                 {{-- مرحلهٔ ۱: نقشه --}}
-                <div id="showMap" class="col">
-                    <div class="rv-head">
-                        <b class="rv-title" id="address-modal-title">آدرس جدید</b>
-                        <span class="fs11 sub">موقعیت مکانی آدرس را مشخص کنید.</span>
-                        <button type="button" class="rv-x" data-addr-modal-close aria-label="بستن"><svg class="ic ic14"><use href="#i-x"/></svg></button>
+                <div id="showMap">
+                    <div class="nxc-modal-head">
+                        <div>
+                            <b class="nxc-modal-title" id="address-modal-title"><svg width="15" height="15" style="color:var(--volt)"><use href="#i-pin"/></svg> آدرس جدید</b>
+                            <div class="nxc-modal-sub">موقعیت مکانی آدرس را مشخص کنید.</div>
+                        </div>
+                        <button type="button" class="nxc-modal-x" data-addr-modal-close aria-label="بستن"><svg width="14" height="14"><use href="#i-x"/></svg></button>
                     </div>
-                    <div class="rv-body">
+                    <div class="nxc-modal-body">
                         @include('front::carts.partials.map')
                     </div>
-                    <div class="rv-foot">
-                        <span class="fs10 sub">مرسوله‌های شما به این موقعیت ارسال خواهد شد.</span>
-                        <button type="button" id="next-add-address-btn" class="btn btn-red btn-sm">
-                            <svg class="ic ic14"><use href="#i-check"/></svg> تایید و ادامه
+                    <div class="nxc-modal-foot">
+                        <span class="nxc-modal-foot-hint">مرسوله‌های شما به این موقعیت ارسال خواهد شد.</span>
+                        <button type="button" id="next-add-address-btn" class="nx-btn nx-btn--primary nx-btn--sm">
+                            <svg width="14" height="14"><use href="#i-check"/></svg> تایید و ادامه
                         </button>
                     </div>
                 </div>
 
                 {{-- مرحلهٔ ۲: فرم واقعی آدرس --}}
-                <div id="more-information" class="col" hidden>
-                    <div class="rv-head">
-                        <button type="button" id="back-to-map" class="btn btn-ghost btn-sm">
-                            <svg class="ic ic14"><use href="#i-chevr"/></svg> بازگشت
+                <div id="more-information" hidden>
+                    <div class="nxc-modal-head">
+                        <button type="button" id="back-to-map" class="nx-btn nx-btn--ghost nx-btn--sm">
+                            <svg width="14" height="14"><use href="#i-chev-right"/></svg> بازگشت
                         </button>
-                        <b class="rv-title" id="address-modal-title-edit">جزییات آدرس</b>
-                        <button type="button" class="rv-x" data-addr-modal-close aria-label="بستن"><svg class="ic ic14"><use href="#i-x"/></svg></button>
+                        <b class="nxc-modal-title" id="address-modal-title-edit">جزییات آدرس</b>
+                        <button type="button" class="nxc-modal-x" data-addr-modal-close aria-label="بستن"><svg width="14" height="14"><use href="#i-x"/></svg></button>
                     </div>
-                    <div class="rv-body">
+                    <div class="nxc-modal-body">
                         <form id="add-update-address-form" action="{{ route('front.addresses.store') }}"
-                            method="POST" class="aw-form">
+                            method="POST" class="nxc-form">
                             @csrf
 
-                            <div class="fcell wide">
-                                <label class="flabel" for="address">نشانی پستی <span class="req">*</span></label>
-                                <textarea id="address" name="address" class="inp"
+                            <div class="nx-field wide">
+                                <label class="nx-label" for="address">نشانی پستی <span class="req">*</span></label>
+                                <textarea id="address" name="address" class="nx-input" rows="3"
                                     placeholder="آدرس خود را وارد نمایید"></textarea>
                                 <input type="hidden" id="lat" name="lat">
                                 <input type="hidden" id="lng" name="lng">
-                                <p class="fs10 sub mt4">آدرس بالا بر اساس موقعیت انتخابی شما وارد شده است.</p>
+                                <p class="nxc-form-hint">آدرس بالا بر اساس موقعیت انتخابی شما وارد شده است.</p>
                             </div>
 
-                            <div class="fcell">
-                                <label class="flabel" for="province">استان <span class="req">*</span></label>
-                                <select class="inp" name="province_id" id="province">
+                            <div class="nx-field">
+                                <label class="nx-label" for="province">استان <span class="req">*</span></label>
+                                <select class="nx-input nx-select" name="province_id" id="province">
                                     <option value="" selected="selected">استان مورد نظر خود را انتخاب کنید</option>
                                     @foreach($provinces as $item)
                                         <option value="{{ $item->id }}">{{ $item->name }}</option>
@@ -227,48 +238,48 @@
                                 </select>
                             </div>
 
-                            <div class="fcell">
-                                <label class="flabel" for="city">شهر <span class="req">*</span></label>
-                                <select class="inp" name="city_id" id="city">
+                            <div class="nx-field">
+                                <label class="nx-label" for="city">شهر <span class="req">*</span></label>
+                                <select class="nx-input nx-select" name="city_id" id="city">
                                     <option value="" selected="selected">شهر مورد نظر خود را انتخاب کنید</option>
                                     {{-- شهرها بر اساس استان انتخابی با JS از دیتای واقعی پر می‌شوند --}}
                                 </select>
                             </div>
 
-                            <div class="fcell">
-                                <label class="flabel" for="buildingNumber">پلاک <span class="req">*</span></label>
+                            <div class="nx-field">
+                                <label class="nx-label" for="buildingNumber">پلاک <span class="req">*</span></label>
                                 <input type="number" name="buildingNumber" id="buildingNumber"
-                                    class="inp" placeholder="پلاک">
+                                    class="nx-input" placeholder="پلاک">
                             </div>
 
-                            <div class="fcell">
-                                <label class="flabel" for="unit">واحد</label>
-                                <input type="text" name="unit" id="unit" class="inp" placeholder="واحد">
+                            <div class="nx-field">
+                                <label class="nx-label" for="unit">واحد</label>
+                                <input type="text" name="unit" id="unit" class="nx-input" placeholder="واحد">
                             </div>
 
-                            <div class="fcell wide">
-                                <label class="flabel" for="postalCode">کد پستی <span class="req">*</span></label>
-                                <input type="text" name="postal_code" id="postalCode" class="inp"
+                            <div class="nx-field wide">
+                                <label class="nx-label" for="postalCode">کد پستی <span class="req">*</span></label>
+                                <input type="text" name="postal_code" id="postalCode" class="nx-input"
                                     placeholder="کد‌پستی باید ۱۰ رقم و بدون خط تیره باشد.">
                             </div>
 
-                            <div class="fcell">
-                                <label class="flabel" for="name">نام و نام خانوادگی تحویل گیرنده <span class="req">*</span></label>
-                                <input type="text" id="name" name="fullname" class="inp"
+                            <div class="nx-field">
+                                <label class="nx-label" for="name">نام و نام خانوادگی تحویل گیرنده <span class="req">*</span></label>
+                                <input type="text" id="name" name="fullname" class="nx-input"
                                     placeholder="نام تحویل گیرنده را وارد نمایید">
                             </div>
 
-                            <div class="fcell">
-                                <label class="flabel" for="phone-number">شماره موبایل <span class="req">*</span></label>
-                                <input type="text" id="phone-number" name="mobile" class="inp ltr"
-                                    placeholder="09xxxxxxxxx">
+                            <div class="nx-field">
+                                <label class="nx-label" for="phone-number">شماره موبایل <span class="req">*</span></label>
+                                <input type="text" id="phone-number" name="mobile" class="nx-input"
+                                    placeholder="09xxxxxxxxx" style="direction:ltr;text-align:end">
                             </div>
 
-                            <div class="fcell wide row g8 mt8">
-                                <button type="submit" class="btn btn-red grow">
-                                    <svg class="ic ic14"><use href="#i-check"/></svg> ثبت آدرس
+                            <div class="nxc-form-actions">
+                                <button type="submit" class="nx-btn nx-btn--primary">
+                                    <svg width="14" height="14"><use href="#i-check"/></svg> ثبت آدرس
                                 </button>
-                                <button type="button" class="btn btn-ghost cancel-edit-address" data-addr-modal-close>انصراف و بازگشت</button>
+                                <button type="button" class="nx-btn nx-btn--ghost cancel-edit-address" data-addr-modal-close>انصراف و بازگشت</button>
                             </div>
                         </form>
                     </div>
@@ -282,7 +293,7 @@
     </main>
 
     {{-- نقشهٔ استان → شهرها برای مودال آدرس (دیتای واقعی) --}}
-    <script>window.VITRIN_CITIES = @js($vitCityMap);</script>
+    <script>window.NX_CITIES = @js($vitCityMap);</script>
     <script>window.NESHAN_WEB_KEY = @js(option('neshan_web_api', ''));</script>
     <script>window.NESHAN_SERVICE_KEY = @js(option('neshan_service_api', ''));</script>
 
@@ -311,7 +322,7 @@
     var priceAction = form ? form.getAttribute('data-price-action') : null;
 
     function toast(msg) {
-        if (window.vitrinToast) window.vitrinToast(msg);
+        if (window.nxToast) window.nxToast(msg);
     }
 
     /* ---------- بارگزاری اولیه: روش‌های ارسال انتخاب‌شده (اولین گزینهٔ هر گروه) ---------- */
@@ -331,7 +342,7 @@
         syncReady();
     })();
 
-    /* ---------- وضعیت دکمهٔ ثبت (co-ready) + برچسب زمان ارسال ---------- */
+    /* ---------- وضعیت دکمهٔ ثبت (nxc-ready) + برچسب زمان ارسال ---------- */
     function syncReady() {
         var ok = true;
         document.querySelectorAll('[data-carrier-group]').forEach(function (g) {
@@ -339,7 +350,7 @@
         });
         var addrRadios = document.querySelectorAll('input[name="address"]');
         if (addrRadios.length && !document.querySelector('input[name="address"]:checked')) ok = false;
-        root.classList.toggle('co-ready', ok);
+        root.classList.toggle('nxc-ready', ok);
         syncWhen();
     }
 
@@ -374,7 +385,7 @@
                 var sb = document.getElementById('checkout-sidebar');
                 if (sb) sb.outerHTML = d.checkout_sidebar;
                 var fp = document.getElementById('final-price');
-                var mv = document.querySelector('.co-mbar .mval');
+                var mv = document.querySelector('.nxc-mbar .nxc-mbar-total');
                 if (fp && mv) mv.innerHTML = fp.innerHTML;
             }
             if (d.carriers_container) {
@@ -395,7 +406,7 @@
                     var holder = document.getElementById('send-period-container-' + groupId);
 
                     if (!holder) {
-                        var shipBody = document.querySelector('[data-carrier-group="' + groupId + '"] .co-ship-body');
+                        var shipBody = document.querySelector('[data-carrier-group="' + groupId + '"] .nxc-ship-body');
 
                         if (shipBody) {
                             holder = document.createElement('div');
@@ -420,7 +431,7 @@
     function onAddressChange(radio) {
         var card = radio.closest('[data-address-id]');
         var cityId = card ? card.getAttribute('data-city') : null;
-        /* متن نوار آدرس انتخابی هم به‌روز شود (مطابق رفتار theme.js روی کارت) */
+        /* متن نوار آدرس انتخابی هم به‌روز شود (رفتار قدیمی روی کارت) */
         var bar = root.querySelector('[data-co-addr-text]');
         if (bar && card) {
             var t = card.getAttribute('data-co-addr');
@@ -553,6 +564,15 @@
         }
     }
 
+    /* ---------- نمایش/پنهان‌سازی فهرست آدرس‌ها (رفتار قدیمی data-co-addr-toggle در theme.js) ---------- */
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-co-addr-toggle]')) {
+            e.preventDefault();
+            var picker = root.querySelector('[data-co-addr-picker]');
+            if (picker) picker.hidden = !picker.hidden;
+        }
+    });
+
     /* ---------- مودال ثبت / ویرایش آدرس ---------- */
     var addrModal = document.getElementById('add-edit-address-modal');
     if (addrModal) {
@@ -640,7 +660,7 @@
             var citySel = document.getElementById('city');
             if (!citySel) return;
             citySel.innerHTML = '<option value="" selected="selected">شهر مورد نظر خود را انتخاب کنید</option>';
-            var list = (window.VITRIN_CITIES || {})[provinceId] || [];
+            var list = (window.NX_CITIES || {})[provinceId] || [];
             list.forEach(function (c) {
                 var opt = document.createElement('option');
                 opt.value = c.id;

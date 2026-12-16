@@ -1,15 +1,16 @@
 {{-- ============================================================
-    VITRIN Theme — W-47 شاخص قیمت امروز
+    NexusTheme — W-47 شاخص قیمت امروز (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-47) — sec-head داخل .wfull + ردیف‌های
-              .priceidx (عنوان + قیمت فعلی + تغییر chg up/down یا نشان «ثابت»).
+    مارک‌آپ:  سربرگ nx-wsec-head + پنل nx-card با ردیف‌های
+              nx-wpidx (عنوان + قیمت فعلی با nx-num + تغییر
+              nx-wchg up/down یا نشان nx-badge--line «ثابت»).
     گزینه‌ها: ۴ اسلات slotN_show/title/price/text — text معیار جهت تغییر است:
-              «+» → chg up، «−/-» → chg down، خالی → نشان b-soft-ink «ثابت».
+              «+» → chg up، «−/-» → chg down، خالی → نشان «ثابت».
               اسلات بدون عنوان/قیمت رندر نمی‌شود؛ بدون اسلات فعال، کل ویجت رندر نمی‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $head = vitrin_head_data($widget, 'شاخص قیمت امروز', 'به‌روزرسانی هر ساعت از سراسر بازار', 'coins');
+    $attrs = nexus_section_attrs($widget);
+    $head = nexus_head_data($widget, 'شاخص قیمت امروز', 'به‌روزرسانی هر ساعت از سراسر بازار', 'trend');
 
     /* اسلات‌های فعال */
     $vitRows = [];
@@ -17,12 +18,12 @@
         if ($widget->option('slot' . $vitI . '_show', 'yes') !== 'yes') {
             continue;
         }
-        $vitTitle = trim((string) vitrin_slot($widget, $vitI, 'title', ''));
-        $vitPrice = trim((string) vitrin_slot($widget, $vitI, 'price', ''));
+        $vitTitle = trim((string) nexus_slot($widget, $vitI, 'title', ''));
+        $vitPrice = trim((string) nexus_slot($widget, $vitI, 'price', ''));
         if ($vitTitle === '' || $vitPrice === '') {
             continue;
         }
-        $vitText = trim((string) vitrin_slot($widget, $vitI, 'text', ''));
+        $vitText = trim((string) nexus_slot($widget, $vitI, 'text', ''));
         $vitRows[] = [
             'title'    => $vitTitle,
             'price'    => $vitPrice,
@@ -32,35 +33,35 @@
     }
 @endphp
 @if(count($vitRows))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
-        <div class="wfull">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+        <div style="max-width:760px">
           @if($head)
-          <div class="sec-head">
-            <div class="row g10">
-              <span class="sec-ico soft-gold"><svg class="ic ic18"><use href="#i-{{ $head['icon'] }}"/></svg></span>
-              <div>
-                <h2 class="sec-title">{{ $head['title'] }}</h2>
-                @if(trim((string) $head['subtitle']) !== '')
-                  <div class="sec-sub">{{ $head['subtitle'] }}</div>
-                @endif
+            <div class="nx-wsec-head" data-reveal>
+              <div class="nx-wsec-head-title">
+                <svg width="18" height="18"><use href="#i-{{ $head['icon'] }}"/></svg>
+                <div>
+                  <h2>{{ $head['title'] }}</h2>
+                  @if(trim((string) $head['subtitle']) !== '')
+                    <span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>
+                  @endif
+                </div>
               </div>
+              @if(trim((string) $head['link']) !== '')
+                <a class="nx-wsec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg width="14" height="14"><use href="#i-arrow-left"/></svg></a>
+              @endif
             </div>
-            @if(trim((string) $head['link']) !== '')
-              <a class="sec-more" href="{{ $head['link'] }}">{{ $head['link_text'] }} <svg class="ic ic14"><use href="#i-chevl"/></svg></a>
-            @endif
-          </div>
           @endif
-          <div>
+          <div class="nx-card nx-card-pad" style="padding-block:8px" data-reveal>
             @foreach($vitRows as $vitRow)
-              <div class="priceidx">
-                <span class="fs12 fw7 ink">{{ $vitRow['title'] }}</span>
-                <div class="row g8">
-                  <span class="p-cur">{{ vitrin_fa_num($vitRow['price']) }} تومان</span>
+              <div class="nx-wpidx">
+                <span style="font-size:12.5px;font-weight:700">{{ $vitRow['title'] }}</span>
+                <div class="flex aic" style="gap:8px">
+                  <span class="nx-num" style="font-size:14px;font-weight:700;color:var(--volt)">{{ nexus_fa_num($vitRow['price']) }} تومان</span>
                   @if($vitRow['dir'] === 'flat')
-                    <span class="badge b-soft-ink">ثابت</span>
+                    <span class="nx-badge nx-badge--line">ثابت</span>
                   @else
-                    <span class="chg {{ $vitRow['dir'] }}">{{ vitrin_fa_num($vitRow['text']) }}</span>
+                    <span class="nx-wchg nx-wchg--{{ $vitRow['dir'] }}"><svg width="12" height="12"><use href="#i-arrowup"/></svg> {{ nexus_fa_num($vitRow['text']) }}</span>
                   @endif
                 </div>
               </div>

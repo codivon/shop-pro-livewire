@@ -1,5 +1,5 @@
 {{-- VITRIN Theme PWA Service Worker — فاز ۲۶۹ --}}
-const CACHE_NAME = 'vitrin-theme-v{{ config("front.version", "1") }}';
+const CACHE_NAME = 'nexus-theme-v{{ config("front.version", "1") }}';
 const STATIC_ASSETS = [
     '/',
     '/blog',

@@ -1,82 +1,80 @@
 {{-- ============================================================
-    VITRIN Theme — W-64 اینفلوئنسرها
+    NexusTheme — W-64 اینفلوئنسرها (زبان طراحی NEXSU)
     ------------------------------------------------------------
-    مارک‌آپ:  عیناً index.html قالب (W-64) — sec-head با data-rail-scope و
-              فلش‌ها/دات‌ها + rail pw-4 با کارت‌های card p14 col g10.
+    مارک‌آپ:  سربرگ nx-wsec-head + فلش‌های nx-rail-nav + ریل
+              nx-rail با کارت‌های nx-card (آواتار nx-wav + نام +
+              کد تخفیف + دکمهٔ دنبال‌کردن).
     گزینه‌ها:  ۶ اسلات (slotN_title نام، slotN_text کد تخفیف، slotN_link لینک
               صفحه، slotN_image تصویر آواتار) + head استاندارد.
-    داده:     فقط اسلات‌های پُر؛ آواتار بدون تصویر = حرف اول نام روی رنگ پالت
-              قالب. کد تخفیف روی خط زیر نام می‌نشیند (پاراگراف توضیح قالب
-              فیلد داده ندارد و حذف شده است). لینک‌دار → دکمهٔ «دنبال کن»
-              به لینک صفحه تبدیل می‌شود.
+    داده:     فقط اسلات‌های پُر؛ آواتار بدون تصویر = حرف اول نام روی رنگ
+              چرخشی nx-wav. کد تخفیف روی خط زیر نام می‌نشیند (پاراگراف
+              توضیح قالب فیلد داده ندارد و حذف شده است). لینک‌دار → دکمهٔ
+              «دنبال کن» به لینک صفحه تبدیل می‌شود.
     ============================================================ --}}
 @php
-    $attrs = vitrin_section_attrs($widget);
-    $head = vitrin_head_data($widget, 'اینفلوئنسرهای اوپا', 'هم‌سفران ما در شبکه‌های اجتماعی', 'users');
-
-    /* پالت رنگ آواتار قالب (مطابق کارت‌های نمونهٔ index.html) */
-    $vitPalette = ['#ec4899', '#ff7a1a', '#14b8a6', '#8b5cf6', '#e62e4d', '#0e9f6e'];
+    $attrs = nexus_section_attrs($widget);
+    $head = nexus_head_data($widget, 'اینفلوئنسرها', 'هم‌سفران ما در شبکه‌های اجتماعی', 'user');
 
     $vitSlots = [];
     for ($i = 1; $i <= 6; $i++) {
-        if (vitrin_slot_visible($widget, $i, ['title'])) {
+        if (nexus_slot_visible($widget, $i, ['title'])) {
             $vitSlots[] = [
-                'title' => vitrin_slot($widget, $i, 'title', ''),
-                'text'  => vitrin_slot($widget, $i, 'text', ''),
-                'link'  => vitrin_slot($widget, $i, 'link', ''),
+                'title' => nexus_slot($widget, $i, 'title', ''),
+                'text'  => nexus_slot($widget, $i, 'text', ''),
+                'link'  => nexus_slot($widget, $i, 'link', ''),
                 'image' => trim((string) $widget->option('slot' . $i . '_image', '')),
-                'color' => $vitPalette[$i - 1],
+                'wave'  => 'nx-wav--' . (($i % 5) + 1),
             ];
         }
     }
+
+    $nxRailId = 'nx-rail-w' . ($widget->id ?? uniqid('w'));
 @endphp
 @if(count($vitSlots))
-    <section class="{{ $attrs['class'] }}" @if($attrs['style']) style="{{ $attrs['style'] }}" @endif>
-      <div class="{{ $attrs['wrap'] ? 'wrap' : 'wrap-w' }}">
+    <section class="{{ $attrs['class'] }}" style="{{ $attrs['style'] }}">
+      <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
         @if($head)
-          <div class="sec-head" data-rail-scope>
-            <div class="row g10">
-              <span class="sec-ico soft-pink"><svg class="ic ic18"><use href="#i-{{ $head['icon'] }}"/></svg></span>
+          <div class="nx-wsec-head" data-reveal>
+            <div class="nx-wsec-head-title">
+              <svg width="18" height="18"><use href="#i-{{ $head['icon'] }}"/></svg>
               <div>
-                <h2 class="sec-title">{{ $head['title'] }}</h2>
-                <div class="sec-sub">{{ $head['subtitle'] }}</div>
+                <h2>{{ $head['title'] }}</h2>
+                @if(trim((string) $head['subtitle']) !== '')
+                  <span class="nx-wsec-sub">{{ $head['subtitle'] }}</span>
+                @endif
               </div>
             </div>
-            <div class="row g8">
-              <div class="dots" data-dots></div>
-              <button class="rail-btn" data-rail-prev aria-label="قبلی"><svg class="ic ic16"><use href="#i-chevr"/></svg></button>
-              <button class="rail-btn" data-rail-next aria-label="بعدی"><svg class="ic ic16"><use href="#i-chevl"/></svg></button>
+            <div class="nx-rail-nav">
+              <button class="nx-icon-btn" data-rail-prev="{{ $nxRailId }}" aria-label="قبلی"><svg width="17" height="17"><use href="#i-chev-right"/></svg></button>
+              <button class="nx-icon-btn" data-rail-next="{{ $nxRailId }}" aria-label="بعدی"><svg width="17" height="17"><use href="#i-chev-left"/></svg></button>
             </div>
           </div>
         @endif
-        <div class="rail pw-4" data-rail>
-          <div class="rail-track">
-            @foreach($vitSlots as $slot)
-              <div class="card p14 col g10">
-                <div class="row g10">
-                  @if($slot['image'] !== '')
-                    <span class="avatar av-48" style="overflow:hidden">
-                      <img src="{{ vitrin_img($slot['image'], 320, 320) }}" alt="{{ $slot['title'] }}" loading="lazy" decoding="async"
-                           style="width:100%;height:100%;object-fit:cover">
-                    </span>
-                  @else
-                    <span class="avatar av-48" style="background:{{ $slot['color'] }}">{{ mb_substr($slot['title'], 0, 1) }}</span>
-                  @endif
-                  <div>
-                    <div class="fs13 fw9">{{ $slot['title'] }}</div>
-                    @if($slot['text'] !== '')
-                      <div class="fs11 sub fw6 mt4">{{ $slot['text'] }}</div>
-                    @endif
-                  </div>
-                </div>
-                @if($slot['link'] !== '')
-                  <a class="btn btn-soft-red btn-sm" href="{{ $slot['link'] }}">دنبال کن</a>
+        <div class="nx-rail" id="{{ $nxRailId }}" data-reveal>
+          @foreach($vitSlots as $slot)
+            <div class="nx-card nx-card-pad nx-winf" style="display:flex;flex-direction:column;gap:10px">
+              <div class="flex aic" style="gap:10px">
+                @if($slot['image'] !== '')
+                  <span class="nx-wav {{ $slot['wave'] }}">
+                    <img src="{{ nexus_img($slot['image'], 320, 320) }}" alt="{{ $slot['title'] }}" loading="lazy" decoding="async">
+                  </span>
                 @else
-                  <button class="btn btn-soft-red btn-sm" type="button" data-toggle>دنبال کن</button>
+                  <span class="nx-wav {{ $slot['wave'] }}">{{ mb_substr($slot['title'], 0, 1) }}</span>
                 @endif
+                <div style="min-width:0">
+                  <div style="font-size:13px;font-weight:800;line-height:1.6">{{ $slot['title'] }}</div>
+                  @if($slot['text'] !== '')
+                    <div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:4px">{{ $slot['text'] }}</div>
+                  @endif
+                </div>
               </div>
-            @endforeach
-          </div>
+              @if($slot['link'] !== '')
+                <a class="nx-btn nx-btn--danger nx-btn--sm" href="{{ $slot['link'] }}">دنبال کن</a>
+              @else
+                <button class="nx-btn nx-btn--danger nx-btn--sm" type="button" data-toggle>دنبال کن</button>
+              @endif
+            </div>
+          @endforeach
         </div>
       </div>
     </section>

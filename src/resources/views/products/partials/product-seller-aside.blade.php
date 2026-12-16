@@ -1,7 +1,8 @@
 {{-- =====================================================================
-    باکس فروشنده / عملکرد / شناسه / ارسال
-    موضع: ستون چپ صفحهٔ تک‌محصول (زیر «گارانتی اصالت»)، چیدمان عمودی
-    هوک‌های JS (show.js): .sku-label (کپی شناسه) / #seller-count-row + .count_stores
+    باکس فروشنده / عملکرد / شناسه / ارسال — زبان طراحی NEXSU
+    موضع: داخل ستون خرید (پاسخ AJAX تعویض تنوع؛ از product-info include می‌شود)
+    هوک‌های JS قدیمی: .sku-label (کپی شناسه) / #seller-count-row + .js-seller-count
+    منطق قدیمی عیناً حفظ شده (محاسبهٔ فروشندگان یکتا از get_stores).
     ===================================================================== --}}
 {{-- شرط فقط «قابل خرید بودن» است؛ امتیاز/شناسه حالا داخل همین باکس‌اند
      و باید در همهٔ فروشگاه‌ها (با یا بدون چندفروشندگی) نمایش داده شوند --}}
@@ -29,103 +30,90 @@
         }
     @endphp
 
-    <div class="product-seller-aside mt-3 w-100">
-        {{-- بازطراحی امتیاز/دیدگاه/پرسش‌ها: دو کارت آماری مدرن و هماهنگ با تم تیره --}}
+    <div class="nx-card nx-card-pad mt16">
+        {{-- امتیاز/دیدگاه/پرسش‌ها: دو کارت آماری --}}
         @php
             $reviewsCount = (int) ($product->reviews_count ?? 0);
             $questionsCount = (int) $product->comments()->accepted()->count();
             $ratingValue = $product->rating ? ((float) $product->rating) : null;
         @endphp
         @if ($ratingValue || $questionsCount)
-            <div class="product-meta-rating aside-rating rating-cards">
+            <div class="flex g8" style="margin-bottom:14px">
                 @if ($ratingValue)
-                    <button type="button" class="rating-card rating-card-score" data-activate-tab="comments"
+                    <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm" style="flex:1" data-activate-tab="comments"
                             aria-label="مشاهده دیدگاه‌های محصول">
-                        <span class="rating-card-top">
-                            <span class="rating-card-value">{{ $ratingValue }}</span>
-                            <i class="bi bi-star-fill"></i>
-                        </span>
-                        <span class="rating-card-stars" aria-hidden="true">
-                            @for ($i = 1; $i <= 5; $i++)
-                                <i class="bi {{ $i <= round($ratingValue) ? 'bi-star-fill' : 'bi-star' }}"></i>
-                            @endfor
-                        </span>
-                        <span class="rating-card-label">{{ $reviewsCount }} دیدگاه</span>
+                        <span class="nx-rating"><svg width="13" height="13" style="fill:currentColor"><use href="#i-star"/></svg>{{ nexus_fa_num(number_format($ratingValue, 1)) }}</span>
+                        <span class="nx-note">({{ nexus_fa_num($reviewsCount) }} دیدگاه)</span>
                     </button>
                 @endif
-                <button type="button" class="rating-card rating-card-qa {{ $ratingValue ? '' : 'rating-card-full' }}"
-                        data-activate-tab="questions" aria-label="مشاهده پرسش و پاسخ‌های محصول">
-                    <i class="bi bi-patch-question rating-card-icon"></i>
-                    <span class="rating-card-label">
-                        {{ $questionsCount ? $questionsCount . ' پرسش و پاسخ' : 'ثبت پرسش' }}
-                    </span>
+                <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm {{ $ratingValue ? '' : 'nx-btn--block' }}" style="{{ $ratingValue ? 'flex:1' : 'width:100%' }}" data-activate-tab="questions" aria-label="مشاهده پرسش و پاسخ‌های محصول">
+                    <svg width="14" height="14"><use href="#i-help"/></svg>
+                    {{ $questionsCount ? nexus_fa_num($questionsCount) . ' پرسش و پاسخ' : 'ثبت پرسش' }}
                 </button>
             </div>
         @endif
 
-        <ul class="product-seller-aside-list">
-
+        <ul class="nx-seller-aside-list" style="list-style:none;padding:0;margin:0;display:grid;gap:10px">
             {{-- فروشنده --}}
-            <li class="product-seller-aside-item">
-                <span class="aside-label"><i class="bi bi-shop"></i> فروشنده:</span>
+            <li class="flex aic jbc g8">
+                <span class="nx-note"><svg width="14" height="14" style="vertical-align:-2px"><use href="#i-store"/></svg> فروشنده:</span>
                 @if($selected_price->seller)
-                    <a class="aside-value table-name lts-05 fw-bold d-inline-flex align-items-center gap-1"
+                    <a class="nx-seller-name" style="display:inline-flex;align-items:center;gap:5px"
                        href="{{ route('front.showSellerStore', $selected_price->seller) }}">
                         @if($selected_price->seller->seller_info->logo)
-                            <img src="{{ vitrin_img($selected_price->seller->seller_info->logo, 96, 96, true) }}"
-                                 class="rounded-circle object-fit-cover" width="22" height="22" alt="seller" loading="lazy" decoding="async">
+                            <img src="{{ nexus_img($selected_price->seller->seller_info->logo, 96, 96, true) }}"
+                                 style="border-radius:99px;object-fit:cover" width="22" height="22" alt="seller" loading="lazy" decoding="async">
                         @else
-                            <i class="bi bi-patch-check-fill main-color-one-color"></i>
+                            <svg width="14" height="14" style="color:var(--green)"><use href="#i-shield"/></svg>
                         @endif
                         {{ $selected_price->seller->seller_info->business_name }}
-                        <i class="bi bi-patch-check-fill main-color-one-color"></i>
+                        <svg width="14" height="14" style="color:var(--green)"><use href="#i-shield"/></svg>
                     </a>
                 @else
-                    <a class="aside-value table-name lts-05 fw-bold d-inline-flex align-items-center gap-1"
+                    <a class="nx-seller-name" style="display:inline-flex;align-items:center;gap:5px"
                        href="{{ route('front.index') }}">
-                        <i class="bi bi-patch-check-fill main-color-one-color"></i>
+                        <svg width="14" height="14" style="color:var(--green)"><use href="#i-shield"/></svg>
                         {{ option('info_site_title', 'او پی شاپ') }}
                     </a>
                 @endif
             </li>
 
             {{-- عملکرد فروشنده --}}
-            <li class="product-seller-aside-item">
-                <span class="aside-label"><i class="bi bi-graph-up-arrow"></i> عملکرد:</span>
-                <span class="aside-value performance-label fw-bold text-success">عالی</span>
+            <li class="flex aic jbc g8">
+                <span class="nx-note"><svg width="14" height="14" style="vertical-align:-2px"><use href="#i-trend"/></svg> عملکرد:</span>
+                <span class="nx-seller-name nx-t-green">عالی</span>
             </li>
 
             {{-- شناسه کالا (کلیک = کپی) --}}
-            <li class="product-seller-aside-item">
-                <span class="aside-label"><i class="bi bi-qr-code"></i> شناسه:</span>
-                <span class="aside-value sku-label clickable text-muted" data-bs-toggle="tooltip"
-                      data-bs-placement="top" data-bs-title="کپی شناسه محصول">
+            <li class="flex aic jbc g8">
+                <span class="nx-note"><svg width="14" height="14" style="vertical-align:-2px"><use href="#i-tag"/></svg> شناسه:</span>
+                <span class="nx-seller-name sku-label" title="کپی شناسه محصول" style="cursor:pointer">
                     <span dir="ltr">{{ $selected_price->product->product_id ?: $product->id }}</span>
                 </span>
             </li>
 
             {{-- نحوه ارسال --}}
-            <li class="product-seller-aside-item">
-                <span class="aside-label"><i class="bi bi-truck main-color-one-color"></i> ارسال:</span>
-                <span class="aside-value font-13">{{ $selected_price->seller ? 'توسط فروشنده' : 'از انبار فروشگاه' }}</span>
+            <li class="flex aic jbc g8">
+                <span class="nx-note"><svg width="14" height="14" style="vertical-align:-2px;color:var(--volt)"><use href="#i-truck"/></svg> ارسال:</span>
+                <span class="nx-seller-name">{{ $selected_price->seller ? 'توسط فروشنده' : 'از انبار فروشگاه' }}</span>
             </li>
 
             {{-- سایر فروشندگان --}}
             @if ($totalUniqueSellers > 1)
-                <li class="product-seller-aside-item">
+                <li class="flex aic jbc g8">
                     <a href="#stores-tag" id="seller-count-row"
-                       class="js-seller-count-row aside-value main-color-one-color text-decoration-none fw-bold">
-                        <span class="js-seller-count u-text-bold count_stores"></span>
-                        <span class="u-text-bold seller-count-text">{{ $otherSellersCount }} فروشنده دیگر</span>
+                       class="nx-others-link js-seller-count-row">
+                        <span class="js-seller-count count_stores"></span>
+                        {{ $otherSellersCount }} فروشنده دیگر
                     </a>
                 </li>
             @endif
         </ul>
 
         @if ($product->labels->count())
-            <div class="product-seller-aside-labels d-flex flex-wrap gap-1 mt-2">
+            <div class="flex g8 wrap-f mt12">
                 @foreach ($product->labels as $label)
-                    <span class="badge rounded-pill main-color-one-bg">{{ $label->title }}</span>
+                    <span class="nx-badge nx-badge--volt">{{ $label->title }}</span>
                 @endforeach
             </div>
         @endif

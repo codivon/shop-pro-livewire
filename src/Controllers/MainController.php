@@ -1,6 +1,6 @@
 <?php
 
-namespace Themes\VitrinTheme\src\Controllers;
+namespace Themes\NexusTheme\src\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Datatable\Seller\SellerCollection;
@@ -35,7 +35,7 @@ class  MainController extends Controller
     {
         /* فاز ۲۵۵ — ابزارک‌های «صفحهٔ فعال» صفحه‌ساز + ثبت زمینهٔ تنظیمات قالب
          * (چیدمان‌های چندگانهٔ /admin/widgets؛ پیش‌نمایش با wp=) */
-        $widgets = vitrin_page_widgets('home');
+        $widgets = nexus_page_widgets('home');
 
         return view('front::index', compact('widgets'));
     }

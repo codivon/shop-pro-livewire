@@ -1,164 +1,177 @@
 {{-- ============================================================
-     VITRIN Theme — فوتر فروشگاه (trust-strip + footer-main + fcopy)
-     لینک‌ها از گروه‌های لینک پنل ادمین + شبکه‌های اجتماعی از تنظیمات
+     NexusTheme — فوتر فروشگاه (زبان طراحی NEXSU)
+     • nx-footer-grid: برند + گروه‌های لینک پنل + اعتماد
+     • نوار اعتماد بالای فوتر با کلید «تنظیمات قالب ← فوتر»
      ============================================================ --}}
 
 @php
-    $vitSiteTitle = option('info_site_title', 'اوپاشاپ');
-    $vitLogo = trim((string) option('info_logo', ''));
-    /* فاز ۲۹۲ — لوگوی دارک‌مود (هم‌قرارداد هدر) */
-    $vitLogoDark = trim((string) option('info_logo_dark', ''));
+    $nxSiteTitle = option('info_site_title', 'فروشگاه');
+    $nxLogo = trim((string) option('info_logo', ''));
+    /* لوگوی دارک‌مود (هم‌قرارداد هدر) */
+    $nxLogoDark = trim((string) option('info_logo_dark', ''));
 
     /* متن دربارهٔ ما */
-    $vitAboutText = trim((string) option('info_footer_text', ''))
+    $nxAboutText = trim((string) option('info_footer_text', ''))
         ?: trim((string) option('info_about_us', ''))
         ?: trim((string) option('info_short_description', ''));
 
     /* شبکه‌های اجتماعی */
-    $vitSocialKeys = [
+    $nxSocialKeys = [
         'social_instagram' => ['i-instagram', 'اینستاگرام'],
         'social_telegram'  => ['i-send',      'تلگرام'],
         'social_whatsapp'  => ['i-message',   'واتس‌اپ'],
         'social_eitaa'     => ['i-send',      'ایتا'],
         'social_x'         => ['i-at',        'توییتر (ایکس)'],
         'social_aparat'    => ['i-video',     'آپارات'],
-        'social_youtube'   => ['i-video',     'یوتیوب'],
+        'social_youtube'   => ['i-youtube',   'یوتیوب'],
         'social_linkedin'  => ['i-external',  'لینکدین'],
         'social_rubika'    => ['i-message',   'روبیکا'],
         'social_bale'      => ['i-message',   'بله'],
     ];
-    $vitSocials = collect($vitSocialKeys)->filter(fn ($v, $k) => trim((string) option($k, '')) !== '');
+    $nxSocials = collect($nxSocialKeys)->filter(fn ($v, $k) => trim((string) option($k, '')) !== '');
 
     /* گروه‌های لینک پنل که واقعاً لینک دارند */
-    $vitFilledGroups = collect($footer_links)->filter(
+    $nxFilledGroups = collect($footer_links)->filter(
         fn ($group) => $links->where('link_group_id', $group['key'])->isNotEmpty()
     )->values();
 
     /* نشان‌های اعتماد پنل (تب مجوزها) */
-    $vitBadges = [];
-    try { $vitBadges = front_trust_badges(); } catch (\Throwable $e) { $vitBadges = []; }
+    $nxBadges = [];
+    try { $nxBadges = front_trust_badges(); } catch (\Throwable $e) { $nxBadges = []; }
+
+    /* نوار اعتماد با کلید «تنظیمات قالب ← فوتر» خاموش/روشن می‌شود؛
+       نسخهٔ ابزارکی آن (w89-trust-strip) برای قرارگیری در هر صفحه موجود است. */
+    $nxFooterTrust = option('nexus_footer_trust_status', 'yes') !== 'no';
 @endphp
 
-@php
-    /* فاز ۲۳۷ — نوار اعتماد فوتر با کلید «تنظیمات قالب ← فوتر» خاموش/روشن می‌شود؛
-       نسخهٔ ابزارکی آن (W-89) برای قرارگیری در هر صفحه در ابزارک‌ها موجود است. */
-    $vitFooterTrust = option('vitrin_footer_trust_status', 'yes') !== 'no';
-@endphp
-
-<footer>
-    @if($vitFooterTrust)
+<footer class="nx-footer" role="contentinfo">
+    @if($nxFooterTrust)
     {{-- نوار اعتماد --}}
-    <div class="trust-strip">
-        <div class="wrap-w">
-            <div class="trust"><span class="ico soft-green"><svg class="ic ic20"><use href="#i-truck"/></svg></span><div><div class="t1">ارسال سریع</div><div class="t2">به سراسر ایران</div></div></div>
-            <div class="trust"><span class="ico soft-red"><svg class="ic ic20"><use href="#i-shield"/></svg></span><div><div class="t1">ضمانت اصالت</div><div class="t2">کالای اصل و اورجینال</div></div></div>
-            <div class="trust"><span class="ico soft-orange"><svg class="ic ic20"><use href="#i-refresh"/></svg></span><div><div class="t1">۷ روز بازگشت</div><div class="t2">بدون قید و شرط</div></div></div>
-            <div class="trust"><span class="ico soft-violet"><svg class="ic ic20"><use href="#i-wallet"/></svg></span><div><div class="t1">پرداخت امن</div><div class="t2">درگاه بانکی معتبر</div></div></div>
-            <div class="trust"><span class="ico soft-teal"><svg class="ic ic20"><use href="#i-headset"/></svg></span><div><div class="t1">پشتیبانی ۲۴/۷</div><div class="t2">همه‌روزه کنار شما</div></div></div>
+    <div class="nx-trust-strip">
+        <div class="nx-container nx-trust-strip-in">
+            <div class="nx-trust"><span class="nx-trust-ico" style="color:var(--green)"><svg width="20" height="20"><use href="#i-truck"/></svg></span><div><b>ارسال سریع</b><small>به سراسر ایران</small></div></div>
+            <div class="nx-trust"><span class="nx-trust-ico" style="color:var(--volt)"><svg width="20" height="20"><use href="#i-shield"/></svg></span><div><b>ضمانت اصالت</b><small>کالای اصل و اورجینال</small></div></div>
+            <div class="nx-trust"><span class="nx-trust-ico" style="color:var(--amber)"><svg width="20" height="20"><use href="#i-refresh"/></svg></span><div><b>۷ روز بازگشت</b><small>بدون قید و شرط</small></div></div>
+            <div class="nx-trust"><span class="nx-trust-ico" style="color:var(--magenta)"><svg width="20" height="20"><use href="#i-wallet"/></svg></span><div><b>پرداخت امن</b><small>درگاه بانکی معتبر</small></div></div>
+            <div class="nx-trust"><span class="nx-trust-ico" style="color:var(--cyan)"><svg width="20" height="20"><use href="#i-headset"/></svg></span><div><b>پشتیبانی ۲۴/۷</b><small>همه‌روزه کنار شما</small></div></div>
         </div>
     </div>
     @endif
 
-    <div class="footer-main">
-        <div class="wrap-w">
-            <div class="footer-grid">
-                {{-- ستون برند --}}
-                <div class="fcol">
-                    <a class="brandlogo{{ $vitLogoDark ? ' vit-has-darklogo' : '' }}" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
-                        @if($vitLogo)
-                            {{-- فاز ۲۸۵ — لوگو پاسخگو تا ۳۰۰px (نمایش ≈۴۰px + رتینا)
-                                 فاز ۲۹۲ — رندر دوتایی لوگو برای دارک‌مود (هم‌قرارداد هدر) --}}
-                            @php
-                                $vitLogoDimF = vitrin_img_dim($vitLogo);
-                                $vitLogoDarkDimF = $vitLogoDark ? vitrin_img_dim($vitLogoDark) : null;
-                            @endphp
-                            <img class="vit-logo-light" src="{{ vitrin_img($vitLogo, 300, 300) }}"
-                                 width="{{ $vitLogoDimF[0] ?? 300 }}" height="{{ $vitLogoDimF[1] ?? 120 }}"
-                                 alt="{{ $vitSiteTitle }}" style="width:auto;max-height:40px">
-                            @if($vitLogoDark)
-                                <img class="vit-logo-dark" src="{{ vitrin_img($vitLogoDark, 300, 300) }}"
-                                     width="{{ $vitLogoDarkDimF[0] ?? 300 }}" height="{{ $vitLogoDarkDimF[1] ?? 120 }}"
-                                     alt="{{ $vitSiteTitle }}" style="width:auto;max-height:40px">
-                            @endif
-                        @else
-                            <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1.2 12.2a1.6 1.6 0 0 1-1.6 1.8H6.4a1.6 1.6 0 0 1-1.6-1.8L6 8Z" fill="rgba(255,255,255,0.18)"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
-                            <span><span class="t1">{{ $vitSiteTitle }}</span><span class="t2">{{ $vitSiteTitle }}</span></span>
+    <div class="nx-container">
+        <div class="nx-footer-grid">
+            {{-- ستون برند --}}
+            <div>
+                <a class="nx-logo{{ $nxLogoDark ? ' nx-has-darklogo' : '' }}" href="{{ route('front.index') }}" aria-label="{{ $nxSiteTitle }}">
+                    @if($nxLogo)
+                        @php
+                            $nxLogoDimF = nexus_img_dim($nxLogo);
+                            $nxLogoDarkDimF = $nxLogoDark ? nexus_img_dim($nxLogoDark) : null;
+                        @endphp
+                        <img class="nx-logo-light" src="{{ nexus_img($nxLogo, 300, 300) }}"
+                             width="{{ $nxLogoDimF[0] ?? 160 }}" height="{{ $nxLogoDimF[1] ?? 38 }}"
+                             alt="{{ $nxSiteTitle }}" style="width:auto;height:38px">
+                        @if($nxLogoDark)
+                            <img class="nx-logo-dark" src="{{ nexus_img($nxLogoDark, 300, 300) }}"
+                                 width="{{ $nxLogoDarkDimF[0] ?? 160 }}" height="{{ $nxLogoDarkDimF[1] ?? 38 }}"
+                                 alt="{{ $nxSiteTitle }}" style="width:auto;height:38px">
                         @endif
-                    </a>
-                    @if($vitAboutText)
-                        <p class="fdesc">{{ $vitAboutText }}</p>
+                    @else
+                        <span><b>{{ strtoupper($nxSiteTitle) }}</b><small>POWER YOUR SHOP</small></span>
                     @endif
-                    @if($vitSocials->isNotEmpty())
-                        <div class="fsoc">
-                            @foreach($vitSocials as $key => [$icon, $label])
-                                <a href="{{ option($key) }}" target="_blank" rel="noopener nofollow" aria-label="{{ $label }}" title="{{ $label }}">
-                                    <svg class="ic ic18"><use href="#{{ $icon }}"/></svg>
-                                </a>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-
-                {{-- ستون‌های لینک پنل ادمین --}}
-                @foreach($vitFilledGroups->take(3) as $vitGroup)
-                    <div class="fcol">
-                        <div class="ftitle">{{ option('link_groups_' . $vitGroup['key'], $vitGroup['name']) }}</div>
-                        <ul>
-                            @foreach($links->where('link_group_id', $vitGroup['key'])->take(6) as $vitLink)
-                                <li><a href="{{ $vitLink->link }}">{{ $vitLink->title }}</a></li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
-
-                {{-- ستون مجله (وقتی گروه کم است کامل‌تر می‌شود) --}}
-                @if($vitFilledGroups->count() < 4)
-                    <div class="fcol">
-                        <div class="ftitle">مجله {{ $vitSiteTitle }}</div>
-                        <ul>
-                            <li><a href="{{ route('front.blog.index') }}">آخرین مقالات</a></li>
-                            <li><a href="{{ route('front.articles.index') }}">همه مقالات</a></li>
-                            <li><a href="{{ route('front.products.specials') }}">شگفت‌انگیزها</a></li>
-                            <li><a href="{{ route('front.products.discount') }}">تخفیف‌ها</a></li>
-                        </ul>
+                </a>
+                @if($nxAboutText)
+                    <p class="text-2" style="font-size:12.5px;margin-top:14px;line-height:2.1">{{ $nxAboutText }}</p>
+                @endif
+                @if($nxSocials->isNotEmpty())
+                    <div class="nx-social mt16">
+                        @foreach($nxSocials as $key => [$icon, $label])
+                            <a href="{{ option($key) }}" target="_blank" rel="noopener nofollow" aria-label="{{ $label }}" title="{{ $label }}">
+                                <svg width="17" height="17"><use href="#{{ $icon }}"/></svg>
+                            </a>
+                        @endforeach
                     </div>
                 @endif
+            </div>
 
-                {{-- نشان‌های اعتماد --}}
-                @if($vitBadges)
-                    <div class="fbadge">
-                        @foreach($vitBadges as $vitBadge)
-                            @if($vitBadge['type'] === 'html')
-                                {{-- فاز ۲۸۵ — PageSpeed: «Links do not have a discernible name» —
-                                     کد HTML ادمین (مثل نشان enamad) لینک بدون متن دارد؛
-                                     aria-label لینک و alt خالیِ تصویر داخلش را پر می‌کنیم --}}
+            {{-- ستون‌های لینک پنل ادمین --}}
+            @foreach($nxFilledGroups->take(3) as $nxGroup)
+                <div>
+                    <h4>{{ option('link_groups_' . $nxGroup['key'], $nxGroup['name']) }}</h4>
+                    <ul>
+                        @foreach($links->where('link_group_id', $nxGroup['key'])->take(6) as $nxLink)
+                            <li><a href="{{ $nxLink->link }}">{{ $nxLink->title }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+
+            {{-- ستون مجله (وقتی گروه کم است کامل‌تر می‌شود) --}}
+            @if($nxFilledGroups->count() < 4)
+                <div>
+                    <h4>دسترسی سریع</h4>
+                    <ul>
+                        <li><a href="{{ route('front.blog.index') }}">آخرین مقالات</a></li>
+                        <li><a href="{{ route('front.articles.index') }}">همه مقالات</a></li>
+                        <li><a href="{{ route('front.products.specials') }}">شگفت‌انگیزها</a></li>
+                        <li><a href="{{ route('front.products.discount') }}">تخفیف‌ها</a></li>
+                        <li><a href="{{ route('front.contact.index') }}">تماس با ما</a></li>
+                    </ul>
+                </div>
+            @endif
+
+            {{-- ستون اعتماد و مجوزها --}}
+            <div>
+                <h4>اعتماد و پرداخت</h4>
+                <div class="nx-trust-row" style="margin-top:6px">
+                    <div class="nx-trust-item"><svg width="15" height="15" style="color:var(--volt)"><use href="#i-shield"/></svg> ضمانت اصالت کالا</div>
+                    <div class="nx-trust-item"><svg width="15" height="15" style="color:var(--cyan)"><use href="#i-lock"/></svg> درگاه امن بانکی</div>
+                    <div class="nx-trust-item"><svg width="15" height="15" style="color:var(--magenta)"><use href="#i-award"/></svg> بازگشت ۷ روزه</div>
+                </div>
+                @if($nxBadges)
+                    <div class="nx-fbadges">
+                        @foreach($nxBadges as $nxBadge)
+                            @if($nxBadge['type'] === 'html')
                                 @php
-                                    $vitBadgeCode = (string) $vitBadge['code'];
-                                    $vitBadgeCode = preg_replace('/<a\b(?![^>]*\baria-label=)/iu', '<a aria-label="نماد اعتماد الکترونیکی" ', $vitBadgeCode);
-                                    $vitBadgeCode = preg_replace('/(<img\b[^>]*\balt=")"/iu', '$1نماد اعتماد الکترونیکی"', $vitBadgeCode);
-                                    $vitBadgeCode = preg_replace('/(<img\b(?![^>]*\balt=)[^>]*)>/iu', '$1 alt="نماد اعتماد الکترونیکی">', $vitBadgeCode);
+                                    $nxBadgeCode = (string) $nxBadge['code'];
+                                    $nxBadgeCode = preg_replace('/<a\b(?![^>]*\baria-label=)/iu', '<a aria-label="نماد اعتماد الکترونیکی" ', $nxBadgeCode);
+                                    $nxBadgeCode = preg_replace('/(<img\b[^>]*\balt=")"/iu', '$1نماد اعتماد الکترونیکی"', $nxBadgeCode);
+                                    $nxBadgeCode = preg_replace('/(<img\b(?![^>]*\balt=)[^>]*)>/iu', '$1 alt="نماد اعتماد الکترونیکی">', $nxBadgeCode);
                                 @endphp
-                                {!! $vitBadgeCode !!}
-                            @elseif($vitBadge['type'] === 'image')
-                                @if($vitBadge['link'] !== '')
-                                    <a href="{{ $vitBadge['link'] }}" target="_blank" rel="nofollow noopener" title="{{ $vitBadge['title'] }}">
-                                        <img loading="lazy" src="{{ $vitBadge['image'] }}" alt="{{ $vitBadge['title'] ?: 'مجوز' }}" class="zb" style="height:52px;object-fit:contain">
+                                {!! $nxBadgeCode !!}
+                            @elseif($nxBadge['type'] === 'image')
+                                @if($nxBadge['link'] !== '')
+                                    <a href="{{ $nxBadge['link'] }}" target="_blank" rel="nofollow noopener" title="{{ $nxBadge['title'] }}">
+                                        <img loading="lazy" src="{{ $nxBadge['image'] }}" alt="{{ $nxBadge['title'] ?: 'مجوز' }}" style="height:52px;object-fit:contain">
                                     </a>
                                 @else
-                                    <img loading="lazy" src="{{ $vitBadge['image'] }}" alt="{{ $vitBadge['title'] ?: 'مجوز' }}" class="zb" style="height:52px;object-fit:contain">
+                                    <img loading="lazy" src="{{ $nxBadge['image'] }}" alt="{{ $nxBadge['title'] ?: 'مجوز' }}" style="height:52px;object-fit:contain">
                                 @endif
                             @else
-                                <div class="zb">{{ $vitBadge['title'] ?: 'نماد اعتماد' }}</div>
+                                <span class="nx-chip">{{ $nxBadge['title'] ?: 'نماد اعتماد' }}</span>
                             @endif
                         @endforeach
+                    </div>
+                @endif
+                @if(trim((string) option('info_tel', '')) !== '')
+                    <div class="flex aic g8 mt16 text-muted" style="font-size:11px">
+                        <svg width="15" height="15"><use href="#i-phone"/></svg> {{ nexus_fa_num(option('info_tel')) }}
+                        @if(trim((string) option('info_address', '')) !== '')
+                            | <svg width="15" height="15"><use href="#i-pin"/></svg> {{ option('info_address') }}
+                        @endif
                     </div>
                 @endif
             </div>
         </div>
 
-        {{-- نوار کپی‌رایت — فاز ۲۳۷: فقط یک خط وسط‌چین با لینک weblak.ir --}}
-        <div class="fcopy"><div class="wrap-w">
-            <span>© {{ vitrin_fa_num(jdate(now())->format('Y')) }} <a class="fcopy-link" href="https://weblak.ir" target="_blank" rel="noopener">weblak</a> — تمامی حقوق محفوظ است.</span>
-        </div></div>
+        {{-- نوار کپی‌رایت --}}
+        <div class="nx-footer-bottom">
+            <span>© {{ nexus_fa_num(jdate(now())->format('Y')) }} {{ $nxSiteTitle }} — تمام حقوق محفوظ است.</span>
+            <span class="flex g12">
+                <a href="{{ route('front.contact.index') }}">تماس با ما</a>
+                <a href="{{ url('pages/faq') }}">پرسش‌های متداول</a>
+                <a href="{{ route('front.showStore') }}">فروشنده شوید</a>
+            </span>
+        </div>
     </div>
 </footer>

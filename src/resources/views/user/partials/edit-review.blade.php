@@ -1,6 +1,6 @@
 {{-- ============================================================
-    مودال ویرایش دیدگاه کاربر — بازنویسی با کلاس‌های قالب ویترین
-    (پوستهٔ rv-ov / rv-modal از base.css — بدون بوت‌استرپ/اسلایدر بوت‌استرپ)
+    مودال ویرایش دیدگاه کاربر — زبان مودال پنل NEXSU
+    (پوستهٔ rv-ov / rv-modal قلاب پنل — بدون بوت‌استرپ/اسلایدر بوت‌استرپ)
     ------------------------------------------------------------
     قدیمی: modal fade بوت‌استرپ + bootstrap-slider + edit-review-modal.js
     منطق قدیمی ۱۰۰٪ حفظ شده (همان قراردادِ هوک‌ها):
@@ -20,37 +20,18 @@
 ============================================================ --}}
 @if (isset($product) && $product)
     @auth('web')
-        @push('styles')
-            <style>
-                /* امتیاز ستاره‌ای فرم (همان استایل پارشال add-review قالب) */
-                .vit-stars { display: flex; gap: 4px; direction: ltr; }
-                .vit-stars input { display: none; }
-                .vit-stars label { cursor: pointer; color: #d8d4e0; transition: all .15s; }
-                .vit-stars label:hover { transform: scale(1.15); }
-                .vit-stars input:checked ~ label .ic { fill: var(--gold); color: var(--gold); }
-                .vit-chip-add { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-                .vit-chip-add .vit-point {
-                    display: inline-flex; align-items: center; gap: 5px; background: var(--soft);
-                    border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; color: var(--ink);
-                }
-                .vit-chip-add .vit-point button { border: 0; background: none; color: var(--sub); cursor: pointer; display: grid; place-items: center; }
-                .vit-chip-add .vit-point button:hover { color: var(--red); }
-                .vit-rv-meta { font-size: 11px; font-weight: 700; color: var(--sub); }
-            </style>
-        @endpush
-
         <div class="rv-ov" id="edit-product-review-modal" style="display:none" role="dialog" aria-modal="true" aria-label="ویرایش نظر">
             <div class="rv-modal" style="width:min(640px,94vw)">
                 <div class="rv-head">
-                    <div class="rv-title">ویرایش نظر <span class="fs11 sub fw7" id="product_title"></span></div>
-                    <button type="button" class="rv-x" data-er-modal-close aria-label="بستن"><svg class="ic ic16"><use href="#i-x"/></svg></button>
+                    <div class="rv-title">ویرایش نظر <span class="text-muted" style="font-size:11px;font-weight:700" id="product_title"></span></div>
+                    <button type="button" class="rv-x" data-er-modal-close aria-label="بستن"><svg width="16" height="16"><use href="#i-x"/></svg></button>
                 </div>
                 <div class="rv-body">
                     <form id="add-product-review-form" action="{{ route('front.reviews.store') }}" method="post">
                         {{-- حفاظت ربات‌گیر (تلهٔ زمان/هانی‌پات) + کپچای اختیاری — مثل پارشال add-review --}}
                         {!! \App\Services\CommentProtection::hiddenFields() !!}
                         @if(\App\Services\SecuritySettings::captchaEnabled('comments'))
-                            <div class="row g10">
+                            <div class="flex g10">
                                 <x-captcha point="comments" />
                             </div>
                         @endif
@@ -59,15 +40,15 @@
                         {{-- امتیاز ستاره‌ای — رادیوهای مخفی (معادل اسلایدر قدیمی با همان name=rating) --}}
                         <div>
                             <div class="rv-label">امتیاز شما به این کالا<b class="req">*</b></div>
-                            <div class="row g10 wrap-f mt4">
+                            <div class="flex g10 mt8" style="flex-wrap:wrap">
                                 <div class="vit-stars" role="radiogroup" aria-label="امتیاز از ۵">
                                     @for ($i = 5; $i >= 1; $i--)
                                         <input type="radio" name="rating" id="review-star-input-{{ $i }}"
                                                value="{{ $i }}" required>
                                         <label class="review-star" for="review-star-input-{{ $i }}"
                                                data-value="{{ $i }}" data-text="{{ [1 => 'خیلی بد', 2 => 'بد', 3 => 'معمولی', 4 => 'خوب', 5 => 'عالی'][$i] }}"
-                                               aria-label="{{ vitrin_fa_num($i) }} ستاره از ۵">
-                                            <svg class="ic ic22"><use href="#i-star"/></svg>
+                                               aria-label="{{ nexus_fa_num($i) }} ستاره از ۵">
+                                            <svg width="22" height="22" style="fill:currentColor"><use href="#i-star"/></svg>
                                         </label>
                                     @endfor
                                 </div>
@@ -79,59 +60,59 @@
                             {{-- پیشنهاد به دیگران — همان id های قدیمی (review-suggest-*) --}}
                             <div>
                                 <div class="rv-label">خرید این محصول را به دیگران ...</div>
-                                <div class="row g8 wrap-f mt4">
-                                    <label class="btn btn-ghost btn-sm" for="review-suggest-yes">
+                                <div class="flex g8 mt8" style="flex-wrap:wrap">
+                                    <label class="nx-btn nx-btn--ghost nx-btn--sm" for="review-suggest-yes">
                                         <input type="radio" id="review-suggest-yes" name="suggest" value="yes" style="display:none">
-                                        <svg class="ic ic14 green"><use href="#i-thumbup"/></svg> پیشنهاد می‌کنم
+                                        <svg width="14" height="14" class="nxu-green"><use href="#i-check"/></svg> پیشنهاد می‌کنم
                                     </label>
-                                    <label class="btn btn-ghost btn-sm" for="review-suggest-not-sure">
+                                    <label class="nx-btn nx-btn--ghost nx-btn--sm" for="review-suggest-not-sure">
                                         <input type="radio" id="review-suggest-not-sure" name="suggest" value="not_sure" style="display:none">
-                                        <svg class="ic ic14 gold"><use href="#i-help"/></svg> مطمئن نیستم
+                                        <svg width="14" height="14" class="nxu-amber"><use href="#i-help"/></svg> مطمئن نیستم
                                     </label>
-                                    <label class="btn btn-ghost btn-sm" for="review-suggest-no">
+                                    <label class="nx-btn nx-btn--ghost nx-btn--sm" for="review-suggest-no">
                                         <input type="radio" id="review-suggest-no" name="suggest" value="no" style="display:none">
-                                        <svg class="ic ic14 red"><use href="#i-thumbdown"/></svg> پیشنهاد نمی‌کنم
+                                        <svg width="14" height="14" class="nxu-red"><use href="#i-x"/></svg> پیشنهاد نمی‌کنم
                                     </label>
                                 </div>
                             </div>
                         @endif
 
-                        <div>
+                        <div class="mt10">
                             <div class="rv-label">عنوان نظر شما (اجباری)<b class="req">*</b></div>
-                            <input class="inp mt4" name="title" type="text" placeholder="عنوان نظر خود را بنویسید" required>
+                            <input class="nx-input mt8" name="title" type="text" placeholder="عنوان نظر خود را بنویسید" required>
                         </div>
 
                         {{-- نقاط قوت/ضعف — همان ساختار و id های قدیمی (هوک show.js/edit-review-modal.js) --}}
-                        <div class="row g10 wrap-f">
-                            <div class="col g6" id="advantages" style="flex:1;min-width:220px">
+                        <div class="flex g10 mt10" style="flex-wrap:wrap">
+                            <div style="flex:1;min-width:220px" id="advantages">
                                 <div class="rv-label">نقاط قوت</div>
-                                <div class="frow g6 mt4">
-                                    <input class="inp" type="text" id="advantage-input" autocomplete="off" value="" placeholder="یک نقطه قوت بنویسید">
-                                    <button class="btn btn-ghost js-icon-form-add" type="button" aria-label="افزودن" style="width:44px">
-                                        <svg class="ic ic16"><use href="#i-plus"/></svg>
+                                <div class="flex g6 mt8">
+                                    <input class="nx-input" type="text" id="advantage-input" autocomplete="off" value="" placeholder="یک نقطه قوت بنویسید">
+                                    <button class="nx-btn nx-btn--ghost js-icon-form-add" type="button" aria-label="افزودن" style="width:44px;padding:0;flex-shrink:0">
+                                        <svg width="16" height="16"><use href="#i-plus"/></svg>
                                     </button>
                                 </div>
                                 <div class="vit-chip-add form-comment-dynamic-labels js-advantages-list"></div>
                             </div>
-                            <div class="col g6" id="disadvantages" style="flex:1;min-width:220px">
+                            <div style="flex:1;min-width:220px" id="disadvantages">
                                 <div class="rv-label">نقاط ضعف</div>
-                                <div class="frow g6 mt4">
-                                    <input class="inp" type="text" id="disadvantage-input" autocomplete="off" value="" placeholder="یک نقطه ضعف بنویسید">
-                                    <button class="btn btn-ghost js-icon-form-add" type="button" aria-label="افزودن" style="width:44px">
-                                        <svg class="ic ic16"><use href="#i-plus"/></svg>
+                                <div class="flex g6 mt8">
+                                    <input class="nx-input" type="text" id="disadvantage-input" autocomplete="off" value="" placeholder="یک نقطه ضعف بنویسید">
+                                    <button class="nx-btn nx-btn--ghost js-icon-form-add" type="button" aria-label="افزودن" style="width:44px;padding:0;flex-shrink:0">
+                                        <svg width="16" height="16"><use href="#i-plus"/></svg>
                                     </button>
                                 </div>
                                 <div class="vit-chip-add form-comment-dynamic-labels js-disadvantages-list"></div>
                             </div>
                         </div>
 
-                        <div>
+                        <div class="mt10">
                             <div class="rv-label">متن نظر شما (اجباری)<b class="req">*</b></div>
-                            <textarea name="body" class="inp mt4" rows="5" placeholder="متن خود را بنویسید" required></textarea>
+                            <textarea name="body" class="nx-input mt8" rows="5" placeholder="متن خود را بنویسید" required></textarea>
                         </div>
 
                         <button type="submit" class="rv-submit ready">
-                            <svg class="ic ic16"><use href="#i-send"/></svg> ثبت نظر
+                            <svg width="16" height="16"><use href="#i-send"/></svg> ثبت نظر
                         </button>
                         <p class="rv-note">با «ثبت نظر» موافقت خود را با
                             <a target="_blank">قوانین انتشار محتوا</a>
@@ -152,7 +133,7 @@
                     var form = document.getElementById('add-product-review-form');
 
                     function toast(msg) {
-                        if (window.vitrinToast) { window.vitrinToast(msg, null); } else { alert(msg); }
+                        if (window.nxToast) { window.nxToast(msg, null); } else { alert(msg); }
                     }
                     function open() {
                         ov.style.display = 'grid';
@@ -193,7 +174,7 @@
                             if (list.querySelectorAll('.' + itemClass).length >= 5) return;
                             var chip = document.createElement('span');
                             chip.className = 'vit-point ' + itemClass;
-                            chip.innerHTML = input.value.trim() + ' <button type="button" class="js-icon-form-remove" aria-label="حذف"><svg class="ic ic12"><use href="#i-x"/></svg></button>';
+                            chip.innerHTML = input.value.trim() + ' <button type="button" class="js-icon-form-remove" aria-label="حذف"><svg width="12" height="12"><use href="#i-x"/></svg></button>';
                             var hid = document.createElement('input');
                             hid.type = 'hidden';
                             hid.name = hiddenName;

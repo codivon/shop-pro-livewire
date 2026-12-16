@@ -11,7 +11,7 @@
 ])
 
 {{-- ============================================================
-     ردیف فروشنده (۵ سلول td) — مارک‌آپ بر پایهٔ .seller-row قالب ویترین
+     ردیف فروشنده (۵ سلول td) — زبان طراحی NEXSU
      ---------------------------------------------------------------------------
      هوک‌های JS صفحهٔ تک‌محصول (renderStoresHtml در show.blade.php) عیناً حفظ شده:
        • td[0] شامل h6 > a (نام و لینک فروشنده؛ نبودِ href = فروشندهٔ سایت)
@@ -24,28 +24,28 @@
      ============================================================ --}}
 
 <td>
-    <div class="s-id">
-        <span class="avatar av-40">{{ mb_substr(trim($sellerName), 0, 1) }}</span>
+    <div class="nx-store-id">
+        <span class="nx-avatar" style="background:var(--volt-dim);color:var(--volt)">{{ mb_substr(trim($sellerName), 0, 1) }}</span>
         <div>
-            <h6 class="s-name">
+            <h6 class="nx-store-name">
                 @if($sellerUrl)
                     <a href="{{ $sellerUrl }}">{{ $sellerName }}</a>
                 @else
                     <a>{{ $sellerName }}</a>
                 @endif
             </h6>
-            <div class="row g8 mt4">
+            <div class="nx-store-chips">
                 @if($isSiteStore)
-                    <span class="badge b-soft-gold">فروشنده منتخب</span>
+                    <span class="nx-badge nx-badge--amber">فروشنده منتخب</span>
                 @elseif($isNewSeller)
-                    <span class="badge b-soft-orange">فروشنده جدید</span>
+                    <span class="nx-badge nx-badge--cyan">فروشنده جدید</span>
                 @endif
-                <span class="badge b-soft-green">کالای اصل</span>
+                <span class="nx-badge nx-badge--green">کالای اصل</span>
                 @if(!is_null($rating))
-                    <span class="badge b-soft-green">عملکرد {{ vitrin_fa_num($rating) }}</span>
+                    <span class="nx-badge nx-badge--green">عملکرد {{ nexus_fa_num($rating) }}</span>
                 @endif
                 @if(!is_null($satisfaction))
-                    <span class="badge b-soft-teal"><span class="text-success">{{ $satisfaction }}</span>٪ رضایت</span>
+                    <span class="nx-badge nx-badge--cyan"><span class="text-success">{{ $satisfaction }}</span>٪ رضایت</span>
                 @endif
             </div>
         </div>
@@ -53,33 +53,33 @@
 </td>
 
 <td>
-    <div class="s-info"><svg class="ic ic14 green"><use href="#i-checkc"/></svg> آماده ارسال</div>
+    <div class="nx-store-guarantee"><svg><use href="#i-check"/></svg> آماده ارسال</div>
 </td>
 
 <td>
     @if(count($guarantees))
-        <div class="s-info"><svg class="ic ic14 green"><use href="#i-shield"/></svg> {{ implode('، ', $guarantees) }}</div>
+        <div class="nx-store-guarantee"><svg><use href="#i-shield"/></svg> {{ implode('، ', $guarantees) }}</div>
     @else
-        <span class="fs12 sub">—</span>
+        <span class="nx-note">—</span>
     @endif
 </td>
 
 <td>
-    <div class="s-price">
+    <div class="nx-store-price">
         @if($price->hasDiscount())
-            <del>{{ vitrin_fa_num(number_format($price->regularPrice())) }}</del>
+            <del>{{ nexus_fa_num(number_format($price->regularPrice())) }}</del>
         @endif
-        <b class="new fw-bold">{{ vitrin_fa_num(number_format($price->salePrice())) }}</b>
-        <small class="fs11 sub fw7">تومان</small>
+        <b class="new fw-bold">{{ nexus_fa_num(number_format($price->salePrice())) }}</b>
+        <small>تومان</small>
     </div>
 </td>
 
 <td>
     <button type="button"
-            class="btn btn-red btn-sm btn-add-to-cart js-btn-add-to-cart add-to-cart"
+            class="nx-btn nx-btn--primary nx-btn--sm add-to-cart js-btn-add-to-cart"
             data-price_id="{{ $price->id }}"
             data-action="{{ route('front.cart.store', ['product' => $product]) }}"
             data-product="{{ $product->slug }}">
-        <svg class="ic ic16"><use href="#i-basket"/></svg> افزودن به سبد خرید
+        <svg width="14" height="14"><use href="#i-basket"/></svg> افزودن به سبد خرید
     </button>
 </td>

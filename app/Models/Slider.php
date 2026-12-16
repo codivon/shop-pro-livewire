@@ -16,6 +16,9 @@ class Slider extends Model
         'pages'           => 'array',
         'groups'          => 'array',
         'widget_page_ids' => 'array',
+        /* فاز ۴ — شخصی‌سازی اختصاصی هر گروه نمایش
+           ساختار: ['hero_slider' => ['btn1_url' => '/products', ...]] */
+        'group_settings'  => 'array',
         'published'       => 'boolean',
     ];
 
@@ -224,6 +227,30 @@ class Slider extends Model
     /* -----------------------------------------------------------------
      |  متدهای کمکی نمایش                                            |
      ----------------------------------------------------------------- */
+
+    /**
+     * فاز ۴ — همهٔ مقادیر شخصی‌سازی ثبت‌شدهٔ یک گروه نمایش.
+     * خروجی خالی یعنی ادمین چیزی تنظیم نکرده؛ ویو به تنظیمات خودش فالبک می‌کند.
+     */
+    public function groupSettingsFor(string $group): array
+    {
+        $all = is_array($this->group_settings) ? $this->group_settings : [];
+
+        return is_array($all[$group] ?? null) ? $all[$group] : [];
+    }
+
+    /**
+     * فاز ۴ — مقدار یک فیلد شخصی‌سازیِ گروه با فالبک.
+     * مثال: $slider->groupSetting('hero_slider', 'btn1_url', '/products')
+     */
+    public function groupSetting(string $group, string $key, ?string $default = null): ?string
+    {
+        $value = $this->groupSettingsFor($group)[$key] ?? null;
+
+        return ($value === null || trim((string) $value) === '')
+            ? $default
+            : (string) trim($value);
+    }
 
     public function pageLabels(): array
     {

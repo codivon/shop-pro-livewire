@@ -129,7 +129,7 @@
                     <p class="mb-3 flex items-start gap-2 rounded-xl bg-brand-50/60 p-3 text-[11px] leading-5 text-brand-800 dark:bg-brand-500/10 dark:text-brand-300">
                         <x-admin-panel::icon name="info" class="mt-0.5 size-3.5 shrink-0" />
                         <span>
-                            این بخش جدا از «نمایش در صفحه» است و به <b>صفحه‌هایی</b> که در ابزارک‌ها (صفحه‌ساز) ساخته‌اید مربوط می‌شود — بر اساس قالب فعال: <b>{{ config('front.theme_name') }}</b>.
+                            این بخش جدا از «نمایش در صفحه» است و به <b>صفحه‌هایی</b> که در ابزارک‌ها (صفحه‌ساز) ساخته‌اید مربوط می‌شود — بر اساس قالب فعال: <b>{{ theme_display_name() }}</b>.
                             اگر صفحه‌ای انتخاب نکنید، این اسلایدر در <b>همهٔ</b> صفحه‌ها نمایش داده می‌شود؛ وگرنه فقط در صفحه‌های انتخاب‌شده.
                         </span>
                     </p>
@@ -203,15 +203,90 @@
                         @foreach ($groupOptions as $groupKey => $group)
                             <label class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 transition-colors has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50/60 dark:border-night-line dark:bg-night-2 dark:has-[:checked]:bg-brand-500/10">
                                 <span class="min-w-0">
-                                    <span class="block truncate text-[13px] font-bold">{{ $group['label'] }}</span>
+                                    <span class="flex items-center gap-1.5">
+                                        <span class="block truncate text-[13px] font-bold">{{ $group['label'] }}</span>
+                                        {{-- فاز ۴ — نشان گروه‌های دارای شخصی‌سازی (فیلدها با تیک باز می‌شوند) --}}
+                                        @if (isset($this->fieldGroups[$groupKey]))
+                                            <span class="ap-badge shrink-0 bg-violet-50 text-[9.5px] font-bold text-violet-700 dark:bg-violet-500/12 dark:text-violet-400">قابل شخصی‌سازی</span>
+                                        @endif
+                                    </span>
                                     <span class="fa-digits mt-0.5 block text-[11px] text-ink-3 dark:text-night-ink-2">ابعاد: {{ $group['size'] }}</span>
                                 </span>
-                                <input type="checkbox" wire:model="groups" value="{{ $groupKey }}"
+                                {{-- فاز ۴ — wire:model.live تا پنل شخصی‌سازی بلافاصله با تیک باز شود --}}
+                                <input type="checkbox" wire:model.live="groups" value="{{ $groupKey }}"
                                        class="size-4 shrink-0 rounded-md border-line text-brand-600 focus:ring-brand-500/30 dark:border-night-line">
                             </label>
                         @endforeach
                     </div>
                     @error('groups') <p class="mt-2.5 text-xs font-medium text-red-600">{{ $message }}</p> @enderror
+
+                    {{-- فاز ۴ — پنل شخصی‌سازی گروه‌های تیک‌خورده؛ فیلدها از کاتالوگ قالب فعال
+                         (themes/{Theme}/config/general.php → sliderGroups → fields) می‌آیند و
+                         مقادیر در ستون group_settings رکورد ذخیره می‌شود. قالبی که برای
+                         گروهش فیلدی تعریف نکرده باشد، هیچ پنلی اینجا نمی‌بیند. --}}
+                    @foreach ($this->fieldGroups as $groupKey => $groupDef)
+                        @if (in_array($groupKey, $groups))
+                            @php
+                                $gValues = $groupSettings[$groupKey] ?? [];
+                                $lastSection = null;
+                            @endphp
+                            <div wire:key="gs-{{ $groupKey }}" class="mt-4 overflow-hidden rounded-2xl border border-brand-200 bg-brand-50/50 dark:border-brand-500/25 dark:bg-brand-500/8">
+                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-brand-200/70 bg-white/60 px-4 py-3 dark:border-brand-500/20 dark:bg-night-2/60">
+                                    <h3 class="flex items-center gap-2 text-[12.5px] font-bold">
+                                        <x-admin-panel::icon name="settings-2" class="size-4 text-brand-600 dark:text-brand-400" />
+                                        شخصی‌سازی گروه «{{ $groupDef['label'] }}»
+                                    </h3>
+                                    <span class="text-[10.5px] text-ink-3 dark:text-night-ink-2">عنوان و توضیح اسلاید از فیلدهای بالا (عنوان/توضیحات) خوانده می‌شود؛ فیلدهای خالی به تنظیمات ابزارک قالب فالبک می‌شوند</span>
+                                </div>
+                                <div class="grid grid-cols-1 gap-2.5 p-4 sm:grid-cols-2">
+                                    @foreach ($groupDef['fields'] as $f)
+                                        @php
+                                            $fSection = (string) ($f['section'] ?? '');
+                                            $fType = (string) ($f['type'] ?? 'text');
+                                            $fModel = 'groupSettings.'.$groupKey.'.'.$f['key'];
+                                            $fPlaceholder = (string) ($f['default'] ?? '');
+                                        @endphp
+                                        @if ($fSection !== $lastSection)
+                                            <div class="col-span-full mt-1 flex items-center gap-2 first:mt-0">
+                                                <span class="text-[11px] font-bold text-ink-3 dark:text-night-ink-2">{{ $fSection !== '' ? $fSection : 'سایر تنظیمات' }}</span>
+                                                <span class="h-px flex-1 bg-line dark:bg-night-line"></span>
+                                            </div>
+                                            @php $lastSection = $fSection; @endphp
+                                        @endif
+                                        @if (in_array($fType, ['icon', 'select']))
+                                            <div class="{{ $fType === 'icon' ? '' : 'col-span-full' }}">
+                                                <label class="mb-1.5 block text-[12px] font-semibold">{{ $f['label'] }}</label>
+                                                <select wire:model="{{ $fModel }}" @if($fType === 'icon') dir="ltr" class="ap-input font-mono !text-xs" @else class="ap-input" @endif>
+                                                    @php
+                                                        $fOpts = collect($f['options'] ?? [])
+                                                            ->map(fn ($o) => is_array($o) ? [$o['value'] ?? '', $o['title'] ?? ''] : [$o, $o])
+                                                            ->when(empty($f['options']), fn ($c) => $fType === 'icon'
+                                                                ? collect($groupDef['iconOptions'] ?? [])->map(fn ($ic) => [$ic, $ic])
+                                                                : collect());
+                                                    @endphp
+                                                    <option value="">— پیش‌فرض —</option>
+                                                    @foreach ($fOpts as $opt)
+                                                        <option value="{{ $opt[0] }}">{{ $opt[1] }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        @elseif ($fType === 'textarea')
+                                            <div class="col-span-full">
+                                                <label class="mb-1.5 block text-[12px] font-semibold">{{ $f['label'] }}</label>
+                                                <textarea wire:model="{{ $fModel }}" rows="2" placeholder="{{ $fPlaceholder }}" class="ap-input"></textarea>
+                                            </div>
+                                        @else
+                                            <div>
+                                                <label class="mb-1.5 block text-[12px] font-semibold">{{ $f['label'] }}</label>
+                                                <input type="text" wire:model="{{ $fModel }}" placeholder="{{ $fPlaceholder }}"
+                                                       @if($fType === 'url') dir="ltr" class="ap-input font-mono !text-xs" @else class="ap-input" @endif>
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    @endforeach
                 </div>
             </div>
 

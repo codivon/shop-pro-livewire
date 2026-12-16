@@ -37,6 +37,13 @@ class SliderForm extends Component
 
     public array $groups = [];
 
+    /**
+     * فاز ۴ — مقادیر شخصی‌سازی هر گروه نمایش (فیلدهای بازشده با تیک‌خوردن گروه).
+     * ساختار: ['hero_slider' => ['btn1_url' => '/products', ...]]
+     * فقط مقادیر گروه‌های فعلاً انتخاب‌شده و فقط کلیدهای معتبر کاتالوگ قالب ذخیره می‌شوند.
+     */
+    public array $groupSettings = [];
+
     public string $title = '';
 
     public string $motionTitle = '';
@@ -61,6 +68,7 @@ class SliderForm extends Component
             $this->pages = $slider->pages ?: [];
             $this->widgetPageIds = array_map('intval', $slider->widget_page_ids ?: []);
             $this->groups = $slider->groups ?: [];
+            $this->groupSettings = $slider->group_settings ?: [];
             $this->title = (string) $slider->title;
             $this->motionTitle = (string) $slider->motionTitle;
             $this->link = (string) $slider->link;
@@ -86,6 +94,26 @@ class SliderForm extends Component
     public function groupOptions(): array
     {
         return Slider::availableGroups();
+    }
+
+    /**
+     * فاز ۴ — فیلدهای شخصی‌سازی گروه‌های نمایش از کاتالوگ قالب فعال.
+     * خروجی: [groupKey => ['label' => .., 'fields' => [...], 'iconOptions' => [...]]]
+     * فقط گروه‌هایی که خود قالب برایشان fields تعریف کرده اینجا هستند؛
+     * قالب‌های بدون شخصی‌سازی، پنل اضافه‌ای در فرم نمی‌بینند.
+     */
+    #[Computed]
+    public function fieldGroups(): array
+    {
+        $out = [];
+
+        foreach ($this->groupOptions as $groupKey => $group) {
+            if (! empty($group['fields'])) {
+                $out[$groupKey] = $group;
+            }
+        }
+
+        return $out;
     }
 
     /** فاز ۲۵۵ — صفحه‌های ابزارکِ قالب فعال (برای «صفحه‌های هدف صفحه‌ساز») */
@@ -201,10 +229,40 @@ class SliderForm extends Component
         }
 
         // قدیمی روی ConvertEmptyStringsToNull تکیه داشت → خالی‌ها null ذخیره شوند
+
+        /* فاز ۴ — پالایش شخصی‌سازی گروه‌ها: فقط گروه‌های فعلاً تیک‌خورده،
+           فقط کلیدهای معتبرِ تعریف‌شده در کاتالوگ قالب فعال؛ گروه بدون فیلد یا
+           بدون هیچ مقدار پرشده ذخیره نمی‌شود (null = بدون شخصی‌سازی). */
+        $cleanSettings = [];
+        foreach ($this->fieldGroups as $gKey => $gDef) {
+            if (! in_array($gKey, $this->groups, true)) {
+                continue;
+            }
+
+            $submitted = is_array($this->groupSettings[$gKey] ?? null) ? $this->groupSettings[$gKey] : [];
+            $values = [];
+            foreach ($gDef['fields'] as $field) {
+                $fieldKey = $field['key'] ?? null;
+                if (! $fieldKey) {
+                    continue;
+                }
+                $value = trim((string) ($submitted[$fieldKey] ?? ''));
+                if ($value !== '') {
+                    $values[$fieldKey] = $value;
+                }
+            }
+
+            if ($values !== []) {
+                $cleanSettings[$gKey] = $values;
+            }
+        }
+
         $payload = [
             'title'           => $this->title ?: null,
             'pages'           => $this->pages,
             'groups'          => $this->groups,
+            /* فاز ۴ — شخصی‌سازی اختصاصی هر گروه نمایش (فیلدهای بازشده در فرم) */
+            'group_settings'  => $cleanSettings ?: null,
             /* فاز ۲۵۵ — صفحه‌های هدف صفحه‌ساز؛ خالی = null یعنی همهٔ صفحه‌ها؛
                فقط شناسه‌های متعلق به قالب فعلی پذیرفته می‌شود */
             'widget_page_ids' => collect($this->widgetPageIds)

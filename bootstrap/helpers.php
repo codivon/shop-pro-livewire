@@ -1120,6 +1120,22 @@ function current_theme_name()
     return config('front.theme_name');
 }
 
+if (! function_exists('theme_display_name')) {
+    /**
+     * فاز ۴ — نام نمایشی فارسی قالب فعال برای پنل ادمین.
+     * از کلید demo.name کانفیگ قالب خوانده می‌شود (مثل کارت قالب‌های پنل)
+     * و اگر قالب تعریفش نکرده باشد، به شناسهٔ قالب (theme_name) فالبک می‌کند.
+     */
+    function theme_display_name(): string
+    {
+        $demoName = config('front.demo.name');
+
+        return (is_string($demoName) && trim($demoName) !== '')
+            ? trim($demoName)
+            : (string) config('front.theme_name');
+    }
+}
+
 function customConfig($path)
 {
     if (file_exists($path)) {
@@ -3536,6 +3552,24 @@ if (! function_exists('theme_slider_groups')) {
                     'icon'  => 'fa-image',
                     'page'  => (string) $page,
                 ];
+
+                /* فاز ۴ — فیلدهای شخصی‌سازی اختصاصی گروه (در صورت تعریف در تم).
+                   هر تم می‌تواند برای هر گروه اسلایدر فهرست فیلدها را تعریف کند؛
+                   با تیک‌خوردن گروه در فرم ادمین، همین فیلدها باز می‌شوند و مقادیرشان
+                   در ستون JSON group_settings رکورد اسلایدر ذخیره می‌شود.
+                   ساختار هر فیلد: ['key' =>, 'label' =>, 'type' => text|url|icon|textarea|select,
+                                    'default' =>, 'section' => (عنوان بخش اختیاری),
+                                    'options' => (برای select/icon)] */
+                $fields = $item['fields'] ?? null;
+                if (is_array($fields) && $fields !== []) {
+                    $out[$key]['fields'] = array_values(array_filter($fields, 'is_array'));
+                }
+
+                /* گزینه‌های مجاز آیکون برای فیلدهای type=icon (اسپرایت i-* تم) */
+                $iconOpts = $item['iconOptions'] ?? null;
+                if (is_array($iconOpts) && $iconOpts !== []) {
+                    $out[$key]['iconOptions'] = array_values($iconOpts);
+                }
             }
         }
 

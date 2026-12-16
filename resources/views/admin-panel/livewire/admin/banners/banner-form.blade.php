@@ -130,7 +130,7 @@
                     <p class="mb-3 flex items-start gap-2 rounded-xl bg-brand-50/60 p-3 text-[11px] leading-5 text-brand-800 dark:bg-brand-500/10 dark:text-brand-300">
                         <x-admin-panel::icon name="info" class="mt-0.5 size-3.5 shrink-0" />
                         <span>
-                            این بخش جدا از «نمایش در صفحه» است و به <b>صفحه‌هایی</b> که در ابزارک‌ها (صفحه‌ساز) ساخته‌اید مربوط می‌شود — بر اساس قالب فعال: <b>{{ config('front.theme_name') }}</b>.
+                            این بخش جدا از «نمایش در صفحه» است و به <b>صفحه‌هایی</b> که در ابزارک‌ها (صفحه‌ساز) ساخته‌اید مربوط می‌شود — بر اساس قالب فعال: <b>{{ theme_display_name() }}</b>.
                             اگر صفحه‌ای انتخاب نکنید، این بنر در <b>همهٔ</b> صفحه‌ها نمایش داده می‌شود؛ وگرنه فقط در صفحه‌های انتخاب‌شده.
                         </span>
                     </p>

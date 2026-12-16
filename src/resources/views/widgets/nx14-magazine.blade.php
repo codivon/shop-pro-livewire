@@ -12,12 +12,23 @@
     $nxPosts = nexus_widget_posts($widget, ['count' => $nxCount]);
     $nxRailId = 'nxMag' . ($widget->id ?? uniqid());
 
+    /* فاز ۳ — منبع تیکر: تگ‌های واقعی مقالات (پرباران‌ترین) یا خطوط دستی */
     $nxTerms = [];
-    foreach (nexus_parse_lines(nexus_copt($widget, 'ticker_terms', '')) as $nxLine) {
-        if (empty($nxLine[0])) {
-            continue;
+    if ((string) nexus_copt($widget, 'ticker_source', 'tags') === 'tags') {
+        foreach (nexus_widget_tags($widget, 8) as $nxTagRow) {
+            $nxLabel = trim((string) ($nxTagRow->name ?? $nxTagRow->title ?? ''));
+            if ($nxLabel !== '') {
+                $nxTerms[] = ['en' => mb_strtoupper($nxLabel), 'fa' => $nxLabel];
+            }
         }
-        $nxTerms[] = ['en' => $nxLine[0], 'fa' => $nxLine[1] ?? ''];
+    }
+    if (empty($nxTerms)) {
+        foreach (nexus_parse_lines(nexus_copt($widget, 'ticker_terms', '')) as $nxLine) {
+            if (empty($nxLine[0])) {
+                continue;
+            }
+            $nxTerms[] = ['en' => $nxLine[0], 'fa' => $nxLine[1] ?? ''];
+        }
     }
     $nxShowTicker = nexus_copt($widget, 'show_ticker', 'yes') === 'yes' && count($nxTerms) > 0;
     $nxTickerSpeed = max(10, (int) nexus_copt($widget, 'ticker_speed', 36) ?: 36);

@@ -8,7 +8,15 @@
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'میدان جنگ', 'NEXSU ARENA', 'حامی تیم‌های محلی در صحنه‌ی جهانی', '/blog', 'آرشیو رویدادها');
-    $nxHeroImg = nexus_widget_file($widget, 'hero_image', 'esports.jpg');
+    /* فاز ۳ — تصویر میدان از گروه بنرهای فروشگاه (اولویت با بنر واقعی) */
+    $nxArenaBanner = null;
+    $nxArenaGroup = trim((string) nexus_copt($widget, 'banner_group', ''));
+    if ($nxArenaGroup !== '') {
+        $nxArenaBanner = nexus_widget_banners($widget, $nxArenaGroup, 1)->first();
+    }
+    $nxHeroImg = ($nxArenaBanner && trim((string) $nxArenaBanner->image) !== '')
+        ? nexus_img($nxArenaBanner->image, 1100, 620)
+        : nexus_widget_file($widget, 'hero_image', 'esports.jpg');
 
     $nxTeams = [];
     for ($nxI = 1; $nxI <= 2; $nxI++) {

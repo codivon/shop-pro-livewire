@@ -9,16 +9,37 @@
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $nxRing = min(100, max(0, (int) nexus_copt($widget, 'ring_percent', 72) ?: 72));
     $nxDash = (int) round(326.7 * (1 - $nxRing / 100)); /* محیط r=52 */
+    /* فاز ۳ — منبع مایلستون‌ها: آمار واقعی فروشگاه یا دستی */
     $nxMiles = [];
-    for ($nxI = 1; $nxI <= 3; $nxI++) {
-        $nxTxt = trim((string) nexus_copt($widget, 'mile' . $nxI . '_text', ''));
-        if ($nxTxt === '') {
-            continue;
-        }
-        $nxMiles[] = [
-            'text'  => $nxTxt,
-            'state' => (string) nexus_copt($widget, 'mile' . $nxI . '_state', 'lock') === 'got' ? 'got' : 'lock',
+    if ((string) nexus_copt($widget, 'source', 'db') === 'db') {
+        $nxCounts = nexus_shop_counts($widget);
+        $nxMileMap = [
+            ['products', 'کالا در ویترین', 1],
+            ['orders',   'سفارش موفق', 0],
+            ['reviews',  'دیدگاه تأییدشده', 0],
         ];
+        foreach ($nxMileMap as $nxMilePair) {
+            $nxVal = (int) ($nxCounts[$nxMilePair[0]] ?? 0);
+            if ($nxVal > 0) {
+                $nxMiles[] = [
+                    'text'  => nexus_fa_num($nxVal) . ' ' . $nxMilePair[1],
+                    'state' => $nxVal >= max(1, $nxMilePair[2]) ? 'got' : 'lock',
+                ];
+            }
+        }
+    }
+    if (count($nxMiles) < 3) {
+        $nxMiles = [];
+        for ($nxI = 1; $nxI <= 3; $nxI++) {
+            $nxTxt = trim((string) nexus_copt($widget, 'mile' . $nxI . '_text', ''));
+            if ($nxTxt === '') {
+                continue;
+            }
+            $nxMiles[] = [
+                'text'  => $nxTxt,
+                'state' => (string) nexus_copt($widget, 'mile' . $nxI . '_state', 'lock') === 'got' ? 'got' : 'lock',
+            ];
+        }
     }
 @endphp
 <section class="{{ $attrs['class'] }}{{ $nxCustom ? ' ' . $nxCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="پاس فصل">

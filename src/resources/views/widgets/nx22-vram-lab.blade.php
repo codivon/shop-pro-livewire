@@ -63,6 +63,24 @@
                 <i>2GB</i><i>4GB</i><i>6GB</i><i>8GB</i><i>12GB</i><i>16GB</i><i>24GB</i>
             </div>
             <div class="nx-vram-verdict warn"><svg width="15" height="15"><use href="#i-bell"/></svg> در حال محاسبه...</div>
+            @php
+                /* فاز ۳ — کارت پیشنهادی آزمایشگاه: کالای واقعی فروشگاه */
+                $nxVramProd = nexus_widget_product_by_id($widget, 'product_id', 'mostviewed');
+            @endphp
+            @if($nxVramProd)
+                @php
+                    $nxVramPrice = $nxVramProd->getLowestPrice(true);
+                    $nxVramOff = front_product_discount_percent($nxVramProd);
+                @endphp
+                <a class="nx-prod-chip" href="{{ route('front.products.show', ['product' => $nxVramProd]) }}">
+                    <img src="{{ $nxVramProd->image ? nexus_img($nxVramProd->image, 120, 120) : asset('/no-image-product.svg') }}" alt="{{ $nxVramProd->image_alt ?: $nxVramProd->title }}" loading="lazy">
+                    <div>
+                        <b>{{ $nxVramProd->title }}</b>
+                        <span>پیشنهاد آزمایشگاه{{ $nxVramProd->category ? ' — ' . $nxVramProd->category->title : '' }}{{ $nxVramOff && $nxVramOff > 0 ? ' — ' . nexus_fa_num($nxVramOff) . '٪ تخفیف' : '' }}</span>
+                    </div>
+                    @if($nxVramPrice !== null)<span class="nx-price">{{ nexus_fa_num(number_format($nxVramPrice)) }}<small>تومان</small></span>@endif
+                </a>
+            @endif
         </div>
     </div>
 </section>

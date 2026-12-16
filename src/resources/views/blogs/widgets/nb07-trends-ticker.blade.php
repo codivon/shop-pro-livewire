@@ -10,19 +10,38 @@
     $nxSpeed = max(8, (int) nexus_copt($widget, 'speed', 28) ?: 28);
     $nxLinkMode = (string) nexus_copt($widget, 'terms_link', 'search');
 
+    /* فاز ۳ — منبع ترندها: مقالات پربازدید واقعی مجله یا خطوط دستی */
     $nxTerms = [];
-    foreach (preg_split('/\r\n|\r|\n/', (string) nexus_copt($widget, 'terms_text', '')) as $nxLine) {
-        $nxLine = trim($nxLine);
-        if ($nxLine === '') {
-            continue;
+    if ((string) nexus_copt($widget, 'source', 'posts') === 'posts') {
+        $nxTrendPosts = nexus_widget_posts($widget, [
+            'source' => 'mostviewed',
+            'count'  => max(1, (int) nexus_copt($widget, 'count', 10) ?: 10),
+        ]);
+        foreach ($nxTrendPosts as $nxTrendPost) {
+            $nxTitle = trim((string) $nxTrendPost->title);
+            if ($nxTitle === '') {
+                continue;
+            }
+            $nxTerms[] = [
+                'text' => '#' . $nxTitle,
+                'link' => nexus_article_url($nxTrendPost),
+            ];
         }
-        if ($nxLine[0] !== '#') {
-            $nxLine = '#' . $nxLine;
+    }
+    if (empty($nxTerms)) {
+        foreach (preg_split('/\r\n|\r|\n/', (string) nexus_copt($widget, 'terms_text', '')) as $nxLine) {
+            $nxLine = trim($nxLine);
+            if ($nxLine === '') {
+                continue;
+            }
+            if ($nxLine[0] !== '#') {
+                $nxLine = '#' . $nxLine;
+            }
+            $nxLink = $nxLinkMode === 'search'
+                ? route('front.products.index', ['q' => ltrim($nxLine, '#')])
+                : null;
+            $nxTerms[] = ['text' => $nxLine, 'link' => $nxLink];
         }
-        $nxLink = $nxLinkMode === 'search'
-            ? route('front.products.index', ['q' => ltrim($nxLine, '#')])
-            : null;
-        $nxTerms[] = ['text' => $nxLine, 'link' => $nxLink];
     }
 @endphp
 @if(count($nxTerms))

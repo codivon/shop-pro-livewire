@@ -10,12 +10,34 @@
     $nxShowTerminal = nexus_copt($widget, 'show_terminal', 'yes') === 'yes';
     $nxShowRadar = nexus_copt($widget, 'show_radar', 'yes') === 'yes';
 
+    /* فاز ۳ — منبع ترمینال: رویدادهای واقعی فروشگاه (سفارش‌ها/کالاها) یا دستی */
     $nxLines = [];
-    foreach (nexus_parse_lines(nexus_copt($widget, 'terminal_lines', '')) as $nxLine) {
-        if (empty($nxLine[0])) {
-            continue;
+    if ((string) nexus_copt($widget, 'source', 'db') === 'db') {
+        $nxCounts = nexus_shop_counts($widget);
+        $nxLines[] = ['kind' => 'CMD', 'text' => 'shop status --live'];
+        if (($nxCounts['products'] ?? 0) > 0) {
+            $nxLines[] = ['kind' => 'OK', 'text' => nexus_fa_num($nxCounts['products']) . ' کالا منتشر شد — انبار همگام'];
         }
-        $nxLines[] = ['kind' => strtoupper($nxLine[0]), 'text' => $nxLine[1] ?? ''];
+        if (($nxCounts['brands'] ?? 0) > 0) {
+            $nxLines[] = ['kind' => 'OK', 'text' => nexus_fa_num($nxCounts['brands']) . ' برند رسمی متصل'];
+        }
+        foreach (nexus_widget_orders_feed($widget, 3) as $nxOrder) {
+            try {
+                $nxStatusLabel = $nxOrder->statusText();
+            } catch (\Throwable $e) {
+                $nxStatusLabel = (string) $nxOrder->status;
+            }
+            $nxLines[] = ['kind' => 'VOLT', 'text' => 'سفارش #' . nexus_fa_num($nxOrder->id) . ' — ' . $nxStatusLabel . ($nxOrder->user ? ' — ' . trim(($nxOrder->user->first_name ?? '') . ' ' . ($nxOrder->user->last_name ?? '')) : '')];
+        }
+        $nxLines = array_slice($nxLines, 0, 8);
+    }
+    if (empty($nxLines)) {
+        foreach (nexus_parse_lines(nexus_copt($widget, 'terminal_lines', '')) as $nxLine) {
+            if (empty($nxLine[0])) {
+                continue;
+            }
+            $nxLines[] = ['kind' => strtoupper($nxLine[0]), 'text' => $nxLine[1] ?? ''];
+        }
     }
 
     $nxDots = [];

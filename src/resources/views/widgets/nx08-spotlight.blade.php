@@ -3,7 +3,8 @@
     ------------------------------------------------------------
     مارک‌آپ عیناً index.html: دو nx-card با پس‌زمینهٔ radial-gradient
     رنگی، بج + متن فنی + تصویر پارالاکسی + عنوان/متن/قیمت/دکمه.
-    محتوای تحریریه‌ای — کاملاً دستی از گزینه‌ها.
+    فاز ۳ — هر کارت می‌تواند به یک کالای واقعی وصل شود (شناسهٔ کالا):
+    تصویر/عنوان/قیمت/بج تخفیف/لینک از کالا؛ محتوای تحریریه‌ای فالبک.
     ============================================================ --}}
 @php
     $attrs = nexus_section_attrs($widget);
@@ -11,21 +12,28 @@
 
     $nxCards = [];
     for ($nxI = 1; $nxI <= 2; $nxI++) {
+        $nxProd = nexus_widget_product_by_id($widget, 'card' . $nxI . '_product_id', 'newest');
         $nxT = trim((string) nexus_copt($widget, 'card' . $nxI . '_title', ''));
-        if ($nxT === '') {
+        if (!$nxProd && $nxT === '') {
             continue;
         }
         $nxColor = (string) nexus_copt($widget, 'card' . $nxI . '_color', 'volt');
+        $nxPrice = $nxProd ? $nxProd->getLowestPrice(true) : null;
+        $nxOld = $nxProd ? $nxProd->getLowestDiscount(true) : null;
+        $nxOff = $nxProd ? front_product_discount_percent($nxProd) : null;
         $nxCards[] = [
             'color' => $nxColor,
-            'badge' => trim((string) nexus_copt($widget, 'card' . $nxI . '_badge', '')),
-            'meta'  => trim((string) nexus_copt($widget, 'card' . $nxI . '_meta', '')),
-            'image' => nexus_widget_file($widget, 'card' . $nxI . '_image', $nxI === 1 ? 'gpu2.jpg' : 'cpu.jpg'),
-            'title' => $nxT,
+            'badge' => $nxProd
+                ? (trim((string) nexus_copt($widget, 'card' . $nxI . '_badge', '')) !== '' ? trim((string) nexus_copt($widget, 'card' . $nxI . '_badge', '')) : (($nxOff && $nxOff > 0) ? 'تخفیف ' . nexus_fa_num($nxOff) . '٪' : 'پرچمدار فروشگاه'))
+                : trim((string) nexus_copt($widget, 'card' . $nxI . '_badge', '')),
+            'meta'  => $nxProd ? ($nxProd->category->title ?? '') : trim((string) nexus_copt($widget, 'card' . $nxI . '_meta', '')),
+            'image' => $nxProd && $nxProd->image ? nexus_img($nxProd->image, 800, 500) : nexus_widget_file($widget, 'card' . $nxI . '_image', $nxI === 1 ? 'gpu2.jpg' : 'cpu.jpg'),
+            'title' => $nxProd ? $nxProd->title : $nxT,
             'desc'  => trim((string) nexus_copt($widget, 'card' . $nxI . '_desc', '')),
-            'price' => trim((string) nexus_copt($widget, 'card' . $nxI . '_price', '')),
-            'btn'   => trim((string) nexus_copt($widget, 'card' . $nxI . '_btn', '')),
-            'link'  => trim((string) nexus_copt($widget, 'card' . $nxI . '_link', '')),
+            'price' => $nxProd && $nxPrice !== null ? nexus_fa_num(number_format($nxPrice)) . ' تومان' : trim((string) nexus_copt($widget, 'card' . $nxI . '_price', '')),
+            'old'   => ($nxProd && $nxOld && $nxOld > $nxPrice) ? nexus_fa_num(number_format($nxOld)) : '',
+            'btn'   => trim((string) nexus_copt($widget, 'card' . $nxI . '_btn', '')) !== '' ? trim((string) nexus_copt($widget, 'card' . $nxI . '_btn', '')) : ($nxProd ? 'مشاهده و خرید' : ''),
+            'link'  => $nxProd ? route('front.products.show', ['product' => $nxProd]) : trim((string) nexus_copt($widget, 'card' . $nxI . '_link', '')),
         ];
     }
 @endphp
@@ -45,7 +53,10 @@
                             <p class="text-2" style="font-size:13px;margin-top:8px">{{ $nxCard['desc'] }}</p>
                         @endif
                         <div class="flex aic jbc mt16">
-                            @if($nxCard['price'] !== '')<div class="nx-price"><b>{{ $nxCard['price'] }}</b></div>@endif
+                            <div class="nx-price">
+                                @if($nxCard['old'] !== '')<del style="margin-inline-end:8px">{{ $nxCard['old'] }}</del>@endif
+                                @if($nxCard['price'] !== '')<b>{{ $nxCard['price'] }}</b>@endif
+                            </div>
                             @if($nxCard['btn'] !== '')<a href="{{ $nxCard['link'] ?: '/products' }}" class="nx-btn nx-btn--outline nx-btn--sm">{{ $nxCard['btn'] }}</a>@endif
                         </div>
                     </article>

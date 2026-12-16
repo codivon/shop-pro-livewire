@@ -229,6 +229,99 @@ if (!function_exists('nx_icon_opts')) {
     }
 }
 
+
+/* فاز ۳ — انتخابگر گروه اسلایدر/بنر از تنظیمات خود تم (بدون اینکلود مجدد general.php) */
+if (!function_exists('nx_media_group_options')) {
+    function nx_media_group_options(string $sectionKey, string $emptyLabel): array
+    {
+        $out = [['value' => '', 'title' => $emptyLabel]];
+        try {
+            $src = (string) file_get_contents(__DIR__ . '/general.php');
+            $start = strpos($src, "'" . $sectionKey . "'");
+            if ($start !== false) {
+                $endPos = strpos($src, "\n    '", $start + 10);
+                $seg = substr($src, $start, (($endPos !== false ? $endPos : $start + 40000) - $start));
+                preg_match_all("/'group'\s*=>\s*'([^']+)'(.{0,260}?)'name'\s*=>\s*'([^']+)'/s", $seg, $m, PREG_SET_ORDER);
+                foreach ($m as $x) {
+                    $out[] = ['value' => $x[1], 'title' => $x[3] . ' (' . $x[1] . ')'];
+                }
+            }
+        } catch (\Throwable $e) {
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('nx_slider_group_options')) {
+    function nx_slider_group_options(): array
+    {
+        return nx_media_group_options('sliderGroups', '— گروه اسلایدر —');
+    }
+}
+
+if (!function_exists('nx_banner_group_options')) {
+    function nx_banner_group_options(): array
+    {
+        return nx_media_group_options('bannerGroups', '— بدون بنر —');
+    }
+}
+
+/* فاز ۳ — ورودی شناسهٔ کالا (انتخاب محصول واقعی برای ابزارک) */
+if (!function_exists('nx_product_id_opts')) {
+    function nx_product_id_opts(string $key, string $title, string $hint = ''): array
+    {
+        return [
+            'title' => $hint !== '' ? $title . ' — ' . $hint : $title,
+            'key' => $key,
+            'input-type' => 'input',
+            'type' => 'text',
+            'default' => '',
+            'class' => 'col-md-4 col-6 dir-ltr',
+        ];
+    }
+}
+
+/* فاز ۳ — سلکت منبع داده (دیتابیس فروشگاه ↔ محتوای دستی) */
+if (!function_exists('nx_source_opts')) {
+    function nx_source_opts(array $values, string $default): array
+    {
+        $map = [
+            'db'       => 'واقعی — از دادهٔ فروشگاه',
+            'manual'   => 'دستی — محتوای تنظیم‌شدهٔ زیر',
+            'products' => 'کالاهای واقعی فروشگاه',
+            'preorder' => 'پیش‌فروش‌های واقعی فروشگاه',
+            'video'    => 'مقالات ویدیویی مجله',
+            'posts'    => 'مقالات پربازدید مجله',
+            'tags'     => 'تگ‌های واقعی مقالات',
+        ];
+        $options = [];
+        foreach ($values as $v) {
+            $options[] = ['value' => $v, 'title' => $map[$v] ?? $v];
+        }
+        return [
+            'title' => 'منبع محتوا',
+            'key' => 'source',
+            'input-type' => 'select',
+            'class' => 'col-md-4 col-6',
+            'options' => $options,
+            'default' => $default,
+        ];
+    }
+}
+
+/* فاز ۳ — سلکت دستهٔ محصولات (multi-select) */
+if (!function_exists('nx_prodcat_opts')) {
+    function nx_prodcat_opts(string $key, string $title): array
+    {
+        return [
+            'title' => $title,
+            'key' => $key,
+            'input-type' => 'product_categories',
+            'class' => 'col-span-full',
+        ];
+    }
+}
+
 return [
 
     /* ═══════════ ۰۱ — هیرو: معرفی فروشگاه (nx-hero) ═══════════ */
@@ -522,6 +615,23 @@ return [
                 ],
                 'default' => 'yes',
             ],
+            nx_source_opts(['db','manual'], 'db'),
+            [
+                'title' => 'منبع تصویر هیرو',
+                'key' => 'media_source',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [['value' => 'file', 'title' => 'تصویر ثابت (فایل زیر)'],['value' => 'slider', 'title' => 'اسلایدر فروشگاه — چرخش تصاویر گروه'],],
+                'default' => 'file',
+            ],
+            [
+                'title' => 'گروه اسلایدر هیرو (اگر منبع، اسلایدر باشد)',
+                'key' => 'hero_slider_group',
+                'input-type' => 'select',
+                'class' => 'col-md-8 col-12',
+                'options' => nx_slider_group_options(),
+                'default' => 'main_sliders',
+            ],
         ]),
     ],
 
@@ -659,6 +769,7 @@ return [
                 'default' => '',
                 'class' => 'col-md-6 col-12 dir-ltr',
             ],
+            nx_source_opts(['db','manual'], 'db'),
         ]),
     ],
 
@@ -719,6 +830,14 @@ return [
                     ['value' => 'yes', 'title' => 'بله (سطح روشن‌تر + خط بالا و پایین)'],
                     ['value' => 'no', 'title' => 'خیر (شفاف)'],
                 ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'نمایش لوگوی برندها (از پنل برندها)',
+                'key' => 'show_logos',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'options' => [['value' => 'yes', 'title' => 'بله — لوگو یا نام'],['value' => 'no', 'title' => 'خیر — فقط نام متنی'],],
                 'default' => 'yes',
             ],
         ]),
@@ -904,6 +1023,14 @@ return [
                     ],
                     'default' => 'yes',
                 ],
+            [
+                'title' => 'رسانهٔ بنر شگفت‌انگیز — گروه بنرها (خالی = فایل زیر)',
+                'key' => 'banner_group',
+                'input-type' => 'select',
+                'class' => 'col-md-8 col-12',
+                'options' => nx_banner_group_options(),
+                'default' => '',
+            ],
             ]
         ),
     ],
@@ -1123,6 +1250,21 @@ return [
                 'default' => '850 وات طلایی ماژولار با کابل‌های تاشو',
                 'class' => 'col-span-full',
             ],
+            nx_source_opts(['product','manual'], 'product'),
+            [
+                'title' => 'شناسهٔ کالای «ریگ هفته» — خالی = خودکار از دسته',
+                'key' => 'product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'دستهٔ منبع کالای ریگ هفته',
+                'key' => 'product_categories',
+                'input-type' => 'product_categories',
+                'class' => 'col-span-full',
+            ],
         ]),
     ],
 
@@ -1329,6 +1471,22 @@ return [
                 'default' => '/products',
                 'class' => 'col-md-3 col-6 dir-ltr',
             ],
+            [
+                'title' => 'کارت ۱ — شناسهٔ کالا — خالی = تصویر و متن دستی',
+                'key' => 'card1_product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۲ — شناسهٔ کالا — خالی = تصویر و متن دستی',
+                'key' => 'card2_product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
         ]),
     ],
 
@@ -1381,6 +1539,22 @@ return [
                     'default' => '430',
                     'class' => 'col-md-4 col-6 dir-ltr',
                 ],
+            [
+                'title' => 'تصویر «قبل» — شناسهٔ کالا — خالی = فایل زیر',
+                'key' => 'product_a_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'تصویر «بعد» — شناسهٔ کالا — خالی = فایل زیر',
+                'key' => 'product_b_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
             ]
         ),
     ],
@@ -1469,6 +1643,30 @@ return [
                     'default' => '1,.92,1.25,.68,1.1,.82',
                     'class' => 'col-span-full dir-ltr',
                 ],
+            [
+                'title' => 'GPU ۱ — شناسهٔ کالا — نام از کالا',
+                'key' => 'gpu1_product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'GPU ۲ — شناسهٔ کالا — نام از کالا',
+                'key' => 'gpu2_product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'GPU ۳ — شناسهٔ کالا — نام از کالا',
+                'key' => 'gpu3_product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
             ]
         ),
     ],
@@ -1631,6 +1829,24 @@ return [
                     'default' => 'سیستم آماده',
                     'class' => 'col-md-3 col-6',
                 ],
+            [
+                'title' => 'دستهٔ کالاهای گروه ۱ (بیلدر واقعی)',
+                'key' => 'group1_cats',
+                'input-type' => 'product_categories',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'دستهٔ کالاهای گروه ۲',
+                'key' => 'group2_cats',
+                'input-type' => 'product_categories',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'دستهٔ کالاهای گروه ۳',
+                'key' => 'group3_cats',
+                'input-type' => 'product_categories',
+                'class' => 'col-span-full',
+            ],
             ]
         ),
     ],
@@ -1825,6 +2041,14 @@ return [
                     'default' => 'Wolves',
                     'class' => 'col-md-6 col-12 dir-ltr',
                 ],
+            [
+                'title' => 'تصویر میدان — گروه بنرها (خالی = فایل زیر)',
+                'key' => 'banner_group',
+                'input-type' => 'select',
+                'class' => 'col-md-8 col-12',
+                'options' => nx_banner_group_options(),
+                'default' => '',
+            ],
             ]
         ),
     ],
@@ -1878,6 +2102,7 @@ return [
                     'default' => '36',
                     'class' => 'col-md-4 col-6 dir-ltr',
                 ],
+            nx_source_opts(['tags','manual'], 'tags'),
             ]
         ),
     ],
@@ -1955,6 +2180,14 @@ return [
                     'class' => 'col-span-full',
                 ],
                 nx_icon_opts('slot4_icon', 'خدمت ۴ — آیکون', 'wallet'),
+            [
+                'title' => 'نوار بنر زیر خدمات — گروه بنرها (خالی = بدون بنر)',
+                'key' => 'banner_group',
+                'input-type' => 'select',
+                'class' => 'col-md-8 col-12',
+                'options' => nx_banner_group_options(),
+                'default' => '',
+            ],
             ]
         ),
     ],
@@ -2202,6 +2435,7 @@ return [
                 'default' => "تهران|30|40\nشیراز|58|62\nمشهد|42|70\nاهواز|70|34",
                 'class' => 'col-span-full',
             ],
+            nx_source_opts(['db','manual'], 'db'),
         ]),
     ],
 
@@ -2298,6 +2532,38 @@ return [
                 'type' => 'text',
                 'default' => 'شکارچی امتیاز! پیشنهاد ما: کیبورد مکانیکال + ماوس نوری — مجموعه‌ی Arcade را ببین',
                 'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'لینک نتیجهٔ گزینهٔ a (مثلاً صفحهٔ دسته)',
+                'key' => 'opt1_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'لینک نتیجهٔ گزینهٔ b',
+                'key' => 'opt2_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'لینک نتیجهٔ گزینهٔ c',
+                'key' => 'opt3_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'لینک نتیجهٔ گزینهٔ d',
+                'key' => 'opt4_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
             ],
         ]),
     ],
@@ -2443,6 +2709,21 @@ return [
                 'default' => 'یک‌بار دیگر',
                 'class' => 'col-md-4 col-6',
             ],
+            nx_source_opts(['products','manual'], 'products'),
+            [
+                'title' => 'دستهٔ کالاهای جعبهٔ شانس',
+                'key' => 'product_categories',
+                'input-type' => 'product_categories',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'تعداد جایزه',
+                'key' => 'count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '6',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
         ]),
     ],
 
@@ -2527,6 +2808,15 @@ return [
                     'default' => '',
                     'class' => 'col-md-8 col-12 dir-ltr',
                 ],
+            nx_source_opts(['db','manual'], 'db'),
+            [
+                'title' => 'شناسهٔ کالای نبض قیمت — خالی = پربازدیدترین',
+                'key' => 'pulse_product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
             ]
         ),
     ],
@@ -2563,6 +2853,14 @@ return [
                     'default' => 'در این تنظیمات:',
                     'class' => 'col-md-6 col-12',
                 ],
+            [
+                'title' => 'کارت پیشنهادی آزمایشگاه — شناسهٔ کالا — خالی = بدون کارت',
+                'key' => 'product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
             ]
         ),
     ],
@@ -2701,6 +2999,7 @@ return [
                 'default' => '۱۲۰ امتیاز دریافت شد',
                 'class' => 'col-md-6 col-6',
             ],
+            nx_source_opts(['db','manual'], 'db'),
         ]),
     ],
 
@@ -2781,6 +3080,21 @@ return [
                 'input-type' => 'input',
                 'type' => 'text',
                 'default' => '/blog',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            nx_source_opts(['preorder','manual'], 'preorder'),
+            [
+                'title' => 'دستهٔ کالاهای دراپ',
+                'key' => 'product_categories',
+                'input-type' => 'product_categories',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'تعداد کالای دراپ',
+                'key' => 'count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '4',
                 'class' => 'col-md-3 col-6 dir-ltr',
             ],
         ]),
@@ -2891,6 +3205,15 @@ return [
                     'default' => 'آزمایشگاه | تست دما و مصرف',
                     'class' => 'col-span-full',
                 ],
+            nx_source_opts(['video','manual'], 'video'),
+            [
+                'title' => 'تعداد پخش زنده',
+                'key' => 'count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '4',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
             ]
         ),
     ],
@@ -2969,6 +3292,14 @@ return [
                 'input-type' => 'textarea',
                 'default' => 'سریال گارانتی روی برچسب هولوگرام جعبه، ۱۰ کاراکتر است.',
                 'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'کالای پیشنهادی زیر فرم — شناسهٔ کالا — خالی = بدون کالا',
+                'key' => 'product_id',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
             ],
         ]),
     ],

@@ -21,10 +21,26 @@
                 'sub'     => 'خریدار ' . ($nxReview->product->title ?? 'فروشگاه'),
                 'rating'  => nexus_fa_num(str_replace('.', '٫', number_format((float) ($nxReview->rating ?? 5), 1))),
                 'meta'    => 'دربارهٔ ' . ($nxReview->product->title ?? 'کالا'),
-                'text'    => str_limit(strip_tags((string) $nxReview->comment ?? ''), 160) ?: 'تجربهٔ خوبی بود.',
+                'text'    => nexus_text_limit(strip_tags((string) $nxReview->comment ?? ''), 160) ?: 'تجربهٔ خوبی بود.',
                 'date'    => nexus_fa_num(jdate($nxReview->created_at)->format('d F Y')),
                 'votes'   => nexus_fa_num((int) ($nxReview->positive_feedback ?? 0)),
             ];
+        }
+
+        /* فاز ۳ — اگر دیدگاهی نبود، نظرات تأییدشدهٔ کالاها (Review) */
+        if (empty($nxReviews)) {
+            foreach (nexus_widget_reviews($widget, $nxCount) as $nxReviewRow) {
+                $nxRUser = $nxReviewRow->user;
+                $nxReviews[] = [
+                    'name'    => trim(($nxRUser->first_name ?? '') . ' ' . ($nxRUser->last_name ?? '')) ?: 'خریدار کالا',
+                    'sub'     => 'خریدار ' . ($nxReviewRow->product->title ?? 'فروشگاه'),
+                    'rating'  => nexus_fa_num(str_replace('.', '٫', number_format((float) ($nxReviewRow->rating ?? 5), 1))),
+                    'meta'    => 'دربارهٔ ' . ($nxReviewRow->product->title ?? 'کالا'),
+                    'text'    => nexus_text_limit(strip_tags((string) (($nxReviewRow->body ?: $nxReviewRow->title) ?? '')), 160) ?: 'تجربهٔ خوبی بود.',
+                    'date'    => nexus_fa_num(jdate($nxReviewRow->created_at)->format('d F Y')),
+                    'votes'   => nexus_fa_num((int) ($nxReviewRow->likes_count ?? 0)),
+                ];
+            }
         }
     }
     if (empty($nxReviews)) {
@@ -46,11 +62,16 @@
 
     $nxStats = [];
     if (nexus_copt($widget, 'show_stats', 'yes') === 'yes') {
+        /* فاز ۳ — آمار واقعی: تعداد دیدگاه/نظر تأییدشده فروشگاه */
+        $nxShopCounts = nexus_shop_counts($widget);
         for ($nxI = 1; $nxI <= 4; $nxI++) {
             $nxVal = trim((string) nexus_copt($widget, 'stat' . $nxI . '_value', ''));
             $nxLbl = trim((string) nexus_copt($widget, 'stat' . $nxI . '_label', ''));
             if ($nxVal === '' || $nxLbl === '') {
                 continue;
+            }
+            if ($nxVal === '@comments') {
+                $nxVal = (string) ($nxShopCounts['reviews'] ?? 0);
             }
             $nxStats[] = ['value' => $nxVal, 'suffix' => trim((string) nexus_copt($widget, 'stat' . $nxI . '_suffix', '')), 'label' => $nxLbl];
         }

@@ -19,6 +19,8 @@
             'key'  => chr(96 + $nxI), /* a..d */
             'text' => $nxTxt,
             'res'  => trim((string) nexus_copt($widget, 'res' . $nxI, '')),
+            /* فاز ۳ — لینک نتیجه (معمولاً صفحهٔ دستهٔ پیشنهادی) */
+            'link' => trim((string) nexus_copt($widget, 'opt' . $nxI . '_link', '')),
         ];
     }
     $nxQuizJson = json_encode([

@@ -10,12 +10,28 @@
     $nxTitle = trim((string) nexus_copt($widget, 'title', 'مجلهٔ فروشگاه'));
     $nxGlitch = (string) nexus_copt($widget, 'head_glitch', 'yes') === 'yes';
 
+    /* فاز ۳ — منبع آمار: واقعی (مقاله/نویسنده/بازدید/دیدگاه مجله) یا دستی */
     $nxStats = [];
-    for ($nxI = 1; $nxI <= 3; $nxI++) {
-        $nxVal = trim((string) nexus_copt($widget, 'stat' . $nxI . '_value', ''));
-        $nxLbl = trim((string) nexus_copt($widget, 'stat' . $nxI . '_label', ''));
-        if ($nxVal !== '' && $nxLbl !== '') {
-            $nxStats[] = ['value' => $nxVal, 'label' => $nxLbl];
+    if ((string) nexus_copt($widget, 'stats_source', 'db') === 'db') {
+        $nxBlogStats = nexus_widget_blog_stats($widget);
+        if (($nxBlogStats['posts'] ?? 0) > 0) {
+            $nxStats[] = ['value' => $nxBlogStats['posts'], 'label' => 'مقالهٔ تخصصی'];
+        }
+        if (($nxBlogStats['views'] ?? 0) > 0) {
+            $nxStats[] = ['value' => $nxBlogStats['views'], 'label' => 'مطالعهٔ تخصصی'];
+        }
+        if (($nxBlogStats['authors'] ?? 0) > 0) {
+            $nxStats[] = ['value' => $nxBlogStats['authors'], 'label' => 'نویسندهٔ سرویس تحریریه'];
+        }
+    }
+    if (count($nxStats) < 2) {
+        $nxStats = [];
+        for ($nxI = 1; $nxI <= 3; $nxI++) {
+            $nxVal = trim((string) nexus_copt($widget, 'stat' . $nxI . '_value', ''));
+            $nxLbl = trim((string) nexus_copt($widget, 'stat' . $nxI . '_label', ''));
+            if ($nxVal !== '' && $nxLbl !== '') {
+                $nxStats[] = ['value' => $nxVal, 'label' => $nxLbl];
+            }
         }
     }
 @endphp

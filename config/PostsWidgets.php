@@ -268,6 +268,17 @@ return [
                 'default' => 'نویسنده و کارشناس',
                 'class' => 'col-md-4 col-8',
             ],
+            [
+                'title' => 'منبع آمار — واقعی یا دستی',
+                'key' => 'stats_source',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'db', 'title' => 'واقعی — تعداد مقاله/نویسنده/بازدید/دیدگاه'],
+                    ['value' => 'manual', 'title' => 'دستی — اعداد زیر'],
+                ],
+                'default' => 'db',
+            ],
         ]),
     ],
 
@@ -651,6 +662,15 @@ return [
                     ['value' => 'none', 'title' => 'بدون لینک'],
                 ],
                 'default' => 'search',
+            ],
+            nx_source_opts(['posts','manual'], 'posts'),
+            [
+                'title' => 'تعداد ترندها',
+                'key' => 'count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '10',
+                'class' => 'col-md-3 col-6 dir-ltr',
             ],
         ]),
     ],

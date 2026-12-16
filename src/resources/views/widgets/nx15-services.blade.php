@@ -34,6 +34,21 @@
                     </div>
                 @endforeach
             </div>
+            @php
+                /* فاز ۳ — نوار بنر زیر خدمات از گروه بنرهای فروشگاه */
+                $nxServBanner = null;
+                $nxServGroup = trim((string) nexus_copt($widget, 'banner_group', ''));
+                if ($nxServGroup !== '') {
+                    $nxServBanner = nexus_widget_banners($widget, $nxServGroup, 1)->first();
+                }
+            @endphp
+            @if($nxServBanner && trim((string) $nxServBanner->image) !== '')
+                <div class="nx-services-banner" data-reveal>
+                    <a class="bbox" href="{{ $nxServBanner->link ?: '#' }}" aria-label="{{ $nxServBanner->title ?: 'بنر خدمات' }}">
+                        <img src="{{ nexus_img($nxServBanner->image, 1280, 420) }}" alt="{{ $nxServBanner->image_alt ?: ($nxServBanner->title ?: 'بنر خدمات') }}" loading="lazy">
+                    </a>
+                </div>
+            @endif
         </div>
     </section>
 @endif

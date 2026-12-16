@@ -9,8 +9,11 @@
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'قبل و بعد را ببین', 'BEFORE / AFTER', 'دستگیره را بکش و تفاوت واقعی را حس کن', '', '', false);
-    $nxImgA = nexus_widget_file($widget, 'image_a', 'blog-1.jpg');
-    $nxImgB = nexus_widget_file($widget, 'image_b', 'esports.jpg');
+    /* فاز ۳ — تصاویر قبل/بعد می‌توانند از دو کالای واقعی بیایند (شناسهٔ کالا) */
+    $nxProdA = nexus_widget_product_by_id($widget, 'product_a_id', 'newest');
+    $nxProdB = nexus_widget_product_by_id($widget, 'product_b_id', 'mostviewed');
+    $nxImgA = ($nxProdA && $nxProdA->image) ? nexus_img($nxProdA->image, 1000, 640) : nexus_widget_file($widget, 'image_a', 'blog-1.jpg');
+    $nxImgB = ($nxProdB && $nxProdB->image) ? nexus_img($nxProdB->image, 1000, 640) : nexus_widget_file($widget, 'image_b', 'esports.jpg');
     $nxHeight = max(200, (int) nexus_copt($widget, 'height', 430) ?: 430);
 @endphp
 <section class="{{ $attrs['class'] }}{{ $nxCustom ? ' ' . $nxCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="مقایسهٔ قبل و بعد">

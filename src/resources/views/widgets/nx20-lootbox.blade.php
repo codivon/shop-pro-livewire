@@ -8,16 +8,33 @@
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
 
+    /* فاز ۳ — منبع جوایز: کالاهای واقعی فروشگاه (با فیلتر دسته) یا خطوط دستی */
     $nxPrizes = [];
-    foreach (nexus_parse_lines(nexus_copt($widget, 'prizes_text', '')) as $nxLine) {
-        if (empty($nxLine[0])) {
-            continue;
+    if ((string) nexus_copt($widget, 'source', 'products') === 'products') {
+        $nxLootProducts = nexus_widget_products($widget, [
+            'count' => max(2, (int) nexus_copt($widget, 'count', 6) ?: 6),
+        ]);
+        foreach ($nxLootProducts as $nxLootProd) {
+            $nxLootPrice = $nxLootProd->getLowestPrice(true);
+            $nxPrizes[] = [
+                'n' => $nxLootProd->title,
+                's' => $nxLootProd->category->title ?? 'کالای فروشگاه',
+                'p' => (int) ($nxLootPrice ?? 0),
+                'link' => route('front.products.show', ['product' => $nxLootProd]),
+            ];
         }
-        $nxPrizes[] = [
-            'n' => $nxLine[0],
-            's' => $nxLine[1] ?? '',
-            'p' => (int) preg_replace('/[^0-9]/', '', $nxLine[2] ?? '0'),
-        ];
+    }
+    if (empty($nxPrizes)) {
+        foreach (nexus_parse_lines(nexus_copt($widget, 'prizes_text', '')) as $nxLine) {
+            if (empty($nxLine[0])) {
+                continue;
+            }
+            $nxPrizes[] = [
+                'n' => $nxLine[0],
+                's' => $nxLine[1] ?? '',
+                'p' => (int) preg_replace('/[^0-9]/', '', $nxLine[2] ?? '0'),
+            ];
+        }
     }
     $nxLootJson = json_encode([
         'prizes'    => $nxPrizes,

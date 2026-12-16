@@ -76,7 +76,8 @@
           if (result) {
             var parts = txt.split('!').length > 1 ? [txt.split('!')[0] + '!', txt.slice(txt.split('!')[0].length + 1).trim()] : [txt, ''];
             result.innerHTML = '<b class="volt">' + (parts[0] || '') + '</b>' +
-              (parts[1] ? '<p class="text-2" style="font-size:12.5px;margin-top:6px">' + parts[1] + '</p>' : '');
+              (parts[1] ? '<p class="text-2" style="font-size:12.5px;margin-top:6px">' + parts[1] + '</p>' : '') +
+              (o.link ? '<div style="margin-top:10px"><a href="' + o.link + '" class="nx-btn nx-btn--primary nx-btn--sm">مشاهده پیشنهاد</a></div>' : '');
             result.style.display = 'block';
           }
         });
@@ -142,6 +143,10 @@
           b.classList.add('is-on');
           curGpu = i;
           render(parseFloat(thumb && thumb.style.getPropertyValue('--fps')) || 50);
+          /* فاز ۳ — لینک خرید کارت انتخابی از کالای واقعی فروشگاه */
+          var buy = $('#nxFpsBuyLink', lab) || $('[data-fps-buy]', lab);
+          var g = (cfg.gpus || [])[i];
+          if (buy && g && g.link) buy.setAttribute('href', g.link);
         });
       });
       render(60);

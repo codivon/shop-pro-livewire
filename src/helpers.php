@@ -1387,6 +1387,241 @@ function nexus_widget_banner_box($widget, $banner, int $index = 1): string
 }
 }
 
+/* ==========================================================
+   فاز ۳ — اتصال کامل ابزارک‌ها به دادهٔ واقعی فروشگاه
+   (محصول انتخابی، نظرات، سفارش‌ها، آمار واقعی، تاریخچهٔ قیمت)
+   ========================================================== */
+
+if (!function_exists('nexus_text_limit')) {
+/**
+ * برش امن متن به طول مشخص (جایگزین str_limit حذف‌شده در لاراول ۹+) —
+ * با احترام به مرز کلمات تا کلمه نصفه نماند.
+ */
+function nexus_text_limit(string $text, int $limit = 160): string
+{
+    $text = trim($text);
+    if (mb_strlen($text) <= $limit) {
+        return $text;
+    }
+    $cut = mb_substr($text, 0, $limit);
+    $space = mb_strrpos($cut, ' ');
+
+    return ($space !== false && $space > $limit * 0.6 ? mb_substr($cut, 0, $space) : $cut) . '…';
+}
+}
+
+if (!function_exists('nexus_widget_product_by_id')) {
+/**
+ * محصول انتخابی یک ابزارک — گزینهٔ عددی {optionKey} (شناسهٔ کالا).
+ * اگر شناسه نامعتبر/خالی بود، اولین محصول از منبع fallbackSource
+ * (با فیلتر دسته‌های خود ابزارک) برمی‌گردد؛ اگر هیچ باشد null.
+ */
+function nexus_widget_product_by_id($widget, string $optionKey, string $fallbackSource = 'newest', array $extra = [])
+{
+    $raw = trim((string) nexus_copt($widget, $optionKey, ''));
+    if ($raw !== '' && ctype_digit($raw)) {
+        try {
+            $product = Product::query()
+                ->with(['lowestPrice', 'category:id,title,slug'])
+                ->published()
+                ->find((int) $raw);
+            if ($product) {
+                return $product;
+            }
+        } catch (\Throwable $e) {
+        }
+    }
+
+    return nexus_widget_products($widget, array_merge([
+        'source' => $fallbackSource,
+        'count'  => 1,
+    ], $extra))->first();
+}
+}
+
+if (!function_exists('nexus_widget_reviews')) {
+/**
+ * نظرات تأییدشدهٔ کالاها (مودل Review) — ویجت «صدای مشتری‌ها».
+ */
+function nexus_widget_reviews($widget, ?int $count = null)
+{
+    $count = $count ?: max(1, (int) $widget->option('count', 3) ?: 3);
+
+    return nexus_widget_remember($widget, 'reviews.' . $count, function () use ($count) {
+        try {
+            return \App\Models\Review::query()
+                ->with(['user:id,first_name,last_name', 'product:id,title,slug,image'])
+                ->where('status', 'accepted')
+                ->latest()
+                ->take($count)
+                ->get();
+        } catch (\Throwable $e) {
+            return collect();
+        }
+    });
+}
+}
+
+if (!function_exists('nexus_widget_orders_feed')) {
+/**
+ * آخرین سفارش‌های فروشگاه (ترمینال وضعیت nx17) — try/catch برای نصب‌های
+ * بدون جدول سفارش.
+ */
+function nexus_widget_orders_feed($widget, ?int $count = null)
+{
+    $count = $count ?: 4;
+
+    return nexus_widget_remember($widget, 'ordersfeed.' . $count, function () use ($count) {
+        try {
+            return \App\Models\Order::query()
+                ->with('user:id,first_name,last_name')
+                ->latest()
+                ->take($count)
+                ->get();
+        } catch (\Throwable $e) {
+            return collect();
+        }
+    });
+}
+}
+
+if (!function_exists('nexus_shop_counts')) {
+/**
+ * شمارش‌های واقعی فروشگاه در یک کوئری‌بستهٔ کش‌شده — نوار اعتماد (nx02)،
+ * ترمینال وضعیت (nx17)، اکسی‌پس (nx23) و هیرو (nx01).
+ */
+function nexus_shop_counts($widget): array
+{
+    return nexus_widget_remember($widget, 'shopcounts', function () {
+        $out = [
+            'products' => 0,
+            'brands'   => 0,
+            'sellers'  => 0,
+            'posts'    => 0,
+            'users'    => 0,
+            'orders'   => 0,
+            'reviews'  => 0,
+        ];
+        foreach ([
+            'products' => fn () => Product::query()->published()->count(),
+            'brands'   => fn () => Brand::query()->count(),
+            'sellers'  => fn () => Seller::query()->isFullActive()->count(),
+            'posts'    => fn () => \App\Models\Post::query()->published()->count(),
+            'users'    => fn () => \App\Models\User::query()->count(),
+            'orders'   => fn () => \App\Models\Order::query()->count(),
+            'reviews'  => fn () => \App\Models\Review::query()->where('status', 'accepted')->count(),
+        ] as $nxKey => $nxCall) {
+            try {
+                $out[$nxKey] = (int) $nxCall();
+            } catch (\Throwable $e) {
+                $out[$nxKey] = 0;
+            }
+        }
+
+        return $out;
+    });
+}
+}
+
+if (!function_exists('nexus_widget_price_history')) {
+/**
+ * تاریخچهٔ قیمت واقعی یک کالا از جدول price_changes — ویجت نبض قیمت (nx21).
+ * خروجی: product + سریِ مقادیر برای هر بازهٔ روز + قیمت فعلی + درصد تغییر.
+ * اگر کالایی نبود یا تاریخچه خالی بود → null (ویو به دادهٔ دستی فالبک می‌شود).
+ */
+function nexus_widget_price_history($widget, string $optionKey = 'pulse_product_id', array $ranges = [7, 30, 90])
+{
+    return nexus_widget_remember($widget, 'pricehist.' . $optionKey, function () use ($widget, $optionKey, $ranges) {
+        $product = nexus_widget_product_by_id($widget, $optionKey, 'mostviewed');
+        if (!$product) {
+            return null;
+        }
+
+        $current = $product->getLowestPrice(true);
+        if ($current === null || (float) $current <= 0) {
+            $current = $product->getLowestPrice();
+        }
+        if ($current === null || (float) $current <= 0) {
+            return null;
+        }
+
+        try {
+            $changes = \Illuminate\Support\Facades\DB::table('price_changes')
+                ->where('product_id', $product->id)
+                ->where('created_at', '>=', now()->subDays((int) max($ranges)))
+                ->orderBy('created_at')
+                ->get(['price', 'discount', 'created_at']);
+        } catch (\Throwable $e) {
+            $changes = collect();
+        }
+
+        /* سری کامل: تغییرات ثبت‌شده + قیمت فعلی به‌عنوان نقطهٔ آخر */
+        $full = [];
+        foreach ($changes as $nxChange) {
+            $val = (float) (($nxChange->discount ?: 0) ?: ($nxChange->price ?: 0));
+            if ($val > 0) {
+                $full[] = ['t' => strtotime((string) $nxChange->created_at) * 1000, 'v' => $val];
+            }
+        }
+        $full[] = ['t' => now()->getTimestamp() * 1000, 'v' => (float) $current];
+
+        $data = [];
+        foreach ($ranges as $nxRange) {
+            $from = now()->subDays((int) $nxRange)->getTimestamp() * 1000;
+            $window = array_values(array_filter($full, fn ($p) => $p['t'] >= $from));
+            if (count($window) < 2) {
+                continue;
+            }
+            /* فشرده‌سازی به حداکثر ۱۴ نقطه برای SVG سبک */
+            $data[(string) $nxRange] = array_values(array_map(fn ($p) => $p['v'], nexus_downsample_series($window, 14)));
+        }
+
+        if (empty($data)) {
+            return null;
+        }
+
+        $first = $full[0]['v'] ?? 0;
+        $last  = $full[count($full) - 1]['v'] ?? 0;
+        $change = ($first > 0 && $last > 0) ? (int) round(($last - $first) / $first * 100) : 0;
+
+        return [
+            'product' => $product,
+            'data'    => $data,
+            'current' => (float) $current,
+            'change'  => $change,
+        ];
+    });
+}
+}
+
+if (!function_exists('nexus_downsample_series')) {
+/**
+ * فشرده‌سازی سری نقاط به حداکثر $max نقطه (میانگین پنجره‌ای) برای نمودار SVG.
+ */
+function nexus_downsample_series(array $points, int $max = 14): array
+{
+    if (count($points) <= $max) {
+        return $points;
+    }
+    $out = [];
+    $step = count($points) / $max;
+    for ($i = 0; $i < $max; $i++) {
+        $start = (int) floor($i * $step);
+        $end   = (int) floor(($i + 1) * $step);
+        if ($end <= $start) {
+            $end = $start + 1;
+        }
+        $slice = array_slice($points, $start, max(1, $end - $start));
+        $out[] = [
+            't' => (int) round(array_sum(array_column($slice, 't')) / count($slice)),
+            'v' => array_sum(array_column($slice, 'v')) / count($slice),
+        ];
+    }
+
+    return $out;
+}
+}
+
 /**
  * مپ id => parent_id برای «همه» دسته‌ها — کش دائمی.
  * زیردرخت هر دسته در حافظه از روی این مپ محاسبه می‌شود (بدون کوئری بازگشتی).

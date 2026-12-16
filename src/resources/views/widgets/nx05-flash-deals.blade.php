@@ -27,6 +27,14 @@
     $nxShowTilt = nexus_copt($widget, 'show_tilt', 'yes') === 'yes';
     $nxRailId = 'nxFdeals' . ($widget->id ?? uniqid());
     $nxBannerImg = nexus_widget_file($widget, 'banner_image', 'gpu.jpg');
+
+    /* فاز ۳ — رسانهٔ بنر شگفت‌انگیز از گروه بنرهای فروشگاه (اولویت با بنر واقعی) */
+    $nxBannerGroup = trim((string) nexus_copt($widget, 'banner_group', ''));
+    $nxBannerMedia = null;
+    if ($nxBannerGroup !== '') {
+        $nxBannerMedia = nexus_widget_banners($widget, $nxBannerGroup, 1)->first();
+    }
+
     $nxTag = trim((string) nexus_copt($widget, 'head_tag', 'DEALS FEED'));
     $nxTitle = trim((string) nexus_copt($widget, 'title', 'سوخت‌رسان تخفیف‌ها'));
 @endphp
@@ -50,7 +58,11 @@
                 @endif
             </div>
             <div class="nx-deal-banner-media">
-                <img src="{{ $nxBannerImg }}" alt="{{ nexus_copt($widget, 'banner_title_1', 'پیشنهاد ویژه') }}" loading="lazy">
+                @if($nxBannerMedia)
+                    <a href="{{ $nxBannerMedia->link ?: '#' }}" aria-label="{{ $nxBannerMedia->title ?: 'بنر' }}"><img src="{{ nexus_img($nxBannerMedia->image, 800, 900) }}" alt="{{ $nxBannerMedia->image_alt ?: ($nxBannerMedia->title ?: 'پیشنهاد ویژه') }}" loading="lazy"></a>
+                @else
+                    <img src="{{ $nxBannerImg }}" alt="{{ nexus_copt($widget, 'banner_title_1', 'پیشنهاد ویژه') }}" loading="lazy">
+                @endif
             </div>
         </div>
 

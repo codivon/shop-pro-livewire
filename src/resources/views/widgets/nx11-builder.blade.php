@@ -11,23 +11,43 @@
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'سیستم تو را خودت بساز', 'RIG FORGE', 'سه قدم تا ریگ رؤیایی؛ بقیه‌اش با مونتاژ تخصصی ما', '/products', 'قطعات بیشتر');
 
+    /* فاز ۳ — هر گروه می‌تواند از کالاهای واقعی یک دسته پر شود؛ فالبک: خطوط دستی */
     $nxGroups = [];
     for ($nxI = 1; $nxI <= 3; $nxI++) {
         $nxLabel = trim((string) nexus_copt($widget, 'group' . $nxI . '_title', ''));
-        $nxLines = nexus_parse_lines(nexus_copt($widget, 'group' . $nxI . '_items', ''));
-        if ($nxLabel === '' || empty($nxLines)) {
+        if ($nxLabel === '') {
             continue;
         }
+
         $nxItems = [];
-        foreach ($nxLines as $nxLine) {
-            if (empty($nxLine[0])) {
-                continue;
+        $nxCatIds = nexus_widget_category_ids($widget, 'group' . $nxI . '_cats');
+        if (!empty($nxCatIds)) {
+            $nxCatProducts = nexus_widget_products($widget, [
+                'category_ids' => $nxCatIds,
+                'count'        => 4,
+                'only_available' => 'yes',
+            ]);
+            foreach ($nxCatProducts as $nxProd) {
+                $nxPrice = $nxProd->getLowestPrice(true);
+                $nxItems[] = [
+                    'name'  => $nxProd->title,
+                    'desc'  => $nxProd->category->title ?? 'قطعهٔ اصلی فروشگاه',
+                    'price' => (int) ($nxPrice ?? 0),
+                    'link'  => route('front.products.show', ['product' => $nxProd]),
+                ];
             }
-            $nxItems[] = [
-                'name'  => $nxLine[0],
-                'desc'  => $nxLine[1] ?? '',
-                'price' => (int) preg_replace('/[^0-9]/', '', $nxLine[2] ?? '0'),
-            ];
+        }
+        if (empty($nxItems)) {
+            foreach (nexus_parse_lines(nexus_copt($widget, 'group' . $nxI . '_items', '')) as $nxLine) {
+                if (empty($nxLine[0])) {
+                    continue;
+                }
+                $nxItems[] = [
+                    'name'  => $nxLine[0],
+                    'desc'  => $nxLine[1] ?? '',
+                    'price' => (int) preg_replace('/[^0-9]/', '', $nxLine[2] ?? '0'),
+                ];
+            }
         }
         if (!empty($nxItems)) {
             $nxGroups[] = ['title' => $nxLabel, 'key' => 'g' . $nxI, 'items' => $nxItems];
@@ -60,6 +80,7 @@
                                     <div class="nx-b-opt" data-name="{{ $nxOpt['name'] }}" data-price="{{ $nxOpt['price'] }}">
                                         <div><b>{{ $nxOpt['name'] }}</b><span>{{ $nxOpt['desc'] }}</span></div>
                                         <span class="nx-b-price">{{ nexus_fa_num(number_format($nxOpt['price'])) }}</span>
+                                        @if(!empty($nxOpt['link']))<a href="{{ $nxOpt['link'] }}" class="nx-b-view" aria-label="مشاهدهٔ کالا" title="مشاهدهٔ کالا"><svg width="13" height="13"><use href="#i-chev-left"/></svg></a>@endif
                                     </div>
                                 @endforeach
                             </div>

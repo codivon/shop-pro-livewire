@@ -10,13 +10,39 @@
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $nxHeroImg = nexus_widget_file($widget, 'hero_image', 'hero-rig.jpg');
 
+    /* فاز ۳ — منبع آمار: واقعی (تعداد کالا/برند/مقاله/کاربر فروشگاه) یا دستی */
     $nxStats = [];
-    for ($nxI = 1; $nxI <= 4; $nxI++) {
-        $nxVal = trim((string) nexus_copt($widget, 'stat' . $nxI . '_value', ''));
-        $nxLbl = trim((string) nexus_copt($widget, 'stat' . $nxI . '_label', ''));
-        if ($nxVal !== '' && $nxLbl !== '') {
-            $nxStats[] = ['value' => $nxVal, 'label' => $nxLbl];
+    if ((string) nexus_copt($widget, 'stats_source', 'db') === 'db') {
+        $nxCounts = nexus_shop_counts($widget);
+        $nxStatMap = [
+            'products' => ['کالای اورجینال', 'cpu'],
+            'brands'   => ['برند رسمی', 'trophy'],
+            'posts'    => ['مقالهٔ تخصصی', 'news'],
+            'users'    => ['کاربر فعال', 'user'],
+        ];
+        foreach ($nxStatMap as $nxK => $nxPair) {
+            if (($nxCounts[$nxK] ?? 0) > 0) {
+                $nxStats[] = ['value' => $nxCounts[$nxK], 'label' => $nxPair[0]];
+            }
         }
+    }
+    if (count($nxStats) < 2) {
+        $nxStats = [];
+        for ($nxI = 1; $nxI <= 4; $nxI++) {
+            $nxVal = trim((string) nexus_copt($widget, 'stat' . $nxI . '_value', ''));
+            $nxLbl = trim((string) nexus_copt($widget, 'stat' . $nxI . '_label', ''));
+            if ($nxVal !== '' && $nxLbl !== '') {
+                $nxStats[] = ['value' => $nxVal, 'label' => $nxLbl];
+            }
+        }
+    }
+
+    /* فاز ۳ — منبع تصویر هیرو: اسلایدر فروشگاه (چرخش تصاویر گروه) یا فایل ثابت */
+    $nxHeroSlides = collect();
+    if ((string) nexus_copt($widget, 'media_source', 'file') === 'slider') {
+        $nxHeroSlides = nexus_widget_sliders($widget, (string) nexus_copt($widget, 'hero_slider_group', 'main_sliders'), 5)
+            ->filter(fn ($nxS) => trim((string) $nxS->image) !== '')
+            ->values();
     }
 
     $nxFloats = [];
@@ -77,7 +103,15 @@
         </div>
         <div class="nx-hero-visual" data-reveal="zoom">
             <div data-parallax="14" class="nx-hv-img">
-                <img src="{{ $nxHeroImg }}" alt="{{ option('info_site_title', 'فروشگاه') }}" loading="eager">
+                @if(count($nxHeroSlides) > 1)
+                    <div class="nx-hv-slider" style="--nxf-dur:{{ count($nxHeroSlides) * 3.2 }}s">
+                        @foreach($nxHeroSlides as $nxSlide)
+                            <img src="{{ nexus_img($nxSlide->image, 900, 700) }}" alt="{{ $nxSlide->title ?: option('info_site_title', 'فروشگاه') }}" loading="eager" style="animation-delay:{{ ($loop->index * 3.2) }}s">
+                        @endforeach
+                    </div>
+                @else
+                    <img src="{{ $nxHeroImg }}" alt="{{ option('info_site_title', 'فروشگاه') }}" loading="eager">
+                @endif
             </div>
             @foreach($nxFloats as $nxI => $nxFloat)
                 <div class="nx-hv-float nx-hv-float--{{ ['a', 'b', 'c'][$nxI] }}" data-parallax="{{ 34 - $nxI * 7 }}">

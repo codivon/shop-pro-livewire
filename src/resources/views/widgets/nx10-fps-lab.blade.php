@@ -14,6 +14,12 @@
     $nxDefault = (int) nexus_copt($widget, 'default_gpu', 2) ?: 2;
     for ($nxI = 1; $nxI <= 3; $nxI++) {
         $nxName = trim((string) nexus_copt($widget, 'gpu' . $nxI . '_name', ''));
+
+        /* فاز ۳ — هر GPU می‌تواند به یک کالای واقعی وصل شود (نام و لینک از کالا) */
+        $nxProd = nexus_widget_product_by_id($widget, 'gpu' . $nxI . '_product_id', 'newest');
+        if ($nxProd) {
+            $nxName = $nxProd->title;
+        }
         if ($nxName === '') {
             continue;
         }
@@ -22,13 +28,18 @@
         if (count($nxVals) < 5) {
             $nxVals = [240, 165, 144, 112, 86];
         }
-        $nxGpus[] = ['name' => $nxName, 'data' => array_map('floatval', $nxVals)];
+        $nxGpus[] = [
+            'name' => $nxName,
+            'data' => array_map('floatval', $nxVals),
+            'link' => $nxProd ? route('front.products.show', ['product' => $nxProd]) : '',
+            'price' => $nxProd ? ($nxProd->getLowestPrice(true) !== null ? nexus_fa_num(number_format($nxProd->getLowestPrice(true))) . ' تومان' : '') : '',
+        ];
     }
     if (empty($nxGpus)) {
         $nxGpus = [
-            ['name' => 'کارت پایه', 'data' => [240, 165, 144, 112, 86]],
-            ['name' => 'کارت میانه', 'data' => [300, 210, 178, 140, 108]],
-            ['name' => 'کارت پرچمدار', 'data' => [380, 290, 240, 190, 150]],
+            ['name' => 'کارت پایه', 'data' => [240, 165, 144, 112, 86], 'link' => '', 'price' => ''],
+            ['name' => 'کارت میانه', 'data' => [300, 210, 178, 140, 108], 'link' => '', 'price' => ''],
+            ['name' => 'کارت پرچمدار', 'data' => [380, 290, 240, 190, 150], 'link' => '', 'price' => ''],
         ];
     }
 
@@ -71,9 +82,10 @@
                 @endif
                 <div class="flex g8" role="group" aria-label="انتخاب کارت گرافیک">
                     @foreach($nxGpus as $nxI => $nxGpu)
-                        <button class="nx-chip{{ $nxI === (min(count($nxGpus), max(1, $nxDefault)) - 1) ? ' is-on' : '' }}" data-fps-gpu="{{ $nxI }}">{{ $nxGpu['name'] }}</button>
+                        <button class="nx-chip{{ $nxI === (min(count($nxGpus), max(1, $nxDefault)) - 1) ? ' is-on' : '' }}" data-fps-gpu="{{ $nxI }}">{{ $nxGpu['name'] }}@if($nxGpu['price'] !== '') <small style="color:var(--volt);font-size:10px">{{ $nxGpu['price'] }}</small>@endif</button>
                     @endforeach
                 </div>
+                <a id="nxFpsBuyLink" class="nx-btn nx-btn--primary nx-btn--sm" href="{{ $nxGpus[min(count($nxGpus), max(1, $nxDefault)) - 1]['link'] ?: '/products' }}" aria-label="خرید کارت انتخابی"><svg width="15" height="15"><use href="#i-cart"/></svg> خرید کارت انتخابی</a>
             </div>
             <div class="flex g8 mt16" role="group" aria-label="انتخاب کیفیت">
                 <button class="nx-chip" data-fps-quality="low">Low</button>

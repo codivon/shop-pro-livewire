@@ -10,17 +10,34 @@
     $head = nexus_nx_head($widget, 'استریمرها، همین حالا زنده', 'LIVE NOW', 'پخش‌های امشب — برو تماشا کن', '/blog', 'همه‌ی پخش‌ها', true);
     $nxRailId = 'nxStream' . ($widget->id ?? uniqid());
 
+    /* فاز ۳ — منبع پخش‌ها: مقالات ویدیویی واقعی مجله یا اسلات‌های دستی */
     $nxSlots = [];
-    for ($nxI = 1; $nxI <= 4; $nxI++) {
-        $nxT = trim((string) nexus_copt($widget, 'slot' . $nxI . '_title', ''));
-        if ($nxT === '') {
-            continue;
+    if ((string) nexus_copt($widget, 'source', 'video') === 'video') {
+        $nxStreamPosts = nexus_widget_posts($widget, [
+            'post_type' => 'video',
+            'count'     => max(1, (int) nexus_copt($widget, 'count', 4) ?: 4),
+        ]);
+        foreach ($nxStreamPosts as $nxStreamPost) {
+            $nxSlots[] = [
+                'image' => $nxStreamPost->image ? nexus_img($nxStreamPost->image, 640, 400) : theme_asset('img/esports.jpg'),
+                'title' => $nxStreamPost->title,
+                'sub'   => nexus_views_fmt($nxStreamPost->view) . ' بازدید',
+                'link'  => nexus_article_url($nxStreamPost),
+            ];
         }
-        $nxSlots[] = [
-            'image' => nexus_widget_file($widget, 'slot' . $nxI . '_image', 'esports.jpg'),
-            'title' => $nxT,
-            'sub'   => trim((string) nexus_copt($widget, 'slot' . $nxI . '_sub', '')),
-        ];
+    }
+    if (empty($nxSlots)) {
+        for ($nxI = 1; $nxI <= 4; $nxI++) {
+            $nxT = trim((string) nexus_copt($widget, 'slot' . $nxI . '_title', ''));
+            if ($nxT === '') {
+                continue;
+            }
+            $nxSlots[] = [
+                'image' => nexus_widget_file($widget, 'slot' . $nxI . '_image', 'esports.jpg'),
+                'title' => $nxT,
+                'sub'   => trim((string) nexus_copt($widget, 'slot' . $nxI . '_sub', '')),
+            ];
+        }
     }
 @endphp
 @if(count($nxSlots))

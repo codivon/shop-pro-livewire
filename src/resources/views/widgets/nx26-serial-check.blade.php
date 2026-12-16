@@ -35,6 +35,23 @@
             </div>
             <div class="nx-serial-scan"><i></i></div>
             <div class="nx-serial-result"></div>
+            @php
+                /* فاز ۳ — کالای پیشنهادی زیر فرم استعلام (کالای واقعی فروشگاه) */
+                $nxSerialProd = nexus_widget_product_by_id($widget, 'product_id', 'mostviewed');
+            @endphp
+            @if($nxSerialProd)
+                @php
+                    $nxSerialPrice = $nxSerialProd->getLowestPrice(true);
+                @endphp
+                <a class="nx-prod-chip" href="{{ route('front.products.show', ['product' => $nxSerialProd]) }}">
+                    <img src="{{ $nxSerialProd->image ? nexus_img($nxSerialProd->image, 120, 120) : asset('/no-image-product.svg') }}" alt="{{ $nxSerialProd->image_alt ?: $nxSerialProd->title }}" loading="lazy">
+                    <div>
+                        <b>{{ $nxSerialProd->title }}</b>
+                        <span>کالای مرتبط با استعلام گارانتی</span>
+                    </div>
+                    @if($nxSerialPrice !== null)<span class="nx-price">{{ nexus_fa_num(number_format($nxSerialPrice)) }}<small>تومان</small></span>@endif
+                </a>
+            @endif
         </div>
     </div>
 </section>

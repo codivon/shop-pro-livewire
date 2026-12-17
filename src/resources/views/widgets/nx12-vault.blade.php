@@ -14,19 +14,24 @@
     $nxHues = ['volt', 'cyan', 'magenta', 'amber', 'green'];
     $nxIcons = ['cpu', 'drive', 'fan', 'zap', 'monitor', 'box', 'ram', 'gpu-sym'];
 
+    /* فاز ۷ — شمارش واقعی «به‌همراه زیردسته‌ها» (کالای دیجیتال = خودش + موبایل و…)
+       با همان هلپر صفحهٔ دسته‌بندی (front_category_published_counts)؛ دستهٔ مادر
+       دیگر صفر نشان داده نمی‌شود وقتی فقط کالاهای فرزند دارد. */
+    $nxShowCount = nexus_copt($widget, 'show_count', 'yes') === 'yes';
     $nxItems = [];
     if ($nxSource === 'db') {
-        foreach (nexus_widget_product_categories($widget, $nxCount) as $nxCat) {
-            $nxCnt = null;
-            try {
-                /* شمارش مستقیم با ستون category_id — بدون join دوپهلو pivot */
-                $nxCnt = \App\Models\Product::query()->published()->where('category_id', $nxCat->id)->count();
-            } catch (\Throwable $e) {
-                $nxCnt = null;
-            }
+        $nxCats = nexus_widget_product_categories($widget, $nxCount);
+        $nxCounts = [];
+        try {
+            $nxCounts = $nxCats->isNotEmpty() ? front_category_published_counts($nxCats) : [];
+        } catch (\Throwable $e) {
+            $nxCounts = [];
+        }
+        foreach ($nxCats as $nxCat) {
             $nxItems[] = [
                 'title' => $nxCat->title,
-                'count' => $nxCnt !== null ? nexus_fa_num($nxCnt) . ' کالا' : '',
+                'count' => $nxShowCount && isset($nxCounts[$nxCat->id]) && $nxCounts[$nxCat->id] > 0
+                    ? nexus_fa_num($nxCounts[$nxCat->id]) . ' کالا' : '',
                 'icon'  => $nxIcons[count($nxItems) % count($nxIcons)],
                 'link'  => route('front.products.category', ['category' => $nxCat->slug ?? $nxCat->id]),
             ];

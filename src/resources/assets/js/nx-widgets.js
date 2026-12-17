@@ -174,33 +174,6 @@
       cmp.addEventListener('touchmove', function (e) { set(e.touches[0].clientX); }, { passive: true });
     });
 
-    /* ---------- مینی‌بیلدر (nx-builder) ---------- */
-    $$('.nx-builder').forEach(function (builder) {
-      if (builder.__nxWBound) return; builder.__nxWBound = true;
-      var totalEl = builder.querySelector('[data-builder-total]');
-      var rows = {};
-      var state = {};
-      builder.querySelectorAll('[data-bstep]').forEach(function (s) {
-        rows[s.getAttribute('data-bstep')] = s.querySelector('[data-bstep-val]');
-      });
-      builder.querySelectorAll('.nx-b-opt').forEach(function (opt) {
-        opt.addEventListener('click', function () {
-          var group = opt.closest('[data-bgroup]');
-          if (!group) return;
-          group.querySelectorAll('.nx-b-opt').forEach(function (o) { o.classList.remove('is-on'); });
-          opt.classList.add('is-on');
-          state[group.getAttribute('data-bgroup')] = {
-            name: opt.getAttribute('data-name'),
-            price: parseInt(opt.getAttribute('data-price'), 10) || 0
-          };
-          var g = group.getAttribute('data-bgroup');
-          if (rows[g]) rows[g].textContent = opt.getAttribute('data-name');
-          var total = Object.keys(state).reduce(function (a, k) { return a + state[k].price; }, 0);
-          if (totalEl) totalEl.textContent = money(total);
-        });
-      });
-    });
-
     /* ---------- پیشنهادگر (nx-genius + data-nx-genius) ---------- */
     $$('[data-genius]').forEach(function (gen) {
       if (gen.__nxWBound) return; gen.__nxWBound = true;

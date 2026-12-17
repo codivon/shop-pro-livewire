@@ -14,18 +14,20 @@
 
     $nxNodes = [];
     $nxIcons = ['pc', 'monitor', 'cpu', 'gamepad', 'headset', 'keyboard', 'mouse', 'drive', 'fan', 'box', 'zap', 'ram'];
+    /* فاز ۷ — شمارش واقعی به‌همراه زیردسته‌ها (همان معنای صفحهٔ دسته‌بندی) */
+    $nxCatCounts = [];
+    try {
+        $nxCatList = nexus_widget_product_categories($widget, $nxCount);
+        $nxCatCounts = $nxCatList->isNotEmpty() ? front_category_published_counts($nxCatList) : [];
+    } catch (\Throwable $e) {
+        $nxCatCounts = [];
+    }
     if ($nxSource === 'db') {
         foreach (nexus_widget_product_categories($widget, $nxCount) as $nxCat) {
-            $nxCount2 = null;
-            try {
-                /* شمارش مستقیم با ستون category_id — بدون join دوپهلو pivot */
-                $nxCount2 = \App\Models\Product::query()->published()->where('category_id', $nxCat->id)->count();
-            } catch (\Throwable $e) {
-                $nxCount2 = null;
-            }
             $nxNodes[] = [
                 'title' => $nxCat->title,
-                'count' => $nxCount2 !== null ? nexus_fa_num($nxCount2) . ' محصول' : '',
+                'count' => isset($nxCatCounts[$nxCat->id]) && $nxCatCounts[$nxCat->id] > 0
+                    ? nexus_fa_num($nxCatCounts[$nxCat->id]) . ' محصول' : '',
                 'icon'  => $nxIcons[count($nxNodes) % count($nxIcons)],
                 'link'  => route('front.products.category', ['category' => $nxCat->slug ?? $nxCat->id]),
             ];

@@ -61,8 +61,11 @@
             <img src="{{ $nxCardImage }}" alt="{{ $post->image_alt ?: $post->title }}"
                  @if($nxShowLazy) loading="lazy" decoding="async" @endif>
         </a>
+        {{-- فاز ۷ — نشان پخش وسط تصویر برای مقالهٔ ویدیویی + نشان پادکست (هدست) --}}
         @if(($post->post_type ?? '') === 'video')
-            <span class="nx-video-play"><svg width="16" height="16"><use href="#i-play"/></svg></span>
+            <span class="nx-video-play"><svg width="18" height="18"><use href="#i-play"/></svg></span>
+        @elseif(($post->post_type ?? '') === 'podcast')
+            <span class="nx-video-play nx-podcast-play"><svg width="18" height="18"><use href="#i-headset"/></svg></span>
         @endif
     </div>
     <div class="nx-post-body">

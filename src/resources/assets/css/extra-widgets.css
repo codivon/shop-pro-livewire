@@ -1098,10 +1098,6 @@ a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY
 .nx-video-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
 .nx-video-card:hover .nx-video-thumb img { transform: scale(1.06); }
 .nx-video-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,7,12,.55), transparent 55%); pointer-events: none; }
-.nx-video-play { position: absolute; top: 50%; inset-inline-start: 50%; transform: translate(50%, -50%); width: 52px; height: 52px; border-radius: 99px; background: var(--volt); color: var(--volt-ink); display: grid; place-items: center; z-index: 2; box-shadow: var(--shadow-volt); transition: .25s; }
-[dir="ltr"] .nx-video-play { transform: translate(-50%, -50%); }
-.nx-video-play:hover { transform: translate(50%, -50%) scale(1.08); }
-[dir="ltr"] .nx-video-play:hover { transform: translate(-50%, -50%) scale(1.08); }
 .nx-video-dur { position: absolute; bottom: 10px; inset-inline-end: 10px; z-index: 2; background: rgba(0,0,0,.65); backdrop-filter: blur(6px); color: #fff; font-size: 11px; padding: 3px 9px; border-radius: 8px; font-family: var(--font-display); }
 .nx-video-body { padding: 16px; display: flex; flex-direction: column; gap: 9px; }
 .nx-video-body h3 { font-size: 13.5px; font-weight: 800; line-height: 1.7; }
@@ -1155,12 +1151,6 @@ a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY
 .nx-services-banner { margin-top: 26px; }
 .nx-services-banner .bbox { display: block; border-radius: 18px; overflow: hidden; }
 .nx-services-banner .bbox img { width: 100%; display: block; object-fit: cover; }
-
-/* لینک مشاهدهٔ کالا روی گزینه‌های بیلدر واقعی (nx11) */
-.nx-b-opt { position: relative; }
-.nx-b-view { position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--volt-dim); color: var(--volt); transition: .2s; }
-.nx-b-opt:hover .nx-b-view { background: var(--volt); color: var(--volt-ink); }
-.nx-b-opt .nx-b-price { margin-inline-end: 34px; }
 
 /* ==========================================================
    فاز ۴ — اسلایدر هیروی کامل + شخصی‌سازی گروه‌های اسلایدر
@@ -1237,3 +1227,15 @@ a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY
 .nx-const-row span { font-size: 11px; color: var(--muted); font-family: var(--font-display); margin-inline-start: auto; }
 .nx-const-row .nx-const-row-chev { color: var(--muted); flex-shrink: 0; }
 .nx-const-row span + .nx-const-row-chev { margin-inline-start: 10px; }
+
+/* ═══════════ فاز ۷ — خدمات/نظرات صفحهٔ ادمین + نشان پادکست ═══════════ */
+/* نشان پخش وسط تصویر مقاله — وسط‌چینی مطلق با inset/margin (بدون تداخل
+   با translate؛ قاعدهٔ پایهٔ .nx-video-play در بلوک nb06 همین الگو است) */
+.nx-post-media .nx-video-play { z-index: 2; }
+.nx-post-media:hover .nx-video-play { transform: scale(1.1); background: var(--magenta); border-color: var(--magenta); }
+/* پادکست — همان نشان با رنگ سایان (هماهنگ با نشان «پادکست» کارت) */
+.nx-post-media .nx-podcast-play { background: rgba(56,225,255,.16); border-color: rgba(56,225,255,.45); color: var(--cyan); }
+.nx-post-media:hover .nx-podcast-play { background: var(--cyan); border-color: var(--cyan); color: #05131a; }
+/* کارت خدمات در حالت اسلایدر ریل */
+.nx-wsec .nx-rail .nx-serv-card { width: min(300px, 86vw); flex-shrink: 0; }
+.nx-wsec .nx-rail .nx-serv-card b { font-size: 14.5px; }

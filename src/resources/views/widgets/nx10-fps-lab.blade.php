@@ -10,59 +10,103 @@
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'آزمایشگاه فریم — کشو را بکش', 'FPS LAB', '', '', '', false);
 
+    /* فاز ۶ — منبع اصلی: صفحهٔ اختصاصی قالب در پنل مدیریت (آیتم‌های نامحدود).
+       اگر صفحهٔ «nx10-fps-lab» در AdminPages قالب تعریف و در پنل پر شده باشد،
+       کارت‌ها و بازی‌ها از همان‌جا خوانده می‌شوند؛ نبودش = فالبک کامل به
+       تنظیمات خود ابزارک (کارت‌های ۱..۳ و فهرست بازی‌ها). */
     $nxGpus = [];
-    $nxDefault = (int) nexus_copt($widget, 'default_gpu', 2) ?: 2;
-    for ($nxI = 1; $nxI <= 3; $nxI++) {
-        $nxName = trim((string) nexus_copt($widget, 'gpu' . $nxI . '_name', ''));
-
-        /* فاز ۳ — هر GPU می‌تواند به یک کالای واقعی وصل شود (نام و لینک از کالا) */
-        $nxProd = nexus_widget_product_by_id($widget, 'gpu' . $nxI . '_product_id', 'newest');
-        if ($nxProd) {
-            $nxName = $nxProd->title;
-        }
-        if ($nxName === '') {
-            continue;
-        }
-        $nxRaw = (string) nexus_copt($widget, 'gpu' . $nxI . '_data', '');
-        $nxVals = array_values(array_filter(array_map('trim', explode(',', $nxRaw)), fn ($v) => $v !== '' && is_numeric($v)));
-        if (count($nxVals) < 5) {
-            $nxVals = [240, 165, 144, 112, 86];
-        }
-        $nxGpus[] = [
-            'name' => $nxName,
-            'data' => array_map('floatval', $nxVals),
-            'link' => $nxProd ? route('front.products.show', ['product' => $nxProd]) : '',
-            'price' => $nxProd ? ($nxProd->getLowestPrice(true) !== null ? nexus_fa_num(number_format($nxProd->getLowestPrice(true))) . ' تومان' : '') : '',
-        ];
-    }
-    if (empty($nxGpus)) {
-        $nxGpus = [
-            ['name' => 'کارت پایه', 'data' => [240, 165, 144, 112, 86], 'link' => '', 'price' => ''],
-            ['name' => 'کارت میانه', 'data' => [300, 210, 178, 140, 108], 'link' => '', 'price' => ''],
-            ['name' => 'کارت پرچمدار', 'data' => [380, 290, 240, 190, 150], 'link' => '', 'price' => ''],
-        ];
-    }
-
     $nxGames = [];
-    $nxFactors = array_map('trim', explode(',', (string) nexus_copt($widget, 'game_factors', '1,.92,1.25,.68,1.1,.82')));
-    $nxGameNames = [];
-    foreach (preg_split('/\r\n|\r|\n/', (string) nexus_copt($widget, 'games_text', '')) as $nxLine) {
-        $nxLine = trim($nxLine);
-        if ($nxLine !== '') {
-            $nxGameNames[] = $nxLine;
+
+    $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx10-fps-lab') : null;
+    if ($nxPageDef !== null) {
+        $nxEntries = theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']);
+        foreach ($nxEntries as $nxEntry) {
+            $nxName = trim((string) ($nxEntry['title'] ?? ''));
+            if ($nxName === '') {
+                continue;
+            }
+            if (($nxEntry['type'] ?? 'gpu') === 'game') {
+                $nxGames[] = ['name' => $nxName, 'factor' => (float) (is_numeric($nxEntry['data'] ?? '') ? $nxEntry['data'] : 1)];
+            } else {
+                $nxVals = array_values(array_filter(array_map('trim', explode(',', (string) ($nxEntry['data'] ?? ''))), fn ($v) => $v !== '' && is_numeric($v)));
+                if (count($nxVals) < 5) {
+                    $nxVals = [240, 165, 144, 112, 86];
+                }
+                $nxProd = null;
+                if ((int) ($nxEntry['product_id'] ?? 0) > 0) {
+                    try {
+                        $nxProd = \App\Models\Product::query()->published()->find((int) $nxEntry['product_id']);
+                    } catch (\Throwable $e) {
+                        $nxProd = null;
+                    }
+                }
+                $nxGpus[] = [
+                    'name'  => $nxName,
+                    'data'  => array_map('floatval', $nxVals),
+                    'link'  => $nxProd ? route('front.products.show', ['product' => $nxProd]) : '',
+                    'price' => $nxProd ? ($nxProd->getLowestPrice(true) !== null ? nexus_fa_num(number_format($nxProd->getLowestPrice(true))) . ' تومان' : '') : '',
+                ];
+            }
         }
     }
-    foreach ($nxGameNames as $nxI => $nxName) {
-        $nxGames[] = ['name' => $nxName, 'factor' => (float) ($nxFactors[$nxI] ?? 1)];
-    }
-    if (empty($nxGames)) {
-        $nxGames = [
-            ['name' => 'بازی نمونه ۱', 'factor' => 1],
-            ['name' => 'بازی نمونه ۲', 'factor' => .92],
-            ['name' => 'بازی نمونه ۳', 'factor' => 1.25],
-        ];
+
+    /* فالبک — بدون آیتم در صفحهٔ اختصاصی: تنظیمات خود ابزارک (رفتار قبلی) */
+    if (empty($nxGpus)) {
+        $nxDefault = (int) nexus_copt($widget, 'default_gpu', 2) ?: 2;
+        for ($nxI = 1; $nxI <= 3; $nxI++) {
+            $nxName = trim((string) nexus_copt($widget, 'gpu' . $nxI . '_name', ''));
+
+            /* هر GPU می‌تواند به یک کالای واقعی وصل شود (نام و لینک از کالا) */
+            $nxProd = nexus_widget_product_by_id($widget, 'gpu' . $nxI . '_product_id', 'newest');
+            if ($nxProd) {
+                $nxName = $nxProd->title;
+            }
+            if ($nxName === '') {
+                continue;
+            }
+            $nxRaw = (string) nexus_copt($widget, 'gpu' . $nxI . '_data', '');
+            $nxVals = array_values(array_filter(array_map('trim', explode(',', $nxRaw)), fn ($v) => $v !== '' && is_numeric($v)));
+            if (count($nxVals) < 5) {
+                $nxVals = [240, 165, 144, 112, 86];
+            }
+            $nxGpus[] = [
+                'name' => $nxName,
+                'data' => array_map('floatval', $nxVals),
+                'link' => $nxProd ? route('front.products.show', ['product' => $nxProd]) : '',
+                'price' => $nxProd ? ($nxProd->getLowestPrice(true) !== null ? nexus_fa_num(number_format($nxProd->getLowestPrice(true))) . ' تومان' : '') : '',
+            ];
+        }
+        if (empty($nxGpus)) {
+            $nxGpus = [
+                ['name' => 'کارت پایه', 'data' => [240, 165, 144, 112, 86], 'link' => '', 'price' => ''],
+                ['name' => 'کارت میانه', 'data' => [300, 210, 178, 140, 108], 'link' => '', 'price' => ''],
+                ['name' => 'کارت پرچمدار', 'data' => [380, 290, 240, 190, 150], 'link' => '', 'price' => ''],
+            ];
+        }
     }
 
+    if (empty($nxGames)) {
+        $nxFactors = array_map('trim', explode(',', (string) nexus_copt($widget, 'game_factors', '1,.92,1.25,.68,1.1,.82')));
+        $nxGameNames = [];
+        foreach (preg_split('/\r\n|\r|\n/', (string) nexus_copt($widget, 'games_text', '')) as $nxLine) {
+            $nxLine = trim($nxLine);
+            if ($nxLine !== '') {
+                $nxGameNames[] = $nxLine;
+            }
+        }
+        foreach ($nxGameNames as $nxI => $nxName) {
+            $nxGames[] = ['name' => $nxName, 'factor' => (float) ($nxFactors[$nxI] ?? 1)];
+        }
+        if (empty($nxGames)) {
+            $nxGames = [
+                ['name' => 'بازی نمونه ۱', 'factor' => 1],
+                ['name' => 'بازی نمونه ۲', 'factor' => .92],
+                ['name' => 'بازی نمونه ۳', 'factor' => 1.25],
+            ];
+        }
+    }
+
+    $nxDefault = (int) nexus_copt($widget, 'default_gpu', 2) ?: 2;
     $nxFpsJson = json_encode([
         'default' => min(count($nxGpus), max(1, $nxDefault)) - 1,
         'gpus' => $nxGpus,

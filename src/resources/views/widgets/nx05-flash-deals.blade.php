@@ -89,7 +89,7 @@
                         $nxStockPct = min(92, max(10, $nxStock >= 10 ? 88 : $nxStock * 9));
                         $nxStockLbl = $nxStock > 0 ? 'فقط ' . nexus_fa_num($nxStock) . ' عدد باقی مانده' : 'ناموجود';
                     @endphp
-                    <article class="nx-pcard{{ $nxShowTilt ? ' nx-pcard--tilt' : '' }}"{{ $nxShowTilt ? ' data-tilt="7"' : '' }}>
+                    <article class="nx-pcard{{ $nxShowTilt ? ' nx-pcard--tilt' : '' }}"@if($nxShowTilt) data-tilt="7"@endif>
                         <div class="nx-pcard-media">
                             @if($nxOff && $nxOff > 0)<span class="nx-discount">−{{ nexus_fa_num($nxOff) }}٪</span>@endif
                             <a href="{{ route('front.products.show', ['product' => $nxProduct]) }}"><img src="{{ $nxImg }}" alt="{{ $nxProduct->image_alt ?: $nxProduct->title }}" loading="lazy"></a>

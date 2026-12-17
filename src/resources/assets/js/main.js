@@ -224,9 +224,13 @@
       });
     });
 
-    /* ظهور تدریجی + شمارنده‌ها */
+    /* ظهور تدریجی + شمارنده‌ها — فاز ۶: پرچم مستقل __nxReveal/__nxCount تا با
+       حلقهٔ درگ ریل‌ها (که __nxBound را روی همان .nx-rail[data-reveal] ست
+       می‌کند) تداخل نکند؛ با پرچم مشترک، ریل هرگز observe نمی‌شد و برای
+       همیشه opacity:0 می‌ماند (ریشهٔ «nx05 کلاً نمایش داده نمی‌شود» و
+       «nx07 انیمیشن ندارد») */
     $$('[data-reveal]').forEach(function (el) {
-      if (el.__nxBound) return; el.__nxBound = true;
+      if (el.__nxReveal) return; el.__nxReveal = true;
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
@@ -235,7 +239,7 @@
       io.observe(el);
     });
     $$('[data-count]').forEach(function (el) {
-      if (el.__nxBound) return; el.__nxBound = true;
+      if (el.__nxCount) return; el.__nxCount = true;
       var cio = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           if (!en.isIntersecting) return;

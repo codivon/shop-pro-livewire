@@ -1201,3 +1201,39 @@ a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY
   .nx-hv-panes > .nx-hv-pane.is-on { opacity: 1; visibility: visible; transform: none; }
   .nx-hv-dots { margin-top: 16px; }
 }
+
+/* ═══ فاز ۶ — تیکر بی‌درز مارکی (nx03 برندها / nx14 واژه‌نامه) ═══
+   محتوا با JS دوبرابر می‌شود؛ برای حلقهٔ بی‌پایانِ واقعی، حرکت باید تا
+   ۵۰٪ عرض مسیر باشد (قاعدهٔ tick قدیمی تا ‎-100٪‎ می‌رفت و در نیمهٔ دومِ
+   هر دور یک گاپ خالی بزرگ می‌ساخت — «متن نمایش داده نمی‌شود و ناگهان از
+   وسط ظاهر می‌شود»). فاصلهٔ آیتم‌ها با margin (نه gap) اعمال می‌شود تا
+   نصفِ عرض مسیر دقیقاً برابر یک کپی باشد و پرش حلقه صفر شود؛ RTL به
+   سمت مخالف می‌رود. */
+.nx-marquee-track {
+  gap: 0 !important;
+  animation: nxTick var(--tick-dur, 30s) linear infinite;
+}
+.nx-marquee-track > * { margin-inline-end: var(--nx-marquee-gap, 70px); flex-shrink: 0; }
+@keyframes nxTick { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+[dir="rtl"] .nx-marquee-track { animation-name: nxTickR; }
+@keyframes nxTickR { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+
+/* ═══ فاز ۶ — چیدمان‌های جدید NX-04 (لیست زیرهم + اسلایدر ریل) ═══ */
+.nx-const-list {
+  display: grid; gap: 10px;
+}
+.nx-const-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border-radius: 16px;
+  background: var(--surface); border: 1px solid var(--line);
+  transition: .25s var(--ease);
+}
+.nx-const-row:hover { border-color: var(--volt); box-shadow: var(--shadow-volt); transform: translateX(-3px); }
+.nx-const-row i {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  display: grid; place-items: center; background: var(--volt-dim); color: var(--volt);
+}
+.nx-const-row b { font-size: 13.5px; }
+.nx-const-row span { font-size: 11px; color: var(--muted); font-family: var(--font-display); margin-inline-start: auto; }
+.nx-const-row .nx-const-row-chev { color: var(--muted); flex-shrink: 0; }
+.nx-const-row span + .nx-const-row-chev { margin-inline-start: 10px; }

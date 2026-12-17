@@ -7,7 +7,7 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.4.4',
+    'version' => '1.5.0',
 
     /* فاز ۴ — شناسهٔ نمایشی قالب در پنل ادمین:
        • asset_path — پیشوند URL دارایی‌های منتشرشدهٔ تم در public (الگوی VitrinTheme)
@@ -44,36 +44,94 @@ return [
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
+                /* چیدمان فیلدها: 'w' => 'half' دو فیلد کنار هم، 'w' => 'full' ردیف کامل.
+                   هر «بخش» (section) جدا می‌شود و زیر هر بخش خط کشیده می‌شود:
+                   متن+آیکون دکمه کنار هم، آدرس دکمه ردیف کامل، زیرش خط — و همین
+                   الگو برای کارت‌های شناور و آمار. */
                 'fields' => [
-                    /* — دکمه‌های CTA (دو جفت متن + آدرس) — */
-                    ['key' => 'btn1_text', 'label' => 'متن دکمهٔ اصلی', 'type' => 'text', 'default' => 'ساخت ریگ تو', 'section' => 'دکمه‌های اسلاید'],
-                    ['key' => 'btn1_url', 'label' => 'آدرس دکمهٔ اصلی', 'type' => 'url', 'default' => '/search', 'section' => 'دکمه‌های اسلاید'],
-                    ['key' => 'btn1_icon', 'label' => 'آیکون دکمهٔ اصلی', 'type' => 'icon', 'default' => 'rocket', 'section' => 'دکمه‌های اسلاید'],
-                    ['key' => 'btn2_text', 'label' => 'متن دکمهٔ دوم', 'type' => 'text', 'default' => 'تماشای شاهکارها', 'section' => 'دکمه‌های اسلاید'],
-                    ['key' => 'btn2_url', 'label' => 'آدرس دکمهٔ دوم', 'type' => 'url', 'default' => '/blog', 'section' => 'دکمه‌های اسلاید'],
-                    ['key' => 'btn2_icon', 'label' => 'آیکون دکمهٔ دوم', 'type' => 'icon', 'default' => 'play', 'section' => 'دکمه‌های اسلاید'],
-                    /* — کارت‌های شناور دور تصویر (سه آیتم با آیکون) — */
-                    ['key' => 'float1_icon', 'label' => 'آیکون کارت ۱', 'type' => 'icon', 'default' => 'zap', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    ['key' => 'float1_title', 'label' => 'عنوان کارت ۱', 'type' => 'text', 'default' => 'پرفروش +۲۸۰', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    ['key' => 'float1_sub', 'label' => 'توضیح کارت ۱', 'type' => 'text', 'default' => 'محبوب‌ترین ریگ ماه', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    ['key' => 'float2_icon', 'label' => 'آیکون کارت ۲', 'type' => 'icon', 'default' => 'cpu', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    ['key' => 'float2_title', 'label' => 'عنوان کارت ۲', 'type' => 'text', 'default' => 'مونتاژ سایت', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    ['key' => 'float2_sub', 'label' => 'توضیح کارت ۲', 'type' => 'text', 'default' => '۲۴ ساعته', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    ['key' => 'float3_icon', 'label' => 'آیکون کارت ۳', 'type' => 'icon', 'default' => 'shield', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    ['key' => 'float3_title', 'label' => 'عنوان کارت ۳', 'type' => 'text', 'default' => 'گارانتی طلایی', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    ['key' => 'float3_sub', 'label' => 'توضیح کارت ۳', 'type' => 'text', 'default' => '۲۴ ماه گارانتی قطعات', 'section' => 'کارت‌های شناور کنار تصویر'],
-                    /* — آیتم‌های آماری زیر دکمه‌ها — */
-                    ['key' => 'stat1_value', 'label' => 'آمار ۱ — عدد', 'type' => 'text', 'default' => '18400', 'section' => 'آمار زیر دکمه‌ها'],
-                    ['key' => 'stat1_label', 'label' => 'آمار ۱ — عنوان', 'type' => 'text', 'default' => 'سیستم مونتاژشده', 'section' => 'آمار زیر دکمه‌ها'],
-                    ['key' => 'stat2_value', 'label' => 'آمار ۲ — عدد', 'type' => 'text', 'default' => '96', 'section' => 'آمار زیر دکمه‌ها'],
-                    ['key' => 'stat2_label', 'label' => 'آمار ۲ — عنوان', 'type' => 'text', 'default' => 'برند رسمی', 'section' => 'آمار زیر دکمه‌ها'],
-                    ['key' => 'stat3_value', 'label' => 'آمار ۳ — عدد', 'type' => 'text', 'default' => '24', 'section' => 'آمار زیر دکمه‌ها'],
-                    ['key' => 'stat3_label', 'label' => 'آمار ۳ — عنوان', 'type' => 'text', 'default' => 'ساعت تست استرس', 'section' => 'آمار زیر دکمه‌ها'],
-                    ['key' => 'stat4_value', 'label' => 'آمار ۴ — عدد', 'type' => 'text', 'default' => '780', 'section' => 'آمار زیر دکمه‌ها'],
-                    ['key' => 'stat4_label', 'label' => 'آمار ۴ — عنوان', 'type' => 'text', 'default' => 'تخصص فنی ثبت‌شده', 'section' => 'آمار زیر دکمه‌ها'],
+                    /* — دکمهٔ اصلی — */
+                    ['key' => 'btn1_text', 'label' => 'متن دکمهٔ اصلی', 'type' => 'text', 'default' => 'ساخت ریگ تو', 'section' => 'دکمهٔ اصلی', 'w' => 'half'],
+                    ['key' => 'btn1_icon', 'label' => 'آیکون دکمهٔ اصلی', 'type' => 'icon', 'default' => 'rocket', 'section' => 'دکمهٔ اصلی', 'w' => 'half'],
+                    ['key' => 'btn1_url', 'label' => 'آدرس دکمهٔ اصلی', 'type' => 'url', 'default' => '/search', 'section' => 'دکمهٔ اصلی', 'w' => 'full'],
+                    /* — دکمهٔ دوم — */
+                    ['key' => 'btn2_text', 'label' => 'متن دکمهٔ دوم', 'type' => 'text', 'default' => 'تماشای شاهکارها', 'section' => 'دکمهٔ دوم', 'w' => 'half'],
+                    ['key' => 'btn2_icon', 'label' => 'آیکون دکمهٔ دوم', 'type' => 'icon', 'default' => 'play', 'section' => 'دکمهٔ دوم', 'w' => 'half'],
+                    ['key' => 'btn2_url', 'label' => 'آدرس دکمهٔ دوم', 'type' => 'url', 'default' => '/blog', 'section' => 'دکمهٔ دوم', 'w' => 'full'],
+                    /* — کارت شناور ۱ — */
+                    ['key' => 'float1_icon', 'label' => 'آیکون کارت ۱', 'type' => 'icon', 'default' => 'zap', 'section' => 'کارت شناور ۱', 'w' => 'half'],
+                    ['key' => 'float1_title', 'label' => 'عنوان کارت ۱', 'type' => 'text', 'default' => 'پرفروش +۲۸۰', 'section' => 'کارت شناور ۱', 'w' => 'half'],
+                    ['key' => 'float1_sub', 'label' => 'توضیح کارت ۱', 'type' => 'text', 'default' => 'محبوب‌ترین ریگ ماه', 'section' => 'کارت شناور ۱', 'w' => 'full'],
+                    /* — کارت شناور ۲ — */
+                    ['key' => 'float2_icon', 'label' => 'آیکون کارت ۲', 'type' => 'icon', 'default' => 'cpu', 'section' => 'کارت شناور ۲', 'w' => 'half'],
+                    ['key' => 'float2_title', 'label' => 'عنوان کارت ۲', 'type' => 'text', 'default' => 'مونتاژ سایت', 'section' => 'کارت شناور ۲', 'w' => 'half'],
+                    ['key' => 'float2_sub', 'label' => 'توضیح کارت ۲', 'type' => 'text', 'default' => '۲۴ ساعته', 'section' => 'کارت شناور ۲', 'w' => 'full'],
+                    /* — کارت شناور ۳ — */
+                    ['key' => 'float3_icon', 'label' => 'آیکون کارت ۳', 'type' => 'icon', 'default' => 'shield', 'section' => 'کارت شناور ۳', 'w' => 'half'],
+                    ['key' => 'float3_title', 'label' => 'عنوان کارت ۳', 'type' => 'text', 'default' => 'گارانتی طلایی', 'section' => 'کارت شناور ۳', 'w' => 'half'],
+                    ['key' => 'float3_sub', 'label' => 'توضیح کارت ۳', 'type' => 'text', 'default' => '۲۴ ماه گارانتی قطعات', 'section' => 'کارت شناور ۳', 'w' => 'full'],
+                    /* — آمار زیر دکمه‌ها (جفت عدد+عنوان کنار هم) — */
+                    ['key' => 'stat1_value', 'label' => 'آمار ۱ — عدد', 'type' => 'text', 'default' => '18400', 'section' => 'آمار زیر دکمه‌ها', 'w' => 'half'],
+                    ['key' => 'stat1_label', 'label' => 'آمار ۱ — عنوان', 'type' => 'text', 'default' => 'سیستم مونتاژشده', 'section' => 'آمار زیر دکمه‌ها', 'w' => 'half'],
+                    ['key' => 'stat2_value', 'label' => 'آمار ۲ — عدد', 'type' => 'text', 'default' => '96', 'section' => 'آمار زیر دکمه‌ها', 'w' => 'half'],
+                    ['key' => 'stat2_label', 'label' => 'آمار ۲ — عنوان', 'type' => 'text', 'default' => 'برند رسمی', 'section' => 'آمار زیر دکمه‌ها', 'w' => 'half'],
+                    ['key' => 'stat3_value', 'label' => 'آمار ۳ — عدد', 'type' => 'text', 'default' => '24', 'section' => 'آمار زیر دکمه‌ها', 'w' => 'half'],
+                    ['key' => 'stat3_label', 'label' => 'آمار ۳ — عنوان', 'type' => 'text', 'default' => 'ساعت تست استرس', 'section' => 'آمار زیر دکمه‌ها', 'w' => 'half'],
+                    ['key' => 'stat4_value', 'label' => 'آمار ۴ — عدد', 'type' => 'text', 'default' => '780', 'section' => 'آمار زیر دکمه‌ها', 'w' => 'half'],
+                    ['key' => 'stat4_label', 'label' => 'آمار ۴ — عنوان', 'type' => 'text', 'default' => 'تخصص فنی ثبت‌شده', 'section' => 'آمار زیر دکمه‌ها', 'w' => 'half'],
                 ],
                 /* گزینه‌های مجاز آیکون — همان اسپرایت i-* قالب NEXSU */
                 'iconOptions' => ['monitor', 'fan', 'shield', 'zap', 'cpu', 'gpu-sym', 'trophy', 'rocket', 'play', 'news', 'user', 'wallet'],
+            ],
+            /* فاز ۶ — گروه «ریگ هفته»: ابزارک NX-06 هر رکورد این گروه را به‌صورت
+               یک پنِ کامل «ریگ هفته» رندر می‌کند (تصویر با نقاط داغ + ستون متن).
+               از خود رکورد اسلایدر: تصویر / عنوان (با واژهٔ تاکیدی که با |
+               جدا یا فیلد title_accent رنگی می‌شود) / توضیح (متن معرفی) /
+               motionTitle (نشان بالای عنوان) / لینک (فالبک دکمهٔ اصلی).
+               از «شخصی‌سازی گروه»: چیپ‌های مشخصات، قیمت‌ها، دکمه‌ها و سه
+               نقطهٔ داغ دور تصویر — همه مالِ همان اسلاید. */
+            [
+                'group' => 'rig_week_slider',
+                'name' => 'ریگ هفته (ابزارک NX-06)',
+                'width' => 900,
+                'height' => 700,
+                'count' => 4,
+                'size' => '700 * 900',
+                'images' => [
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
+                ],
+                'fields' => [
+                    /* — مشخصات (چیپ‌های زیر عنوان) — */
+                    ['key' => 'specs_text', 'label' => 'چیپ‌های مشخصات (هر خط یک مورد)', 'type' => 'textarea', 'default' => "Ryzen 9 9950X3D\nRTX 5080 16GB\n64GB DDR5 6400\n2TB NVMe Gen5", 'section' => 'متن معرفی', 'w' => 'full'],
+                    /* — قیمت و نشان — */
+                    ['key' => 'old_price', 'label' => 'قیمت قبلی (اختیاری)', 'type' => 'text', 'default' => '۲۱۴,۰۰۰,۰۰۰', 'section' => 'قیمت و نشان', 'w' => 'half'],
+                    ['key' => 'price', 'label' => 'قیمت فعلی', 'type' => 'text', 'default' => '۱۹۷,۵۰۰,۰۰۰ تومان', 'section' => 'قیمت و نشان', 'w' => 'half'],
+                    ['key' => 'badge_text', 'label' => 'نشان کنار قیمت', 'type' => 'text', 'default' => 'آماده ارسال', 'section' => 'قیمت و نشان', 'w' => 'half'],
+                    /* — دکمهٔ اصلی — */
+                    ['key' => 'btn1_text', 'label' => 'متن دکمهٔ اصلی', 'type' => 'text', 'default' => 'سفارش ریگ', 'section' => 'دکمهٔ اصلی', 'w' => 'half'],
+                    ['key' => 'btn1_icon', 'label' => 'آیکون دکمهٔ اصلی', 'type' => 'icon', 'default' => 'cart', 'section' => 'دکمهٔ اصلی', 'w' => 'half'],
+                    ['key' => 'btn1_url', 'label' => 'آدرس دکمهٔ اصلی', 'type' => 'url', 'default' => '/products', 'section' => 'دکمهٔ اصلی', 'w' => 'full'],
+                    /* — دکمهٔ دوم — */
+                    ['key' => 'btn2_text', 'label' => 'متن دکمهٔ دوم', 'type' => 'text', 'default' => 'تور سه‌بعدی', 'section' => 'دکمهٔ دوم', 'w' => 'half'],
+                    ['key' => 'btn2_icon', 'label' => 'آیکون دکمهٔ دوم', 'type' => 'icon', 'default' => 'play', 'section' => 'دکمهٔ دوم', 'w' => 'half'],
+                    ['key' => 'btn2_url', 'label' => 'آدرس دکمهٔ دوم', 'type' => 'url', 'default' => '/blog', 'section' => 'دکمهٔ دوم', 'w' => 'full'],
+                    /* — نقطهٔ داغ ۱ — */
+                    ['key' => 'spot1_top', 'label' => 'نقطهٔ داغ ۱ — موقعیت عمودی ٪', 'type' => 'text', 'default' => '18', 'section' => 'نقطهٔ داغ ۱', 'w' => 'half'],
+                    ['key' => 'spot1_start', 'label' => 'نقطهٔ داغ ۱ — موقعیت افقی ٪', 'type' => 'text', 'default' => '16', 'section' => 'نقطهٔ داغ ۱', 'w' => 'half'],
+                    ['key' => 'spot1_title', 'label' => 'نقطهٔ داغ ۱ — عنوان', 'type' => 'text', 'default' => 'کارت گرافیک', 'section' => 'نقطهٔ داغ ۱', 'w' => 'full'],
+                    ['key' => 'spot1_desc', 'label' => 'نقطهٔ داغ ۱ — توضیح', 'type' => 'text', 'default' => 'Phantom RTX 5080 OC با خنک‌کار سه‌فن', 'section' => 'نقطهٔ داغ ۱', 'w' => 'full'],
+                    /* — نقطهٔ داغ ۲ — */
+                    ['key' => 'spot2_top', 'label' => 'نقطهٔ داغ ۲ — موقعیت عمودی ٪', 'type' => 'text', 'default' => '46', 'section' => 'نقطهٔ داغ ۲', 'w' => 'half'],
+                    ['key' => 'spot2_start', 'label' => 'نقطهٔ داغ ۲ — موقعیت افقی ٪', 'type' => 'text', 'default' => '62', 'section' => 'نقطهٔ داغ ۲', 'w' => 'half'],
+                    ['key' => 'spot2_title', 'label' => 'نقطهٔ داغ ۲ — عنوان', 'type' => 'text', 'default' => 'خنک‌کنندهٔ آب', 'section' => 'نقطهٔ داغ ۲', 'w' => 'full'],
+                    ['key' => 'spot2_desc', 'label' => 'نقطهٔ داغ ۲ — توضیح', 'type' => 'text', 'default' => 'AIO 360 با پمپ بی‌صدا زیر ۲۲ دسی‌بل', 'section' => 'نقطهٔ داغ ۲', 'w' => 'full'],
+                    /* — نقطهٔ داغ ۳ — */
+                    ['key' => 'spot3_top', 'label' => 'نقطهٔ داغ ۳ — موقعیت عمودی ٪', 'type' => 'text', 'default' => '74', 'section' => 'نقطهٔ داغ ۳', 'w' => 'half'],
+                    ['key' => 'spot3_start', 'label' => 'نقطهٔ داغ ۳ — موقعیت افقی ٪', 'type' => 'text', 'default' => '30', 'section' => 'نقطهٔ داغ ۳', 'w' => 'half'],
+                    ['key' => 'spot3_title', 'label' => 'نقطهٔ داغ ۳ — عنوان', 'type' => 'text', 'default' => 'منبع تغذیه', 'section' => 'نقطهٔ داغ ۳', 'w' => 'full'],
+                    ['key' => 'spot3_desc', 'label' => 'نقطهٔ داغ ۳ — توضیح', 'type' => 'text', 'default' => '۸۵۰ وات طلایی ماژولار با کابل‌های تاشو', 'section' => 'نقطهٔ داغ ۳', 'w' => 'full'],
+                ],
+                'iconOptions' => ['cart', 'play', 'monitor', 'cpu', 'gpu-sym', 'zap', 'shield', 'rocket', 'trophy', 'fan', 'wallet', 'user'],
             ],
             [
                 'group' => 'main_sliders',

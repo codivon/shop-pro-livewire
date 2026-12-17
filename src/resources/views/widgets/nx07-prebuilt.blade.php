@@ -2,7 +2,8 @@
     NexusTheme — NX-07 سیستم‌های آماده (سکشن «سیستم‌های آماده»)
     ------------------------------------------------------------
     مارک‌آپ عیناً index.html: سربرگ + تب‌های nx-tabs + ریل کارت‌های
-    nx-pcard (با نشان روی رسانه). محصولات فروشگاه؛ نشان درصد تخفیف.
+    nx-pcard با حاشیهٔ RGB متحرک هنگام هاور (nx-rgb قالب خام — فاز ۶)
+    و نشان درصد تخفیف روی رسانه. محصولات فروشگاه.
     ============================================================ --}}
 @php
     $attrs = nexus_section_attrs($widget);
@@ -41,7 +42,7 @@
                         $nxOld = $nxProduct->getLowestDiscount(true);
                         $nxImg = $nxProduct->image ? nexus_img($nxProduct->image, 320, 320) : asset('/no-image-product.svg');
                     @endphp
-                    <article class="nx-pcard">
+                    <article class="nx-pcard nx-rgb">
                         <div class="nx-pcard-media">
                             @if($nxOff && $nxOff > 0)
                                 <span class="nx-badge nx-badge--magenta" style="position:absolute;top:12px;inset-inline-start:12px;z-index:2">{{ nexus_fa_num($nxOff) }}٪ تخفیف</span>

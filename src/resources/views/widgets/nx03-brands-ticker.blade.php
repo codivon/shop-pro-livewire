@@ -1,9 +1,10 @@
 {{-- ============================================================
     NexusTheme — NX-03 نوار متحرک برندها (سکشن «برندها»)
     ------------------------------------------------------------
-    مارک‌آپ عیناً index.html: مسیر nx-marquee-track با انیمیشن tick
-    (main.js محتوا را برای حلقهٔ بی‌پایان دوبار می‌کند) + نام برندها
-    با nx-mono. منبع: برندهای فروشگاه یا فهرست دستی.
+    مارک‌آپ عیناً index.html: مسیر nx-marquee-track با انیمیشن بی‌درز nxTick
+    (main.js محتوا را برای حلقهٔ بی‌پایان دوبار می‌کند؛ حرکت تا ۵۰٪ عرض مسیر
+    — CSS فاز ۶ — تا حلقه بدون گاپ خالی باشد) + نام برندها با nx-mono. منبع:
+    برندهای فروشگاه یا فهرست دستی.
     ============================================================ --}}
 @php
     $attrs = nexus_section_attrs($widget);
@@ -35,7 +36,7 @@
     <section class="nx-wsec{{ $nxCustom ? ' ' . $nxCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="برندها">
         <div class="nx-container{{ $attrs['wrap'] ? '' : ' nx-container--full' }}" style="max-width:none">
             <div class="nx-brands-strip{{ $nxShowBg ? ' nx-brands-strip--bg' : '' }}" style="padding-inline:0">
-                <div class="nx-marquee-track" style="display:flex;gap:70px;padding-block:18px;white-space:nowrap;animation:tick {{ $nxSpeed }}s linear infinite">
+                <div class="nx-marquee-track" style="--nx-marquee-gap:70px;--tick-dur:{{ $nxSpeed }}s;display:flex;padding-block:18px;white-space:nowrap">
                     @if($nxBrands->isNotEmpty())
                         @foreach($nxBrands as $nxBrand)
                             <a href="{{ route('front.brands.show', ['brand' => $nxBrand]) }}" style="display:flex;align-items:center;gap:10px;text-decoration:none" aria-label="{{ $nxBrand->name }}">

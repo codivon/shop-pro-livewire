@@ -155,6 +155,10 @@
     /* ---------- مقایسهٔ کشیدنی (nx-rt-compare) ---------- */
     $$('.nx-rt-compare').forEach(function (cmp) {
       if (cmp.__nxWBound) return; cmp.__nxWBound = true;
+      /* فاز ۶ — رفع «درگ خوب کار نمی‌کند و تصویر بلند می‌شود»: درگ بومی
+         مرورگر روی <img> جریان mousemove را می‌شکند و شبح تصویر (عکسِ
+         کشیده‌شده) دیده می‌شد؛ preventDefault روی mousedown/dragstart +
+         تصاویر draggable=false در ویو → درگ صاف و بدون شبح. */
       function set(x) {
         var r = cmp.getBoundingClientRect();
         var v = (isRTL ? (r.right - x) : (x - r.left)) / r.width * 100;
@@ -162,9 +166,10 @@
         cmp.style.setProperty('--rt', v + '%');
       }
       var down = false;
-      cmp.addEventListener('mousedown', function (e) { down = true; set(e.clientX); });
+      cmp.addEventListener('mousedown', function (e) { e.preventDefault(); down = true; set(e.clientX); });
       window.addEventListener('mousemove', function (e) { if (down) set(e.clientX); });
       window.addEventListener('mouseup', function () { down = false; });
+      cmp.addEventListener('dragstart', function (e) { e.preventDefault(); });
       cmp.addEventListener('touchstart', function (e) { set(e.touches[0].clientX); }, { passive: true });
       cmp.addEventListener('touchmove', function (e) { set(e.touches[0].clientX); }, { passive: true });
     });

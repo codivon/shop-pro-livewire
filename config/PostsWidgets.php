@@ -43,7 +43,7 @@ if (!function_exists('nbx_shared_opts')) {
                 'input-type' => 'input',
                 'type' => 'color',
                 'default' => '',
-                'class' => 'col-md-4 col-6',
+                'class' => 'col-md-6 col-12',
             ],
             [
                 'title' => 'عرض بخش',

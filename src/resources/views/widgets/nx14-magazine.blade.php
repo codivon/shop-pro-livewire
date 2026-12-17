@@ -45,7 +45,7 @@
         @endif
         @if($nxShowTicker)
             <div class="mt24" style="border-block:1px solid var(--line);overflow:hidden">
-                <div class="nx-marquee-track" style="display:flex;gap:44px;padding-block:13px;white-space:nowrap;animation:tick {{ $nxTickerSpeed }}s linear infinite;font-size:12px;color:var(--muted)">
+                <div class="nx-marquee-track" style="--nx-marquee-gap:44px;--tick-dur:{{ $nxTickerSpeed }}s;display:flex;padding-block:13px;white-space:nowrap;font-size:12px;color:var(--muted)">
                     @foreach($nxTerms as $nxTerm)
                         <span><b class="volt nx-mono">{{ $nxTerm['en'] }}</b> {{ $nxTerm['fa'] }}</span>
                     @endforeach

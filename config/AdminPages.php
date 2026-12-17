@@ -249,5 +249,465 @@ return [
                 ],
             ],
         ],
+
+        /* فاز ۸ — صفحهٔ مدیریت گزینه‌های ویجت «کوییز تعاملی» (NX-18):
+           گزینه‌های کوییز نامحدود — هر گزینه متن/آیکون/رنگ + عنوان و
+           توضیح نتیجه + کالای پیشنهادی (کارت کالا داخل جعبهٔ نتیجه) +
+           لینک و متن دکمهٔ نتیجه. ویجت با منبع «صفحهٔ امکانات قالب» از
+           همین آیتم‌ها می‌خواند (option با کلید theme_page_nx18-quiz). */
+        [
+            'key'         => 'nx18-quiz',
+            'title'       => 'کوییز تعاملی (ابزارک NX-18)',
+            'description' => 'گزینه‌های کوییز «تو چه نوع مشتری هستی؟» را به‌صورت نامحدود وارد کنید؛ هر گزینه نتیجهٔ اختصاصی با کالای پیشنهادی و لینک دارد. ویجت با منبع «صفحهٔ امکانات قالب» از همین آیتم‌ها می‌خواند.',
+            'icon'        => 'help-circle',
+            'entries'     => [
+                'label'  => 'گزینهٔ کوییز',
+                'fields' => [
+                    [
+                        'key'         => 'text',
+                        'label'       => 'متن گزینه',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً رقابتی و سریع',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'      => 'icon',
+                        'label'    => 'آیکون گزینه',
+                        'type'     => 'select',
+                        'default'  => 'gamepad',
+                        'col'      => 'half',
+                        'options'  => [
+                            ['value' => 'gamepad',  'title' => 'دستهٔ بازی'],
+                            ['value' => 'swords',   'title' => 'شمشیرها (رقابتی)'],
+                            ['value' => 'trophy',   'title' => 'جام (برنده)'],
+                            ['value' => 'rocket',   'title' => 'راکت (سرعت)'],
+                            ['value' => 'cpu',      'title' => 'پردازنده'],
+                            ['value' => 'gpu-sym',  'title' => 'کارت گرافیک'],
+                            ['value' => 'monitor',  'title' => 'نمایشگر'],
+                            ['value' => 'fan',      'title' => 'فن'],
+                            ['value' => 'zap',      'title' => 'برق (انرژی)'],
+                            ['value' => 'shield',   'title' => 'سپر'],
+                            ['value' => 'headset',  'title' => 'هدست'],
+                            ['value' => 'wallet',   'title' => 'کیف پول'],
+                            ['value' => 'gift',     'title' => 'هدیه'],
+                            ['value' => 'sparkles', 'title' => 'درخشش'],
+                            ['value' => 'twitch',   'title' => 'استریم'],
+                            ['value' => 'video',    'title' => 'ویدیو'],
+                            ['value' => 'mouse',    'title' => 'ماوس'],
+                            ['value' => 'keyboard', 'title' => 'کیبورد'],
+                            ['value' => 'ram',      'title' => 'رم'],
+                            ['value' => 'star',     'title' => 'ستاره'],
+                            ['value' => 'flame',    'title' => 'شعله'],
+                            ['value' => 'wrench',   'title' => 'آچار (ساخت)'],
+                        ],
+                    ],
+                    [
+                        'key'      => 'color',
+                        'label'    => 'رنگ گزینه',
+                        'type'     => 'select',
+                        'default'  => 'v1',
+                        'col'      => 'half',
+                        'options'  => [
+                            ['value' => 'v1', 'title' => 'سبز ولت'],
+                            ['value' => 'v2', 'title' => 'آبی سایان'],
+                            ['value' => 'v3', 'title' => 'صورتی مگنتا'],
+                            ['value' => 'v4', 'title' => 'زرد کهربایی'],
+                        ],
+                    ],
+                    [
+                        'key'         => 'result_title',
+                        'label'       => 'عنوان نتیجه',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً کینه‌ی میدان!',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'result_text',
+                        'label'       => 'توضیح نتیجه',
+                        'type'        => 'textarea',
+                        'placeholder' => 'پیشنهاد ما: هدست حرفه‌ای + ماوس سبک — مجموعه‌ی Competitive را ببین',
+                        'col'         => 'full',
+                    ],
+                    [
+                        'key'         => 'product_id',
+                        'label'       => 'کالای پیشنهادی — شناسهٔ کالا (اختیاری)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً 3',
+                        'help'        => 'با پرشدن، کارت کالا (تصویر، قیمت و لینک خرید) داخل جعبهٔ نتیجه نمایش داده می‌شود.',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'link',
+                        'label'       => 'لینک دکمهٔ نتیجه (اختیاری)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً /search یا مسیر دسته',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'link_text',
+                        'label'       => 'متن دکمهٔ نتیجه (اختیاری)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً مشاهدهٔ پیشنهادها',
+                        'col'         => 'half',
+                    ],
+                ],
+                'defaults' => [
+                    ['text' => 'رقابتی و سریع',          'icon' => 'swords',  'color' => 'v1', 'result_title' => 'کینه‌ی میدان!',    'result_text' => 'واکنش و فریم بالا همه‌چیز است؛ پیشنهاد ما: هدست حرفه‌ای + ماوس سبک — مجموعه‌ی Competitive را ببین.', 'product_id' => '', 'link' => '', 'link_text' => ''],
+                    ['text' => 'سازنده و خلق دنیا',      'icon' => 'gpu-sym', 'color' => 'v2', 'result_title' => 'معمار دنیاها!',    'result_text' => 'رندر و تایم‌لاین روان یعنی VRAM بالا؛ پیشنهاد ما: گرافیک پرچمدار + مانیتور اولترا واید — مجموعه‌ی Creator را ببین.', 'product_id' => '', 'link' => '', 'link_text' => ''],
+                    ['text' => 'ماراتن‌رو (داستانی/MMO)', 'icon' => 'rocket',  'color' => 'v3', 'result_title' => 'استراتژیست!',      'result_text' => 'ساعت‌ها نشستن راحت مهم‌تر از فریم خام است؛ پیشنهاد ما: کیس خوش‌تهویه + صندلی ارگونومیک — مجموعه‌ی Marathon را ببین.', 'product_id' => '', 'link' => '', 'link_text' => ''],
+                    ['text' => 'نوستالژی و رترو',        'icon' => 'star',    'color' => 'v4', 'result_title' => 'شکارچی امتیاز!',   'result_text' => 'حس و حال کلاسیک با سخت‌افزار امروز؛ پیشنهاد ما: کیبورد مکانیکال + ماوس نوری — مجموعه‌ی Arcade را ببین.', 'product_id' => '', 'link' => '', 'link_text' => ''],
+                ],
+            ],
+        ],
+
+        /* فاز ۸ — صفحهٔ مدیریت پیشنهادهای ویجت «هوش پیشنهادگر» (NX-19):
+           پیشنهادها نامحدود؛ «بودجه» و «کاربرد» به‌طور خودکار از برچسب‌های
+           همین آیتم‌ها ساخته می‌شوند (اولین تکرار = ترتیب چیپ). هر پیشنهاد
+           می‌تواند کالای متصل داشته باشد؛ دکمهٔ سفارش به همان کالا می‌رود. */
+        [
+            'key'         => 'nx19-genius',
+            'title'       => 'پیشنهادگر هوشمند (ابزارک NX-19)',
+            'description' => 'پیشنهادهای ویجت «هوش پیشنهادگر» را نامحدود وارد کنید؛ چیپ‌های بودجه و کاربرد از برچسب‌های همین آیتم‌ها به‌طور خودکار ساخته می‌شوند و هر پیشنهاد می‌تواند به یک کالای واقع فروشگاه وصل شود.',
+            'icon'        => 'sparkles',
+            'entries'     => [
+                'label'  => 'پیشنهاد',
+                'fields' => [
+                    [
+                        'key'         => 'budget_label',
+                        'label'       => 'برچسب بودجه',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً تا ۵۰ میلیون',
+                        'help'        => 'برچسب‌های یکسان ادغام می‌شوند؛ اولین ترتیبِ هر برچسب، ترتیب چیپ‌ها را تعیین می‌کند.',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'use_label',
+                        'label'       => 'برچسب کاربرد',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً گیم خالص',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'name',
+                        'label'       => 'نام سیستم',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً Titan 4080S',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'badge',
+                        'label'       => 'برچسب ویژه (اختیاری)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً پرفروش هفته',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'tagline',
+                        'label'       => 'شعار / توضیح کوتاه',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً قهرمان 1440p اولترا',
+                        'col'         => 'full',
+                    ],
+                    [
+                        'key'         => 'specs',
+                        'label'       => 'قطعات (هر خط یک قطعه)',
+                        'type'        => 'textarea',
+                        'placeholder' => "RTX 4080 Super\nRyzen 7 9800X3D\n32GB DDR5",
+                        'col'         => 'full',
+                    ],
+                    [
+                        'key'         => 'price',
+                        'label'       => 'قیمت (تومان)',
+                        'type'        => 'number',
+                        'placeholder' => 'مثلاً 152000000',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'product_id',
+                        'label'       => 'کالای متصل — شناسهٔ کالا (اختیاری)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً 2',
+                        'help'        => 'دکمهٔ «مشاهده و سفارش» به صفحهٔ همین کالا می‌رود و قیمت واقعی جای قیمت دستی می‌نشیند.',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'link',
+                        'label'       => 'لینک سفارش (اختیاری — خالی = کالای متصل یا لینک عمومی)',
+                        'type'        => 'text',
+                        'placeholder' => '/search',
+                        'col'         => 'half',
+                    ],
+                ],
+                'defaults' => [
+                    ['budget_label' => 'تا ۵۰ میلیون', 'use_label' => 'گیم خالص', 'name' => 'Spark 4060', 'badge' => '', 'tagline' => 'ورود به دنیای روان', 'specs' => "RTX 4060 8GB\nRyzen 5 8600G\n16GB DDR5", 'price' => '42500000', 'product_id' => '', 'link' => ''],
+                    ['budget_label' => 'تا ۵۰ میلیون', 'use_label' => 'استریم و تولید محتوا', 'name' => 'Stream One', 'badge' => '', 'tagline' => 'استریم 1080p60 روان', 'specs' => "RTX 4070 12GB\ni5-14600KF\n32GB DDR5", 'price' => '68500000', 'product_id' => '', 'link' => ''],
+                    ['budget_label' => '۷۵ تا ۱۰۰ میلیون', 'use_label' => 'گیم خالص', 'name' => 'Titan 4080S', 'badge' => 'پرفروش', 'tagline' => '4K توان‌مند بی‌رحمانه', 'specs' => "RTX 4080 Super\nRyzen 7 9800X3D\n32GB DDR5 6400", 'price' => '152000000', 'product_id' => '', 'link' => ''],
+                    ['budget_label' => '۷۵ تا ۱۰۰ میلیون', 'use_label' => 'رندر و ادیت', 'name' => 'Studio 7950X', 'badge' => '', 'tagline' => 'رندر و ادیت حرفه‌ای', 'specs' => "RTX 4080 Super\nRyzen 9 7950X\n64GB DDR5", 'price' => '165000000', 'product_id' => '', 'link' => ''],
+                ],
+            ],
+        ],
+
+        /* فاز ۸ — صفحهٔ مدیریت جوایز ویجت «جعبهٔ شانس» (NX-20):
+           جوایز نامحدود با سه نوع (کالای فروشگاه / کد تخفیف / جایزهٔ متنی)
+           و وزن شانس؛ هر بازدیدکننده در هر روز فقط یک‌بار می‌تواند جعبه را
+           باز کند (محدودیت روزانهٔ خودکار — پشتیبانی با option تم). */
+        [
+            'key'         => 'nx20-lootbox',
+            'title'       => 'جعبهٔ شانس (ابزارک NX-20)',
+            'description' => 'جوایز جعبهٔ شانس را نامحدود وارد کنید؛ هر جایزه می‌تواند کالای فروشگاه، کد تخفیف یا جایزهٔ متنی باشد و وزن شانس هرکدام قابل تنظیم است. هر کاربر روزی یک‌بار می‌تواند جایزه بگیرد.',
+            'icon'        => 'gift',
+            'entries'     => [
+                'label'  => 'جایزه',
+                'fields' => [
+                    [
+                        'key'         => 'title',
+                        'label'       => 'نام جایزه',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً ماوس Phantom Pro Wireless',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'      => 'type',
+                        'label'    => 'نوع جایزه',
+                        'type'     => 'select',
+                        'default'  => 'product',
+                        'col'      => 'half',
+                        'options'  => [
+                            ['value' => 'product', 'title' => 'کالای فروشگاه'],
+                            ['value' => 'code',    'title' => 'کد تخفیف'],
+                            ['value' => 'text',    'title' => 'جایزهٔ متنی'],
+                        ],
+                    ],
+                    [
+                        'key'         => 'product_id',
+                        'label'       => 'شناسهٔ کالا (نوع «کالای فروشگاه»)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً 4',
+                        'help'        => 'تصویر، قیمت و لینک خرید از خود کالا خوانده می‌شود.',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'code',
+                        'label'       => 'کد تخفیف (نوع «کد تخفیف»)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً NEXUS40',
+                        'help'        => 'کد باید در پنل (مدیریت کدهای تخفیف) ساخته شده باشد؛ با بردن جایزه، کد به کاربر نشان داده می‌شود.',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'desc',
+                        'label'       => 'توضیح جایزه',
+                        'type'        => 'textarea',
+                        'placeholder' => 'مثلاً ۲۶ هزار DPI — فقط ۵۴ گرم',
+                        'col'         => 'full',
+                    ],
+                    [
+                        'key'         => 'weight',
+                        'label'       => 'وزن شانس',
+                        'type'        => 'number',
+                        'default'     => '1',
+                        'placeholder' => '۱ = عادی؛ بیشتر = شانس بیشتر؛ صفر = غیرفعال',
+                        'help'        => 'احتمال بردن هر جایزه نسبت به «مجموع وزن‌ها» است.',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'link',
+                        'label'       => 'لینک دکمهٔ جایزه (اختیاری)',
+                        'type'        => 'text',
+                        'placeholder' => '/product/specials',
+                        'col'         => 'half',
+                    ],
+                ],
+                'defaults' => [
+                    ['title' => 'ماوس Phantom Pro Wireless', 'type' => 'product', 'product_id' => '', 'code' => '', 'desc' => '۲۶ هزار DPI — فقط ۵۴ گرم', 'weight' => '3', 'link' => ''],
+                    ['title' => '۴۰٪ تخفیف روی سبد خرید',    'type' => 'code',    'product_id' => '', 'code' => 'NEXUS40', 'desc' => 'یک کد اختصاصی برای همین امروز', 'weight' => '1', 'link' => '/search'],
+                    ['title' => 'کیت RAM Vortex RGB 16GB',   'type' => 'product', 'product_id' => '', 'code' => '', 'desc' => 'DDR5 6000 CL30', 'weight' => '2', 'link' => ''],
+                    ['title' => '۱۲۰ امتیاز پاس فصل',        'type' => 'text',    'product_id' => '', 'code' => '', 'desc' => 'مستقیم به حساب کاربری شما اضافه می‌شود', 'weight' => '2', 'link' => ''],
+                ],
+            ],
+        ],
+
+        /* فاز ۸ — صفحهٔ مدیریت کالاهای ویجت «نبض قیمت بازار» (NX-21):
+           چند کالا (نامحدود) انتخاب می‌شود؛ نمودار هر کالا از «تغییرات
+           قیمت» واقعی همان کالا در بازه‌های ۷/۳۰/۹۱ روز ساخته می‌شود و
+           بازدیدکننده از چیپ‌های بالای نمودار بین کالاها جابه‌جا می‌شود. */
+        [
+            'key'         => 'nx21-price-pulse',
+            'title'       => 'نبض قیمت بازار (ابزارک NX-21)',
+            'description' => 'کالاهای مورد بررسی را نامحدود انتخاب کنید؛ نمودار هر کالا از تاریخچهٔ واقعی قیمت (تغییرات ثبت‌شده) در بازه‌های ۷، ۳۰ و ۹۱ روزه ساخته می‌شود و بازدیدکننده می‌تواند بین کالاها جابه‌جا شود. عنوان نمایشی هر کالا هم قابل تغییر است.',
+            'icon'        => 'trending-up',
+            'entries'     => [
+                'label'  => 'کالا',
+                'fields' => [
+                    [
+                        'key'         => 'product_id',
+                        'label'       => 'شناسهٔ کالا',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً 1',
+                        'help'        => 'نمودار از «تغییرات قیمت» ثبت‌شدهٔ همین کالا پر می‌شود؛ قیمت امروز هم از خود کالا خوانده می‌شود.',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'title_display',
+                        'label'       => 'عنوان نمایشی (اختیاری — خالی = عنوان خود کالا)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً کارت گرافیک Phantom RTX 5080',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'badge',
+                        'label'       => 'برچسب چیپ انتخابگر (اختیاری)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً RTX 5080',
+                        'col'         => 'half',
+                    ],
+                ],
+                /* بدون کالای پیش‌فرض: شناسهٔ کالا وابستهٔ هر فروشگاه است؛
+                   ادمین خودش کالاهای واقعی را انتخاب می‌کند. تا پیش از آن
+                   ویجت با منبع قبلی (تک‌کالا/دستی) رندر می‌شود. */
+                'defaults' => [],
+            ],
+        ],
+
+        /* فاز ۸ — صفحهٔ مدیریت بازی‌های ویجت «آزمایشگاه VRAM» (NX-22):
+           بازی‌ها نامحدود؛ برای هر بازی نیاز حافظهٔ گرافیکی در سه رزولوشن
+           (گیگابایت) ثبت می‌شود و کیفیت (متوسط/بالا/اولترا) ضرب‌کار می‌شود. */
+        [
+            'key'         => 'nx22-vram-lab',
+            'title'       => 'آزمایشگاه VRAM (ابزارک NX-22)',
+            'description' => 'بازی‌های آزمایشگاه «آیا رم گرافیکت کافی است؟» را نامحدود وارد کنید؛ نیاز VRAM هر بازی در رزولوشن‌های 1080p/1440p/4K (گیگابایت) و آیکون چیپ را همین‌جا تنظیم کنید.',
+            'icon'        => 'monitor',
+            'entries'     => [
+                'label'  => 'بازی',
+                'fields' => [
+                    [
+                        'key'         => 'label',
+                        'label'       => 'برچسب چیپ بازی',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً Cyber Odyssey 2177',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'name',
+                        'label'       => 'نام کامل بازی (اختیاری — خالی = برچسب)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً Cyber Odyssey 2177 — نسخهٔ Ultimate',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'need_1080',
+                        'label'       => 'نیاز 1080p (GB)',
+                        'type'        => 'number',
+                        'default'     => '8',
+                        'placeholder' => 'مثلاً 8',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'need_1440',
+                        'label'       => 'نیاز 1440p (GB)',
+                        'type'        => 'number',
+                        'default'     => '10',
+                        'placeholder' => 'مثلاً 10',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'need_4k',
+                        'label'       => 'نیاز 4K (GB)',
+                        'type'        => 'number',
+                        'default'     => '14',
+                        'placeholder' => 'مثلاً 14',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'      => 'icon',
+                        'label'    => 'آیکون چیپ',
+                        'type'     => 'select',
+                        'default'  => 'gamepad',
+                        'col'      => 'half',
+                        'options'  => [
+                            ['value' => 'gamepad', 'title' => 'دستهٔ بازی'],
+                            ['value' => 'swords',  'title' => 'شمشیرها'],
+                            ['value' => 'trophy',  'title' => 'جام'],
+                            ['value' => 'rocket',  'title' => 'راکت'],
+                            ['value' => 'cpu',     'title' => 'پردازنده'],
+                            ['value' => 'monitor', 'title' => 'نمایشگر'],
+                            ['value' => 'zap',     'title' => 'برق'],
+                            ['value' => 'fan',     'title' => 'فن'],
+                        ],
+                    ],
+                ],
+                'defaults' => [
+                    ['label' => 'Cyber Odyssey 2177', 'name' => 'Cyber Odyssey 2177',      'need_1080' => '7', 'need_1440' => '9',  'need_4k' => '12', 'icon' => 'gamepad'],
+                    ['label' => 'Warfare X',          'name' => 'Call of Duty: Warfare X', 'need_1080' => '8', 'need_1440' => '10', 'need_4k' => '14', 'icon' => 'swords'],
+                    ['label' => 'Arena Legends',      'name' => 'Arena Legends (eSport)',  'need_1080' => '4', 'need_1440' => '5',  'need_4k' => '7',  'icon' => 'trophy'],
+                    ['label' => 'Sky Simulator Pro',  'name' => 'Sky Simulator Pro',       'need_1080' => '9', 'need_1440' => '11', 'need_4k' => '15', 'icon' => 'rocket'],
+                ],
+            ],
+        ],
+
+        /* فاز ۸ — صفحهٔ مدیریت ویدیوهای ویجت «ویدیوهای ویژه» (NX-24):
+           ویدیوها نامحدود با عنوان/توضیح/تصویر پوستر/لینک ویدیو؛ ویجت
+           صفحهٔ اصلی همین ویدیوها را با پخش‌کنندهٔ مودال نشان می‌دهد.
+           لینک ویدیو: یوتیوب، آپارات، ویمیو یا فایل مستقیم mp4/webm. */
+        [
+            'key'         => 'nx24-videos',
+            'title'       => 'ویدیوهای ویژه (ابزارک NX-24)',
+            'description' => 'ویدیوهای معرفی فروشگاه را نامحدود وارد کنید؛ عنوان، توضیح، تصویر پوستر و لینک ویدیو (یوتیوب/آپارات/ویمیو/فایل مستقیم). ویجت صفحهٔ اصلی این ویدیوها را با کارت پوستر و پخش داخل مودال نشان می‌دهد.',
+            'icon'        => 'youtube',
+            'entries'     => [
+                'label'  => 'ویدیو',
+                'fields' => [
+                    [
+                        'key'         => 'title',
+                        'label'       => 'عنوان ویدیو',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً تور سه‌بعدی کیس NEXUS Titan',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'badge',
+                        'label'       => 'برچسب (اختیاری)',
+                        'type'        => 'text',
+                        'placeholder' => 'مثلاً تریلر / ریویو / آموزش',
+                        'col'         => 'half',
+                    ],
+                    [
+                        'key'         => 'image',
+                        'label'       => 'تصویر پوستر',
+                        'type'        => 'text',
+                        'placeholder' => 'آدرس کامل تصویر یا مسیر آپلود',
+                        'help'        => 'خالی = پوستر پیش‌فرض قالب.',
+                        'col'         => 'full',
+                    ],
+                    [
+                        'key'         => 'video',
+                        'label'       => 'لینک ویدیو',
+                        'type'        => 'text',
+                        'required'    => true,
+                        'placeholder' => 'مثلاً https://www.aparat.com/v/xxxx یا https://youtu.be/xxxx',
+                        'help'        => 'یوتیوب، آپارات، ویمیو یا فایل مستقیم mp4/webm.',
+                        'col'         => 'full',
+                    ],
+                    [
+                        'key'         => 'desc',
+                        'label'       => 'توضیح ویدیو',
+                        'type'        => 'textarea',
+                        'placeholder' => 'دو سه خط توضیح زیر عنوان کارت…',
+                        'col'         => 'full',
+                    ],
+                ],
+                /* بدون ویدیوی پیش‌فرض: لینک ویدیو مالِ هر فروشگاه است؛
+                   تا وقتی ادمین ویدیو ثبت نکرده، ویجت رندر نمی‌شود. */
+                'defaults' => [],
+            ],
+        ],
     ],
 ];

@@ -15,6 +15,7 @@ use Themes\NexusTheme\src\Controllers\FavoriteController;
 use Themes\NexusTheme\src\Controllers\FormController;
 use Themes\NexusTheme\src\Controllers\ImageController;
 use Themes\NexusTheme\src\Controllers\MainController;
+use Themes\NexusTheme\src\Controllers\LootboxController;
 use Themes\NexusTheme\src\Controllers\NewsletterController;
 use Themes\NexusTheme\src\Controllers\OrderController;
 use Themes\NexusTheme\src\Controllers\PageController;
@@ -131,6 +132,12 @@ Route::group(['as' => 'front.'], function () {
     Route::delete('cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
 
     Route::post('stock-notify', [StockNotifyController::class, 'store']);
+
+    /* فاز ۸ — جعبهٔ شانس ویجت NX-20: برد جایزه با محدودیت روزانهٔ
+       سمت سرور (هر بازدیدکننده روزی یک‌بار) — انتخاب وزن‌دار جوایز
+       صفحهٔ امکانات قالب فقط اینجا انجام می‌شود. */
+    Route::post('nx/lootbox/claim', [LootboxController::class, 'claim'])
+        ->name('nx-loot.claim')->middleware('throttle:30,1');
 
     // -----------------: هشدار کاهش قیمت
     Route::post('price-alert', [PriceAlertController::class, 'store'])->name('price-alert.store');

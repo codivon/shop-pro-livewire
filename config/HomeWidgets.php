@@ -290,6 +290,7 @@ if (!function_exists('nx_source_opts')) {
             'manual'   => 'دستی — محتوای تنظیم‌شدهٔ زیر',
             'products' => 'کالاهای واقعی فروشگاه',
             'preorder' => 'پیش‌فروش‌های واقعی فروشگاه',
+            'page'     => 'صفحهٔ امکانات قالب (مدیریت آیتم‌های تم)',
             'video'    => 'مقالات ویدیویی مجله',
             'posts'    => 'مقالات پربازدید مجله',
             'tags'     => 'تگ‌های واقعی مقالات',
@@ -1542,7 +1543,7 @@ return [
     'nx18-quiz' => [
         'title' => 'کوییز تعاملی (تو چه نوعی هستی؟)',
         'image' => 'widgets/nx18-quiz.jpg',
-        'options' => array_merge(nx_shared_opts('none'), [
+        'options' => array_merge(nx_shared_opts('none'), nx_source_opts(['page','manual'], 'page'), [
             [
                 'title' => 'نشان بالای عنوان',
                 'key' => 'head_tag',
@@ -1674,6 +1675,7 @@ return [
         'options' => array_merge(
             nx_shared_opts('none'),
             nx_head_opts('BUILD GENIUS', 'هوش پیشنهادگر', 'بودجه و کاربردت را بگو؛ همان لحظه بهترین ترکیب را می‌سازیم', '', '', true),
+            nx_source_opts(['page','manual'], 'page'),
             [
                 [
                     'title' => 'عنوان ستون انتخاب‌ها',
@@ -1784,6 +1786,14 @@ return [
                 'class' => 'col-span-full',
             ],
             [
+                'title' => 'متن حالت «امروز جایزه گرفتی» (محدودیت روزانه)',
+                'key' => 'claimed_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'امروز جایزه‌ات را گرفتی! فردا دوباره سر بزن.',
+                'class' => 'col-span-full',
+            ],
+            [
                 'title' => 'متن دکمهٔ بردن جایزه',
                 'key' => 'cta_text',
                 'input-type' => 'input',
@@ -1807,7 +1817,7 @@ return [
                 'default' => 'یک‌بار دیگر',
                 'class' => 'col-md-4 col-6',
             ],
-            nx_source_opts(['products','manual'], 'products'),
+            nx_source_opts(['page','products','manual'], 'page'),
             [
                 'title' => 'دستهٔ کالاهای جعبهٔ شانس',
                 'key' => 'product_categories',
@@ -1906,7 +1916,7 @@ return [
                     'default' => '',
                     'class' => 'col-md-8 col-12 dir-ltr',
                 ],
-            nx_source_opts(['db','manual'], 'db'),
+            nx_source_opts(['page','db','manual'], 'page'),
             [
                 'title' => 'شناسهٔ کالای نبض قیمت — خالی = پربازدیدترین',
                 'key' => 'pulse_product_id',
@@ -1951,6 +1961,7 @@ return [
                     'default' => 'در این تنظیمات:',
                     'class' => 'col-md-6 col-12',
                 ],
+            nx_source_opts(['page','manual'], 'page'),
             [
                 'title' => 'کارت پیشنهادی آزمایشگاه — شناسهٔ کالا — خالی = بدون کارت',
                 'key' => 'product_id',
@@ -1963,239 +1974,37 @@ return [
         ),
     ],
 
-    /* ═══════════ ۲۳ — پاس فصل (XP) ═══════════ */
+    /* ═══════════ ۲۴ — ویدیوهای ویژه ═══════════ */
 
-    'nx23-xpass' => [
-        'title' => 'پاس فصل (امتیاز و سطح کاربر)',
-        'image' => 'widgets/nx23-xpass.jpg',
-        'options' => array_merge(nx_shared_opts('none'), [
+    'nx24-videos' => [
+        'title' => 'ویدیوهای ویژه (ریل معرفی با پخش مودال)',
+        'image' => 'widgets/nx24-videos.jpg',
+        'options' => array_merge(
+            nx_shared_opts('none'),
+            nx_head_opts('VIDEO HUB', 'ویدیوهای ویژه', 'معرفی‌ها، تریلرها و آموزش‌های فروشگاه — همه یک‌جا', '', '', false, true),
             [
-                'title' => 'عنوان بخش',
-                'key' => 'title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'پاس فصل — سیزن ۳',
-                'class' => 'col-md-6 col-12',
-            ],
-            [
-                'title' => 'توضیح',
-                'key' => 'subtitle',
-                'input-type' => 'textarea',
-                'default' => 'با هر خرید، دیدگاه و حضور در رویدادها امتیاز می‌گیری؛ سطح بالاتر یعنی تخفیف و هدیه‌ی بیشتر.',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'سطح گیمر (عدد داخل حلقه)',
-                'key' => 'level',
-                'input-type' => 'input',
-                'type' => 'number',
-                'default' => '72',
-                'class' => 'col-md-2 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'زیرنویس حلقه',
-                'key' => 'level_label',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'سطح مشتری',
-                'class' => 'col-md-4 col-6',
-            ],
-            [
-                'title' => 'درصد پرشدن حلقه',
-                'key' => 'ring_percent',
-                'input-type' => 'input',
-                'type' => 'number',
-                'default' => '72',
-                'class' => 'col-md-2 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'برچسب فصل',
-                'key' => 'season_label',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'SEASON 3',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'متن پیشرفت امتیاز',
-                'key' => 'xp_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '۷,۲۰۰ / ۱۰,۰۰۰ امتیاز تا سطح ۸',
-                'class' => 'col-md-6 col-12',
-            ],
-            [
-                'title' => 'پاداش ۱ — متن',
-                'key' => 'mile1_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'کوپن ۵٪ — دریافت شد',
-                'class' => 'col-md-6 col-6',
-            ],
-            [
-                'title' => 'پاداش ۱ — وضعیت',
-                'key' => 'mile1_state',
-                'input-type' => 'select',
-                'class' => 'col-md-6 col-6',
-                'options' => [
-                    ['value' => 'got', 'title' => 'دریافت‌شده'],
-                    ['value' => 'lock', 'title' => 'قفل'],
+                [
+                    'title' => 'نوع نمایش ویدیوها',
+                    'key' => 'layout',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'rail', 'title' => 'اسلایدر (ریل افقی با فلش)'],
+                        ['value' => 'grid', 'title' => 'گرید (کارت‌های کنار هم)'],
+                    ],
+                    'default' => 'rail',
                 ],
-                'default' => 'got',
-            ],
-            [
-                'title' => 'پاداش ۲ — متن',
-                'key' => 'mile2_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'ارسال رایگان — فعال',
-                'class' => 'col-md-6 col-6',
-            ],
-            [
-                'title' => 'پاداش ۲ — وضعیت',
-                'key' => 'mile2_state',
-                'input-type' => 'select',
-                'class' => 'col-md-6 col-6',
-                'options' => [
-                    ['value' => 'got', 'title' => 'دریافت‌شده'],
-                    ['value' => 'lock', 'title' => 'قفل'],
+                [
+                    'title' => 'تعداد نمایش (خالی = همه)',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '6',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                    'help' => 'محتوای ویدیوها از «امکانات قالب ← ویدیوهای ویژه (ابزارک NX-24)» خوانده می‌شود؛ بدون ویدیو، ویجت رندر نمی‌شود.',
                 ],
-                'default' => 'got',
-            ],
-            [
-                'title' => 'پاداش ۳ — متن',
-                'key' => 'mile3_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'سطح ۸: ماوس Phantom Pro',
-                'class' => 'col-md-6 col-6',
-            ],
-            [
-                'title' => 'پاداش ۳ — وضعیت',
-                'key' => 'mile3_state',
-                'input-type' => 'select',
-                'class' => 'col-md-6 col-6',
-                'options' => [
-                    ['value' => 'got', 'title' => 'دریافت‌شده'],
-                    ['value' => 'lock', 'title' => 'قفل'],
-                ],
-                'default' => 'lock',
-            ],
-            [
-                'title' => 'متن دکمهٔ جایزهٔ روزانه',
-                'key' => 'claim_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'جایزه‌ی روزانه',
-                'class' => 'col-md-6 col-6',
-            ],
-            [
-                'title' => 'متن دکمه پس از دریافت',
-                'key' => 'claim_done',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '۱۲۰ امتیاز دریافت شد',
-                'class' => 'col-md-6 col-6',
-            ],
-            nx_source_opts(['db','manual'], 'db'),
-        ]),
-    ],
-
-    /* ═══════════ ۲۴ — شمارش معکوس دراپ ═══════════ */
-
-    'nx24-next-drop' => [
-        'title' => 'دراپ بعدی (شمارش معکوس فلپی)',
-        'image' => 'widgets/nx24-next-drop.jpg',
-        'options' => array_merge(nx_shared_opts('none'), [
-            [
-                'title' => 'نشان بالای عنوان',
-                'key' => 'head_tag',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'NEXT DROP',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'عنوان بخش',
-                'key' => 'title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'رسیدن نسخهٔ محدود جدید',
-                'class' => 'col-md-8 col-12',
-            ],
-            [
-                'title' => 'توضیح',
-                'key' => 'subtitle',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'نسخه‌ی محدود؛ پیش‌ثبت‌نام با اولویت ارسال و قیمت لانچ',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'چیپ ظرفیت',
-                'key' => 'capacity_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'ظرفیت پیش‌ثبت‌نام: ۸۲٪ پر شده',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'پایان شمارش (yyyy-mm-ddTHH:mm)',
-                'key' => 'countdown_target',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-6 col-12 dir-ltr',
-                'help' => 'خالی = ۹ روز بعد از همین لحظه',
-            ],
-            [
-                'title' => 'دکمهٔ اول — متن',
-                'key' => 'btn1_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'پیش‌ثبت‌نام',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'دکمهٔ اول — لینک',
-                'key' => 'btn1_link',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '/products',
-                'class' => 'col-md-3 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'دکمهٔ دوم — متن',
-                'key' => 'btn2_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'تور سه‌بعدی',
-                'class' => 'col-md-3 col-6',
-            ],
-            [
-                'title' => 'دکمهٔ دوم — لینک',
-                'key' => 'btn2_link',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '/blog',
-                'class' => 'col-md-3 col-6 dir-ltr',
-            ],
-            nx_source_opts(['preorder','manual'], 'preorder'),
-            [
-                'title' => 'دستهٔ کالاهای دراپ',
-                'key' => 'product_categories',
-                'input-type' => 'product_categories',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'تعداد کالای دراپ',
-                'key' => 'count',
-                'input-type' => 'input',
-                'type' => 'number',
-                'default' => '4',
-                'class' => 'col-md-3 col-6 dir-ltr',
-            ],
-        ]),
+            ]
+        ),
     ],
 
     /* ═══════════ ۲۵ — استریمرهای زنده ═══════════ */

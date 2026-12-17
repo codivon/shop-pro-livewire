@@ -1,28 +1,61 @@
 {{-- ============================================================
-    NexusTheme — NX-22 آزمایشگاه VRAM
+    NexusTheme — NX-22 آزمایشگاه VRAM — فاز ۸
     ------------------------------------------------------------
-    مارک‌آپ عیناً index.html: چیپ‌های بازی/رزولوشن/کیفیت + مقیاس
-    nx-vram-scale و حکم نهایی nx-vram-verdict. دادهٔ بازی‌ها JSON
-    (data-nx-vram).
+    بازی‌ها نامحدود از «امکانات قالب ← آزمایشگاه VRAM»
+    (option با کلید theme_page_nx22-vram-lab): برچسب چیپ، نام کامل،
+    نیاز VRAM در 1080p/1440p/4K و آیکون. فالبک: خطوط دستی قبلی و بعد
+    بازی‌های نمونه. کالای پیشنهادی آزمایشگاه از تنظیمات ویجت می‌آید.
+    دادهٔ بازی‌ها JSON (data-nx-vram) — nx-widgets.js.
     ============================================================ --}}
 @php
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'آیا رم گرافیکت کافی است؟', 'VRAM LAB', 'بازی و رزولوشن را انتخاب کن؛ آزمایشگاه جواب دقیق می‌دهد', '', '', true);
 
+    /* فاز ۸ — منبع بازی‌ها: صفحهٔ امکانات قالب (پیش‌فرض) */
     $nxGames = [];
-    $nxIcons = ['gamepad', 'swords', 'trophy', 'rocket'];
-    foreach (nexus_parse_lines(nexus_copt($widget, 'games_text', '')) as $nxI => $nxLine) {
-        if (empty($nxLine[0])) {
+    $nxPageEntries = [];
+    if ((string) nexus_copt($widget, 'source', 'page') === 'page') {
+        $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx22-vram-lab') : null;
+        if ($nxPageDef !== null) {
+            $nxPageEntries = theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']);
+        }
+    }
+
+    foreach ($nxPageEntries as $nxEntry) {
+        $nxLabel = trim((string) ($nxEntry['label'] ?? ''));
+        if ($nxLabel === '') {
             continue;
         }
         $nxGames[] = [
-            'label' => $nxLine[0],
-            'name'  => !empty($nxLine[1]) ? $nxLine[1] : $nxLine[0],
-            'need'  => [(float) ($nxLine[2] ?? 8), (float) ($nxLine[3] ?? 10), (float) ($nxLine[4] ?? 14)],
-            'icon'  => $nxIcons[$nxI % count($nxIcons)],
+            'label' => $nxLabel,
+            'name'  => trim((string) ($nxEntry['name'] ?? '')) !== '' ? trim((string) $nxEntry['name']) : $nxLabel,
+            'need'  => [
+                max(0.5, (float) preg_replace('/[^0-9.]/', '', (string) ($nxEntry['need_1080'] ?? '8')) ?: 8),
+                max(0.5, (float) preg_replace('/[^0-9.]/', '', (string) ($nxEntry['need_1440'] ?? '10')) ?: 10),
+                max(0.5, (float) preg_replace('/[^0-9.]/', '', (string) ($nxEntry['need_4k'] ?? '14')) ?: 14),
+            ],
+            'icon'  => trim((string) ($nxEntry['icon'] ?? '')) !== '' ? trim((string) $nxEntry['icon']) : 'gamepad',
         ];
     }
+
+    /* فالبک — خطوط دستی قبلی (برچسب|نام کامل|1080p|1440p|4K) */
+    if (empty($nxGames)) {
+        $nxIcons = ['gamepad', 'swords', 'trophy', 'rocket'];
+        foreach (nexus_parse_lines(nexus_copt($widget, 'games_text', '')) as $nxI => $nxLine) {
+            if (empty($nxLine[0])) {
+                continue;
+            }
+            $nxGames[] = [
+                'label' => $nxLine[0],
+                'name'  => !empty($nxLine[1]) ? $nxLine[1] : $nxLine[0],
+                'need'  => [(float) ($nxLine[2] ?? 8), (float) ($nxLine[3] ?? 10), (float) ($nxLine[4] ?? 14)],
+                'icon'  => $nxIcons[$nxI % count($nxIcons)],
+            ];
+        }
+    }
+
+    /* فالبک دوم — بازی‌های نمونهٔ قالب */
     if (empty($nxGames)) {
         $nxGames = [
             ['label' => 'بازی نمونه ۱', 'name' => 'بازی نمونه ۱', 'need' => [7, 9, 12], 'icon' => 'gamepad'],
@@ -64,7 +97,7 @@
             </div>
             <div class="nx-vram-verdict warn"><svg width="15" height="15"><use href="#i-bell"/></svg> در حال محاسبه...</div>
             @php
-                /* فاز ۳ — کارت پیشنهادی آزمایشگاه: کالای واقعی فروشگاه */
+                /* کارت پیشنهادی آزمایشگاه: کالای واقعی فروشگاه */
                 $nxVramProd = nexus_widget_product_by_id($widget, 'product_id', 'mostviewed');
             @endphp
             @if($nxVramProd)

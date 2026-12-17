@@ -1,16 +1,50 @@
 {{-- ============================================================
-    NexusTheme — NX-20 جعبه شانس (Loot Box)
+    NexusTheme — NX-20 جعبهٔ شانس (Loot Box) — فاز ۸
     ------------------------------------------------------------
-    مارک‌آپ عیناً index.html: nx-loot با صحنهٔ جعبهٔ سه‌بعدی (کلیک →
-    تکون و باز شدن) و جایزهٔ تصادفی از data-nx-loot (JSON).
+    جوایز از «امکانات قالب ← جعبهٔ شانس» (option با کلید
+    theme_page_nx20-lootbox): نوع هر جایزه کالای فروشگاه / کد تخفیف /
+    جایزهٔ متنی با وزن شانس. فالبک: کالاهای فروشگاه / خطوط دستی.
+    جایزه فقط با POST front.nx-loot.claim سمت سرور انتخاب می‌شود
+    (فهرست جوایز در HTML لو نمی‌رود) و هر بازدیدکننده روزی یک‌بار
+    می‌تواند جایزه بگیرد (LootboxController).
     ============================================================ --}}
 @php
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
 
-    /* فاز ۳ — منبع جوایز: کالاهای واقعی فروشگاه (با فیلتر دسته) یا خطوط دستی */
+    /* فاز ۸ — منبع جوایز: صفحهٔ امکانات قالب (پیش‌فرض) */
+    $nxHasPrizes = false;
+    $nxLootSource = (string) nexus_copt($widget, 'source', 'page');
+    if ($nxLootSource === 'page') {
+        $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx20-lootbox') : null;
+        $nxPageEntries = $nxPageDef !== null ? theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']) : [];
+        /* فقط موجودیِ قابل بردن شمرده می‌شود (وزن > ۰ و payload معتبر) */
+        foreach ($nxPageEntries as $nxEntry) {
+            $nxWeight = (int) preg_replace('/[^0-9]/', '', (string) ($nxEntry['weight'] ?? '1'));
+            if ($nxWeight > 0 && nexus_loot_prize_payload($nxEntry) !== null) {
+                $nxHasPrizes = true;
+                break;
+            }
+        }
+    } elseif ($nxLootSource === 'products') {
+        /* منبع کالاهای فروشگاه — جوایز سمت سرور از همین ویجت ساخته می‌شود؛
+           اینجا فقط «داشتن کالا» چک می‌شود */
+        $nxHasPrizes = nexus_widget_products($widget, [
+            'count' => max(2, (int) nexus_copt($widget, 'count', 6) ?: 6),
+        ])->isNotEmpty();
+    } else {
+        $nxHasPrizes = trim((string) nexus_copt($widget, 'prizes_text', '')) !== '';
+    }
+
+    /* محدودیت روزانه — وضعیت فعلی بازدیدکننده (کاربر/کوکی) */
+    $nxLootUid = nexus_loot_uid();
+    $nxLootRecord = nexus_loot_claim_record($nxLootUid);
+    $nxLootClaimed = nexus_loot_is_claimed_today($nxLootRecord);
+
+    /* منبع قدیمی (کالاها/خطوط دستی) — جوایز سمت کاربر انتخاب می‌شوند؛
+       منبع «صفحهٔ امکانات قالب» جایزه را فقط سرور می‌سازد (محدودیت روزانه) */
     $nxPrizes = [];
-    if ((string) nexus_copt($widget, 'source', 'products') === 'products') {
+    if ($nxLootSource === 'products') {
         $nxLootProducts = nexus_widget_products($widget, [
             'count' => max(2, (int) nexus_copt($widget, 'count', 6) ?: 6),
         ]);
@@ -20,11 +54,11 @@
                 'n' => $nxLootProd->title,
                 's' => $nxLootProd->category->title ?? 'کالای فروشگاه',
                 'p' => (int) ($nxLootPrice ?? 0),
+                'type' => 'product',
                 'link' => route('front.products.show', ['product' => $nxLootProd]),
             ];
         }
-    }
-    if (empty($nxPrizes)) {
+    } elseif ($nxLootSource === 'manual') {
         foreach (nexus_parse_lines(nexus_copt($widget, 'prizes_text', '')) as $nxLine) {
             if (empty($nxLine[0])) {
                 continue;
@@ -33,17 +67,25 @@
                 'n' => $nxLine[0],
                 's' => $nxLine[1] ?? '',
                 'p' => (int) preg_replace('/[^0-9]/', '', $nxLine[2] ?? '0'),
+                'type' => 'text',
             ];
         }
     }
+
     $nxLootJson = json_encode([
-        'prizes'    => $nxPrizes,
-        'ctaText'   => trim((string) nexus_copt($widget, 'cta_text', 'بردنش')),
-        'ctaLink'   => trim((string) nexus_copt($widget, 'cta_link', '/product/specials')),
-        'againText' => trim((string) nexus_copt($widget, 'again_text', 'یک‌بار دیگر')),
+        'claimUrl'     => route('front.nx-loot.claim'),
+        'csrf'         => csrf_token(),
+        'source'       => $nxLootSource,
+        'prizes'       => $nxPrizes,
+        'claimed'      => $nxLootClaimed,
+        'claimedPrize' => $nxLootClaimed ? ($nxLootRecord['prize'] ?? null) : null,
+        'claimedText'  => trim((string) nexus_copt($widget, 'claimed_text', 'امروز جایزه‌ات را گرفتی! فردا دوباره سر بزن.')),
+        'ctaText'      => trim((string) nexus_copt($widget, 'cta_text', 'بردنش')),
+        'ctaLink'      => trim((string) nexus_copt($widget, 'cta_link', '/product/specials')),
+        'againText'    => trim((string) nexus_copt($widget, 'again_text', 'یک‌بار دیگر')),
     ], JSON_UNESCAPED_UNICODE);
 @endphp
-@if(count($nxPrizes))
+@if($nxHasPrizes)
     <section class="{{ $attrs['class'] }}{{ $nxCustom ? ' ' . $nxCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="جعبه شانس">
         <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
             <div class="nx-loot" data-loot data-nx-loot="{{ $nxLootJson }}" data-reveal>

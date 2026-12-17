@@ -3259,3 +3259,313 @@ if (!function_exists('nexus_img_dim')) {
         }
     }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   فاز ۸ — هلپرهای ویجت‌های NX-18/NX-19/NX-20/NX-21/NX-22/NX-24
+   -------------------------------------------------------------------------
+   • nexus_video_embed            — تبدیل لینک ویدیو (یوتیوب/آپارات/ویمیو/فایل)
+                                    به embed یا فایل مستقیم برای پخش مودال
+   • nexus_product_by_id_strict   — کالای منتشرشده با شناسه (برای آیتم‌های
+                                    «امکانات قالب» که شناسهٔ کالا دارند)
+   • nexus_price_history_for      — تاریخچهٔ واقعی قیمت یک کالا در بازه‌های
+                                    ۷/۳۰/۹۱ روز از price_changes (بدون کشِ ویجت)
+   • nexus_loot_*                 — جعبهٔ شانس: شناسهٔ بازدیدکننده، ثبت/خواندن
+                                    بردِ روزانه (option تم) و رندر جوایز صفحهٔ
+                                    امکانات قالب با وزن شانس
+   ===================================================================== */
+
+if (!function_exists('nexus_video_embed')) {
+    /**
+     * تبدیل لینک ویدیو به embed/فایل — خروجی:
+     *   ['type' => 'embed'|'file', 'src' => url] یا null (لینک نامعتبر)
+     * پشتیبانی: youtu.be / youtube.com (watch|shorts|embed)، آپارات،
+     * ویمیو و فایل مستقیم mp4|webm|ogg|m3u8.
+     */
+    function nexus_video_embed(?string $url): ?array
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return null;
+        }
+
+        /* یوتیوب: youtu.be/ID — watch?v=ID — shorts/ID — embed/ID — live/ID */
+        if (preg_match('#(?:youtu\.be/|(?:youtube(?:-nocookie)?\.com)/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/))([A-Za-z0-9_\-]{6,})#i', $url, $m)) {
+            return ['type' => 'embed', 'src' => 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?rel=0&autoplay=1&modestbranding=1'];
+        }
+
+        /* آپارات: aparat.com/v/HASH */
+        if (preg_match('#aparat\.com/v/([A-Za-z0-9_\-]+)#i', $url, $m)) {
+            return ['type' => 'embed', 'src' => 'https://www.aparat.com/video/video/embed/videohash/' . $m[1] . '/vt/frame'];
+        }
+
+        /* ویمیو: vimeo.com/ID (یا player.vimeo.com/video/ID) */
+        if (preg_match('#vimeo\.com/(?:video/)?(\d{4,})#i', $url, $m)) {
+            return ['type' => 'embed', 'src' => 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1'];
+        }
+
+        /* فایل مستقیم */
+        if (preg_match('#\.(mp4|webm|ogg|m3u8)(\?|$)#i', $url)) {
+            return ['type' => 'file', 'src' => $url];
+        }
+
+        return null;
+    }
+}
+
+if (!function_exists('nexus_product_by_id_strict')) {
+    /**
+     * کالای منتشرشده با شناسه (ورودی رشته/عدد) — برای آیتم‌های
+     * «امکانات قالب»؛ ناموجود/نامنتشر = null (بدون فالبک خودکار).
+     */
+    function nexus_product_by_id_strict($id)
+    {
+        $id = (int) preg_replace('/[^0-9]/', '', (string) $id);
+        if ($id <= 0) {
+            return null;
+        }
+
+        try {
+            return Product::query()
+                ->with(['lowestPrice', 'category:id,title,slug'])
+                ->published()
+                ->find($id);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+}
+
+if (!function_exists('nexus_price_history_for')) {
+    /**
+     * تاریخچهٔ واقعی قیمت «یک کالا» در بازه‌های روز داده‌شده — منبع:
+     * جدول price_changes + قیمت فعلی به‌عنوان نقطهٔ آخر. خروجی:
+     * ['data' => ['7' => [...], '30' => [...], '91' => [...]],
+     *  'current' => float, 'change' => int (درصد نسبت به اولین نقطهٔ بازهٔ بزرگ)]
+     * کالای بی‌قیمت یا بی‌تاریخچه = null.
+     */
+    function nexus_price_history_for($product, array $ranges = [7, 30, 91]): ?array
+    {
+        if (!$product) {
+            return null;
+        }
+
+        $current = $product->getLowestPrice(true);
+        if ($current === null || (float) $current <= 0) {
+            $current = $product->getLowestPrice();
+        }
+        if ($current === null || (float) $current <= 0) {
+            return null;
+        }
+
+        try {
+            $changes = \Illuminate\Support\Facades\DB::table('price_changes')
+                ->where('product_id', $product->id)
+                ->where('created_at', '>=', now()->subDays((int) max($ranges)))
+                ->orderBy('created_at')
+                ->get(['price', 'discount', 'created_at']);
+        } catch (\Throwable $e) {
+            $changes = collect();
+        }
+
+        /* سری کامل: تغییرات ثبت‌شده + قیمت فعلی به‌عنوان نقطهٔ آخر */
+        $full = [];
+        foreach ($changes as $nxChange) {
+            $val = (float) (($nxChange->discount ?: 0) ?: ($nxChange->price ?: 0));
+            if ($val > 0) {
+                $full[] = ['t' => strtotime((string) $nxChange->created_at) * 1000, 'v' => $val];
+            }
+        }
+        $full[] = ['t' => now()->getTimestamp() * 1000, 'v' => (float) $current];
+
+        $data = [];
+        foreach ($ranges as $nxRange) {
+            $from = now()->subDays((int) $nxRange)->getTimestamp() * 1000;
+            $window = array_values(array_filter($full, fn ($p) => $p['t'] >= $from));
+            if (count($window) < 2) {
+                continue;
+            }
+            /* فشرده‌سازی به حداکثر ۱۴ نقطه برای SVG سبک */
+            $data[(string) $nxRange] = array_values(array_map(fn ($p) => $p['v'], nexus_downsample_series($window, 14)));
+        }
+
+        if (empty($data)) {
+            return null;
+        }
+
+        $first = $full[0]['v'] ?? 0;
+        $last  = $full[count($full) - 1]['v'] ?? 0;
+        $change = ($first > 0 && $last > 0) ? (int) round(($last - $first) / $first * 100) : 0;
+
+        return [
+            'data'    => $data,
+            'current' => (float) $current,
+            'change'  => $change,
+        ];
+    }
+}
+
+if (!function_exists('nexus_loot_uid')) {
+    /**
+     * شناسهٔ یکتای بازدیدکننده برای محدودیت روزانهٔ جعبهٔ شانس:
+     * کاربر واردشده = «u{id}»؛ مهمان = کوکی «nx_loot_uid» (اگر باشد).
+     * خروجی خالی یعنی هنوز شناسه‌ای نیست (اولین بازدید مهمان).
+     */
+    function nexus_loot_uid(): string
+    {
+        try {
+            $user = auth()->user();
+            if ($user) {
+                return 'u' . $user->id;
+            }
+
+            $cookie = trim((string) request()->cookie('nx_loot_uid', ''));
+            if ($cookie !== '' && preg_match('/^[A-Za-z0-9_\-]{8,64}$/', $cookie)) {
+                return 'g' . $cookie;
+            }
+        } catch (\Throwable $e) {
+            /* خارج از چرخهٔ درخواست — بدون شناسه */
+        }
+
+        return '';
+    }
+}
+
+if (!function_exists('nexus_loot_claim_record')) {
+    /**
+     * رکورد بردِ جعبهٔ شانس بازدیدکننده (option تم با کلید nx_loot_claim_{uid}).
+     * خروجی: ['date' => 'Y-m-d', 'prize' => [...], 'ts' => int] یا null.
+     */
+    function nexus_loot_claim_record(string $uid): ?array
+    {
+        if ($uid === '') {
+            return null;
+        }
+
+        $raw = trim((string) option('nx_loot_claim_' . $uid, ''));
+        if ($raw === '') {
+            return null;
+        }
+
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : null;
+    }
+}
+
+if (!function_exists('nexus_loot_is_claimed_today')) {
+    /**
+     * آیا این بازدیدکننده امروز جایزه گرفته است؟ (محدودیت روزانه)
+     */
+    function nexus_loot_is_claimed_today(?array $record): bool
+    {
+        return is_array($record)
+            && ($record['date'] ?? '') === now()->format('Y-m-d');
+    }
+}
+
+if (!function_exists('nexus_loot_prize_payload')) {
+    /**
+     * خروجی JSON یک جایزهٔ صفحهٔ امکانات قالب برای ویجت/کنترلر:
+     * n (نام)، s (توضیح)، type (product|code|text)، link، p (قیمت)،
+     * img (تصویر کالا)، code (کد تخفیف).
+     */
+    function nexus_loot_prize_payload(array $entry): ?array
+    {
+        $title = trim((string) ($entry['title'] ?? ''));
+        if ($title === '') {
+            return null;
+        }
+
+        $type = in_array($entry['type'] ?? 'text', ['product', 'code', 'text'], true) ? ($entry['type'] ?? 'text') : 'text';
+        $payload = [
+            'n'    => $title,
+            's'    => trim((string) ($entry['desc'] ?? '')),
+            'type' => $type,
+            'link' => trim((string) ($entry['link'] ?? '')),
+            'p'    => 0,
+            'img'  => '',
+            'code' => '',
+        ];
+
+        if ($type === 'product') {
+            $product = nexus_product_by_id_strict($entry['product_id'] ?? '');
+            if ($product) {
+                $payload['n']    = $title;
+                $payload['s']    = $payload['s'] !== '' ? $payload['s'] : (string) ($product->category->title ?? 'کالای فروشگاه');
+                $payload['p']    = (int) ($product->getLowestPrice(true) ?? 0);
+                $payload['img']  = $product->image ? nexus_img($product->image, 160, 160) : '';
+                $payload['link'] = $payload['link'] !== '' ? $payload['link'] : route('front.products.show', ['product' => $product]);
+            } else {
+                /* کالای نامعتبر = جایزهٔ متنی هم‌نام */
+                $payload['type'] = 'text';
+            }
+        } elseif ($type === 'code') {
+            $payload['code'] = trim((string) ($entry['code'] ?? ''));
+        }
+
+        return $payload;
+    }
+}
+
+if (!function_exists('nexus_loot_pick_prize')) {
+    /**
+     * انتخاب تصادفی وزن‌دار یک جایزه از آیتم‌های صفحهٔ امکانات قالب.
+     * وزن ۰ یا کالای نامعتبر = حذف از استخراج؛ خروجی payload یا null.
+     */
+    function nexus_loot_pick_prize(array $entries): ?array
+    {
+        $pool = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $weight = max(0, (int) preg_replace('/[^0-9]/', '', (string) ($entry['weight'] ?? '1')));
+            if ($weight <= 0) {
+                continue;
+            }
+            $payload = nexus_loot_prize_payload($entry);
+            if ($payload) {
+                $pool[] = ['w' => $weight, 'prize' => $payload];
+            }
+        }
+
+        if ($pool === []) {
+            return null;
+        }
+
+        $total = array_sum(array_column($pool, 'w'));
+        $roll  = mt_rand(1, (int) $total);
+        foreach ($pool as $item) {
+            $roll -= $item['w'];
+            if ($roll <= 0) {
+                return $item['prize'];
+            }
+        }
+
+        return $pool[count($pool) - 1]['prize'];
+    }
+}
+
+if (!function_exists('nexus_loot_store_claim')) {
+    /**
+     * ثبت برد جایزه برای شناسهٔ بازدیدکننده (محدودیت روزانهٔ سمت سرور).
+     * خروجی رکورد ثبت‌شده؛ در نبود شناسه null (اولین برد مهمان — کوکی در پاسخ ست می‌شود).
+     */
+    function nexus_loot_store_claim(string $uid, array $prize): ?array
+    {
+        $record = [
+            'date'  => now()->format('Y-m-d'),
+            'ts'    => now()->getTimestamp(),
+            'prize' => $prize,
+        ];
+
+        if ($uid !== '') {
+            try {
+                option_update('nx_loot_claim_' . $uid, json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $record;
+    }
+}

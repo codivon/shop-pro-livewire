@@ -60,24 +60,35 @@
 
     /* نقاط داغ تصویر — در main.js سراسری هندل می‌شود (بدون دوباره‌سازی) */
 
-    /* ---------- کوییز (data-quiz + data-nx-quiz) ---------- */
+    /* ---------- کوییز (data-quiz + data-nx-quiz) — فاز ۸ ---------- */
     $$('[data-quiz]').forEach(function (quiz) {
       if (quiz.__nxWBound) return; quiz.__nxWBound = true;
       var result = quiz.querySelector('[data-quiz-result]');
       var cfg = {};
       try { cfg = JSON.parse(quiz.getAttribute('data-nx-quiz') || '{}'); } catch (e) { cfg = {}; }
       var resMap = {};
-      (cfg.options || []).forEach(function (o) { resMap[o.key] = o.res || ''; });
+      (cfg.options || []).forEach(function (o) { resMap[o.key] = o; });
       quiz.querySelectorAll('.nx-quiz-opt').forEach(function (opt) {
         opt.addEventListener('click', function () {
           quiz.querySelectorAll('.nx-quiz-opt').forEach(function (o) { o.classList.remove('is-on'); });
           opt.classList.add('is-on');
-          var txt = resMap[opt.getAttribute('data-quiz-opt')] || '';
+          var o = resMap[opt.getAttribute('data-quiz-opt')] || {};
+          var raw = o.resText || o.res || '';
+          /* عنوان نتیجه: فیلد اختصاصی صفحه یا تقسیم «!» متن قدیمی */
+          var parts = raw.split('!');
+          var vTitle = o.resTitle || (parts.length > 1 ? parts[0] + '!' : '');
+          var vText = o.resTitle ? raw : (parts.length > 1 ? raw.slice(parts[0].length + 1).trim() : '');
           if (result) {
-            var parts = txt.split('!').length > 1 ? [txt.split('!')[0] + '!', txt.slice(txt.split('!')[0].length + 1).trim()] : [txt, ''];
-            result.innerHTML = '<b class="volt">' + (parts[0] || '') + '</b>' +
-              (parts[1] ? '<p class="text-2" style="font-size:12.5px;margin-top:6px">' + parts[1] + '</p>' : '') +
-              (o.link ? '<div style="margin-top:10px"><a href="' + o.link + '" class="nx-btn nx-btn--primary nx-btn--sm">مشاهده پیشنهاد</a></div>' : '');
+            var prodHtml = '';
+            if (o.prod && o.prod.title) {
+              prodHtml = '<a href="' + (o.prod.link || '#') + '" class="nx-prod-chip" style="margin-top:12px">' +
+                (o.prod.img ? '<img src="' + o.prod.img + '" alt="" width="44" height="44" loading="lazy">' : '') +
+                '<div><b>' + o.prod.title + '</b><span>' + (o.prod.price ? 'قیمت امروز: ' + o.prod.price + ' تومان' : 'مشاهدهٔ کالا') + '</span></div></a>';
+            }
+            var btnHtml = o.link ? '<div style="margin-top:10px"><a href="' + o.link + '" class="nx-btn nx-btn--primary nx-btn--sm">' + (o.linkText || 'مشاهدهٔ پیشنهادها') + '</a></div>' : '';
+            result.innerHTML = (vTitle ? '<b class="volt">' + vTitle + '</b>' : '') +
+              (vText ? '<p class="text-2" style="font-size:12.5px;margin-top:6px">' + vText + '</p>' : '') +
+              prodHtml + btnHtml;
             result.style.display = 'block';
           }
         });
@@ -174,7 +185,7 @@
       cmp.addEventListener('touchmove', function (e) { set(e.touches[0].clientX); }, { passive: true });
     });
 
-    /* ---------- پیشنهادگر (nx-genius + data-nx-genius) ---------- */
+    /* ---------- پیشنهادگر (nx-genius + data-nx-genius) — فاز ۸ ---------- */
     $$('[data-genius]').forEach(function (gen) {
       if (gen.__nxWBound) return; gen.__nxWBound = true;
       var cfg = {};
@@ -188,10 +199,20 @@
         setTimeout(function () {
           var r = rigs.filter(function (x) { return String(x.budget) === String(gSel.budget) && String(x.use) === String(gSel.use); })[0];
           if (!r) { box.innerHTML = '<p style="font-size:12.5px;color:var(--muted)">برای این ترکیب پیشنهادی ثبت نشده است.</p>'; return; }
-          box.innerHTML = '<div class="nx-genius-rig"><b>' + r.name + '</b><span>' + (r.tag || '') + '</span>' +
+          var orderLink = r.link || (r.prod && r.prod.link) || (cfg.ctaLink || '/products');
+          var prodHtml = '';
+          if (r.prod && r.prod.title) {
+            prodHtml = '<a href="' + (r.prod.link || orderLink) + '" class="nx-prod-chip" style="margin-top:12px">' +
+              (r.prod.img ? '<img src="' + r.prod.img + '" alt="" width="44" height="44" loading="lazy">' : '') +
+              '<div><b>' + r.prod.title + '</b><span>کالای همین پیشنهاد' + (r.prod.price ? ' — ' + r.prod.price + ' تومان' : '') + '</span></div></a>';
+          }
+          box.innerHTML = '<div class="nx-genius-rig">' +
+            (r.badge ? '<span class="nx-genius-badge">' + r.badge + '</span>' : '') +
+            '<b>' + r.name + '</b><span>' + (r.tag || '') + '</span>' +
             '<div class="nx-pcard-specs">' + (r.specs || []).map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
             '<div class="nx-genius-price">' + money(r.price || 0) + ' <small style="font-size:11px;color:var(--muted)">تومان</small></div>' +
-            '<a href="' + (cfg.ctaLink || '/products') + '" class="nx-btn nx-btn--primary nx-btn--sm" style="margin-top:12px">' + (cfg.ctaText || 'مشاهده و سفارش') + '</a></div>';
+            prodHtml +
+            '<a href="' + orderLink + '" class="nx-btn nx-btn--primary nx-btn--sm" style="margin-top:12px">' + (cfg.ctaText || 'مشاهده و سفارش') + '</a></div>';
         }, 900);
       }
       $$('[data-genius-budget]', gen).forEach(function (b) {
@@ -208,49 +229,162 @@
       });
     });
 
-    /* ---------- جعبه شانس (nx-loot + data-nx-loot) ---------- */
+    /* ---------- جعبه شانس (nx-loot + data-nx-loot) — فاز ۸ ----------
+       منبع «صفحهٔ امکانات قالب»: جایزه فقط با POST front.nx-loot.claim
+       سمت سرور با «انتخاب وزن‌دار» گرفته و ثبت می‌شود؛ هر بازدیدکننده
+       در هر روز فقط یک‌بار (LootboxController). منبع کالا/دستی: مثل قبل
+       انتخاب تصادفی سمت کاربر. */
     $$('[data-loot]').forEach(function (loot) {
       if (loot.__nxWBound) return; loot.__nxWBound = true;
       var cfg = {};
       try { cfg = JSON.parse(loot.getAttribute('data-nx-loot') || '{}'); } catch (e) { cfg = {}; }
-      var prizes = cfg.prizes || [];
       var lootBox = $('.nx-loot-box', loot);
       if (!lootBox) return;
+      var prizeBox = $('.nx-loot-prize', loot);
+      var claimed = !!cfg.claimed;
+      var claimedPrize = cfg.claimedPrize || null;
+
+      function prizeHtml(z) {
+        var inner = '<b style="font-size:13px;color:var(--muted)">جعبه باز شد و این جایزه‌ی توست:</b>' +
+          '<div class="nx-genius-rig" style="margin-top:8px"><b>' + (z.n || '') + '</b><span>' + (z.s || '') + '</span>';
+        if (z.type === 'product') {
+          inner += '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">' +
+            (z.img ? '<img src="' + z.img + '" alt="" width="52" height="52" loading="lazy" style="border-radius:12px;border:1px solid var(--line)">' : '') +
+            (z.p ? '<div><b style="font-family:var(--font-display)">' + money(String(z.p)) + '</b> <small style="font-size:11px;color:var(--muted)">تومان</small></div>' : '') +
+            '</div>';
+        } else if (z.type === 'code' && z.code) {
+          inner += '<div class="nx-loot-code"><code dir="ltr">' + z.code + '</code><button type="button" class="nx-btn nx-btn--ghost nx-btn--sm" data-loot-copy>کپی کد</button></div>' +
+            '<p style="font-size:11px;color:var(--muted);margin-top:6px">این کد را در سبد خرید وارد کن</p>';
+        }
+        var link = z.link || (z.type === 'product' ? (cfg.ctaLink || '/product/specials') : '');
+        if (link) {
+          inner += '<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><a href="' + link + '" class="nx-btn nx-btn--primary nx-btn--sm">' +
+            (z.type === 'product' ? 'مشاهده و خرید' : (cfg.ctaText || 'دریافت جایزه')) + '</a>';
+          if (!claimed) inner += '<button type="button" class="nx-btn nx-btn--ghost nx-btn--sm" data-loot-again>' + (cfg.againText || 'یک‌بار دیگر') + '</button>';
+          inner += '</div>';
+        }
+        inner += '</div>';
+        if (claimed) inner += '<p class="nx-loot-lock" style="font-size:11.5px;color:var(--amber);margin-top:10px"><svg width="12" height="12" style="vertical-align:-2px"><use href="#i-lock"/></svg> ' + (cfg.claimedText || 'امروز جایزه‌ات را گرفتی! فردا دوباره سر بزن.') + '</p>';
+        return inner;
+      }
+
+      function bindPrize(z) {
+        var cp = $('[data-loot-copy]', prizeBox);
+        if (cp) cp.addEventListener('click', function () {
+          var done = function () { toast('کد کپی شد', 'ok', 'در سبد خرید استفاده کن'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(z.code || '').then(done, done);
+          else done();
+        });
+        var again = $('[data-loot-again]', prizeBox);
+        if (again) again.addEventListener('click', function () {
+          /* با محدودیت روزانه، بازکردن دوباره = همان جایزهٔ امروز */
+          loot.classList.remove('is-open');
+          setTimeout(function () {
+            loot.classList.add('is-open');
+            prizeBox.innerHTML = prizeHtml(z);
+            bindPrize(z);
+          }, 350);
+        });
+      }
+
+      function showPrize(z, isLocked) {
+        if (isLocked) claimed = true;
+        prizeBox.innerHTML = prizeHtml(z);
+        bindPrize(z);
+      }
+
       lootBox.addEventListener('click', function () {
-        if (loot.classList.contains('is-open') || !prizes.length) return;
+        if (loot.classList.contains('is-open')) return;
+        if (!prizeBox) return;
+
+        /* منبع صفحهٔ امکانات قالب — جایزه از سرور با ثبت روزانه */
+        if (cfg.source === 'page') {
+          if (claimed && claimedPrize) { loot.classList.add('is-open'); showPrize(claimedPrize, true); return; }
+          loot.classList.add('is-shake');
+          setTimeout(function () {
+            loot.classList.remove('is-shake');
+            fetch(cfg.claimUrl, {
+              method: 'POST',
+              headers: { 'X-CSRF-TOKEN': cfg.csrf || '', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+              credentials: 'same-origin'
+            }).then(function (r) { return r.json(); }).then(function (res) {
+              loot.classList.add('is-open');
+              if (res && res.ok && res.prize) {
+                showPrize(res.prize, false);
+                toast('جایزه گرفتی!', 'ok', res.prize.n || '');
+              } else if (res && res.claimed && res.prize) {
+                showPrize(res.prize, true);
+                toast('امروز گرفتی', 'warn', 'فردا دوباره سر بزن');
+              } else {
+                prizeBox.innerHTML = '<p style="font-size:12.5px;color:var(--muted)">' + ((res && res.message) || 'فعلاً جعبه‌ای برای باز شدن نیست.') + '</p>';
+              }
+            }).catch(function () {
+              loot.classList.remove('is-shake');
+              prizeBox.innerHTML = '<p style="font-size:12.5px;color:var(--muted)">ارتباط برقرار نشد؛ دوباره تلاش کن.</p>';
+            });
+          }, 520);
+          return;
+        }
+
+        /* منبع قدیمی — انتخاب تصادفی سمت کاربر (کالاهای فروشگاه / خطوط دستی) */
+        var prizes = cfg.prizes || [];
+        if (!prizes.length) return;
         loot.classList.add('is-shake');
         setTimeout(function () {
           loot.classList.remove('is-shake');
           loot.classList.add('is-open');
           var z = prizes[Math.floor(Math.random() * prizes.length)];
-          $('.nx-loot-prize', loot).innerHTML =
+          prizeBox.innerHTML =
             '<b style="font-size:13px;color:var(--muted)">جعبه باز شد و این جایزه‌ی توست:</b>' +
             '<div class="nx-genius-rig" style="margin-top:8px"><b>' + z.n + '</b><span>' + (z.s || '') + '</span>' +
-            '<div class="nx-genius-price" style="margin-top:8px">' + money(z.p || 0) + ' <small style="font-size:11px;color:var(--muted)">تومان</small></div>' +
-            '<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><a href="' + (cfg.ctaLink || '/product/specials') + '" class="nx-btn nx-btn--primary nx-btn--sm">' + (cfg.ctaText || 'بردنش') + '</a>' +
-            '<button class="nx-btn nx-btn--ghost nx-btn--sm" data-loot-again>' + (cfg.againText || 'یک‌بار دیگر') + '</button></div></div>';
-          $('[data-loot-again]', loot).addEventListener('click', function () {
+            (z.p ? '<div class="nx-genius-price" style="margin-top:8px">' + money(z.p || 0) + ' <small style="font-size:11px;color:var(--muted)">تومان</small></div>' : '') +
+            '<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><a href="' + (z.link || cfg.ctaLink || '/product/specials') + '" class="nx-btn nx-btn--primary nx-btn--sm">' + (z.type === 'product' ? 'مشاهده و خرید' : (cfg.ctaText || 'بردنش')) + '</a>' +
+            '<button type="button" class="nx-btn nx-btn--ghost nx-btn--sm" data-loot-again>' + (cfg.againText || 'یک‌بار دیگر') + '</button></div></div>';
+          $('[data-loot-again]', prizeBox).addEventListener('click', function () {
             loot.classList.remove('is-open');
-            $('.nx-loot-prize', loot).innerHTML = '<p style="font-size:12.5px;color:var(--muted)">جعبه دوباره بسته شد. یک شانس دیگر؟</p>';
+            prizeBox.innerHTML = '<p style="font-size:12.5px;color:var(--muted)">جعبه دوباره بسته شد. یک شانس دیگر؟</p>';
           });
         }, 520);
       });
+
+      /* وضعیت «امروز گرفته» — مستقیم باز نشان داده می‌شود */
+      if (claimed && claimedPrize) {
+        loot.classList.add('is-open');
+        showPrize(claimedPrize, true);
+      }
     });
 
-    /* ---------- نبض قیمت (nx-pulse + data-nx-pulse) ---------- */
+    /* ---------- نبض قیمت (nx-pulse + data-nx-pulse) — فاز ۸ ----------
+       حالت چندکالا (صفحهٔ امکانات قالب): چیپ‌های [data-pulse-prod]
+       بین کالاها جابه‌جا می‌شوند (عنوان/تصویر/قیمت واقعی هر کالا) و
+       چیپ‌های [data-pulse-range] بازهٔ ۷/۳۰/۹۱ روز را عوض می‌کنند. */
     $$('[data-pulse]').forEach(function (pulse) {
       if (pulse.__nxWBound) return; pulse.__nxWBound = true;
       var cfg = {};
       try { cfg = JSON.parse(pulse.getAttribute('data-nx-pulse') || '{}'); } catch (e) { cfg = {}; }
+      var prods = cfg.products || [];
+      var curProd = 0;
       var DATA = cfg.data || {};
-      var lbl = cfg.labels || { '7': 'هفته گذشته', '30': 'ماه گذشته', '90': 'سه ماه' };
+      var lbl = cfg.labels || { '7': 'هفته گذشته', '30': 'ماه گذشته', '91': 'سه ماه' };
       var defaultRange = cfg.default || '30';
       if (!DATA[defaultRange]) defaultRange = Object.keys(DATA)[0];
       if (!defaultRange) return;
       var cur = { d: DATA[defaultRange], pts: [], w: 560, h: 150 };
+
+      function dataFor(i) {
+        if (prods[i] && prods[i].data && Object.keys(prods[i].data).length) return prods[i].data;
+        return DATA;
+      }
+
       function draw(range) {
-        var d = DATA[range];
-        if (!d) return;
+        var d = dataFor(curProd)[range];
+        if (!d) {
+          /* بازهٔ درخواستی برای این کالا تاریخچه ندارد — نزدیک‌ترین بازه */
+          var keys = Object.keys(dataFor(curProd));
+          if (!keys.length) return;
+          range = keys[keys.length - 1];
+          d = dataFor(curProd)[range];
+        }
         var w = 560, h = 150, min = Math.min.apply(null, d), max = Math.max.apply(null, d), pad = 8;
         var pts = d.map(function (v, i) {
           var t = i / (d.length - 1);
@@ -270,14 +404,32 @@
         }
         $$('[data-pulse-range]', pulse).forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-pulse-range') === range); });
         var sub = $('.nx-pulse-sub', pulse);
-        if (sub) sub.textContent = lbl[range];
+        if (sub) sub.textContent = lbl[range] || '';
         var delta = ((d[d.length - 1] - d[0]) / d[0] * 100);
         var el = $('.nx-pulse-delta', pulse);
         if (el) {
           el.className = 'nx-pulse-delta ' + (delta <= 0 ? 'down' : 'up');
-          el.textContent = (delta <= 0 ? '▼ ' : '▲ ') + fa(Math.abs(delta).toFixed(1)) + '٪ در ' + lbl[range];
+          el.textContent = (delta <= 0 ? '▼ ' : '▲ ') + fa(Math.abs(delta).toFixed(1)) + '٪ در ' + (lbl[range] || '');
         }
       }
+
+      function paintProd() {
+        var p = prods[curProd];
+        if (!p) return;
+        var titleB = $('.nx-pulse-head b', pulse);
+        if (titleB) {
+          titleB.childNodes[0] && (titleB.childNodes[0].textContent = p.title);
+        }
+        var img = $('.nx-pulse-head img', pulse);
+        if (img) {
+          if (p.img) { img.src = p.img; img.style.display = ''; } else { img.style.display = 'none'; }
+        }
+        var link = $('.nx-pulse-head a', pulse);
+        if (link && p.link) link.setAttribute('href', p.link);
+        var priceB = $('.nx-pulse-head div[style*="text-align:end"] b', pulse);
+        if (priceB) priceB.textContent = p.price;
+      }
+
       (function () {
         var svg = $('.nx-pulse-svg', pulse);
         var dot = $('.nx-pulse-dot', pulse), tip = $('.nx-pulse-tip', pulse);
@@ -289,16 +441,26 @@
           var i = Math.max(0, Math.min(d.length - 1, Math.round(rel * (d.length - 1))));
           dot.style.left = (pts[i][0] / cur.w * 100) + '%';
           dot.style.top = (pts[i][1] / cur.h * 100) + '%';
-          if (tip) tip.textContent = 'روز ' + fa(i + 1) + ' — ' + money(String(d[i])) + ' میلیون';
+          if (tip) tip.textContent = fa(i + 1) + ' نقطه — ' + money(String(d[i])) + ' تومان';
         });
       })();
       $$('[data-pulse-range]', pulse).forEach(function (b, i) {
         if (b.__nxWBound) return; b.__nxWBound = true;
-        /* چیپ‌های بازهٔ زمانی در سربرگ — همان ترتیب DATA */
-        var rangeKeys = Object.keys(DATA);
-        var range = rangeKeys[i] || rangeKeys[0];
-        b.setAttribute('data-pulse-range', range);
-        b.addEventListener('click', function () { draw(range); });
+        /* چیپ‌های بازهٔ زمانی در سربرگ — ۷/۳۰/۹۱ روز */
+        b.setAttribute('data-pulse-range', b.getAttribute('data-pulse-range') || Object.keys(DATA)[i] || '30');
+        b.addEventListener('click', function () { draw(b.getAttribute('data-pulse-range')); });
+      });
+      $$('[data-pulse-prod]', pulse).forEach(function (b) {
+        if (b.__nxWBound) return; b.__nxWBound = true;
+        b.addEventListener('click', function () {
+          $$('[data-pulse-prod]', pulse).forEach(function (x) { x.classList.remove('is-on'); });
+          b.classList.add('is-on');
+          curProd = parseInt(b.getAttribute('data-pulse-prod'), 10) || 0;
+          paintProd();
+          /* همان بازهٔ فعلی برای کالای تازه — با فالبک نزدیک‌ترین بازه */
+          var on = $('[data-pulse-range].is-on', pulse);
+          draw(on ? on.getAttribute('data-pulse-range') : defaultRange);
+        });
       });
       var alertBtn = $('[data-pulse-alert]', pulse);
       if (alertBtn && !alertBtn.__nxWBound) {
@@ -365,46 +527,42 @@
       calc();
     });
 
-    /* ---------- پاس فصل (nx-xpass) ---------- */
-    $$('[data-xpass]').forEach(function (xp) {
-      if (xp.__nxWBound) return; xp.__nxWBound = true;
-      var io = new IntersectionObserver(function (ens) {
-        ens.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          io.unobserve(xp);
-          var ring = $('.nx-xp-ring circle[data-dash]', xp);
-          if (ring) ring.style.strokeDashoffset = ring.getAttribute('data-dash');
-          var bar = $('.nx-xp-bar i', xp);
-          if (bar) bar.style.width = '72%';
-        });
-      }, { threshold: .4 });
-      io.observe(xp);
-      var claim = $('[data-xp-claim]', xp);
-      if (claim) claim.addEventListener('click', function () {
-        claim.disabled = true;
-        claim.innerHTML = '<svg width="15" height="15"><use href="#i-check"/></svg> ' + (claim.getAttribute('data-claim-done') || 'دریافت شد');
-        claim.style.opacity = '.7';
-        var b = $('.nx-xp-bar i', xp); if (b) b.style.width = '78%';
-        toast('جایزهٔ روزانه دریافت شد', 'ok', '۱۲۰ امتیاز اضافه شد');
+    /* ---------- مودال ویدیوهای ویژه (nx-vid-card + data-vid) — فاز ۸ ----------
+       کارت‌های NX-24 با پوستر؛ کلیک = تزریق تنبل iframe/video داخل مودال
+       همان ویجت (فقط یک ویدیو در هر لحظه) — بستن با پس‌زمینه/X/Esc. */
+    $$('[data-vid]').forEach(function (card) {
+      if (card.__nxVidBound) return; card.__nxVidBound = true;
+      card.addEventListener('click', function () {
+        var section = card.closest('section') || document;
+        var modal = $('[data-vid-modal]', section) || $('[data-vid-modal]', document);
+        if (!modal) return;
+        var stage = $('[data-vid-stage]', modal);
+        var type = card.getAttribute('data-vid-type');
+        var src = card.getAttribute('data-vid-src') || '';
+        var capTitle = $('[data-vid-title]', modal), capDesc = $('[data-vid-desc]', modal);
+        if (capTitle) capTitle.textContent = card.getAttribute('data-vid-title') || '';
+        if (capDesc) capDesc.textContent = card.getAttribute('data-vid-desc') || '';
+        if (type === 'file') {
+          stage.innerHTML = '<video controls autoplay playsinline src="' + src + '"></video>';
+        } else {
+          stage.innerHTML = '<iframe src="' + src + '" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen frameborder="0"></iframe>';
+        }
+        modal.classList.add('is-on');
+        modal.setAttribute('aria-hidden', 'false');
+        document.documentElement.style.overflow = 'hidden';
       });
     });
-
-    /* ---------- شمارش معکوس دراپ (nx-drop + data-drop-target) ---------- */
-    $$('[data-drop]').forEach(function (drop) {
-      if (drop.__nxWBound) return; drop.__nxWBound = true;
-      var target = new Date(drop.getAttribute('data-drop-target') || '').getTime();
-      if (isNaN(target) || target < Date.now()) target = Date.now() + 9 * 864e5 + 14 * 36e5;
-      setInterval(function () {
-        var t = Math.max(0, target - Date.now());
-        var d = Math.floor(t / 864e5), h = Math.floor(t % 864e5 / 36e5), m = Math.floor(t % 36e5 / 6e4), s = Math.floor(t % 6e4 / 1e3);
-        var map = { d: d, h: h, m: m, s: s };
-        $$('[data-flip]', drop).forEach(function (el) {
-          var u = el.getAttribute('data-flip');
-          var val = String(map[u]).length < 2 ? '0' + map[u] : map[u];
-          var b = el.querySelector('b');
-          if (b) b.textContent = fa(val);
-        });
-      }, 1000);
+    $$('[data-vid-modal]').forEach(function (modal) {
+      if (modal.__nxVidBound) return; modal.__nxVidBound = true;
+      function vidClose() {
+        modal.classList.remove('is-on');
+        modal.setAttribute('aria-hidden', 'true');
+        var stage = $('[data-vid-stage]', modal);
+        if (stage) stage.innerHTML = ''; /* توقف پخش */
+        document.documentElement.style.removeProperty('overflow');
+      }
+      $$('[data-vid-close]', modal).forEach(function (btn) { btn.addEventListener('click', vidClose); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('is-on')) vidClose(); });
     });
 
     /* ---------- شمارندهٔ بینندهٔ زنده (nx-stream-viewers) ---------- */

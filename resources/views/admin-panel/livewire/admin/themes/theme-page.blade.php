@@ -29,11 +29,33 @@
 
     {{-- فهرست آیتم‌ها (نامحدود) --}}
     @if (count($entries))
+        {{-- فاز ۸ — نوار انتخاب گروهی --}}
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface-3 bg-surface px-3 py-2 dark:border-night-3 dark:bg-night-2">
+            <label class="flex cursor-pointer select-none items-center gap-2 text-[11.5px] font-bold text-ink-2 dark:text-night-ink">
+                <input type="checkbox" wire:model.live="allSelected" class="size-4 rounded border-surface-4 text-brand-600 focus:ring-brand-500/30 dark:border-night-4">
+                انتخاب همهٔ {{ $pageDef['entries']['label'] }}ها ({{ count($entries) }})
+            </label>
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold text-ink-3 dark:text-night-ink-2">
+                    {{ count($selected) }} مورد انتخاب شده
+                </span>
+                <button type="button" wire:click="deleteSelected" wire:loading.attr="disabled" wire:target="deleteSelected"
+                        @if (count($selected) === 0) disabled @endif wire:key="bulk-delete-btn"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] font-bold text-red-600 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20">
+                    <x-admin-panel::icon name="trash-2" class="size-3.5" />
+                    حذف گروهی
+                </button>
+            </div>
+        </div>
+
         <div class="space-y-3">
             @foreach ($entries as $i => $entry)
                 <div class="ap-card p-4" wire:key="entry-{{ $i }}">
                     <div class="mb-3 flex items-center justify-between gap-2">
                         <span class="flex items-center gap-2 text-[12.5px] font-bold">
+                            <input type="checkbox" wire:model.live="selected" value="{{ $i }}"
+                                   class="size-4 rounded border-surface-4 text-brand-600 focus:ring-brand-500/30 dark:border-night-4"
+                                   aria-label="انتخاب {{ $pageDef['entries']['label'] }} {{ $i + 1 }} برای حذف گروهی">
                             <span class="flex size-7 items-center justify-center rounded-lg bg-surface-2 text-[11px] text-ink-3 dark:bg-night-3 dark:text-night-ink-2 fa-digits">{{ $i + 1 }}</span>
                             {{ $pageDef['entries']['label'] }} {{ $i + 1 }}
                         </span>

@@ -36,6 +36,12 @@ class ThemePageSettings extends Component
     /** تعریف کامل صفحه از کاتالوگ قالب (پر می‌شود در mount) */
     public array $pageDef = [];
 
+    /** فاز ۸ — ایندکس‌های تیک‌خورده برای «حذف گروهی» (رشته‌های عددی از چک‌باکس‌ها) */
+    public array $selected = [];
+
+    /** فاز ۸ — چک‌باکس «انتخاب همه» بالای فهرست */
+    public bool $allSelected = false;
+
     public function mount(?string $page = null): void
     {
         auth('adminPanel')->user()?->can('themes.settings') ?: abort(403);
@@ -62,6 +68,10 @@ class ThemePageSettings extends Component
         }
 
         $this->entries[] = $blank;
+
+        /* ایندکس‌ها جابه‌جا می‌شوند — انتخاب‌ها معتبر نمی‌مانند */
+        $this->selected = [];
+        $this->allSelected = false;
     }
 
     public function removeEntry(int $index): void
@@ -70,6 +80,30 @@ class ThemePageSettings extends Component
             unset($this->entries[$index]);
             $this->entries = array_values($this->entries);
         }
+
+        $this->selected = [];
+        $this->allSelected = false;
+    }
+
+    /** فاز ۸ — حذف گروهی همهٔ آیتم‌های تیک‌خورده */
+    public function deleteSelected(): void
+    {
+        if ($this->selected === []) {
+            return;
+        }
+
+        $kill = array_map('intval', $this->selected);
+        $kept = [];
+
+        foreach ($this->entries as $i => $entry) {
+            if (! in_array($i, $kill, true)) {
+                $kept[] = $entry;
+            }
+        }
+
+        $this->entries = array_values($kept);
+        $this->selected = [];
+        $this->allSelected = false;
     }
 
     public function moveUp(int $index): void
@@ -78,6 +112,9 @@ class ThemePageSettings extends Component
             [$this->entries[$index - 1], $this->entries[$index]] = [$this->entries[$index], $this->entries[$index - 1]];
             $this->entries = array_values($this->entries);
         }
+
+        $this->selected = [];
+        $this->allSelected = false;
     }
 
     public function moveDown(int $index): void
@@ -86,6 +123,15 @@ class ThemePageSettings extends Component
             [$this->entries[$index + 1], $this->entries[$index]] = [$this->entries[$index], $this->entries[$index + 1]];
             $this->entries = array_values($this->entries);
         }
+
+        $this->selected = [];
+        $this->allSelected = false;
+    }
+
+    /** فاز ۸ — سینک چک‌باکس «انتخاب همه» با انتخاب‌ها */
+    public function updatedAllSelected($value): void
+    {
+        $this->selected = $value ? array_map('strval', array_keys($this->entries)) : [];
     }
 
     /**

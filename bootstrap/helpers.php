@@ -3577,6 +3577,140 @@ if (! function_exists('theme_slider_groups')) {
     }
 }
 
+if (! function_exists('theme_admin_pages')) {
+    /**
+     * فاز ۶ — صفحات اختصاصی پنل مدیریت قالب فعال.
+     * ---------------------------------------------------------------------------
+     * هر قالب می‌تواند با فایل «themes/{Theme}/config/AdminPages.php» (که سرویس‌
+     * پروایدر قالب آن را در config('front.adminPages') می‌گذارد) صفحاتِ
+     * امکاناتِ اضافهٔ خودش را به پنل ادمین اعلام کند. اپ برای هر صفحهٔ اعلام‌شده:
+     *   • یک زیرمنو داخل گروه «امور ظاهری» می‌سازد (عنوان گروه از کلید menu)
+     *   • یک مسیر + صفحهٔ کامل با فرم «آیتم‌های نامحدود» می‌سازد
+     *   • مقادیر را در option با کلید «theme_page_{key}» ذخیره می‌کند
+     * قالبی که این فایل را ندارد یا pages خالی است، خروجی این تابع [] است و
+     * هیچ منو/مسیر/صفحه‌ای اضافه نمی‌شود (رفتار «نیست = هیچ»).
+     *
+     * خروجی: [
+     *   'menu'  => ['title' =>, 'icon' =>],
+     *   'pages' => [key => ['key','title','description','icon','route','option_key',
+     *                       'entries' => ['label','fields',[...defaults]]]],
+     * ]
+     */
+    function theme_admin_pages(): array
+    {
+        $catalog = config('front.adminPages', []);
+
+        if (! is_array($catalog) || $catalog === [] || empty($catalog['pages'])) {
+            return [];
+        }
+
+        $normalizeFields = static function ($fields): array {
+            $out = [];
+            foreach ((array) $fields as $field) {
+                if (! is_array($field) || empty($field['key'])) {
+                    continue;
+                }
+                $out[] = [
+                    'key'         => (string) $field['key'],
+                    'label'       => (string) ($field['label'] ?? $field['key']),
+                    'type'        => in_array($field['type'] ?? 'text', ['text', 'select', 'textarea', 'number'], true) ? $field['type'] : 'text',
+                    'placeholder' => (string) ($field['placeholder'] ?? ''),
+                    'help'        => (string) ($field['help'] ?? ''),
+                    'required'    => (bool) ($field['required'] ?? false),
+                    'default'     => (string) ($field['default'] ?? ''),
+                    'col'         => ($field['col'] ?? 'full') === 'half' ? 'half' : 'full',
+                    'options'     => array_values(array_map(
+                        static fn ($o) => is_array($o)
+                            ? ['value' => (string) ($o['value'] ?? ''), 'title' => (string) ($o['title'] ?? '')]
+                            : ['value' => (string) $o, 'title' => (string) $o],
+                        (array) ($field['options'] ?? [])
+                    )),
+                ];
+            }
+
+            return $out;
+        };
+
+        $pages = [];
+
+        foreach ((array) $catalog['pages'] as $page) {
+            if (! is_array($page)) {
+                continue;
+            }
+
+            $key = preg_replace('/[^a-zA-Z0-9\-_]/', '', (string) ($page['key'] ?? ''));
+            if ($key === '' || isset($pages[$key])) {
+                continue;
+            }
+
+            $entries = is_array($page['entries'] ?? null) ? $page['entries'] : [];
+
+            $pages[$key] = [
+                'key'         => $key,
+                'title'       => (string) ($page['title'] ?? $key),
+                'description' => (string) ($page['description'] ?? ''),
+                'icon'        => (string) ($page['icon'] ?? 'settings-2'),
+                'route'       => 'np.theme-page.show',
+                'option_key'  => 'theme_page_'.$key,
+                'entries'     => [
+                    'label'    => (string) ($entries['label'] ?? 'آیتم'),
+                    'fields'   => $normalizeFields($entries['fields'] ?? []),
+                    'defaults' => array_values(array_filter((array) ($entries['defaults'] ?? []), 'is_array')),
+                ],
+            ];
+        }
+
+        if ($pages === []) {
+            return [];
+        }
+
+        $menu = is_array($catalog['menu'] ?? null) ? $catalog['menu'] : [];
+
+        return [
+            'menu'  => [
+                'title' => (string) ($menu['title'] ?? 'امکانات قالب'),
+                'icon'  => (string) ($menu['icon'] ?? 'sparkles'),
+            ],
+            'pages' => $pages,
+        ];
+    }
+}
+
+if (! function_exists('theme_admin_page')) {
+    /**
+     * یک صفحهٔ اختصاصی قالب با کلید — ناموجود = null (روت و فرم ۴۰۴ می‌دهند).
+     */
+    function theme_admin_page(?string $key): ?array
+    {
+        if ($key === null || $key === '') {
+            return null;
+        }
+
+        return theme_admin_pages()['pages'][$key] ?? null;
+    }
+}
+
+if (! function_exists('theme_admin_page_entries')) {
+    /**
+     * آیتم‌های ذخیره‌شدهٔ یک صفحهٔ اختصاصی قالب (JSON در جدول option).
+     * خالی بودن ذخیره‌شده = آیتم‌های پیش‌فرض خود قالب؛ قالب بدون پیش‌فرض = [].
+     */
+    function theme_admin_page_entries(string $optionKey, array $defaults = []): array
+    {
+        $raw = option($optionKey, '');
+
+        if (trim((string) $raw) !== '') {
+            $decoded = json_decode((string) $raw, true);
+
+            if (is_array($decoded)) {
+                return array_values($decoded);
+            }
+        }
+
+        return array_values($defaults);
+    }
+}
+
 if (! function_exists('theme_banner_groups')) {
     /**
      * گروه‌های نمایش بنر از کانفیگ قالب فعال.

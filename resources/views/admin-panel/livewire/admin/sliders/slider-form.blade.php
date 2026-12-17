@@ -245,6 +245,11 @@
                                             $fType = (string) ($f['type'] ?? 'text');
                                             $fModel = 'groupSettings.'.$groupKey.'.'.$f['key'];
                                             $fPlaceholder = (string) ($f['default'] ?? '');
+                                            /* فاز ۶ — عرض هر فیلد از خود کاتالوگ قالب می‌آید ('w' => half|full):
+                                               دو فیلد کنار هم (متن+آیکون دکمه)، ردیف کامل (آدرس/توضیح) و
+                                               خط جداکنندهٔ هر بخش؛ فیلد بدون 'w' = رفتار قبلی بر اساس نوع */
+                                            $fW = $f['w'] ?? (in_array($fType, ['select', 'textarea']) ? 'full' : 'half');
+                                            $fCell = $fW === 'full' ? 'col-span-full' : '';
                                         @endphp
                                         @if ($fSection !== $lastSection)
                                             <div class="col-span-full mt-1 flex items-center gap-2 first:mt-0">
@@ -254,7 +259,7 @@
                                             @php $lastSection = $fSection; @endphp
                                         @endif
                                         @if (in_array($fType, ['icon', 'select']))
-                                            <div class="{{ $fType === 'icon' ? '' : 'col-span-full' }}">
+                                            <div class="{{ $fCell }}">
                                                 <label class="mb-1.5 block text-[12px] font-semibold">{{ $f['label'] }}</label>
                                                 <select wire:model="{{ $fModel }}" @if($fType === 'icon') dir="ltr" class="ap-input font-mono !text-xs" @else class="ap-input" @endif>
                                                     @php
@@ -271,12 +276,12 @@
                                                 </select>
                                             </div>
                                         @elseif ($fType === 'textarea')
-                                            <div class="col-span-full">
+                                            <div class="{{ $fCell }}">
                                                 <label class="mb-1.5 block text-[12px] font-semibold">{{ $f['label'] }}</label>
                                                 <textarea wire:model="{{ $fModel }}" rows="2" placeholder="{{ $fPlaceholder }}" class="ap-input"></textarea>
                                             </div>
                                         @else
-                                            <div>
+                                            <div class="{{ $fCell }}">
                                                 <label class="mb-1.5 block text-[12px] font-semibold">{{ $f['label'] }}</label>
                                                 <input type="text" wire:model="{{ $fModel }}" placeholder="{{ $fPlaceholder }}"
                                                        @if($fType === 'url') dir="ltr" class="ap-input font-mono !text-xs" @else class="ap-input" @endif>

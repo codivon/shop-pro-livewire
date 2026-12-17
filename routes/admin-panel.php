@@ -150,6 +150,7 @@ use App\Livewire\Admin\Taxonomy\SpecTypeIndex;
 use App\Livewire\Admin\Taxonomy\TagIndex;
 use App\Livewire\Admin\Themes\ThemeIndex;
 use App\Livewire\Admin\Themes\ThemeSettings;
+use App\Livewire\Admin\Themes\ThemePageSettings;
 use App\Livewire\Admin\Themes\AppearanceSettings;
 use App\Livewire\Admin\Tickets\TicketCreate;
 use App\Livewire\Admin\Tickets\TicketIndex;
@@ -610,6 +611,10 @@ Route::prefix('admin/'.admin_route_prefix())->name('np.')->group(function () {
         Route::get('themes/settings', ThemeSettings::class)->name('themes.settings');
         // فاز ۲۰۸ — تنظیمات ظاهری پنل مدیریت (پوستهٔ رنگی کل پنل)
         Route::get('appearance', AppearanceSettings::class)->name('appearance.index');
+        // فاز ۶ — صفحات اختصاصی قالب فعال (theme_page?page={key})؛ کلید نامعتبر
+        // در کامپوننت ۴۰۴ می‌دهد؛ قالبِ بدون AdminPages فقط منو ندارد و روت هم
+        // به صفحهٔ خطای تعریف‌نشده می‌رسد (بدون هیچ صفحهٔ اضافه‌ای).
+        Route::get('theme-page', ThemePageSettings::class)->name('theme-page.show');
         Route::get('themes', ThemeIndex::class)->name('themes.index');
         Route::get('imports/posts', PostsImport::class)->name('imports.posts');
         Route::get('imports/products', ProductsImport::class)->name('imports.products');

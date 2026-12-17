@@ -59,6 +59,34 @@
         $apMenuWithPackages[] = ['title' => 'پکیج‌ها', 'apPackages' => true];
     }
     $menu = $apMenuWithPackages;
+
+    /*
+    | فاز ۶ — صفحات اختصاصی قالب فعال (امکانات قالب):
+    | قالب فعال با themes/{Theme}/config/AdminPages.php صفحاتِ امکاناتِ
+    | اضافهٔ خودش را اعلام می‌کند؛ اینجا داخل گروه «امور ظاهری» یک آیتم با
+    | فرزندانِ هر صفحه اضافه می‌شود. قالبی که صفحاتی اعلام نکرده باشد،
+    | هیچ آیتمی به منو اضافه نمی‌شود (رفتار «نیست = هیچ»).
+    */
+    $themeAdminPages = function_exists('theme_admin_pages') ? theme_admin_pages() : [];
+    if ($themeAdminPages !== []) {
+        $menu = collect($menu)->map(function ($group) use ($themeAdminPages) {
+            if (($group['key'] ?? '') === 'appearance') {
+                $group['items'][] = [
+                    'label'    => $themeAdminPages['menu']['title'],
+                    'icon'     => $themeAdminPages['menu']['icon'],
+                    'children' => collect($themeAdminPages['pages'])->map(fn ($page) => [
+                        'label'      => $page['title'],
+                        'route'      => $page['route'],
+                        'params'     => ['page' => $page['key']],
+                        'permission' => 'themes.settings',
+                        'icon'       => $page['icon'],
+                    ])->values()->all(),
+                ];
+            }
+
+            return $group;
+        })->all();
+    }
 @endphp
 
 <aside

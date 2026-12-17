@@ -609,6 +609,84 @@
       if (btn) btn.addEventListener('click', run);
       if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
     });
+
+    /* ---------- آرنا: انتخاب تیم دوئل (data-nx-duel) — فاز ۹ ---------- */
+    $$('[data-nx-duel]').forEach(function (hero) {
+      if (hero.__nxWBound) return; hero.__nxWBound = true;
+      var cfg = {};
+      try { cfg = JSON.parse(hero.getAttribute('data-nx-duel') || '{}'); } catch (e) { cfg = {}; }
+      var picks = Array.prototype.slice.call(hero.querySelectorAll('[data-side-pick]'));
+      picks.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var side = btn.getAttribute('data-side-pick');
+          hero.setAttribute('data-side', side);
+          picks.forEach(function (b) {
+            b.classList.toggle('is-on', b.getAttribute('data-side-pick') === side);
+          });
+          var name = '';
+          (cfg.sides || []).forEach(function (s) { if (s.key === side) name = s.name; });
+          toast('تیم ' + name + ' انتخاب شد', 'ok', cfg.subText || '');
+        });
+      });
+    });
+
+    /* ---------- آرنا: نبرد بنچمارک — سوییچ رزولوشن (data-nx-bench) — فاز ۹ ---------- */
+    $$('[data-bench]').forEach(function (bench) {
+      if (bench.__nxWBound) return; bench.__nxWBound = true;
+      var cfg = {};
+      try { cfg = JSON.parse(bench.getAttribute('data-nx-bench') || '{}'); } catch (e) { cfg = {}; }
+      var games = cfg.games || [];
+      var maxFps = Math.max(1, parseInt(cfg.maxFps, 10) || 1);
+      var labels = cfg.labels || [];
+      var chips = Array.prototype.slice.call(bench.querySelectorAll('[data-bench-mode]'));
+      var advNote = bench.querySelector('[data-bench-adv]');
+      var knob = bench.querySelector('.ar-adv i');
+
+      function apply(modeIdx) {
+        var sumA = 0, sumB = 0;
+        ['a', 'b'].forEach(function (sk) {
+          var card = bench.querySelector('[data-bench-side="' + (sk === 'a' ? 'volt' : 'magenta') + '"]');
+          if (!card) return;
+          Array.prototype.forEach.call(card.querySelectorAll('.ar-game'), function (g, i) {
+            var v = (games[i] && games[i][sk] && games[i][sk][modeIdx]) || 0;
+            if (sk === 'a') { sumA += v; } else { sumB += v; }
+            var num = g.querySelector('[data-bench-val]');
+            var fill = g.querySelector('.ar-bar i');
+            if (num) num.textContent = fa(String(Math.round(v)));
+            if (fill) fill.style.setProperty('--w', Math.min(Math.round(v / maxFps * 100), 100) + '%');
+          });
+        });
+        if (advNote && knob) {
+          var aWins = sumA >= sumB;
+          var adv = Math.round(Math.abs(sumA - sumB) / Math.max(1, Math.max(sumA, sumB)) * 100);
+          adv = Math.max(1, Math.min(49, adv));
+          advNote.textContent = (labels[aWins ? 0 : 1] || '') + ' ' + fa(String(adv)) + '٪';
+          advNote.style.color = aWins ? 'var(--volt)' : 'var(--magenta)';
+          knob.style.left = 'calc(50% ' + (aWins ? '-' : '+') + ' ' + adv + '%)';
+          knob.style.borderColor = aWins ? 'var(--volt)' : 'var(--magenta)';
+        }
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) { c.classList.remove('is-on'); });
+          chip.classList.add('is-on');
+          apply(parseInt(chip.getAttribute('data-bench-mode'), 10) || 0);
+        });
+      });
+
+      /* مقداردهی اولیه (۱۰۸۰p) — همان رندر سروری؛ برای نشان برتری لازم است */
+      apply(0);
+    });
+
+    /* ---------- آرنا: دکمهٔ ورود به چالش (data-ch-join) — فاز ۹ ---------- */
+    $$('[data-ch-join]').forEach(function (btn) {
+      if (btn.__nxWBound) return; btn.__nxWBound = true;
+      btn.addEventListener('click', function () {
+        toast(btn.getAttribute('data-ch-join') || 'به چالش وارد شدی', 'ok', 'امتیاز آرنا پس از داوری به جدول اضافه می‌شود');
+      });
+    });
+
   }
 
   /* ============================================================

@@ -12,13 +12,11 @@
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'هوش پیشنهادگر', 'BUILD GENIUS', 'بودجه و کاربردت را بگو؛ همان لحظه بهترین ترکیب را می‌سازیم', '', '', true);
 
-    /* فاز ۸ — منبع پیشنهادها: صفحهٔ امکانات قالب (پیش‌فرض) با فالبک به خطوط دستی */
+    /* فاز ۹ — پیشنهادها فقط از صفحهٔ امکانات قالب؛ فیلدهای دستی حذف شدند */
     $nxPageEntries = [];
-    if ((string) nexus_copt($widget, 'source', 'page') === 'page') {
-        $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx19-genius') : null;
-        if ($nxPageDef !== null) {
-            $nxPageEntries = theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']);
-        }
+    $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx19-genius') : null;
+    if ($nxPageDef !== null) {
+        $nxPageEntries = theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']);
     }
 
     $nxRigs = [];
@@ -69,32 +67,6 @@
             'prod'   => $nxProd,
             'link'   => trim((string) ($nxEntry['link'] ?? '')),
         ];
-    }
-
-    /* فالبک — خطوط دستی قبلی (کد بودجه|کد کاربرد|نام|شعار|مشخصات|قیمت) */
-    if (empty($nxRigs)) {
-        foreach (nexus_parse_lines(nexus_copt($widget, 'budgets_text', '')) as $nxLine) {
-            if (empty($nxLine[0])) continue;
-            $nxBudgets[] = $nxLine[0];
-        }
-        foreach (nexus_parse_lines(nexus_copt($widget, 'uses_text', '')) as $nxLine) {
-            if (empty($nxLine[0])) continue;
-            $nxUses[] = $nxLine[0];
-        }
-        foreach (nexus_parse_lines(nexus_copt($widget, 'rigs_text', '')) as $nxLine) {
-            if (count($nxLine) < 4) continue;
-            $nxRigs[] = [
-                'budget' => $nxLine[0],
-                'use'    => $nxLine[1],
-                'name'   => $nxLine[2],
-                'badge'  => '',
-                'tag'    => $nxLine[3],
-                'specs'  => isset($nxLine[4]) && $nxLine[4] !== '' ? array_map('trim', explode(',', $nxLine[4])) : [],
-                'price'  => (int) preg_replace('/[^0-9]/', '', $nxLine[5] ?? '0'),
-                'prod'   => null,
-                'link'   => '',
-            ];
-        }
     }
 
     $nxGeniusJson = json_encode([

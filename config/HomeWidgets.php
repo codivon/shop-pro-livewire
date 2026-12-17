@@ -1023,107 +1023,9 @@ return [
         'options' => array_merge(
             nx_shared_opts('none'),
             nx_head_opts('FPS LAB', 'آزمایشگاه فریم — کشو را بکش', '', '', '', false),
-            [
-                [
-                    'title' => 'کارت ۱ — نام',
-                    'key' => 'gpu1_name',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'RTX 5060',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'کارت ۱ — فریم پایه (1080p high, Ultra, Mid, Low, Min) با کاما',
-                    'key' => 'gpu1_data',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '240,165,144,112,86',
-                    'class' => 'col-md-8 col-12 dir-ltr',
-                ],
-                [
-                    'title' => 'کارت ۲ — نام',
-                    'key' => 'gpu2_name',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'RTX 5070 Ti',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'کارت ۲ — فریم پایه با کاما',
-                    'key' => 'gpu2_data',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '300,210,178,140,108',
-                    'class' => 'col-md-8 col-12 dir-ltr',
-                ],
-                [
-                    'title' => 'کارت ۳ — نام',
-                    'key' => 'gpu3_name',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'RTX 5090',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'کارت ۳ — فریم پایه با کاما',
-                    'key' => 'gpu3_data',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '380,290,240,190,150',
-                    'class' => 'col-md-8 col-12 dir-ltr',
-                ],
-                [
-                    'title' => 'کارت پیش‌فرض',
-                    'key' => 'default_gpu',
-                    'input-type' => 'select',
-                    'class' => 'col-md-4 col-6',
-                    'options' => [
-                        ['value' => '1', 'title' => 'کارت ۱'],
-                        ['value' => '2', 'title' => 'کارت ۲'],
-                        ['value' => '3', 'title' => 'کارت ۳'],
-                    ],
-                    'default' => '2',
-                ],
-                [
-                    'title' => 'نام بازی‌ها (هر خط یک بازی)',
-                    'key' => 'games_text',
-                    'input-type' => 'textarea',
-                    'default' => "Cyberpunk 2077\nCall of Duty\nCS 2\nStarfield\nWarzone\nForza Horizon",
-                    'class' => 'col-span-full dir-ltr',
-                ],
-                [
-                    'title' => 'ضریب بازی‌ها (به ترتیب، با کاما)',
-                    'key' => 'game_factors',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '1,.92,1.25,.68,1.1,.82',
-                    'class' => 'col-span-full dir-ltr',
-                ],
-            [
-                'title' => 'GPU ۱ — شناسهٔ کالا — نام از کالا',
-                'key' => 'gpu1_product_id',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'GPU ۲ — شناسهٔ کالا — نام از کالا',
-                'key' => 'gpu2_product_id',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'GPU ۳ — شناسهٔ کالا — نام از کالا',
-                'key' => 'gpu3_product_id',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            ]
+            /* فاز ۹ — کارت‌ها و بازی‌ها فقط از «امکانات قالب ← آزمایشگاه فریم»
+               می‌آیند؛ فیلدهای دستی قدیمی (gpu1..3، بازی‌ها، ضریب‌ها، شناسهٔ کالاها)
+               حذف شدند چون صفحهٔ اختصاصی همهٔ این‌ها را نامحدود مدیریت می‌کند. */
         ),
     ],
 
@@ -1257,16 +1159,6 @@ return [
                     ],
                     'default' => 'stack',
                 ],
-                [
-                    'title' => 'متن راهنما',
-                    'key' => 'help_note',
-                    'input-type' => 'select',
-                    'class' => 'col-md-8 col-12',
-                    'options' => [
-                        ['value' => '', 'title' => 'محتوای خدمات از «امکانات قالب ← خدمات ویژه (ابزارک NX-15)» خوانده می‌شود'],
-                    ],
-                    'default' => '',
-                ],
             [
                 'title' => 'نوار بنر زیر خدمات — گروه بنرها (خالی = بدون بنر)',
                 'key' => 'banner_group',
@@ -1296,7 +1188,6 @@ return [
                     'options' => [
                         ['value' => 'page', 'title' => 'صفحهٔ امکانات قالب (نظرات NX-16)'],
                         ['value' => 'db', 'title' => 'نقدهای تأییدشدهٔ فروشگاه'],
-                        ['value' => 'manual', 'title' => 'فهرست دستی'],
                     ],
                     'default' => 'page',
                 ],
@@ -1326,13 +1217,6 @@ return [
                         ['value' => 'slider', 'title' => 'اسلایدر (اسکرول افقی)'],
                     ],
                     'default' => 'stack',
-                ],
-                [
-                    'title' => 'فهرست دستی (هر خط: نام|عنوان خرید|امتیاز|متن نظر)',
-                    'key' => 'reviews_text',
-                    'input-type' => 'textarea',
-                    'default' => "آرش رستمی|خریدار سیستم Titan|۵|بسته‌بندی فوق‌العاده و بنچمارک چاپ‌شده دقیقاً هم‌سان با سیستم خودم؛ کابل‌منیجمنت پشت کیس حرف ندارد.\nسارا محمدی|خریدار لپ‌تاپ Phantom|۴٫۸|صفحهٔ معرفی سه‌بعدی واقعاً حشمت را درمی‌آورد؛ کیفیت ساخت هم بی‌نظیر است.\nامیر کاظمی|خریدار کارت گرافیک|۴٫۹|آزمایشگاه FPS سایت را قبل از خرید چک کردم؛ دقیقاً همان فریم‌ها را می‌گیرم. شفاف‌فروشی واقعی.",
-                    'class' => 'col-span-full',
                 ],
                 [
                     'title' => 'نمایش نوار آمار پایین',
@@ -1543,7 +1427,9 @@ return [
     'nx18-quiz' => [
         'title' => 'کوییز تعاملی (تو چه نوعی هستی؟)',
         'image' => 'widgets/nx18-quiz.jpg',
-        'options' => array_merge(nx_shared_opts('none'), nx_source_opts(['page','manual'], 'page'), [
+        'options' => array_merge(nx_shared_opts('none'), [
+            /* فاز ۹ — سربرگ ویجت؛ گزینه‌ها/نتایج فقط از «امکانات قالب ← کوییز تعاملی»
+               می‌آیند — فیلدهای دستی قدیمی (opt1..4/res1..4/لینک‌ها) حذف شدند. */
             [
                 'title' => 'نشان بالای عنوان',
                 'key' => 'head_tag',
@@ -1568,102 +1454,6 @@ return [
                 'default' => 'یک انتخاب؛ پیشنهاد تجهیزات شخصی‌سازی‌شده بگیر',
                 'class' => 'col-span-full',
             ],
-            [
-                'title' => 'گزینهٔ ۱ — متن',
-                'key' => 'opt1',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'رقابتی و سریع',
-                'class' => 'col-md-4 col-6',
-            ],
-            [
-                'title' => 'گزینهٔ ۱ — نتیجه',
-                'key' => 'res1',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'کینه‌ی میدان! پیشنهاد ما: هدست حرفه‌ای + ماوس سبک — مجموعه‌ی Competitive را ببین',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'گزینهٔ ۲ — متن',
-                'key' => 'opt2',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'سازنده و خلق دنیا',
-                'class' => 'col-md-4 col-6',
-            ],
-            [
-                'title' => 'گزینهٔ ۲ — نتیجه',
-                'key' => 'res2',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'معمار دنیاها! پیشنهاد ما: گرافیک پرچمدار + مانیتور اولترا واید — مجموعه‌ی Creator را ببین',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'گزینهٔ ۳ — متن',
-                'key' => 'opt3',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'ماراتن‌رو (داستانی/MMO)',
-                'class' => 'col-md-4 col-6',
-            ],
-            [
-                'title' => 'گزینهٔ ۳ — نتیجه',
-                'key' => 'res3',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'استراتژیست! پیشنهاد ما: کیس خوش‌تهویه + صندلی ارگونومیک — مجموعه‌ی Marathon را ببین',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'گزینهٔ ۴ — متن',
-                'key' => 'opt4',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'نوستالژی و رترو',
-                'class' => 'col-md-4 col-6',
-            ],
-            [
-                'title' => 'گزینهٔ ۴ — نتیجه',
-                'key' => 'res4',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'شکارچی امتیاز! پیشنهاد ما: کیبورد مکانیکال + ماوس نوری — مجموعه‌ی Arcade را ببین',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'لینک نتیجهٔ گزینهٔ a (مثلاً صفحهٔ دسته)',
-                'key' => 'opt1_link',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'لینک نتیجهٔ گزینهٔ b',
-                'key' => 'opt2_link',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'لینک نتیجهٔ گزینهٔ c',
-                'key' => 'opt3_link',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'لینک نتیجهٔ گزینهٔ d',
-                'key' => 'opt4_link',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
         ]),
     ],
 
@@ -1675,7 +1465,9 @@ return [
         'options' => array_merge(
             nx_shared_opts('none'),
             nx_head_opts('BUILD GENIUS', 'هوش پیشنهادگر', 'بودجه و کاربردت را بگو؛ همان لحظه بهترین ترکیب را می‌سازیم', '', '', true),
-            nx_source_opts(['page','manual'], 'page'),
+            /* فاز ۹ — پیشنهادها/چیپ‌ها فقط از «امکانات قالب ← پیشنهادگر هوشمند»
+               می‌آیند (چیپ‌ها خودکار از برچسب‌های آیتم‌ها ساخته می‌شوند) —
+               فیلدهای دستی قدیمی (بازه‌ها/کاربردها/پیشنهادها) حذف شدند. */
             [
                 [
                     'title' => 'عنوان ستون انتخاب‌ها',
@@ -1690,27 +1482,6 @@ return [
                     'key' => 'intro_desc',
                     'input-type' => 'textarea',
                     'default' => 'موتور پیشنهاد بر اساس فروش واقعی، تست دما و بنچمارک داخلی بهترین ترکیب را پیشنهاد می‌دهد.',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'بازه‌های بودجه (هر خط: برچسب|کد)',
-                    'key' => 'budgets_text',
-                    'input-type' => 'textarea',
-                    'default' => "تا ۵۰ میلیون|40\n۵۰ تا ۷۵ میلیون|60\n۷۵ تا ۱۰۰ میلیون|80\n۱۰۰ میلیون و بالاتر|120",
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'گزینه‌های کاربرد (هر خط: برچسب|آیکون|کد)',
-                    'key' => 'uses_text',
-                    'input-type' => 'textarea',
-                    'default' => "گیم خالص|gamepad|game\nاستریم و تولید محتوا|twitch|stream\nرندر و ادیت|wrench|render",
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'پیشنهادها (هر خط: کد بودجه|کد کاربرد|نام|شعار|مشخصات با کاما|قیمت)',
-                    'key' => 'rigs_text',
-                    'input-type' => 'textarea',
-                    'default' => "40|game|Spark 4060|ورود به دنیای روان|RTX 4060 8GB,Ryzen 5 8600G,16GB DDR5|42500000\n40|stream|Stream One|استریم 1080p60 روان|RTX 4070 12GB,i5-14600KF,32GB DDR5|68500000\n60|game|Vector 4070S|قهرمان 1440p اولترا|RTX 4070 Super,Ryzen 7 9700X,32GB DDR5|92000000\n60|stream|Stream Pro|دوال PC + استریم همزمان|RTX 4070 Ti Super,i7-14700KF,32GB DDR5|118000000\n80|game|Titan 4080S|4K توان‌مند بی‌رحمانه|RTX 4080 Super,Ryzen 7 9800X3D,32GB DDR5 6400|152000000\n80|render|Studio 7950X|رندر و ادیت حرفه‌ای|RTX 4080 Super,Ryzen 9 7950X,64GB DDR5|165000000\n120|game|Titan 5090|پادشاه مطلق 4K/240|RTX 5090 32GB,Ryzen 9 9950X3D,64GB DDR5|218000000\n120|render|Beast 5090|ورک‌استیشن بی‌رقیب|RTX 5090 32GB,Threadripper Pro,128GB DDR5|295000000",
                     'class' => 'col-span-full',
                 ],
                 [
@@ -1771,13 +1542,6 @@ return [
                 'class' => 'col-span-full',
             ],
             [
-                'title' => 'جایزه‌ها (هر خط: نام|توضیح|قیمت)',
-                'key' => 'prizes_text',
-                'input-type' => 'textarea',
-                'default' => "ماوس Phantom Pro Wireless|26K DPI — 54gr|2890000\nکیت RAM Vortex RGB 16GB|DDR5 6000 CL30|4350000\nSSD Bolt NVMe 1TB Gen4|7400MB/s خواندن|3890000\nهدست Sonic 7.1 Gaming|درایور 50mm|3290000\nفن آرام Storm 120 ×3|RGB — 22dBA|1850000",
-                'class' => 'col-span-full',
-            ],
-            [
                 'title' => 'متن حالت بسته',
                 'key' => 'closed_text',
                 'input-type' => 'input',
@@ -1817,7 +1581,7 @@ return [
                 'default' => 'یک‌بار دیگر',
                 'class' => 'col-md-4 col-6',
             ],
-            nx_source_opts(['page','products','manual'], 'page'),
+            nx_source_opts(['page','products'], 'page'),
             [
                 'title' => 'دستهٔ کالاهای جعبهٔ شانس',
                 'key' => 'product_categories',
@@ -1845,52 +1609,12 @@ return [
             nx_head_opts('PRICE PULSE', 'نبض قیمت بازار', 'روند قیمت پرتقاضاترین کالای بازار را زنده ببین و تصمیم هوشمند بگیر', '', '', true),
             [
                 [
-                    'title' => 'نام کالای مورد بررسی',
-                    'key' => 'product_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'کارت گرافیک Phantom RTX 5080 Gaming OC',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'قیمت امروز (تومان)',
-                    'key' => 'price_text',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '۸۴,۳۰۰,۰۰۰',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
                     'title' => 'برچسب قیمت امروز',
                     'key' => 'price_label',
                     'input-type' => 'input',
                     'type' => 'text',
                     'default' => 'قیمت امروز — تومان',
                     'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'دادهٔ ۷ روز (اعداد با کاما)',
-                    'key' => 'data_7',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '86,88,87,90,92,91,94',
-                    'class' => 'col-span-full dir-ltr',
-                ],
-                [
-                    'title' => 'دادهٔ ۳۰ روز (اعداد با کاما)',
-                    'key' => 'data_30',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '99,97,95,96,93,94,91,92,89,91,88,90,87,89,86,88,85,87,89,86,88,85,87,86,88,87,89,88,90,89',
-                    'class' => 'col-span-full dir-ltr',
-                ],
-                [
-                    'title' => 'دادهٔ ۹۰ روز (اعداد با کاما)',
-                    'key' => 'data_90',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '112,110,108,109,106,104,105,103,101,102,99,100,97,98,96,97,95,96,94,95,93,94,92,93,91,92,90,91,89,90',
-                    'class' => 'col-span-full dir-ltr',
                 ],
                 [
                     'title' => 'برچسب بازه‌ها (با کاما: ۷ روز,۳۰ روز,۹۰ روز)',
@@ -1916,7 +1640,7 @@ return [
                     'default' => '',
                     'class' => 'col-md-8 col-12 dir-ltr',
                 ],
-            nx_source_opts(['page','db','manual'], 'page'),
+            nx_source_opts(['page','db'], 'page'),
             [
                 'title' => 'شناسهٔ کالای نبض قیمت — خالی = پربازدیدترین',
                 'key' => 'pulse_product_id',
@@ -1939,13 +1663,6 @@ return [
             nx_head_opts('VRAM LAB', 'آیا رم گرافیکت کافی است؟', 'بازی و رزولوشن را انتخاب کن؛ آزمایشگاه جواب دقیق می‌دهد', '', '', true),
             [
                 [
-                    'title' => 'بازی‌ها (هر خط: برچسب|نام کامل|نیاز 1080p|نیاز 1440p|نیاز 4K)',
-                    'key' => 'games_text',
-                    'input-type' => 'textarea',
-                    'default' => "Cyber Odyssey 2177|Cyber Odyssey 2177|7|9|12\nWarfare X|Call of Duty: Warfare X|8|10|14\nArena Legends|Arena Legends (eSport)|4|5|7\nSky Simulator Pro|Sky Simulator Pro|9|11|15",
-                    'class' => 'col-span-full',
-                ],
-                [
                     'title' => 'متن پایهٔ جملهٔ نتیجه',
                     'key' => 'sentence_prefix',
                     'input-type' => 'input',
@@ -1961,7 +1678,6 @@ return [
                     'default' => 'در این تنظیمات:',
                     'class' => 'col-md-6 col-12',
                 ],
-            nx_source_opts(['page','manual'], 'page'),
             [
                 'title' => 'کارت پیشنهادی آزمایشگاه — شناسهٔ کالا — خالی = بدون کارت',
                 'key' => 'product_id',
@@ -2016,103 +1732,6 @@ return [
             nx_shared_opts('none'),
             nx_head_opts('LIVE NOW', 'استریمرها، همین حالا زنده', 'پخش‌های امشب — برو تماشا کن', '/blog', 'همه‌ی استریم‌ها', true),
             [
-                [
-                    'title' => 'اسلاید ۱ — تصویر',
-                    'key' => 'slot1_image',
-                    'input-type' => 'input',
-                    'type' => 'file',
-                    'default' => '',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'اسلاید ۱ — عنوان',
-                    'key' => 'slot1_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'فینال جام تابستانی — Team Volt',
-                    'class' => 'col-md-8 col-6',
-                ],
-                [
-                    'title' => 'اسلاید ۱ — زیرعنوان',
-                    'key' => 'slot1_sub',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'Arena Legends | ریگ Titan',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'اسلاید ۲ — تصویر',
-                    'key' => 'slot2_image',
-                    'input-type' => 'input',
-                    'type' => 'file',
-                    'default' => '',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'اسلاید ۲ — عنوان',
-                    'key' => 'slot2_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'شب‌های Warfare با Dantan',
-                    'class' => 'col-md-8 col-6',
-                ],
-                [
-                    'title' => 'اسلاید ۲ — زیرعنوان',
-                    'key' => 'slot2_sub',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'Warfare X | ریگ Vector',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'اسلاید ۳ — تصویر',
-                    'key' => 'slot3_image',
-                    'input-type' => 'input',
-                    'type' => 'file',
-                    'default' => '',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'اسلاید ۳ — عنوان',
-                    'key' => 'slot3_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'مونتاژ زنده ریگ ۱۰۰ میلیونی',
-                    'class' => 'col-md-8 col-6',
-                ],
-                [
-                    'title' => 'اسلاید ۳ — زیرعنوان',
-                    'key' => 'slot3_sub',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'کارگاه مونتاژ | از صفر تا تست',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'اسلاید ۴ — تصویر',
-                    'key' => 'slot4_image',
-                    'input-type' => 'input',
-                    'type' => 'file',
-                    'default' => '',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'اسلاید ۴ — عنوان',
-                    'key' => 'slot4_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'بنچمارک RTX 5090 در ۵ بازی',
-                    'class' => 'col-md-8 col-6',
-                ],
-                [
-                    'title' => 'اسلاید ۴ — زیرعنوان',
-                    'key' => 'slot4_sub',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'آزمایشگاه | تست دما و مصرف',
-                    'class' => 'col-span-full',
-                ],
-            nx_source_opts(['video','manual'], 'video'),
             [
                 'title' => 'تعداد پخش زنده',
                 'key' => 'count',
@@ -2331,6 +1950,265 @@ return [
                     'default' => 'ایمیل برای خبرنامهٔ هفتگی',
                     'class' => 'col-md-8 col-6',
                 ],
+            ]
+        ),
+    ],
+
+    /* ═══════════ فاز ۹ — ویجت‌های آرنا (صفحهٔ دوم قالب خام index-2) ═══════════ */
+
+    /* ═══════════ ۲۸ — تیکر خبری آرنا ═══════════ */
+
+    'nx28-arena-ticker' => [
+        'title' => 'تیکر خبری آرنا (نوار خبر + مارکی زنده)',
+        'image' => 'widgets/nx28-arena-ticker.jpg',
+        'options' => array_merge(nx_shared_opts('none'), [
+            [
+                'title' => 'نوع نوار',
+                'key' => 'style',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'strip', 'title' => 'نوار خبر سبز (بالای صفحه — آیکون + متن)'],
+                    ['value' => 'feed', 'title' => 'مارکی زندهٔ آرنا (برچسب بولد + متن)'],
+                ],
+                'default' => 'feed',
+            ],
+            [
+                'title' => 'آیتم‌ها (هر خط: آیکون یا برچسب|متن)',
+                'key' => 'items_text',
+                'input-type' => 'textarea',
+                'default' => "zap|فصل ۷ آرنا آغاز شد؛ جایزه نقدی ۱۰۰ میلیون تومان\ntrophy|تیم ولت با نرخ برد ۶۸٪ صدرنشین جدول امتیازات است\nflame|تیم ماژنتا در رزولوشن 4K بازگشتی دراماتیک داشت\ngift|دروپ زنده RTX 5090 — جمعه ساعت ۱۹\nswords|چالش فریم‌سنجی: ۹۲۴ گیمر ثبت‌نام کرده‌اند\ntruck|جوایز چالش‌ها با پیک اکسپرس در ۲۸ شهر",
+                'help' => 'نوار خبر: نام آیکون اسپرایت (zap/trophy/flame/gift/swords/truck/gamepad/bell) — مارکی: برچسب کوتاه بولد مثل LIVE یا RANK',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'مدت هر دور (ثانیه)',
+                'key' => 'speed',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '36',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ ۲۹ — دوئل آرنا (هیرو دو تیم) ═══════════ */
+
+    'nx29-duel-hero' => [
+        'title' => 'دوئل آرنا (هیرو دو تیم + رأی‌گیری)',
+        'image' => 'widgets/nx29-duel-hero.jpg',
+        'options' => array_merge(nx_shared_opts('none'), [
+            /* فاز ۹ — دو طرف دوئل از «امکانات قالب ← دوئل آرنا» می‌آیند (دو آیتم اول)؛
+               متن مرکزی و آمار از تنظیمات همین ویجت. */
+            [
+                'title' => 'کیکر بالای عنوان',
+                'key' => 'head_tag',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'فصل ۷ آرنا — رأی‌گیری زنده',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'عنوان (بخش بعد از | رنگی می‌شود)',
+                'key' => 'title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'طرفت را انتخاب کن،|ریگش را ببر',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'توضیح مرکز',
+                'key' => 'subtitle',
+                'input-type' => 'textarea',
+                'default' => 'هر هفته یک نبرد بنچمارک بین دو تیم؛ برنده‌ها کد تخفیف تیمی، کاپ فیزیکی آرنا و اولویت دروپ می‌گیرند. با انتخاب تیم، رنگ کل آرنا با پرچم تو هماهنگ می‌شود.',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'مونوی زیر دکمه‌ها',
+                'key' => 'pick_note',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'PICK A SIDE — RECOLOR THE ARENA',
+                'class' => 'col-span-full dir-ltr',
+            ],
+            [
+                'title' => 'آمار زیر دوئل (هر خط: عدد|عنوان)',
+                'key' => 'stats_text',
+                'input-type' => 'textarea',
+                'default' => "24600|گیمر ثبت‌نام‌شده در آرنا\n12|چالش فعال این هفته\n100|جایزه نقدی فصل (میلیون تومان)\n460|مسابقه برگزارشده",
+                'class' => 'col-span-full',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ ۳۰ — نبرد بنچمارک ═══════════ */
+
+    'nx30-bench-war' => [
+        'title' => 'نبرد بنچمارک (دو کالا + رزولوشن)',
+        'image' => 'widgets/nx30-bench-war.jpg',
+        'options' => array_merge(
+            nx_shared_opts('none'),
+            nx_head_opts('BENCHMARK WAR', 'نبرد بنچمارک', 'دو غول‌آجر، یک میدان؛ میانگین فریم سه عنوان رقابتی با تنظیمات یکسان', '', '', true),
+            [
+                [
+                    'title' => 'نشان تیم طرف اول',
+                    'key' => 'side_a_label',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'تیم ولت',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'نشان تیم طرف دوم',
+                    'key' => 'side_b_label',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'تیم ماژنتا',
+                    'class' => 'col-md-4 col-6',
+                ],
+            nx_product_id_opts('product_a_id', 'کالای طرف اول'),
+            nx_product_id_opts('product_b_id', 'کالای طرف دوم'),
+                [
+                    'title' => 'نوع نمایش کارت‌ها',
+                    'key' => 'layout',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'bench', 'title' => 'دوئل سه‌ستونه با نشان برتری (پیش‌فرض قالب)'],
+                        ['value' => 'plain', 'title' => 'دو کارت سادهٔ کنار هم'],
+                    ],
+                    'default' => 'bench',
+                ],
+                [
+                    'title' => 'یادداشت به‌روزرسانی',
+                    'key' => 'update_note',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'به‌روزرسانی: هر پنجشنبه',
+                    'class' => 'col-md-4 col-6',
+                ],
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۳۱ — چالش‌های هفتگی آرنا ═══════════ */
+
+    'nx31-challenges' => [
+        'title' => 'چالش‌های هفتگی آرنا',
+        'image' => 'widgets/nx31-challenges.jpg',
+        'options' => array_merge(
+            nx_shared_opts('none'),
+            nx_head_opts('WEEKLY QUESTS', 'چالش‌های هفتگی آرنا', 'ثبت‌نام رایگان برای اعضای تیم‌ها؛ امتیاز آرنا به‌علاوه جایزه هفته', '/blog', 'آرشیو چالش‌ها', true),
+            [
+                [
+                    'title' => 'تعداد چالش‌ها (خالی = همه)',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '3',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۳۲ — تیم‌های فصل ═══════════ */
+
+    'nx32-teams' => [
+        'title' => 'تیم‌های فصل (اسکوادها)',
+        'image' => 'widgets/nx32-teams.jpg',
+        'options' => array_merge(
+            nx_shared_opts('none'),
+            nx_head_opts('SEASON SQUADS', 'تیم‌های فصل', 'شش اسکواد برتر فصل ۷؛ امتیاز زنده و ریست هر جمعه ساعت ۲۲', '', '', true, true),
+            [
+                [
+                    'title' => 'تعداد تیم‌ها (خالی = همه)',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '6',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۳۳ — جدول امتیازات آرنا ═══════════ */
+
+    'nx33-leaderboard' => [
+        'title' => 'جدول امتیازات آرنا',
+        'image' => 'widgets/nx33-leaderboard.jpg',
+        'options' => array_merge(
+            nx_shared_opts('none'),
+            nx_head_opts('SEASON LEADERBOARD', 'جدول امتیازات آرنا', 'پنج گیمر برتر فصل ۷؛ امتیاز از چالش‌ها، بنچمارک و خریدها', '', '', true),
+            [
+                [
+                    'title' => 'تعداد ردیف‌ها (خالی = همه)',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '5',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'یادداشت پایین جدول',
+                    'key' => 'reset_note',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'ریست بعدی: جمعه ساعت ۲۲',
+                    'class' => 'col-md-5 col-12',
+                ],
+                [
+                    'title' => 'نشان جایزهٔ فصلی',
+                    'key' => 'prize_badge',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'جوایز فصلی: ۱۰۰ میلیون تومان',
+                    'class' => 'col-md-4 col-6',
+                ],
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۳۴ — دروپ‌های زنده ═══════════ */
+
+    'nx34-live-drops' => [
+        'title' => 'دروپ‌های زنده (شمارش معکوس + استوک)',
+        'image' => 'widgets/nx34-live-drops.jpg',
+        'options' => array_merge(
+            nx_shared_opts('none'),
+            nx_head_opts('LIVE DROPS', 'دروپ‌های زنده', 'موجودیت محدود با شمارش معکوس و استوک واقعی؛ رزرو فقط برای اعضای آرنا', '', '', false),
+            [
+                [
+                    'title' => 'تعداد دروپ‌ها (خالی = همه)',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '3',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'متن دکمهٔ رزرو',
+                    'key' => 'reserve_text',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'رزرو دروپ',
+                    'class' => 'col-md-4 col-6',
+                ],
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۳۵ — باند جامعهٔ آرنا ═══════════ */
+
+    'nx35-community' => [
+        'title' => 'جامعهٔ آرنا (دیسکورد/توییچ/مسابقات)',
+        'image' => 'widgets/nx35-community.jpg',
+        'options' => array_merge(
+            nx_shared_opts('none'),
+            nx_head_opts('JOIN THE ARENA', 'میدان، تیم، جامعه', 'راه‌های پیوستن به میدان؛ هر سه در دو دقیقه', '', '', true),
+            [
+                /* فاز ۹ — کارت‌های جامعه از «امکانات قالب ← جامعهٔ آرنا» می‌آیند. */
             ]
         ),
     ],

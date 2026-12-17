@@ -12,15 +12,10 @@
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'آیا رم گرافیکت کافی است؟', 'VRAM LAB', 'بازی و رزولوشن را انتخاب کن؛ آزمایشگاه جواب دقیق می‌دهد', '', '', true);
 
-    /* فاز ۸ — منبع بازی‌ها: صفحهٔ امکانات قالب (پیش‌فرض) */
+    /* فاز ۹ — بازی‌ها فقط از صفحهٔ امکانات قالب؛ فیلدهای دستی حذف شدند */
     $nxGames = [];
-    $nxPageEntries = [];
-    if ((string) nexus_copt($widget, 'source', 'page') === 'page') {
-        $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx22-vram-lab') : null;
-        if ($nxPageDef !== null) {
-            $nxPageEntries = theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']);
-        }
-    }
+    $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx22-vram-lab') : null;
+    $nxPageEntries = $nxPageDef !== null ? theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']) : [];
 
     foreach ($nxPageEntries as $nxEntry) {
         $nxLabel = trim((string) ($nxEntry['label'] ?? ''));
@@ -39,23 +34,7 @@
         ];
     }
 
-    /* فالبک — خطوط دستی قبلی (برچسب|نام کامل|1080p|1440p|4K) */
-    if (empty($nxGames)) {
-        $nxIcons = ['gamepad', 'swords', 'trophy', 'rocket'];
-        foreach (nexus_parse_lines(nexus_copt($widget, 'games_text', '')) as $nxI => $nxLine) {
-            if (empty($nxLine[0])) {
-                continue;
-            }
-            $nxGames[] = [
-                'label' => $nxLine[0],
-                'name'  => !empty($nxLine[1]) ? $nxLine[1] : $nxLine[0],
-                'need'  => [(float) ($nxLine[2] ?? 8), (float) ($nxLine[3] ?? 10), (float) ($nxLine[4] ?? 14)],
-                'icon'  => $nxIcons[$nxI % count($nxIcons)],
-            ];
-        }
-    }
-
-    /* فالبک دوم — بازی‌های نمونهٔ قالب */
+    /* ایمنی مطلق — صفحهٔ خالی: بازی‌های نمونهٔ قالب */
     if (empty($nxGames)) {
         $nxGames = [
             ['label' => 'بازی نمونه ۱', 'name' => 'بازی نمونه ۱', 'need' => [7, 9, 12], 'icon' => 'gamepad'],

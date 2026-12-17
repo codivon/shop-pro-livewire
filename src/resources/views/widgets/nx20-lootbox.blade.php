@@ -12,7 +12,7 @@
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
 
-    /* فاز ۸ — منبع جوایز: صفحهٔ امکانات قالب (پیش‌فرض) */
+    /* فاز ۹ — منبع جوایز: صفحهٔ امکانات قالب یا کالاهای فروشگاه؛ خطوط دستی حذف شدند */
     $nxHasPrizes = false;
     $nxLootSource = (string) nexus_copt($widget, 'source', 'page');
     if ($nxLootSource === 'page') {
@@ -26,14 +26,12 @@
                 break;
             }
         }
-    } elseif ($nxLootSource === 'products') {
+    } else {
         /* منبع کالاهای فروشگاه — جوایز سمت سرور از همین ویجت ساخته می‌شود؛
            اینجا فقط «داشتن کالا» چک می‌شود */
         $nxHasPrizes = nexus_widget_products($widget, [
             'count' => max(2, (int) nexus_copt($widget, 'count', 6) ?: 6),
         ])->isNotEmpty();
-    } else {
-        $nxHasPrizes = trim((string) nexus_copt($widget, 'prizes_text', '')) !== '';
     }
 
     /* محدودیت روزانه — وضعیت فعلی بازدیدکننده (کاربر/کوکی) */
@@ -41,10 +39,10 @@
     $nxLootRecord = nexus_loot_claim_record($nxLootUid);
     $nxLootClaimed = nexus_loot_is_claimed_today($nxLootRecord);
 
-    /* منبع قدیمی (کالاها/خطوط دستی) — جوایز سمت کاربر انتخاب می‌شوند؛
+    /* منبع کالاهای فروشگاه — جوایز سمت کاربر انتخاب می‌شوند؛
        منبع «صفحهٔ امکانات قالب» جایزه را فقط سرور می‌سازد (محدودیت روزانه) */
     $nxPrizes = [];
-    if ($nxLootSource === 'products') {
+    if ($nxLootSource !== 'page') {
         $nxLootProducts = nexus_widget_products($widget, [
             'count' => max(2, (int) nexus_copt($widget, 'count', 6) ?: 6),
         ]);
@@ -56,18 +54,6 @@
                 'p' => (int) ($nxLootPrice ?? 0),
                 'type' => 'product',
                 'link' => route('front.products.show', ['product' => $nxLootProd]),
-            ];
-        }
-    } elseif ($nxLootSource === 'manual') {
-        foreach (nexus_parse_lines(nexus_copt($widget, 'prizes_text', '')) as $nxLine) {
-            if (empty($nxLine[0])) {
-                continue;
-            }
-            $nxPrizes[] = [
-                'n' => $nxLine[0],
-                's' => $nxLine[1] ?? '',
-                'p' => (int) preg_replace('/[^0-9]/', '', $nxLine[2] ?? '0'),
-                'type' => 'text',
             ];
         }
     }

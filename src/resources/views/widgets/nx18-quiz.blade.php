@@ -11,13 +11,11 @@
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
 
-    /* فاز ۸ — منبع گزینه‌ها: صفحهٔ امکانات قالب (پیش‌فرض) با فالبک کامل به خطوط دستی */
+    /* فاز ۹ — گزینه‌ها فقط از صفحهٔ امکانات قالب؛ فیلدهای دستی حذف شدند */
     $nxPageEntries = [];
-    if ((string) nexus_copt($widget, 'source', 'page') === 'page') {
-        $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx18-quiz') : null;
-        if ($nxPageDef !== null) {
-            $nxPageEntries = theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']);
-        }
+    $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx18-quiz') : null;
+    if ($nxPageDef !== null) {
+        $nxPageEntries = theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']);
     }
 
     $nxOpts = [];
@@ -51,27 +49,6 @@
             'link'      => trim((string) ($nxEntry['link'] ?? '')),
             'linkText'  => trim((string) ($nxEntry['link_text'] ?? '')) !== '' ? trim((string) $nxEntry['link_text']) : 'مشاهدهٔ پیشنهادها',
         ];
-    }
-
-    /* فالبک — تنظیمات دستی قبلی (opt1..4 با res و لینک) */
-    if (empty($nxOpts)) {
-        for ($nxI = 1; $nxI <= 4; $nxI++) {
-            $nxTxt = trim((string) nexus_copt($widget, 'opt' . $nxI, ''));
-            if ($nxTxt === '') {
-                continue;
-            }
-            $nxOpts[] = [
-                'key'      => chr(96 + $nxI), /* a..d */
-                'text'     => $nxTxt,
-                'icon'     => 'gamepad',
-                'color'    => 'v1',
-                'resTitle' => '',
-                'resText'  => trim((string) nexus_copt($widget, 'res' . $nxI, '')),
-                'prod'     => null,
-                'link'     => trim((string) nexus_copt($widget, 'opt' . $nxI . '_link', '')),
-                'linkText' => 'مشاهدهٔ پیشنهادها',
-            ];
-        }
     }
 
     $nxQuizJson = json_encode([

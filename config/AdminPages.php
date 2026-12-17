@@ -125,32 +125,13 @@ return [
                             ['value' => 'v4', 'title' => 'زرد کهربایی'],
                         ],
                     ],
-                    [
+                                        [
                         'key'       => 'icon',
                         'label'     => 'آیکون',
-                        'type'      => 'select',
+                        'type'      => 'icon',
                         'default'   => 'wrench',
+                        'help'      => 'با دکمهٔ کنار فیلد، آیکون را از مودال انتخابگر قالب انتخاب کنید.',
                         'col'       => 'half',
-                        'options'   => [
-                            ['value' => 'wrench',   'title' => 'آچار (مونتاژ/تعمیر)'],
-                            ['value' => 'fan',      'title' => 'فن (خنک‌کاری)'],
-                            ['value' => 'refresh',  'title' => 'به‌روزرسانی (ارتقا/تبدیل)'],
-                            ['value' => 'wallet',   'title' => 'کیف پول (استوک‌گیری/فروش)'],
-                            ['value' => 'headset',  'title' => 'هدست (پشتیبانی)'],
-                            ['value' => 'truck',    'title' => 'کامیون (ارسال)'],
-                            ['value' => 'shield',   'title' => 'سپر (گارانتی)'],
-                            ['value' => 'zap',      'title' => 'برق (انرژی/سرعت)'],
-                            ['value' => 'cpu',      'title' => 'پردازنده'],
-                            ['value' => 'monitor',  'title' => 'نمایشگر'],
-                            ['value' => 'box',      'title' => 'جعبه (بسته‌بندی)'],
-                            ['value' => 'package',  'title' => 'بسته'],
-                            ['value' => 'store',    'title' => 'فروشگاه'],
-                            ['value' => 'return',   'title' => 'مرجوعی'],
-                            ['value' => 'coupon',   'title' => 'کوپن'],
-                            ['value' => 'gift',     'title' => 'هدیه'],
-                            ['value' => 'rocket',   'title' => 'راکت (سرعت)'],
-                            ['value' => 'sparkles', 'title' => 'درخشش'],
-                        ],
                     ],
                     [
                         'key'         => 'link',
@@ -271,36 +252,13 @@ return [
                         'placeholder' => 'مثلاً رقابتی و سریع',
                         'col'         => 'half',
                     ],
-                    [
+                                        [
                         'key'      => 'icon',
                         'label'    => 'آیکون گزینه',
-                        'type'     => 'select',
+                        'type'     => 'icon',
                         'default'  => 'gamepad',
+                        'help'     => 'با دکمهٔ کنار فیلد، آیکون را از مودال انتخابگر قالب انتخاب کنید.',
                         'col'      => 'half',
-                        'options'  => [
-                            ['value' => 'gamepad',  'title' => 'دستهٔ بازی'],
-                            ['value' => 'swords',   'title' => 'شمشیرها (رقابتی)'],
-                            ['value' => 'trophy',   'title' => 'جام (برنده)'],
-                            ['value' => 'rocket',   'title' => 'راکت (سرعت)'],
-                            ['value' => 'cpu',      'title' => 'پردازنده'],
-                            ['value' => 'gpu-sym',  'title' => 'کارت گرافیک'],
-                            ['value' => 'monitor',  'title' => 'نمایشگر'],
-                            ['value' => 'fan',      'title' => 'فن'],
-                            ['value' => 'zap',      'title' => 'برق (انرژی)'],
-                            ['value' => 'shield',   'title' => 'سپر'],
-                            ['value' => 'headset',  'title' => 'هدست'],
-                            ['value' => 'wallet',   'title' => 'کیف پول'],
-                            ['value' => 'gift',     'title' => 'هدیه'],
-                            ['value' => 'sparkles', 'title' => 'درخشش'],
-                            ['value' => 'twitch',   'title' => 'استریم'],
-                            ['value' => 'video',    'title' => 'ویدیو'],
-                            ['value' => 'mouse',    'title' => 'ماوس'],
-                            ['value' => 'keyboard', 'title' => 'کیبورد'],
-                            ['value' => 'ram',      'title' => 'رم'],
-                            ['value' => 'star',     'title' => 'ستاره'],
-                            ['value' => 'flame',    'title' => 'شعله'],
-                            ['value' => 'wrench',   'title' => 'آچار (ساخت)'],
-                        ],
                     ],
                     [
                         'key'      => 'color',
@@ -331,11 +289,11 @@ return [
                     ],
                     [
                         'key'         => 'product_id',
-                        'label'       => 'کالای پیشنهادی — شناسهٔ کالا (اختیاری)',
-                        'type'        => 'text',
-                        'placeholder' => 'مثلاً 3',
-                        'help'        => 'با پرشدن، کارت کالا (تصویر، قیمت و لینک خرید) داخل جعبهٔ نتیجه نمایش داده می‌شود.',
-                        'col'         => 'half',
+                        'label'       => 'کالاهای پیشنهادی نتیجه (اختیاری — چند کالا)',
+                        'type'        => 'product',
+                        'placeholder' => 'کالاها را با شناسه یا عنوان جستجو و اضافه کنید',
+                        'help'        => 'کارت کالاهای انتخاب‌شده (تصویر، قیمت و لینک خرید) داخل جعبهٔ نتیجه نمایش داده می‌شود؛ حذف هر کالا با ضربدر.',
+                        'col'         => 'full',
                     ],
                     [
                         'key'         => 'link',
@@ -428,9 +386,9 @@ return [
                     ],
                     [
                         'key'         => 'product_id',
-                        'label'       => 'کالای متصل — شناسهٔ کالا (اختیاری)',
-                        'type'        => 'text',
-                        'placeholder' => 'مثلاً 2',
+                        'label'       => 'کالای متصل (اختیاری — فقط یک کالا)',
+                        'type'        => 'product_one',
+                        'placeholder' => 'کالا را با شناسه یا عنوان جستجو و انتخاب کنید',
                         'help'        => 'دکمهٔ «مشاهده و سفارش» به صفحهٔ همین کالا می‌رود و قیمت واقعی جای قیمت دستی می‌نشیند.',
                         'col'         => 'half',
                     ],
@@ -546,10 +504,10 @@ return [
                 'fields' => [
                     [
                         'key'         => 'product_id',
-                        'label'       => 'شناسهٔ کالا',
-                        'type'        => 'text',
+                        'label'       => 'کالای این ردیف (فقط یک کالا)',
+                        'type'        => 'product_one',
                         'required'    => true,
-                        'placeholder' => 'مثلاً 1',
+                        'placeholder' => 'کالا را با شناسه یا عنوان جستجو و انتخاب کنید',
                         'help'        => 'نمودار از «تغییرات قیمت» ثبت‌شدهٔ همین کالا پر می‌شود؛ قیمت امروز هم از خود کالا خوانده می‌شود.',
                         'col'         => 'half',
                     ],
@@ -625,22 +583,13 @@ return [
                         'placeholder' => 'مثلاً 14',
                         'col'         => 'half',
                     ],
-                    [
+                                        [
                         'key'      => 'icon',
                         'label'    => 'آیکون چیپ',
-                        'type'     => 'select',
+                        'type'     => 'icon',
                         'default'  => 'gamepad',
+                        'help'     => 'با دکمهٔ کنار فیلد، آیکون را از مودال انتخابگر قالب انتخاب کنید.',
                         'col'      => 'half',
-                        'options'  => [
-                            ['value' => 'gamepad', 'title' => 'دستهٔ بازی'],
-                            ['value' => 'swords',  'title' => 'شمشیرها'],
-                            ['value' => 'trophy',  'title' => 'جام'],
-                            ['value' => 'rocket',  'title' => 'راکت'],
-                            ['value' => 'cpu',     'title' => 'پردازنده'],
-                            ['value' => 'monitor', 'title' => 'نمایشگر'],
-                            ['value' => 'zap',     'title' => 'برق'],
-                            ['value' => 'fan',     'title' => 'فن'],
-                        ],
                     ],
                 ],
                 'defaults' => [
@@ -682,9 +631,8 @@ return [
                     [
                         'key'         => 'image',
                         'label'       => 'تصویر پوستر',
-                        'type'        => 'text',
-                        'placeholder' => 'آدرس کامل تصویر یا مسیر آپلود',
-                        'help'        => 'خالی = پوستر پیش‌فرض قالب.',
+                        'type'        => 'image',
+                        'help'        => 'با کلیک، مودال رسانه‌های سایت باز می‌شود؛ تصویر انتخاب یا آپلود کنید. خالی = پوستر پیش‌فرض قالب.',
                         'col'         => 'full',
                     ],
                     [
@@ -712,205 +660,38 @@ return [
 
         /* ═══════════ فاز ۹ — صفحات آرنا (سکشن‌های index-2) ═══════════ */
 
-        /* صفحهٔ طرف‌های دوئل ویجت «دوئل آرنا» (NX-29): دو آیتم اول = طرف اول
-           (ولت) و طرف دوم (ماژنتا)؛ تصویر/نام/چیپ‌ها/نرخ برد هر طرف. */
-        [
-            'key'         => 'nx29-duel-hero',
-            'title'       => 'دوئل آرنا (ابزارک NX-29)',
-            'description' => 'دو طرف دوئل را وارد کنید (دو آیتم اول رندر می‌شوند: اولی تیم ولت، دومی تیم ماژنتا). تصویر، نشان، نام، ویژگی‌ها و نرخ برد هر تیم — با انتخاب تیم در فرانت، رنگ کل آرنا همان‌طرف می‌شود.',
-            'icon'        => 'flame',
-            'entries'     => [
-                'label'  => 'طرف دوئل',
-                'fields' => [
-                    ['key' => 'name', 'label' => 'نام تیم', 'type' => 'text', 'required' => true, 'placeholder' => 'مثلاً TEAM VOLT', 'col' => 'half'],
-                    ['key' => 'badge', 'label' => 'نشان بالای نام', 'type' => 'text', 'placeholder' => 'مثلاً GPU SQUAD', 'col' => 'half'],
-                    ['key' => 'desc', 'label' => 'توضیح یک‌خطی تیم', 'type' => 'textarea', 'placeholder' => 'مثلاً گرافیک‌بازهای فریم‌بالا — پرچم‌دار: Phantom RTX 5080 OC', 'col' => 'full'],
-                    ['key' => 'chips', 'label' => 'چیپ‌های ویژگی (هر خط یک چیپ)', 'type' => 'textarea', 'placeholder' => "۱۲٬۴۰۰ عضو\nنرخ برد ۶۸٪\nبرتری: فریم خام", 'col' => 'full'],
-                    ['key' => 'win_rate', 'label' => 'نرخ برد (عدد ٪)', 'type' => 'number', 'placeholder' => '68', 'col' => 'half'],
-                    ['key' => 'image', 'label' => 'آدرس تصویر پس‌زمینه', 'type' => 'text', 'placeholder' => 'مثلاً /themes/NexusTheme/img/gpu.jpg', 'col' => 'half'],
-                ],
-                'defaults' => [
-                    [
-                        'name' => 'TEAM VOLT', 'badge' => 'GPU SQUAD',
-                        'desc' => 'گرافیک‌بازهای فریم‌بالا — پرچم‌دار: Phantom RTX 5080 OC',
-                        'chips' => "۱۲٬۴۰۰ عضو\nنرخ برد ۶۸٪\nبرتری: فریم خام",
-                        'win_rate' => '68', 'image' => '/themes/NexusTheme/img/gpu.jpg',
-                    ],
-                    [
-                        'name' => 'TEAM MAGENTA', 'badge' => 'RGB CREW',
-                        'desc' => 'نورپردازهای استتارکار — پرچم‌دار: Ryzen 9 9950X3D',
-                        'chips' => "۱۰٬۸۵۰ عضو\nنرخ برد ۶۵٪\nبرتری: همگامی نور",
-                        'win_rate' => '65', 'image' => '/themes/NexusTheme/img/cpu.jpg',
-                    ],
-                ],
-            ],
-        ],
-
-        /* صفحهٔ بازی‌های نبرد بنچمارک ویجت «نبرد بنچمارک» (NX-30):
-           هر آیتم یک بازی با میانگین فریم دو طرف در سه رزولوشن. */
+        /* فاز ۱۰ — صفحهٔ طرف‌های نبرد ویجت «نبرد بنچمارک» (NX-30):
+           هر آیتم = یک «طرف». مقایسه بین دو طرف است؛ دو آیتم = یک نبرد و
+           چهار آیتم (۲×۲) = دو نبرد که ویجت به‌صورت اسلایدر نشان می‌دهد.
+           هر طرف یا یک کالای فروشگاه (فقط یک کالا با جستجو) یا تصویر+عنوان؛
+           فریم‌های همان طرف در بازی‌ها هم در همان آیتم ثبت می‌شود. */
         [
             'key'         => 'nx30-bench-war',
             'title'       => 'نبرد بنچمارک (ابزارک NX-30)',
-            'description' => 'بازی‌های نبرد بنچمارک را نامحدود وارد کنید؛ برای هر بازی میانگین فریم دو طرف در رزولوشن‌های ۱۰۸۰p / 2K / 4K. کالاهای دو طرف از خود ویجت انتخاب می‌شوند.',
+            'description' => 'طرف‌های نبرد را با «افزودن» وارد کنید — هر مقایسه بین دو طرف است: هر طرف یا یک کالای فروشگاه (فقط یک کالا، با جستجو) یا تصویر + عنوان. دو طرف = یک نبرد؛ چهار طرف (۲×۲) = دو نبرد که ویجت به‌صورت اسلایدر نشان می‌دهد. فریم‌های هر طرف در بازی‌ها را هم در همان طرف وارد کنید.',
             'icon'        => 'trending-up',
             'entries'     => [
-                'label'  => 'بازی',
+                'label'  => 'طرف نبرد',
                 'fields' => [
-                    ['key' => 'title', 'label' => 'نام بازی', 'type' => 'text', 'required' => true, 'placeholder' => 'مثلاً Cyberpunk 2077', 'col' => 'half'],
-                    ['key' => 'fhd_a', 'label' => '۱۰۸۰p — طرف اول', 'type' => 'number', 'placeholder' => '214', 'col' => 'half'],
-                    ['key' => 'fhd_b', 'label' => '۱۰۸۰p — طرف دوم', 'type' => 'number', 'placeholder' => '198', 'col' => 'half'],
-                    ['key' => 'qhd_a', 'label' => '2K — طرف اول', 'type' => 'number', 'placeholder' => '162', 'col' => 'half'],
-                    ['key' => 'qhd_b', 'label' => '2K — طرف دوم', 'type' => 'number', 'placeholder' => '158', 'col' => 'half'],
-                    ['key' => 'uhd_a', 'label' => '4K — طرف اول', 'type' => 'number', 'placeholder' => '98', 'col' => 'half'],
-                    ['key' => 'uhd_b', 'label' => '4K — طرف دوم', 'type' => 'number', 'placeholder' => '102', 'col' => 'half'],
-                ],
-                'defaults' => [
-                    ['title' => 'Cyberpunk 2077', 'fhd_a' => '214', 'fhd_b' => '198', 'qhd_a' => '162', 'qhd_b' => '158', 'uhd_a' => '98',  'uhd_b' => '102'],
-                    ['title' => 'CS 2',          'fhd_a' => '386', 'fhd_b' => '402', 'qhd_a' => '291', 'qhd_b' => '322', 'uhd_a' => '176', 'uhd_b' => '196'],
-                    ['title' => 'Warzone',       'fhd_a' => '298', 'fhd_b' => '276', 'qhd_a' => '224', 'qhd_b' => '215', 'uhd_a' => '134', 'uhd_b' => '124'],
-                ],
-            ],
-        ],
-
-        /* صفحهٔ چالش‌های هفتگی ویجت «چالش‌های هفتگی آرنا» (NX-31):
-           نشان/امتیاز/عنوان/جایزه/توضیح/شمارش معکوس/پیشرفت/دکمهٔ ورود. */
-        [
-            'key'         => 'nx31-challenges',
-            'title'       => 'چالش‌های هفتگی آرنا (ابزارک NX-31)',
-            'description' => 'چالش‌های هفتگی را نامحدود وارد کنید؛ هر چالش نشان، امتیاز آرنا، توضیح، شمارش معکوس پایان، نوار پیشرفت ثبت‌نام و دکمهٔ ورود دارد.',
-            'icon'        => 'timer',
-            'entries'     => [
-                'label'  => 'چالش',
-                'fields' => [
-                    ['key' => 'badge', 'label' => 'نشان چالش', 'type' => 'text', 'required' => true, 'placeholder' => 'مثلاً چالش فریم‌سنجی', 'col' => 'half'],
-                    ['key' => 'points', 'label' => 'امتیاز آرنا', 'type' => 'text', 'placeholder' => 'مثلاً +۱۵۰ امتیاز آرنا', 'col' => 'half'],
-                    ['key' => 'name', 'label' => 'عنوان چالش', 'type' => 'text', 'placeholder' => 'مثلاً بیشترین میانگین FPS ثبت‌شده', 'col' => 'half'],
-                    ['key' => 'prize', 'label' => 'نشان جایزه', 'type' => 'text', 'placeholder' => 'مثلاً جایزه: RTX 5060', 'col' => 'half'],
-                    ['key' => 'desc', 'label' => 'توضیح چالش', 'type' => 'textarea', 'col' => 'full'],
-                    ['key' => 'ends_at', 'label' => 'زمان پایان (شمارش معکوس)', 'type' => 'text', 'placeholder' => '2026-12-19T21:00:00', 'col' => 'half'],
-                    ['key' => 'progress', 'label' => 'پیشرفت ثبت‌نام (٪)', 'type' => 'number', 'placeholder' => '74', 'col' => 'half'],
-                    ['key' => 'participants', 'label' => 'متن ثبت‌نام‌کننده‌ها', 'type' => 'text', 'placeholder' => 'مثلاً ۹۲۴ گیمر ثبت‌نام کرده', 'col' => 'half'],
-                    ['key' => 'btn_text', 'label' => 'متن دکمهٔ ورود', 'type' => 'text', 'placeholder' => 'مثلاً ورود به چالش', 'col' => 'half'],
-                    ['key' => 'join_message', 'label' => 'پیام بعد از کلیک ورود', 'type' => 'text', 'placeholder' => 'مثلاً به چالش فریم‌سنجی وارد شدی', 'col' => 'half'],
+                    ['key' => 'badge', 'label' => 'نشان طرف', 'type' => 'text', 'required' => true, 'placeholder' => 'مثلاً تیم ولت', 'col' => 'half'],
                     [
-                        'key' => 'color', 'label' => 'رنگ نشان و خط بالای کارت', 'type' => 'select', 'default' => 'volt', 'col' => 'half',
+                        'key' => 'mode', 'label' => 'نوع طرف', 'type' => 'select', 'default' => 'product', 'col' => 'half',
                         'options' => [
-                            ['value' => 'volt', 'title' => 'سبز ولت'],
-                            ['value' => 'cyan', 'title' => 'آبی سایان'],
-                            ['value' => 'magenta', 'title' => 'صورتی ماژنتا'],
-                            ['value' => 'amber', 'title' => 'زرد کهربایی'],
-                            ['value' => 'green', 'title' => 'سبز موفقیت'],
+                            ['value' => 'product', 'title' => 'کالای فروشگاه'],
+                            ['value' => 'image',   'title' => 'تصویر + عنوان دستی'],
                         ],
                     ],
+                    ['key' => 'product_id', 'label' => 'کالای این طرف (نوع «کالای فروشگاه» — فقط یک کالا)', 'type' => 'product_one', 'placeholder' => 'کالا را با شناسه یا عنوان جستجو و انتخاب کنید', 'help' => 'تصویر، عنوان، قیمت و لینک خرید از خود کالا می‌آید.', 'col' => 'half'],
+                    ['key' => 'image', 'label' => 'تصویر این طرف (نوع «تصویر + عنوان دستی»)', 'type' => 'image', 'help' => 'با کلیک، مودال رسانه‌های سایت باز می‌شود؛ تصویر انتخاب یا آپلود کنید.', 'col' => 'half'],
+                    ['key' => 'title', 'label' => 'عنوان این طرف (نوع «تصویر + عنوان دستی»)', 'type' => 'text', 'placeholder' => 'مثلاً RTX 5090 Founders', 'col' => 'half'],
+                    ['key' => 'games_text', 'label' => 'فریم‌های این طرف (هر خط: بازی|۱۰۸۰p|2K|4K)', 'type' => 'textarea', 'placeholder' => "Cyberpunk 2077|214|162|98\nCS 2|386|291|176", 'help' => 'نام بازی باید در هر دو طرف یکسان نوشته شود تا در یک ردیف مقایسه شوند؛ نشان برتری از جمع فریم‌ها ساخته می‌شود.', 'col' => 'full'],
                 ],
+                /* بدون کالای پیش‌فرض: شناسهٔ کالا وابستهٔ هر فروشگاه است؛
+                   تا پیش از انتخاب، فرانت تصویر/عنوان پیش‌فرض قالب را نشان می‌دهد. */
                 'defaults' => [
-                    [
-                        'badge' => 'چالش فریم‌سنجی', 'points' => '+۱۵۰ امتیاز آرنا',
-                        'name' => 'بیشترین میانگین FPS ثبت‌شده', 'prize' => 'جایزه: RTX 5060',
-                        'desc' => 'در آزمایشگاه آرنا با تنظیمات یکسان اسکرین‌شات بنچمارک بفرست؛ سه نفر اول جوایز سخت‌افزاری می‌گیرند.',
-                        'ends_at' => '2026-12-19T21:00:00', 'progress' => '74',
-                        'participants' => '۹۲۴ گیمر ثبت‌نام کرده', 'btn_text' => 'ورود به چالش',
-                        'join_message' => 'به چالش فریم‌سنجی وارد شدی — کد پیگیری: ARN-7-FR', 'color' => 'volt',
-                    ],
-                    [
-                        'badge' => 'چالش کابل‌منیجمنت', 'points' => '+۱۲۰ امتیاز آرنا',
-                        'name' => 'تمیزترین مسیرکشی پشت کیس', 'prize' => 'جایزه: کیس آرنایی + فن RGB',
-                        'desc' => 'عکس پشت کیس را با هشتگ آرنا بفرست؛ داوری ترکیبی از امتیاز جامعه و هیئت داوران نکسو.',
-                        'ends_at' => '2026-12-22T18:30:00', 'progress' => '52',
-                        'participants' => '۶۱۰ گیمر ثبت‌نام کرده', 'btn_text' => 'ورود به چالش',
-                        'join_message' => 'به چالش کابل‌منیجمنت وارد شدی — کد پیگیری: ARN-7-CM', 'color' => 'cyan',
-                    ],
-                    [
-                        'badge' => 'چالش RGB-sync', 'points' => '+۱۰۰ امتیاز آرنا',
-                        'name' => 'همگام‌سازی نور با فریم', 'prize' => 'جایزه: هدست بی‌سیم',
-                        'desc' => 'بهترین افکت همگام‌شده با نرخ فریم، پخش زنده روی صفحه توییچ آرنا می‌شود؛ رأی جامعه در امتیاز نهایی است.',
-                        'ends_at' => '2026-12-25T20:00:00', 'progress' => '38',
-                        'participants' => '۴۴۸ گیمر ثبت‌نام کرده', 'btn_text' => 'ورود به چالش',
-                        'join_message' => 'به چالش RGB-sync وارد شدی — کد پیگیری: ARN-7-RG', 'color' => 'magenta',
-                    ],
+                    ['badge' => 'تیم ولت',    'mode' => 'product', 'product_id' => '', 'image' => '', 'title' => '', 'games_text' => "Cyberpunk 2077|214|162|98\nCS 2|386|291|176\nWarzone|298|224|134"],
+                    ['badge' => 'تیم ماژنتا', 'mode' => 'product', 'product_id' => '', 'image' => '', 'title' => '', 'games_text' => "Cyberpunk 2077|198|158|102\nCS 2|402|322|196\nWarzone|276|215|124"],
                 ],
-            ],
-        ],
-
-        /* صفحهٔ تیم‌های فصل ویجت «تیم‌های فصل» (NX-32): اسکوادهای نامحدود. */
-        [
-            'key'         => 'nx32-teams',
-            'title'       => 'تیم‌های فصل (ابزارک NX-32)',
-            'description' => 'اسکوادهای فصل را نامحدود وارد کنید؛ نام، دپارتمان، نرخ برد، تعداد مپ، نشان رتبه و لوگوی هر تیم.',
-            'icon'        => 'users',
-            'entries'     => [
-                'label'  => 'تیم',
-                'fields' => [
-                    ['key' => 'name', 'label' => 'نام تیم', 'type' => 'text', 'required' => true, 'placeholder' => 'مثلاً Volt Storm', 'col' => 'half'],
-                    ['key' => 'division', 'label' => 'دپارتمان', 'type' => 'text', 'placeholder' => 'مثلاً WARZONE DIVISION', 'col' => 'half'],
-                    ['key' => 'win', 'label' => 'نرخ برد', 'type' => 'text', 'placeholder' => 'مثلاً ۸۶٪', 'col' => 'half'],
-                    ['key' => 'maps', 'label' => 'تعداد مپ', 'type' => 'text', 'placeholder' => 'مثلاً ۹۶', 'col' => 'half'],
-                    ['key' => 'rank_text', 'label' => 'نشان رتبه', 'type' => 'text', 'placeholder' => 'مثلاً رتبه ۱ · ۹۸,۴۰۰ امتیاز', 'col' => 'half'],
-                    [
-                        'key' => 'badge', 'label' => 'رنگ نشان رتبه', 'type' => 'select', 'default' => 'line', 'col' => 'half',
-                        'options' => [
-                            ['value' => 'volt', 'title' => 'سبز ولت (رتبه ۱)'],
-                            ['value' => 'line', 'title' => 'خطی ساده'],
-                            ['value' => 'magenta', 'title' => 'صورتی ماژنتا'],
-                        ],
-                    ],
-                    ['key' => 'image', 'label' => 'آدرس لوگوی تیم', 'type' => 'text', 'placeholder' => 'خالی = لوگوی پیش‌فرض', 'col' => 'full'],
-                ],
-                'defaults' => [
-                    ['name' => 'Volt Storm',       'division' => 'WARZONE DIVISION', 'win' => '۸۶٪', 'maps' => '۹۶',  'rank_text' => 'رتبه ۱ · ۹۸,۴۰۰ امتیاز', 'badge' => 'volt',    'image' => ''],
-                    ['name' => 'Nexsu Wolves',     'division' => 'CS2 DIVISION',     'win' => '۸۴٪', 'maps' => '۱۲۰', 'rank_text' => 'رتبه ۲ · ۹۱,۲۰۰ امتیاز', 'badge' => 'line',    'image' => ''],
-                    ['name' => 'Nexsu Falcons',    'division' => 'VALORANT',         'win' => '۷۹٪', 'maps' => '۹۸',  'rank_text' => 'رتبه ۳ · ۸۷,۶۵۰ امتیاز', 'badge' => 'line',    'image' => ''],
-                    ['name' => 'Pixel Gang',       'division' => 'FORTNITE',         'win' => '۷۳٪', 'maps' => '۵۹',  'rank_text' => 'رتبه ۴ · ۸۲,۳۰۰ امتیاز', 'badge' => 'line',    'image' => ''],
-                    ['name' => 'Iron Claw',        'division' => 'CS2 DIVISION',     'win' => '۶۹٪', 'maps' => '۶۴',  'rank_text' => 'رتبه ۵ · ۷۸,۹۰۰ امتیاز', 'badge' => 'line',    'image' => ''],
-                    ['name' => 'Magenta Reapers',  'division' => 'WARZONE DIVISION', 'win' => '۷۷٪', 'maps' => '۸۳',  'rank_text' => 'رتبه ۶ · ۷۶,۲۰۰ امتیاز', 'badge' => 'magenta', 'image' => ''],
-                ],
-            ],
-        ],
-
-        /* صفحهٔ جدول امتیازات ویجت «جدول امتیازات آرنا» (NX-33):
-           ردیف‌های نامحدود جدول گیمرهای برتر. */
-        [
-            'key'         => 'nx33-leaderboard',
-            'title'       => 'جدول امتیازات آرنا (ابزارک NX-33)',
-            'description' => 'گیمرهای برتر فصل را نامحدود وارد کنید؛ رتبه از ترتیب آیتم‌ها ساخته می‌شود (ردیف اول = رتبه ۱ با نشان سبز ولت).',
-            'icon'        => 'trophy',
-            'entries'     => [
-                'label'  => 'گیمر',
-                'fields' => [
-                    ['key' => 'name', 'label' => 'نام گیمر', 'type' => 'text', 'required' => true, 'placeholder' => 'مثلاً آرسن «Phoenix» رستمی', 'col' => 'half'],
-                    ['key' => 'tagline', 'label' => 'زیرنویس نام', 'type' => 'text', 'placeholder' => 'مثلاً کاپیتان فصل ۷', 'col' => 'half'],
-                    ['key' => 'team', 'label' => 'تیم', 'type' => 'text', 'placeholder' => 'مثلاً Volt Storm', 'col' => 'half'],
-                    ['key' => 'fps', 'label' => 'میانگین FPS', 'type' => 'text', 'placeholder' => 'مثلاً ۳۴۲', 'col' => 'half'],
-                    ['key' => 'score', 'label' => 'امتیاز', 'type' => 'text', 'placeholder' => 'مثلاً ۹۸,۴۰۰', 'col' => 'half'],
-                ],
-                'defaults' => [
-                    ['name' => 'آرسن «Phoenix» رستمی', 'tagline' => 'کاپیتان فصل ۷', 'team' => 'Volt Storm',    'fps' => '۳۴۲',   'score' => '۹۸,۴۰۰'],
-                    ['name' => 'مریم «Sn1per» کاظمی',  'tagline' => '',              'team' => 'Nexsu Wolves',  'fps' => '۳۱۸',   'score' => '۹۱,۲۰۰'],
-                    ['name' => 'سینا «Ghost» احمدی',   'tagline' => '',              'team' => 'Pixel Gang',    'fps' => '۳۰۱',   'score' => '۸۷,۶۵۰'],
-                    ['name' => 'نگار «Vex» موسوی',     'tagline' => '',              'team' => 'Nexsu Falcons', 'fps' => '۲۸۹',   'score' => '۸۲,۳۰۰'],
-                    ['name' => 'پویا «Blaze» کریمی',   'tagline' => '',              'team' => 'Iron Claw',     'fps' => '۲۷۴',   'score' => '۷۸,۹۰۰'],
-                ],
-            ],
-        ],
-
-        /* صفحهٔ دروپ‌های زنده ویجت «دروپ‌های زنده» (NX-34):
-           هر دروپ به یک کالای واقعی وصل می‌شود؛ تصویر/قیمت/لینک از کالا. */
-        [
-            'key'         => 'nx34-live-drops',
-            'title'       => 'دروپ‌های زنده (ابزارک NX-34)',
-            'description' => 'دروپ‌های محدود را نامحدود وارد کنید؛ هر دروپ به یک کالای فروشگاه وصل می‌شود (تصویر و قیمت از خود کالا) با شمارش معکوس پایان و نوار استوک رزرو.',
-            'icon'        => 'radio',
-            'entries'     => [
-                'label'  => 'دروپ',
-                'fields' => [
-                    ['key' => 'title_display', 'label' => 'عنوان نمایشی (خالی = عنوان کالا)', 'type' => 'text', 'col' => 'half'],
-                    ['key' => 'product_id', 'label' => 'شناسهٔ کالا', 'type' => 'text', 'required' => true, 'placeholder' => 'مثلاً 12', 'col' => 'half'],
-                    ['key' => 'ends_at', 'label' => 'پایان دروپ (شمارش معکوس)', 'type' => 'text', 'placeholder' => '2026-12-18T19:00:00', 'col' => 'half'],
-                    ['key' => 'badge', 'label' => 'نشان کارت', 'type' => 'text', 'placeholder' => 'مثلاً محدود', 'col' => 'half'],
-                    ['key' => 'reserved', 'label' => 'تعداد رزروشده', 'type' => 'number', 'placeholder' => '19', 'col' => 'half'],
-                    ['key' => 'total', 'label' => 'مجموع موجودی', 'type' => 'number', 'placeholder' => '50', 'col' => 'half'],
-                ],
-                'defaults' => [],
             ],
         ],
 
@@ -928,18 +709,9 @@ return [
                     ['key' => 'desc', 'label' => 'توضیح کارت', 'type' => 'textarea', 'col' => 'full'],
                     ['key' => 'count', 'label' => 'عدد شاخص', 'type' => 'text', 'placeholder' => 'مثلاً ۴۸٬۲۰۰', 'col' => 'half'],
                     ['key' => 'count_label', 'label' => 'برچسب عدد', 'type' => 'text', 'placeholder' => 'مثلاً عضو فعال', 'col' => 'half'],
-                    [
-                        'key' => 'icon', 'label' => 'آیکون', 'type' => 'select', 'default' => 'gamepad', 'col' => 'half',
-                        'options' => [
-                            ['value' => 'gamepad', 'title' => 'دستهٔ بازی'],
-                            ['value' => 'twitch', 'title' => 'توییچ'],
-                            ['value' => 'trophy', 'title' => 'جام'],
-                            ['value' => 'bell', 'title' => 'زنگ'],
-                            ['value' => 'zap', 'title' => 'برق'],
-                            ['value' => 'flame', 'title' => 'شعله'],
-                            ['value' => 'star', 'title' => 'ستاره'],
-                            ['value' => 'gift', 'title' => 'هدیه'],
-                        ],
+                                        [
+                        'key' => 'icon', 'label' => 'آیکون', 'type' => 'icon', 'default' => 'gamepad',
+                        'help' => 'با دکمهٔ کنار فیلد، آیکون را از مودال انتخابگر قالب انتخاب کنید.', 'col' => 'half',
                     ],
                     [
                         'key' => 'color', 'label' => 'رنگ کارت', 'type' => 'select', 'default' => 'v1', 'col' => 'half',

@@ -40,6 +40,15 @@ class ThemeServiceProvider extends ServiceProvider
                 $this->app['config']->set('front.adminPages', require $adminPagesPath);
             }
         }
+
+        // فاز ۱۰ — آیکون‌های اسپرایت فرانت برای «انتخابگر آیکون» فیلدهای
+        // نوع icon در صفحات امکانات قالب (مودال مختص قالب، مثل تجربهٔ صفحهٔ منوها).
+        if ($this->app['config']->get('front.adminIcons') === null) {
+            $adminIconsPath = __DIR__ . '/../config/AdminIcons.php';
+            if (file_exists($adminIconsPath)) {
+                $this->app['config']->set('front.adminIcons', require $adminIconsPath);
+            }
+        }
     }
 
     /**

@@ -25,12 +25,17 @@
             continue;
         }
 
-        /* کالای پیشنهادی گزینه — کارت کالا داخل جعبهٔ نتیجه */
-        $nxProd = null;
-        $nxProdModel = nexus_product_by_id_strict($nxEntry['product_id'] ?? '');
-        if ($nxProdModel) {
+        /* کالاهای پیشنهادی گزینه — کارت کالاها داخل جعبهٔ نتیجه
+           فاز ۱۰: فیلد صفحه چندکالاست (شناسه‌ها با ویرگول) و هر کالا یک چیپ */
+        $nxProds = [];
+        $nxProdIds = array_values(array_filter(array_map('trim', explode(',', (string) ($nxEntry['product_id'] ?? '')))));
+        foreach ($nxProdIds as $nxProdId) {
+            $nxProdModel = nexus_product_by_id_strict($nxProdId);
+            if (!$nxProdModel) {
+                continue;
+            }
             $nxProdPrice = $nxProdModel->getLowestPrice(true);
-            $nxProd = [
+            $nxProds[] = [
                 'title' => $nxProdModel->title,
                 'img'   => $nxProdModel->image ? nexus_img($nxProdModel->image, 120, 120) : '',
                 'price' => $nxProdPrice !== null ? nexus_fa_num(number_format($nxProdPrice)) : '',
@@ -45,7 +50,7 @@
             'color'     => trim((string) ($nxEntry['color'] ?? 'v1')),
             'resTitle'  => trim((string) ($nxEntry['result_title'] ?? '')),
             'resText'   => trim((string) ($nxEntry['result_text'] ?? '')),
-            'prod'      => $nxProd,
+            'prods'     => $nxProds,
             'link'      => trim((string) ($nxEntry['link'] ?? '')),
             'linkText'  => trim((string) ($nxEntry['link_text'] ?? '')) !== '' ? trim((string) $nxEntry['link_text']) : 'مشاهدهٔ پیشنهادها',
         ];

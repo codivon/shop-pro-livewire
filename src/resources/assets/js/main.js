@@ -186,7 +186,8 @@
       });
     });
 
-    /* ریل‌های درگ‌پذیر */
+    /* ریل‌های درگ‌پذیر — فاز ۱۰: ماوس با Pointer Events (قطع کامل درگ بومی
+       تصویرها) + تاچ با اسکرول بومی مرورگر؛ نوار عمودی صفحه مختل نمی‌شود */
     $$('.nx-rail').forEach(function (rail) {
       if (rail.__nxBound) return; rail.__nxBound = true;
       var isDown = false, startX = 0, startScroll = 0, moved = 0, dragging = false;
@@ -206,10 +207,34 @@
           setTimeout(function () { delete rail.dataset.dragged; }, 80);
         }
       }
-      rail.addEventListener('mousedown', function (e) { if (e.button === 0) down(e.clientX); });
-      rail.addEventListener('touchstart', function (e) { down(e.touches[0].clientX); }, { passive: true });
-      rail.addEventListener('touchmove', function (e) { move(e.touches[0].clientX); }, { passive: true });
-      rail.addEventListener('touchend', up);
+
+      /* درگ بومی تصویر/متن هرگز شروع نشود — ریشهٔ «درگ ماوس کار نمی‌کند» */
+      rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      Array.prototype.forEach.call(rail.querySelectorAll('img'), function (img) { img.draggable = false; });
+
+      /* ماوس: Pointer Events با capture — درگ حتی وقتی نشانگر بیرون ریل می‌رود ادامه دارد */
+      rail.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'touch') return; /* تاچ = اسکرول بومی */
+        if (e.button !== 0) return;
+        down(e.clientX);
+        e.preventDefault();
+        try { rail.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+      });
+      rail.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        move(e.clientX);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
+        rail.addEventListener(ev, function (e) {
+          if (e.type === 'pointerup' && e.pointerType === 'touch') return;
+          up();
+        });
+      });
+
+      /* تاچ: فقط وضعیت را نگه می‌داریم — اسکرول افقی را خود مرورگر انجام می‌دهد */
+      rail.addEventListener('touchstart', function () { rail.classList.add('is-drag'); }, { passive: true });
+      rail.addEventListener('touchend', function () { rail.classList.remove('is-drag'); }, { passive: true });
+
       rail.addEventListener('click', function (e) { if (rail.dataset.dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
     });
 

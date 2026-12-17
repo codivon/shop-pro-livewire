@@ -80,10 +80,17 @@
           var vText = o.resTitle ? raw : (parts.length > 1 ? raw.slice(parts[0].length + 1).trim() : '');
           if (result) {
             var prodHtml = '';
-            if (o.prod && o.prod.title) {
-              prodHtml = '<a href="' + (o.prod.link || '#') + '" class="nx-prod-chip" style="margin-top:12px">' +
-                (o.prod.img ? '<img src="' + o.prod.img + '" alt="" width="44" height="44" loading="lazy">' : '') +
-                '<div><b>' + o.prod.title + '</b><span>' + (o.prod.price ? 'قیمت امروز: ' + o.prod.price + ' تومان' : 'مشاهدهٔ کالا') + '</span></div></a>';
+            /* فاز ۱۰ — کالاهای پیشنهادی چندگانه (فیلد صفحه چندکالاست) */
+            var nxProds = (o.prods && o.prods.length ? o.prods : (o.prod && o.prod.title ? [o.prod] : []));
+            if (nxProds.length) {
+              prodHtml = '<div style="display:grid;gap:8px;margin-top:12px">';
+              nxProds.forEach(function (p) {
+                if (!p || !p.title) return;
+                prodHtml += '<a href="' + (p.link || '#') + '" class="nx-prod-chip">' +
+                  (p.img ? '<img src="' + p.img + '" alt="" width="44" height="44" loading="lazy">' : '') +
+                  '<div><b>' + p.title + '</b><span>' + (p.price ? 'قیمت امروز: ' + p.price + ' تومان' : 'مشاهدهٔ کالا') + '</span></div></a>';
+              });
+              prodHtml += '</div>';
             }
             var btnHtml = o.link ? '<div style="margin-top:10px"><a href="' + o.link + '" class="nx-btn nx-btn--primary nx-btn--sm">' + (o.linkText || 'مشاهدهٔ پیشنهادها') + '</a></div>' : '';
             result.innerHTML = (vTitle ? '<b class="volt">' + vTitle + '</b>' : '') +
@@ -577,59 +584,6 @@
       }, 2600);
     });
 
-    /* ---------- استعلام سریال (nx-serial + data-nx-serial) ---------- */
-    $$('[data-serial]').forEach(function (serial) {
-      if (serial.__nxWBound) return; serial.__nxWBound = true;
-      var cfg = {};
-      try { cfg = JSON.parse(serial.getAttribute('data-nx-serial') || '{}'); } catch (e) { cfg = {}; }
-      var btn = $('[data-serial-btn]', serial), inp = $('input', serial), scan = $('.nx-serial-scan', serial), res = $('.nx-serial-result', serial);
-      function run() {
-        if (!inp) return;
-        var v = (inp.value || '').trim().toUpperCase();
-        if (res) res.className = 'nx-serial-result';
-        if (scan) {
-          scan.classList.add('on');
-          var bar = scan.querySelector('i');
-          if (bar) { bar.style.width = '0'; requestAnimationFrame(function () { bar.style.width = '100%'; }); }
-        }
-        setTimeout(function () {
-          if (scan) scan.classList.remove('on');
-          if (!res) return;
-          if (v.replace(/[^A-Z0-9]/g, '').length >= 8) {
-            res.className = 'nx-serial-result show';
-            res.innerHTML = '<b style="color:var(--green)"><svg width="16" height="16"><use href="#i-shield"/></svg> ' + (cfg.successTitle || 'اصالت کد تأیید شد') + '</b>' +
-              '<p>' + (cfg.successText || '') + '</p>';
-          } else {
-            res.className = 'nx-serial-result show';
-            res.innerHTML = '<b style="color:var(--amber)"><svg width="16" height="16"><use href="#i-bell"/></svg> ' + (cfg.errorTitle || 'کد کامل نیست') + '</b>' +
-              '<p>' + (cfg.errorText || '') + '</p>';
-          }
-        }, 1500);
-      }
-      if (btn) btn.addEventListener('click', run);
-      if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
-    });
-
-    /* ---------- آرنا: انتخاب تیم دوئل (data-nx-duel) — فاز ۹ ---------- */
-    $$('[data-nx-duel]').forEach(function (hero) {
-      if (hero.__nxWBound) return; hero.__nxWBound = true;
-      var cfg = {};
-      try { cfg = JSON.parse(hero.getAttribute('data-nx-duel') || '{}'); } catch (e) { cfg = {}; }
-      var picks = Array.prototype.slice.call(hero.querySelectorAll('[data-side-pick]'));
-      picks.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var side = btn.getAttribute('data-side-pick');
-          hero.setAttribute('data-side', side);
-          picks.forEach(function (b) {
-            b.classList.toggle('is-on', b.getAttribute('data-side-pick') === side);
-          });
-          var name = '';
-          (cfg.sides || []).forEach(function (s) { if (s.key === side) name = s.name; });
-          toast('تیم ' + name + ' انتخاب شد', 'ok', cfg.subText || '');
-        });
-      });
-    });
-
     /* ---------- آرنا: نبرد بنچمارک — سوییچ رزولوشن (data-nx-bench) — فاز ۹ ---------- */
     $$('[data-bench]').forEach(function (bench) {
       if (bench.__nxWBound) return; bench.__nxWBound = true;
@@ -679,12 +633,35 @@
       apply(0);
     });
 
-    /* ---------- آرنا: دکمهٔ ورود به چالش (data-ch-join) — فاز ۹ ---------- */
-    $$('[data-ch-join]').forEach(function (btn) {
-      if (btn.__nxWBound) return; btn.__nxWBound = true;
-      btn.addEventListener('click', function () {
-        toast(btn.getAttribute('data-ch-join') || 'به چالش وارد شدی', 'ok', 'امتیاز آرنا پس از داوری به جدول اضافه می‌شود');
+    /* ---------- آرنا: اسلایدر نبردها (data-nx-bench-slider) — فاز ۱۰ ----------
+       با ۴ طرف (۲×۲) = دو نبرد؛ هر اسلاید یک نبرد کامل با data-bench خودش. */
+    $$('[data-nx-bench-slider]').forEach(function (slider) {
+      if (slider.__nxWBound) return; slider.__nxWBound = true;
+      var slides = Array.prototype.slice.call(slider.querySelectorAll('.ar-bench-slide'));
+      if (slides.length < 2) return;
+      var dots = Array.prototype.slice.call(slider.querySelectorAll('[data-bench-slide]'));
+      function show(i) {
+        slides.forEach(function (s, k) { s.classList.toggle('is-on', k === i); });
+        dots.forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+      }
+      dots.forEach(function (d, k) {
+        d.addEventListener('click', function () { show(k); });
       });
+      /* سوایپ افقی بین نبردها (تاچ و ماوس) */
+      var swX = null, swY = null;
+      slider.addEventListener('pointerdown', function (e) { swX = e.clientX; swY = e.clientY; }, { passive: true });
+      slider.addEventListener('pointerup', function (e) {
+        if (swX === null) return;
+        var dx = e.clientX - swX, dy = e.clientY - swY;
+        swX = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          var cur = 0;
+          slides.forEach(function (s, k) { if (s.classList.contains('is-on')) cur = k; });
+          /* RTL: سوایپ به راست = بعدی، سوایپ به چپ = قبلی */
+          show((cur + (dx > 0 ? 1 : -1) + slides.length) % slides.length);
+        }
+      }, { passive: true });
+      show(0);
     });
 
   }
@@ -730,6 +707,22 @@
       if (section) {
         section.addEventListener('mouseenter', stop);
         section.addEventListener('mouseleave', play);
+
+        /* فاز ۱۰ — سوایپ افقی بین پن‌ها (تاچ)؛ در RTL سوایپ به راست = بعدی */
+        var swX = null, swY = null;
+        section.addEventListener('pointerdown', function (e) {
+          if (e.pointerType !== 'touch') return;
+          swX = e.clientX; swY = e.clientY;
+        }, { passive: true });
+        section.addEventListener('pointerup', function (e) {
+          if (e.pointerType !== 'touch' || swX === null) { swX = null; return; }
+          var dx = e.clientX - swX, dy = e.clientY - swY;
+          swX = null;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            show(idx + (dx > 0 ? 1 : -1));
+            play();
+          }
+        }, { passive: true });
       }
 
       play();

@@ -1744,92 +1744,6 @@ return [
         ),
     ],
 
-    /* ═══════════ ۲۶ — استعلام گارانتی ═══════════ */
-
-    'nx26-serial-check' => [
-        'title' => 'استعلام فوری گارانتی (سریال)',
-        'image' => 'widgets/nx26-serial-check.jpg',
-        'options' => array_merge(nx_shared_opts('none'), [
-            [
-                'title' => 'نشان بالای عنوان',
-                'key' => 'head_tag',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'WARRANTY CHECK',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-            [
-                'title' => 'عنوان بخش',
-                'key' => 'title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'استعلام فوری گارانتی',
-                'class' => 'col-md-8 col-12',
-            ],
-            [
-                'title' => 'توضیح',
-                'key' => 'subtitle',
-                'input-type' => 'textarea',
-                'default' => 'سریال هولوگرام روی جعبه را وارد کن؛ اصالت و اعتبار گارانتی را همین لحظه ببین',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'Placeholder فیلد سریال',
-                'key' => 'placeholder',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'مثلاً: NSU-X16-8F2K4',
-                'class' => 'col-md-6 col-12 dir-ltr',
-            ],
-            [
-                'title' => 'متن دکمهٔ استعلام',
-                'key' => 'btn_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'استعلام',
-                'class' => 'col-md-4 col-6',
-            ],
-            [
-                'title' => 'عنوان پاسخ موفق',
-                'key' => 'success_title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'اصالت کد تأیید شد',
-                'class' => 'col-md-6 col-12',
-            ],
-            [
-                'title' => 'متن پاسخ موفق',
-                'key' => 'success_text',
-                'input-type' => 'textarea',
-                'default' => 'گارانتی رسمی فروشگاه فعال است — پوشش کامل کالا و کار. این کد قبلاً ثبت شده و متعلق به یک دستگاه است.',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'عنوان پاسخ ناقص',
-                'key' => 'error_title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'کد کامل نیست',
-                'class' => 'col-md-6 col-12',
-            ],
-            [
-                'title' => 'متن پاسخ ناقص',
-                'key' => 'error_text',
-                'input-type' => 'textarea',
-                'default' => 'سریال گارانتی روی برچسب هولوگرام جعبه، ۱۰ کاراکتر است.',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'کالای پیشنهادی زیر فرم — شناسهٔ کالا — خالی = بدون کالا',
-                'key' => 'product_id',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-4 col-6 dir-ltr',
-            ],
-        ]),
-    ],
-
     /* ═══════════ ۲۷ — سوالات پرتکرار + جامعه ═══════════ */
 
     'nx27-faq-community' => [
@@ -1992,82 +1906,17 @@ return [
         ]),
     ],
 
-    /* ═══════════ ۲۹ — دوئل آرنا (هیرو دو تیم) ═══════════ */
-
-    'nx29-duel-hero' => [
-        'title' => 'دوئل آرنا (هیرو دو تیم + رأی‌گیری)',
-        'image' => 'widgets/nx29-duel-hero.jpg',
-        'options' => array_merge(nx_shared_opts('none'), [
-            /* فاز ۹ — دو طرف دوئل از «امکانات قالب ← دوئل آرنا» می‌آیند (دو آیتم اول)؛
-               متن مرکزی و آمار از تنظیمات همین ویجت. */
-            [
-                'title' => 'کیکر بالای عنوان',
-                'key' => 'head_tag',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'فصل ۷ آرنا — رأی‌گیری زنده',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'عنوان (بخش بعد از | رنگی می‌شود)',
-                'key' => 'title',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'طرفت را انتخاب کن،|ریگش را ببر',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'توضیح مرکز',
-                'key' => 'subtitle',
-                'input-type' => 'textarea',
-                'default' => 'هر هفته یک نبرد بنچمارک بین دو تیم؛ برنده‌ها کد تخفیف تیمی، کاپ فیزیکی آرنا و اولویت دروپ می‌گیرند. با انتخاب تیم، رنگ کل آرنا با پرچم تو هماهنگ می‌شود.',
-                'class' => 'col-span-full',
-            ],
-            [
-                'title' => 'مونوی زیر دکمه‌ها',
-                'key' => 'pick_note',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'PICK A SIDE — RECOLOR THE ARENA',
-                'class' => 'col-span-full dir-ltr',
-            ],
-            [
-                'title' => 'آمار زیر دوئل (هر خط: عدد|عنوان)',
-                'key' => 'stats_text',
-                'input-type' => 'textarea',
-                'default' => "24600|گیمر ثبت‌نام‌شده در آرنا\n12|چالش فعال این هفته\n100|جایزه نقدی فصل (میلیون تومان)\n460|مسابقه برگزارشده",
-                'class' => 'col-span-full',
-            ],
-        ]),
-    ],
-
     /* ═══════════ ۳۰ — نبرد بنچمارک ═══════════ */
 
     'nx30-bench-war' => [
-        'title' => 'نبرد بنچمارک (دو کالا + رزولوشن)',
+        'title' => 'نبرد بنچمارک (دو طرف: کالا یا تصویر + عنوان)',
         'image' => 'widgets/nx30-bench-war.jpg',
         'options' => array_merge(
             nx_shared_opts('none'),
             nx_head_opts('BENCHMARK WAR', 'نبرد بنچمارک', 'دو غول‌آجر، یک میدان؛ میانگین فریم سه عنوان رقابتی با تنظیمات یکسان', '', '', true),
             [
-                [
-                    'title' => 'نشان تیم طرف اول',
-                    'key' => 'side_a_label',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'تیم ولت',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'نشان تیم طرف دوم',
-                    'key' => 'side_b_label',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'تیم ماژنتا',
-                    'class' => 'col-md-4 col-6',
-                ],
-            nx_product_id_opts('product_a_id', 'کالای طرف اول'),
-            nx_product_id_opts('product_b_id', 'کالای طرف دوم'),
+                /* فاز ۱۰ — طرف‌های نبرد (کالا یا تصویر+عنوان و نشان هر طرف) از
+                   «امکانات قالب ← نبرد بنچمارک» می‌آیند؛ گزینه‌های دستی طرفین حذف شدند. */
                 [
                     'title' => 'نوع نمایش کارت‌ها',
                     'key' => 'layout',
@@ -2085,114 +1934,6 @@ return [
                     'input-type' => 'input',
                     'type' => 'text',
                     'default' => 'به‌روزرسانی: هر پنجشنبه',
-                    'class' => 'col-md-4 col-6',
-                ],
-            ]
-        ),
-    ],
-
-    /* ═══════════ ۳۱ — چالش‌های هفتگی آرنا ═══════════ */
-
-    'nx31-challenges' => [
-        'title' => 'چالش‌های هفتگی آرنا',
-        'image' => 'widgets/nx31-challenges.jpg',
-        'options' => array_merge(
-            nx_shared_opts('none'),
-            nx_head_opts('WEEKLY QUESTS', 'چالش‌های هفتگی آرنا', 'ثبت‌نام رایگان برای اعضای تیم‌ها؛ امتیاز آرنا به‌علاوه جایزه هفته', '/blog', 'آرشیو چالش‌ها', true),
-            [
-                [
-                    'title' => 'تعداد چالش‌ها (خالی = همه)',
-                    'key' => 'count',
-                    'input-type' => 'input',
-                    'type' => 'number',
-                    'default' => '3',
-                    'class' => 'col-md-3 col-6 dir-ltr',
-                ],
-            ]
-        ),
-    ],
-
-    /* ═══════════ ۳۲ — تیم‌های فصل ═══════════ */
-
-    'nx32-teams' => [
-        'title' => 'تیم‌های فصل (اسکوادها)',
-        'image' => 'widgets/nx32-teams.jpg',
-        'options' => array_merge(
-            nx_shared_opts('none'),
-            nx_head_opts('SEASON SQUADS', 'تیم‌های فصل', 'شش اسکواد برتر فصل ۷؛ امتیاز زنده و ریست هر جمعه ساعت ۲۲', '', '', true, true),
-            [
-                [
-                    'title' => 'تعداد تیم‌ها (خالی = همه)',
-                    'key' => 'count',
-                    'input-type' => 'input',
-                    'type' => 'number',
-                    'default' => '6',
-                    'class' => 'col-md-3 col-6 dir-ltr',
-                ],
-            ]
-        ),
-    ],
-
-    /* ═══════════ ۳۳ — جدول امتیازات آرنا ═══════════ */
-
-    'nx33-leaderboard' => [
-        'title' => 'جدول امتیازات آرنا',
-        'image' => 'widgets/nx33-leaderboard.jpg',
-        'options' => array_merge(
-            nx_shared_opts('none'),
-            nx_head_opts('SEASON LEADERBOARD', 'جدول امتیازات آرنا', 'پنج گیمر برتر فصل ۷؛ امتیاز از چالش‌ها، بنچمارک و خریدها', '', '', true),
-            [
-                [
-                    'title' => 'تعداد ردیف‌ها (خالی = همه)',
-                    'key' => 'count',
-                    'input-type' => 'input',
-                    'type' => 'number',
-                    'default' => '5',
-                    'class' => 'col-md-3 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'یادداشت پایین جدول',
-                    'key' => 'reset_note',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'ریست بعدی: جمعه ساعت ۲۲',
-                    'class' => 'col-md-5 col-12',
-                ],
-                [
-                    'title' => 'نشان جایزهٔ فصلی',
-                    'key' => 'prize_badge',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'جوایز فصلی: ۱۰۰ میلیون تومان',
-                    'class' => 'col-md-4 col-6',
-                ],
-            ]
-        ),
-    ],
-
-    /* ═══════════ ۳۴ — دروپ‌های زنده ═══════════ */
-
-    'nx34-live-drops' => [
-        'title' => 'دروپ‌های زنده (شمارش معکوس + استوک)',
-        'image' => 'widgets/nx34-live-drops.jpg',
-        'options' => array_merge(
-            nx_shared_opts('none'),
-            nx_head_opts('LIVE DROPS', 'دروپ‌های زنده', 'موجودیت محدود با شمارش معکوس و استوک واقعی؛ رزرو فقط برای اعضای آرنا', '', '', false),
-            [
-                [
-                    'title' => 'تعداد دروپ‌ها (خالی = همه)',
-                    'key' => 'count',
-                    'input-type' => 'input',
-                    'type' => 'number',
-                    'default' => '3',
-                    'class' => 'col-md-3 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'متن دکمهٔ رزرو',
-                    'key' => 'reserve_text',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'رزرو دروپ',
                     'class' => 'col-md-4 col-6',
                 ],
             ]

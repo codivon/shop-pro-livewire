@@ -132,20 +132,21 @@ class Seller extends Authenticatable
 
     public function markAllNotificationsAsRead()
     {
-        return $this->unreadNotifications()->update([
-            'notification_manage_users.read' => true,
-            'notification_manage_users.read_at' => now(),
+        /* فاز ۵ — آپدیت pivot با newPivotQuery (همان اصلاح User — بدون ستون پیشوند‌دار) */
+        return $this->unreadNotifications()->newPivotQuery()->update([
+            'read'    => true,
+            'read_at' => now(),
         ]);
     }
 
     public function markNotificationAsRead($notificationId)
     {
-        return $this->notifications()
-            ->wherePivot('read', false)
-            ->where('notification_manage_users.notification_id', $notificationId)
+        return $this->unreadNotifications()
+            ->wherePivot('notification_manage_id', $notificationId)
+            ->newPivotQuery()
             ->update([
-                'notification_manage_users.read' => true,
-                'notification_manage_users.read_at' => now(),
+                'read'    => true,
+                'read_at' => now(),
             ]);
     }
 

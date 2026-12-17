@@ -3613,7 +3613,10 @@ if (! function_exists('theme_admin_pages')) {
                 $out[] = [
                     'key'         => (string) $field['key'],
                     'label'       => (string) ($field['label'] ?? $field['key']),
-                    'type'        => in_array($field['type'] ?? 'text', ['text', 'select', 'textarea', 'number'], true) ? $field['type'] : 'text',
+                    /* فاز ۱۰ — انواع جدید: product (چندکالا با جستجو) /
+                       product_one (تک‌کالا با جستجو) / icon (انتخابگر آیکون
+                       مختص قالب) / image (انتخابگر رسانه‌های سایت) */
+                    'type'        => in_array($field['type'] ?? 'text', ['text', 'select', 'textarea', 'number', 'product', 'product_one', 'icon', 'image'], true) ? $field['type'] : 'text',
                     'placeholder' => (string) ($field['placeholder'] ?? ''),
                     'help'        => (string) ($field['help'] ?? ''),
                     'required'    => (bool) ($field['required'] ?? false),

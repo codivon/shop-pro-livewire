@@ -115,7 +115,11 @@
                 }).then(function (r) {
                     if (r.ok) {
                         if (window.nxToast) { window.nxToast('اطلاعات کاربری با موفقیت ثبت شد'); }
-                        setTimeout(function () { window.location.href = '{{ route('front.user.profile') }}'; }, 700);
+                        /* فاز ۵ — بدون رفرش: با ناوبری نرم پنل به داشبورد برمی‌گردیم */
+                        setTimeout(function () {
+                            if (window.nexusPanelNavigate) { window.nexusPanelNavigate('{{ route('front.user.profile') }}'); }
+                            else { window.location.href = '{{ route('front.user.profile') }}'; }
+                        }, 700);
                         return null;
                     }
                     return r.json().catch(function () { return null; }).then(function (d) {

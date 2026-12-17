@@ -109,7 +109,8 @@
                         if (r.ok) {
                             /* حالت موفقیت قدیمی: پیام «تیکت با موفقیت ایجاد شد» سپس ریدایرکت */
                             if (window.nxToast) { window.nxToast('تیکت با موفقیت ایجاد شد', null); }
-                            window.location.href = form.getAttribute('data-redirect');
+                            /* فاز ۵ — بدون رفرش: ناوبری نرم پنل */
+                            if (window.nexusPanelNavigate) { window.nexusPanelNavigate(form.getAttribute('data-redirect')); } else { window.location.href = form.getAttribute('data-redirect'); }
                             return null;
                         }
                         return r.json().catch(function () { return null; }).then(function (d) {

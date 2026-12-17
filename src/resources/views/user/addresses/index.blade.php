@@ -38,7 +38,7 @@
                         <button type="button" class="nx-btn nx-btn--ghost nx-btn--sm" data-addr-edit
                                 data-url="{{ route('front.addresses.show', $address->id) }}"
                                 data-update="{{ route('front.addresses.update', $address->id) }}"><svg width="14" height="14"><use href="#i-edit"/></svg> ویرایش نشانی</button>
-                        <form action="{{ route('front.addresses.destroy', ['address' => $address]) }}" method="POST" onsubmit="return confirm('آیا تمایل به حذف این آدرس از لیست آدرس‌ها دارید؟')">
+                        <form action="{{ route('front.addresses.destroy', ['address' => $address]) }}" method="POST" data-addr-delete data-confirm="آیا تمایل به حذف این آدرس از لیست آدرس‌ها دارید؟">
                             @csrf
                             @method('delete')
                             <button type="submit" class="nx-btn nx-btn--ghost nx-btn--sm" style="color:var(--red)"><svg width="14" height="14"><use href="#i-trash"/></svg> حذف</button>
@@ -180,7 +180,7 @@
                     <button type="button" class="nx-btn nx-btn--ghost" data-close>انصراف</button>
                     <button type="button" class="nx-btn nx-btn--ghost" data-aw-back1 style="flex:1;display:none">مرحله قبل (نقشه)</button>
                     <button type="button" class="nx-btn nx-btn--primary" data-aw-to2>تأیید موقعیت و ادامه</button>
-                    <button type="submit" class="nx-btn nx-btn--primary js-addr-save" style="flex:1.4;display:none"><svg width="16" height="16"><use href="#i-check"/></svg> ثبت آدرس</button>
+                    <button type="submit" class="nx-btn nx-btn--primary js-addr-save" data-aw-save style="flex:1.4;display:none"><svg width="16" height="16"><use href="#i-check"/></svg> ثبت آدرس</button>
                 </div>
             </form>
         </div>
@@ -189,6 +189,12 @@
     <script>
         (function () {
             'use strict';
+
+            /* فاز ۵ — همهٔ دستگیره‌ها روی document و رویداد-محورند؛ فقط یک‌بار ثبت
+               می‌شوند تا پس از هر ناوبری SPA پنل دوباره ثبت نشوند (submit دوباره = دوبار POST).
+               عناصر در لحظهٔ رخداد از DOM زنده گرفته می‌شوند — بدون ارجاع به قطعهٔ کهنه. */
+            if (window.__nxAddrPageBound) return;
+            window.__nxAddrPageBound = true;
 
             function toEnDigits(s) {
                 return String(s || '').replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }).replace(/[٬,]/g, '');
@@ -243,8 +249,12 @@
                         form.dataset.mode = 'update';
                         var set = function (sel, val) { var el = ov.querySelector(sel); if (el) el.value = val == null ? '' : val; };
                         set('.js-address', a.address);
-                        set('.js-province', a.province_id);
-                        set('.js-city', a.city_id);
+                        /* فاز ۵ — استان اول ست شود و change دیسپچ شود تا گزینه‌های شهر
+                           از NX_CITIES پر شوند؛ سپس شهر مقدار‌دهی شود (وگرنه فیلد
+                           required شهر خالی می‌ماند و سابمیت بلوکه می‌شود) */
+                        var provEl = ov.querySelector('.js-province');
+                        if (provEl) { provEl.value = a.province_id == null ? '' : a.province_id; provEl.dispatchEvent(new Event('change', { bubbles: true })); }
+                        setTimeout(function () { set('.js-city', a.city_id); }, 60);
                         set('[name="buildingNumber"]', a.buildingNumber);
                         set('[name="unit"]', a.unit);
                         set('[name="postal_code"]', a.postal_code);
@@ -284,7 +294,14 @@
                     body: fd,
                     headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
                 }).then(function (r) {
-                    if (r.ok) { window.location.reload(); return null; }
+                    if (r.ok) {
+                        /* فاز ۵ — بدون رفرش: مودال بسته و فهرست آدرس‌ها با قطعهٔ تازهٔ پنل رندر می‌شود */
+                        if (window.nxToast) { window.nxToast(form.dataset.mode === 'update' ? 'آدرس با موفقیت ویرایش شد' : 'آدرس جدید با موفقیت ثبت شد'); }
+                        if (window.closeOverlays) { window.closeOverlays(); }
+                        else { var c = document.querySelector('.rv-ov[data-cloned]'); if (c) c.remove(); document.documentElement.style.removeProperty('overflow'); }
+                        if (window.nexusPanelRefresh) { window.nexusPanelRefresh(); } else { window.location.reload(); }
+                        return null;
+                    }
                     return r.json().catch(function () { return null; }).then(function (d) {
                         var msg = (d && d.message) ? d.message : 'ثبت آدرس ناموفق بود؛ فیلدهای ستاره‌دار را کامل کنید.';
                         if (d && d.errors) {
@@ -300,14 +317,36 @@
                 });
             }, true); /* capture — قبل از submit عادی */
 
-            /* ---------- فعال‌سازی آدرس (endpoint JSON قدیمی) ---------- */
+            /* ---------- فعال‌سازی آدرس (endpoint JSON قدیمی) — بدون رفرش ---------- */
             document.addEventListener('click', function (e) {
                 var b = e.target.closest('[data-addr-active]');
                 if (!b) return;
                 e.preventDefault();
                 fetch(b.getAttribute('data-addr-active'), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                    .then(function () { window.location.reload(); });
+                    .then(function () {
+                        if (window.nxToast) { window.nxToast('آدرس پیش‌فرض تغییر کرد'); }
+                        if (window.nexusPanelRefresh) { window.nexusPanelRefresh(); } else { window.location.reload(); }
+                    });
             });
+
+            /* ---------- حذف آدرس — آجاکسی بدون رفرش (تأیید داخل هندلر) ---------- */
+            document.addEventListener('submit', function (e) {
+                var f = e.target.closest('form[data-addr-delete]');
+                if (!f) return;
+                e.preventDefault();
+                e.stopPropagation();
+                var q = f.getAttribute('data-confirm') || 'آیا مطمئن هستید؟';
+                if (!window.confirm(q)) return;
+                fetch(f.getAttribute('action'), {
+                    method: 'POST',
+                    body: new FormData(f),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).then(function (r) {
+                    if (!r.ok) { window.location.href = f.getAttribute('action'); return; }
+                    if (window.nxToast) { window.nxToast('آدرس حذف شد'); }
+                    if (window.nexusPanelRefresh) { window.nexusPanelRefresh(); } else { window.location.reload(); }
+                }).catch(function () { window.location.href = f.getAttribute('action'); });
+            }, true);
         })();
     </script>
 @endpush

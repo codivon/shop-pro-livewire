@@ -964,3 +964,103 @@ html[data-theme="dark"] .tk-msgs { background: radial-gradient(420px 200px at 85
 .pf-side .pf-menu a .chev { width: 13px; height: 13px; }
 .pf-side .pf-menu a .mic .ic { width: 16px; height: 16px; }
 .pf-side .pf-menu ul hr { border: 0; border-top: 1px solid var(--line); margin: 10px 6px; }
+
+/* =====================================================================
+   فاز ۵ — پوستهٔ مودال‌های پنل مشتری (.rv-ov / .rv-modal / …)
+   ---------------------------------------------------------------------
+   بلوک پایهٔ مودال در بازپوسته‌سازی قبلی جا مانده بود: همهٔ اجزای داخلی
+   (rv-body/rv-foot/aw-*, vit-*) استایل داشتند اما خودِ لایهٔ رویی نه —
+   مودال به‌جای این‌که fixed وسط صفحه باز شود به‌صورت بلاکِ عادی انتهای
+   body رندر می‌شد و «مودال باز نمی‌شود» دیده می‌شد (مودال ویرایش/حذف
+   دیدگاه، حذف علاقه‌مندی، شارژ/برداشت کیف پول و ویزارد آدرس).
+   ===================================================================== */
+.rv-ov {
+  position: fixed; inset: 0; z-index: 1000;
+  display: none;
+  place-items: center;
+  padding: 22px 16px;
+  overflow-y: auto;
+  background: rgba(9, 7, 13, 0.74);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+.rv-ov.on { display: grid; }
+.rv-ov[style*="grid"] { display: grid; }
+
+.rv-modal {
+  width: min(560px, 94vw);
+  max-height: min(88vh, 760px);
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  border-radius: 22px;
+  box-shadow: 0 40px 90px -24px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  animation: rvModalPop 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+@keyframes rvModalPop {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.rv-head {
+  display: flex; align-items: center; gap: 11px; flex-wrap: wrap;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+  flex-shrink: 0;
+}
+.rv-head .nxu-ico { width: 38px; height: 38px; border-radius: 12px; }
+.rv-title { order: 1; font-size: 13.5px; font-weight: 900; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.rv-step { order: 3; font-size: 10px; font-weight: 700; color: var(--sub); width: 100%; line-height: 1.8; margin-top: 2px; }
+.rv-x {
+  order: 2;
+  flex: none;
+  width: 34px; height: 34px; flex: none;
+  border-radius: 11px; border: 1px solid var(--line);
+  background: var(--card); color: var(--sub);
+  display: grid; place-items: center; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.rv-x:hover { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+
+.rv-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+.rv-label { display: block; font-size: 11.5px; font-weight: 800; color: var(--sub); }
+.rv-label .req { color: var(--red); margin-inline-start: 3px; }
+
+.rv-submit {
+  width: 100%; height: 48px; margin-top: 14px;
+  border: 0; border-radius: 15px; cursor: pointer;
+  background: var(--grad-red); color: #fff;
+  font-family: inherit; font-size: 12.5px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: filter 0.15s, transform 0.15s;
+}
+.rv-submit:hover { filter: brightness(1.08); }
+.rv-submit:active { transform: scale(0.985); }
+.rv-submit:disabled { opacity: 0.55; cursor: default; filter: none; }
+
+.rv-note {
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  text-align: center; line-height: 2; margin-top: 10px; margin-bottom: 0;
+}
+.rv-note a { color: var(--red); }
+
+/* توست اختصاصی پنل (شارژ/برداشت کیف پول و…) */
+.vtoast {
+  position: fixed; bottom: 24px; left: 50%; z-index: 1200;
+  transform: translate(-50%, 18px);
+  display: flex; align-items: center; gap: 9px;
+  max-width: min(420px, 92vw);
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  border-radius: 15px;
+  padding: 12px 18px;
+  font-size: 12px; font-weight: 800; color: var(--ink);
+  box-shadow: 0 22px 50px -14px rgba(0, 0, 0, 0.65);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+.vtoast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.vtoast .vt-ic { color: var(--green); display: grid; place-items: center; flex: none; }
+.vtoast .vt-ic .ic { width: 17px; height: 17px; }

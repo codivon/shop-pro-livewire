@@ -110,21 +110,19 @@
 @push('scripts')
     @if($comments->count())
         <script>
+            /* فاز ۵ — مودال حذف دیدگاه: هوک قدیمی comment.js + سازگاری کامل با SPA پنل:
+               - فقط یک‌بار روی document ثبت می‌شود (پرچم window)؛ پس از هر ناوبری SPA
+                 عناصر در لحظهٔ رخداد از DOM زنده گرفته می‌شوند (بدون ارجاع به قطعهٔ کهنه)
+               - حذف آجاکسی است و فهرست با قطعهٔ تازهٔ پنل بدون رفرش رندر می‌شود */
             (function () {
                 'use strict';
 
-                /* مودال حذف دیدگاه — همان هوک قدیمی comment.js:
-                   کلیک .comment-remove-btn → اکشن #comment-remove-form از data-action → باز شدن مودال
-                   سابمیت عادی فرم (DELETE) — کنترلر ریدایرکت به front.comments.index */
-                var ov = document.getElementById('comment-delete-modal');
-                var form = document.getElementById('comment-remove-form');
+                if (window.__nxCommentsDeleteBound) return;
+                window.__nxCommentsDeleteBound = true;
 
-                function open() {
-                    ov.style.display = 'grid';
-                    document.documentElement.style.overflow = 'hidden';
-                }
-                function close() {
-                    ov.style.display = 'none';
+                function closeModal() {
+                    var ov = document.getElementById('comment-delete-modal');
+                    if (ov) ov.style.display = 'none';
                     document.documentElement.style.overflow = '';
                 }
 
@@ -132,18 +130,54 @@
                     var btn = e.target.closest('.comment-remove-btn');
                     if (!btn) return;
                     e.preventDefault();
-                    if (form && btn.getAttribute('data-action')) {
+
+                    var form = document.getElementById('comment-remove-form');
+                    if (!form) return;
+                    if (btn.getAttribute('data-action')) {
                         form.setAttribute('action', btn.getAttribute('data-action'));
                     }
-                    open();
+
+                    var ov = document.getElementById('comment-delete-modal');
+                    if (ov) {
+                        ov.style.display = 'grid';
+                        document.documentElement.style.overflow = 'hidden';
+                    }
                 });
 
-                ov.addEventListener('click', function (e) {
-                    if (e.target === ov || e.target.closest('[data-comment-modal-close]')) close();
+                document.addEventListener('click', function (e) {
+                    var ov = document.getElementById('comment-delete-modal');
+                    if (!ov || ov.style.display === 'none') return;
+                    if (e.target === ov || e.target.closest('[data-comment-modal-close]')) closeModal();
                 });
+
                 document.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape' && ov.style.display !== 'none') close();
+                    var ov = document.getElementById('comment-delete-modal');
+                    if (e.key === 'Escape' && ov && ov.style.display !== 'none') closeModal();
                 });
+
+                /* سابمیت آجاکسی حذف — بدون رفرش صفحه */
+                document.addEventListener('submit', function (e) {
+                    var form = e.target.closest('#comment-remove-form');
+                    if (!form) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    fetch(form.getAttribute('action'), {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                    }).then(function (r) {
+                        if (!r.ok && r.status !== 302) {
+                            if (window.nxToast) { window.nxToast('حذف دیدگاه ناموفق بود'); }
+                            return;
+                        }
+                        closeModal();
+                        if (window.nxToast) { window.nxToast('دیدگاه شما حذف شد'); }
+                        if (window.nexusPanelRefresh) { window.nexusPanelRefresh(); } else { window.location.reload(); }
+                    }).catch(function () {
+                        if (window.nxToast) { window.nxToast('خطا در ارتباط با سرور'); }
+                    });
+                }, true);
             })();
         </script>
     @endif

@@ -605,36 +605,12 @@
     });
     if (back1) back1.addEventListener("click", function () { setStep(1); });
 
-    /* save → prepend a live address card */
-    if (save) save.addEventListener("click", function () {
-      var req = ["[data-aw-text]", "[data-aw-prov]", "[data-aw-city]", "[data-aw-plate]", "[data-aw-unit]", "[data-aw-zip]", "[data-aw-name]", "[data-aw-phone]"];
-      var ok = true;
-      req.forEach(function (s) {
-        var f = scope.querySelector(s);
-        if (!f) return;
-        var bad = !String(f.value || "").trim();
-        f.style.borderColor = bad ? "var(--red)" : "";
-        if (bad) ok = false;
-      });
-      if (!ok) { toast("لطفاً همه فیلدهای ستاره‌دار را کامل کنید"); return; }
-      var g = function (s) { var f = scope.querySelector(s); return f ? f.value.trim() : ""; };
-      var grid = document.querySelector(".pf-addr-grid");
-      if (grid) {
-        var card = document.createElement("div");
-        card.className = "pf-addr";
-        card.innerHTML =
-          '<span class="ah">' + ico("home", "ic16") + " " + (g("[data-aw-name]") || "آدرس جدید") + '</span>' +
-          '<span class="ab">' + g("[data-aw-prov]") + "، " + g("[data-aw-city]") + "، " + g("[data-aw-text]") +
-          " • پلاک " + g("[data-aw-plate]") + "، واحد " + g("[data-aw-unit]") +
-          " • کد پستی: " + g("[data-aw-zip]") + " • گیرنده: " + g("[data-aw-name]") + " — " + g("[data-aw-phone]") + "</span>" +
-          '<div class="abtns"><button class="btn btn-ghost btn-sm">ویرایش</button><button class="btn btn-ghost btn-sm" data-addr-del>' + ico("trash", "ic14") + " حذف</button></div>";
-        var addBtn = grid.querySelector(".co-addr-new");
-        if (addBtn) grid.insertBefore(card, addBtn); else grid.appendChild(card);
-        bindAddrDelete(card);
-      }
-      closeOverlays();
-      toast("آدرس جدید با موفقیت ثبت شد");
-    });
+    /* فاز ۵ — استاب دموی «ثبت آدرس» قالب خام حذف شد. قبلاً کلیک روی دکمهٔ
+       save (data-aw-save) یک کارت جعلی می‌ساخت، مودال را می‌بست و پیام
+       «ثبت شد» نشان می‌داد — بدون هیچ ذخیره‌ای؛ همین باعث می‌شد «افزودن
+       آدرس کار نمی‌کند» چون سابمیت واقعی فرم هرگز اجرا نمی‌شد.
+       ثبت واقعی: هندلر submit فرم js-addr-form در ویوی
+       user/addresses/index.blade.php (fetch آجاکسی + رندر نرم پنل). */
 
     scope.querySelectorAll(".aw-form [data-req]").forEach(function (f) {
       f.addEventListener("input", function () { f.style.borderColor = ""; });

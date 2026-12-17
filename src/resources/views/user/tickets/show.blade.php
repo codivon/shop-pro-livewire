@@ -127,7 +127,7 @@
                 if (btn) btn.disabled = true;
                 fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
                     .then(function (r) {
-                        if (r.ok) { window.location.href = form.getAttribute('data-redirect'); return null; }
+                        if (r.ok) { /* فاز ۵ — بدون رفرش: ناوبری نرم پنل */ if (window.nexusPanelNavigate) { window.nexusPanelNavigate(form.getAttribute('data-redirect')); } else { window.location.href = form.getAttribute('data-redirect'); } return null; }
                         return r.json().catch(function () { return null; }).then(function (d) {
                             var msg = (d && d.message) ? d.message : 'ثبت پیام ناموفق بود.';
                             if (d && d.errors) { var first = Object.values(d.errors)[0]; if (first && first[0]) msg = first[0]; }

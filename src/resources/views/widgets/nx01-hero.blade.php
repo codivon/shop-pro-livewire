@@ -1,12 +1,19 @@
 {{-- ============================================================
     NexusTheme — NX-01 اسلایدر هیرو (سکشن «معرفی فروشگاه» قالب NEXSU)
     ------------------------------------------------------------
-    فاز ۴ — ابزارک به «اسلایدر کامل» تبدیل شد: هر رکورد اسلایدرِ گروه
-    انتخاب‌شده (پیش‌فرض hero_slider) = یک پنِ کامل هیرو شامل تصویر + عنوان +
-    توضیحات + دکمه‌های CTA + کارت‌های شناور + آمار. عنوان/توضیح از خود رکورد
-    اسلایدر می‌آیند؛ بقیهٔ اجزا از «شخصی‌سازی گروه» (group_settings که در فرم
-    اسلایدر پنل با تیک‌خوردن گروه هیرو باز می‌شود) و در نبودشان از تنظیمات
-    دستی همین ابزارک (فالبک کامل — رفتار قدیمی) تغذیه می‌شوند.
+    فاز ۵ — ابزارک به «اسلایدر دیتابیس‌محور خالص» تبدیل شد: هر رکورد
+    اسلایدرِ گروه انتخاب‌شده (پیش‌فرض hero_slider) = یک پنِ کامل هیرو و
+    «همهٔ» محتوای هر اسلاید مالِ همان اسلاید است — هیچ فیلد ثابت
+    ابزارکی وجود ندارد تا محتوا برای همهٔ اسلایدها یکسان نماند:
+      • تصویر/عنوان/توضیحات → ستون‌های خود رکورد اسلایدر (عنوان با «|» به
+        اجزای کینتیک تقسیم می‌شود؛ motionTitle به‌عنوان کیکر)
+      • دکمه‌های CTA / سه کارت شناور دور تصویر / آیتم‌های آماری زیر دکمه‌ها
+        → «شخصی‌سازی گروه» همان اسلاید (group_settings که در فرم افزودن/
+        ویرایش اسلایدر پنل با تیک‌خوردن گروه هیرو باز می‌شود)
+      • اسلایدی که شخصی‌سازی ندارد فقط اجزای خودش (تصویر/عنوان/توضیح)
+        را نشان می‌دهد — نه محتوای مشترک.
+    در نبودِ هر اسلایدرِ منتشرشده، یک پنِ فالبک با محتوای ثابت خودِ قالب
+    (نه تنظیمات ابزارک) رندر می‌شود تا صفحهٔ اصلی هرگز خالی نماند.
     مارک‌آپ عیناً index.html: nx-hero با گرید/هاله/اسکن‌لاین، عنوان کینتیک،
     CTA دوتایی مغناطیسی، آمار شمارشی (data-count) و ستون تصویر با کارت‌های
     شناور پارالاکسی؛ پن‌ها با nx-hv-panes (CSS فاز ۴) و JS چرخانندهٔ
@@ -19,94 +26,38 @@
     /* نقشهٔ رنگ آیکون‌ها (هالهٔ رنگی کارت‌های شناور) */
     $nxFColor = ['monitor' => 'volt', 'fan' => 'cyan', 'shield' => 'magenta', 'zap' => 'amber', 'cpu' => 'cyan', 'gpu-sym' => 'volt', 'trophy' => 'amber', 'rocket' => 'volt', 'play' => 'magenta', 'news' => 'cyan', 'user' => 'amber', 'wallet' => 'amber'];
 
-    /* ---------- تنظیمات دستی ابزارک (فالبک همهٔ اجزا) ---------- */
-    $nxKicker0 = trim((string) nexus_copt($widget, 'kicker', ''));
-    $nxTitleParts0 = [];
-    foreach ([1 => 'title_1', 2 => 'title_2', 3 => 'title_3'] as $nxKey) {
-        $nxPart = trim((string) nexus_copt($widget, $nxKey, ''));
-        if ($nxPart !== '') {
-            $nxTitleParts0[] = $nxPart;
-        }
-    }
-    $nxSub0 = trim((string) nexus_copt($widget, 'subtitle', ''));
-    $nxBtn10 = ['text' => trim((string) nexus_copt($widget, 'btn1_text', '')), 'link' => (string) nexus_copt($widget, 'btn1_link', '/products'), 'icon' => (string) nexus_copt($widget, 'btn1_icon', 'rocket')];
-    $nxBtn20 = ['text' => trim((string) nexus_copt($widget, 'btn2_text', '')), 'link' => (string) nexus_copt($widget, 'btn2_link', '/blog'), 'icon' => (string) nexus_copt($widget, 'btn2_icon', 'play')];
-    $nxFloats0 = [];
-    for ($nxI = 1; $nxI <= 3; $nxI++) {
-        $nxT = trim((string) nexus_copt($widget, 'float' . $nxI . '_title', ''));
-        if ($nxT === '') {
-            continue;
-        }
-        $nxIco = (string) nexus_copt($widget, 'float' . $nxI . '_icon', 'zap');
-        $nxFloats0[] = ['title' => $nxT, 'sub' => trim((string) nexus_copt($widget, 'float' . $nxI . '_sub', '')), 'icon' => $nxIco, 'color' => $nxFColor[$nxIco] ?? 'volt'];
-    }
-
-    /* منبع آمار — واقعی (شمارش فروشگاه) یا دستی (فقط حالت دستی هیرو) */
-    $nxStats0 = [];
-    if ((string) nexus_copt($widget, 'stats_source', 'db') === 'db') {
-        $nxCounts = nexus_shop_counts($widget);
-        $nxStatMap = [
-            'products' => ['کالای اورجینال', 'cpu'],
-            'brands'   => ['برند رسمی', 'trophy'],
-            'posts'    => ['مقالهٔ تخصصی', 'news'],
-            'users'    => ['کاربر فعال', 'user'],
-        ];
-        foreach ($nxStatMap as $nxK => $nxPair) {
-            if (($nxCounts[$nxK] ?? 0) > 0) {
-                $nxStats0[] = ['value' => $nxCounts[$nxK], 'label' => $nxPair[0]];
-            }
-        }
-    }
-    if (count($nxStats0) < 2) {
-        $nxStats0 = [];
-        for ($nxI = 1; $nxI <= 4; $nxI++) {
-            $nxVal = trim((string) nexus_copt($widget, 'stat' . $nxI . '_value', ''));
-            $nxLbl = trim((string) nexus_copt($widget, 'stat' . $nxI . '_label', ''));
-            if ($nxVal !== '' && $nxLbl !== '') {
-                $nxStats0[] = ['value' => $nxVal, 'label' => $nxLbl];
-            }
-        }
-    }
-
-    /* ---------- پن‌ها از اسلایدرهای فروشگاه (فاز ۴) ---------- */
-    $nxSlides = collect();
-    if ((string) nexus_copt($widget, 'media_source', 'slider') === 'slider') {
-        $nxSlides = nexus_widget_sliders($widget, (string) nexus_copt($widget, 'hero_slider_group', 'hero_slider'), 6)
-            ->filter(fn ($nxS) => trim((string) $nxS->image) !== '')
-            ->values();
-    }
+    /* ---------- پن‌ها از اسلایدرهای فروشگاه (فاز ۵ — خالص per-slide) ---------- */
+    $nxSlides = nexus_widget_sliders($widget, (string) nexus_copt($widget, 'hero_slider_group', 'hero_slider'), 6)
+        ->filter(fn ($nxS) => trim((string) $nxS->image) !== '')
+        ->values();
 
     $nxPanes = [];
     foreach ($nxSlides as $nxS) {
         /* شخصی‌سازی گروه هیرو برای همین اسلاید (از فرم اسلایدر پنل) */
         $nxGs = method_exists($nxS, 'groupSettingsFor') ? $nxS->groupSettingsFor('hero_slider') : [];
 
-        $nxGv = fn (string $nxK, ?string $nxFb = '') => isset($nxGs[$nxK]) && trim((string) $nxGs[$nxK]) !== ''
+        $nxGv = fn (string $nxK, string $nxFb = '') => isset($nxGs[$nxK]) && trim((string) $nxGs[$nxK]) !== ''
             ? trim((string) $nxGs[$nxK])
             : $nxFb;
 
         /* عنوان اسلاید — تقسیم با «|» به اجزای کینتیک (جزء میانی توخالی)؛
-           بدون «|» = یک جزء ساده. فالبک: تنظیمات دستی ابزارک. */
+           بدون «|» = یک جزء ساده */
         $nxSlideTitle = trim((string) $nxS->title);
-        if ($nxSlideTitle !== '') {
-            $nxTitleParts = array_values(array_filter(array_map('trim', explode('|', $nxSlideTitle)), fn ($nxP) => $nxP !== ''));
-        } else {
-            $nxTitleParts = $nxTitleParts0;
-        }
+        $nxTitleParts = array_values(array_filter(array_map('trim', explode('|', $nxSlideTitle)), fn ($nxP) => $nxP !== ''));
 
-        /* دکمه‌ها — شخصی‌سازی گروه ← فالبک تنظیمات ابزارک */
+        /* دکمه‌ها — فقط از شخصی‌سازی همین اسلاید (فیلد link رکورد هم فالبک دکمهٔ اصلی است) */
         $nxBtn1 = [
-            'text' => $nxGv('btn1_text', $nxBtn10['text']),
-            'link' => $nxGv('btn1_url', $nxBtn10['link']),
-            'icon' => $nxGv('btn1_icon', $nxBtn10['icon']),
+            'text' => $nxGv('btn1_text'),
+            'link' => $nxGv('btn1_url', (string) $nxS->link),
+            'icon' => $nxGv('btn1_icon', 'rocket'),
         ];
         $nxBtn2 = [
-            'text' => $nxGv('btn2_text', $nxBtn20['text']),
-            'link' => $nxGv('btn2_url', $nxBtn20['link']),
-            'icon' => $nxGv('btn2_icon', $nxBtn20['icon']),
+            'text' => $nxGv('btn2_text'),
+            'link' => $nxGv('btn2_url'),
+            'icon' => $nxGv('btn2_icon', 'play'),
         ];
 
-        /* کارت‌های شناور — شخصی‌سازی گروه ← فالبک تنظیمات ابزارک */
+        /* کارت‌های شناور دور تصویر — فقط از شخصی‌سازی همین اسلاید */
         $nxFloats = [];
         for ($nxI = 1; $nxI <= 3; $nxI++) {
             $nxT = $nxGv('float' . $nxI . '_title');
@@ -116,11 +67,8 @@
             $nxIco = $nxGv('float' . $nxI . '_icon', 'zap');
             $nxFloats[] = ['title' => $nxT, 'sub' => $nxGv('float' . $nxI . '_sub', ''), 'icon' => $nxIco, 'color' => $nxFColor[$nxIco] ?? 'volt'];
         }
-        if (count($nxFloats) < 1) {
-            $nxFloats = $nxFloats0;
-        }
 
-        /* آمار — شخصی‌سازی گروه ← فالبک آمار واقعی/دستی ابزارک */
+        /* آیتم‌های آماری زیر دکمه‌ها — فقط از شخصی‌سازی همین اسلاید */
         $nxStats = [];
         for ($nxI = 1; $nxI <= 4; $nxI++) {
             $nxVal = $nxGv('stat' . $nxI . '_value');
@@ -129,14 +77,11 @@
                 $nxStats[] = ['value' => $nxVal, 'label' => $nxLbl];
             }
         }
-        if (count($nxStats) < 2) {
-            $nxStats = $nxStats0;
-        }
 
         $nxPanes[] = [
-            'kicker'      => trim((string) $nxS->motionTitle) !== '' ? trim((string) $nxS->motionTitle) : $nxKicker0,
+            'kicker'      => trim((string) $nxS->motionTitle),
             'title_parts' => $nxTitleParts,
-            'sub'         => trim((string) $nxS->description) !== '' ? trim((string) $nxS->description) : $nxSub0,
+            'sub'         => trim((string) $nxS->description),
             'btn1'        => $nxBtn1,
             'btn2'        => $nxBtn2,
             'stats'       => $nxStats,
@@ -146,17 +91,28 @@
         ];
     }
 
-    /* حالت دستی — بدون اسلایدر فروشگاه: یک پن از تنظیمات خود ابزارک */
+    /* فالبک — بدون هیچ اسلایدر منتشرشده: پنِ ثابت خود قالب (متن index.html)
+       تا صفحهٔ اصلی در نصب تازه هم کامل دیده شود؛ به‌محض افزودن اولین
+       اسلایدر گروه هیرو در پنل، همین پن کنار گذاشته می‌شود. */
     if (count($nxPanes) < 1) {
         $nxPanes[] = [
-            'kicker'      => $nxKicker0,
-            'title_parts' => $nxTitleParts0,
-            'sub'         => $nxSub0,
-            'btn1'        => $nxBtn10,
-            'btn2'        => $nxBtn20,
-            'stats'       => $nxStats0,
-            'floats'      => $nxFloats0,
-            'image'       => nexus_widget_file($widget, 'hero_image', 'hero-rig.jpg'),
+            'kicker'      => 'سرویس آنلاین — ۲۴/۷ پشتیبانی فنی',
+            'title_parts' => ['قدرتِ', 'خام', 'را بساز.'],
+            'sub'         => 'نکسو فقط فروشگاه نیست؛ آزمایشگاه سخت‌افزار توست. سیستم آماده، قطعه‌ی پرچمدار یا ریگ سفارشی — با تست استرس واقعی، بنچمارک چاپ‌شده و مونتاژ متخصص.',
+            'btn1'        => ['text' => 'ساخت ریگ تو', 'link' => '/search', 'icon' => 'rocket'],
+            'btn2'        => ['text' => 'تماشای شاهکارها', 'link' => '/blog', 'icon' => 'play'],
+            'stats'       => [
+                ['value' => '18400', 'label' => 'سیستم مونتاژ شده'],
+                ['value' => '96', 'label' => 'برند رسمی'],
+                ['value' => '24', 'label' => 'ساعت تست استرس'],
+                ['value' => '780', 'label' => 'تخصص فنی ثبت‌شده'],
+            ],
+            'floats'      => [
+                ['title' => 'پرفروش +۲۸۰', 'sub' => 'محبوب‌ترین ریگ ماه', 'icon' => 'zap', 'color' => 'amber'],
+                ['title' => 'مونتاژ سایت', 'sub' => '۲۴ ساعته', 'icon' => 'cpu', 'color' => 'cyan'],
+                ['title' => 'گارانتی طلایی', 'sub' => '۲۴ ماه گارانتی قطعات', 'icon' => 'shield', 'color' => 'magenta'],
+            ],
+            'image'       => 'themes/NexusTheme/img/hero-rig.jpg',
             'alt'         => option('info_site_title', 'فروشگاه'),
         ];
     }
@@ -170,7 +126,7 @@
         <div class="nx-glow-orb nx-glow-orb--magenta" style="width:380px;height:380px;bottom:-80px;inset-inline-end:-60px"></div>
     @endif
     <div class="nx-container">
-        {{-- فاز ۴ — پن‌های هیرو: با بیش از یک پن، چرخانندهٔ nx-widgets.js
+        {{-- پن‌های هیرو: با بیش از یک پن، چرخانندهٔ nx-widgets.js
              (data-nx-hero-slider) پن‌ها را با فِید می‌چرخاند؛ تک‌پن = رندر ثابت --}}
         <div class="nx-hv-panes" data-nx-hero-slider style="--nxf-interval:{{ (int) nexus_copt($widget, 'slider_interval', 6500) }}ms">
             @foreach($nxPanes as $nxP)
@@ -189,11 +145,11 @@
                                 <p class="nx-hero-sub">{{ $nxP['sub'] }}</p>
                             @endif
                             <div class="nx-hero-cta">
-                                @if(trim((string) $nxP['btn1']['text']) !== '')
-                                    <a href="{{ $nxP['btn1']['link'] ?: '/products' }}" class="nx-btn nx-btn--primary nx-btn--lg nx-btn--glow" data-magnetic><svg width="18" height="18"><use href="#i-{{ $nxP['btn1']['icon'] }}"/></svg> {{ $nxP['btn1']['text'] }}</a>
+                                @if(trim((string) $nxP['btn1']['text']) !== '' && trim((string) $nxP['btn1']['link']) !== '')
+                                    <a href="{{ $nxP['btn1']['link'] }}" class="nx-btn nx-btn--primary nx-btn--lg nx-btn--glow" data-magnetic><svg width="18" height="18"><use href="#i-{{ $nxP['btn1']['icon'] }}"/></svg> {{ $nxP['btn1']['text'] }}</a>
                                 @endif
-                                @if(trim((string) $nxP['btn2']['text']) !== '')
-                                    <a href="{{ $nxP['btn2']['link'] ?: '/blog' }}" class="nx-btn nx-btn--outline nx-btn--lg" data-magnetic><svg width="18" height="18"><use href="#i-{{ $nxP['btn2']['icon'] }}"/></svg> {{ $nxP['btn2']['text'] }}</a>
+                                @if(trim((string) $nxP['btn2']['text']) !== '' && trim((string) $nxP['btn2']['link']) !== '')
+                                    <a href="{{ $nxP['btn2']['link'] }}" class="nx-btn nx-btn--outline nx-btn--lg" data-magnetic><svg width="18" height="18"><use href="#i-{{ $nxP['btn2']['icon'] }}"/></svg> {{ $nxP['btn2']['text'] }}</a>
                                 @endif
                             </div>
                             @if(count($nxP['stats']))

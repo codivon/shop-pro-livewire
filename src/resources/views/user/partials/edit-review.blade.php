@@ -148,9 +148,16 @@
                     ov.addEventListener('click', function (e) {
                         if (e.target === ov || e.target.closest('[data-er-modal-close]')) close();
                     });
-                    document.addEventListener('keydown', function (e) {
-                        if (e.key === 'Escape' && ov.style.display !== 'none') close();
-                    });
+                    if (!window.__nxEditReviewEscBound) {
+                        window.__nxEditReviewEscBound = true;
+                        document.addEventListener('keydown', function (e) {
+                            var liveOv = document.getElementById('edit-product-review-modal');
+                            if (e.key === 'Escape' && liveOv && liveOv.style.display !== 'none') {
+                                liveOv.style.display = 'none';
+                                document.documentElement.style.overflow = '';
+                            }
+                        });
+                    }
 
                     /* ---------- متن امتیاز ستاره‌ها ---------- */
                     var ratingText = document.getElementById('edit-review-rating-text');
@@ -195,61 +202,71 @@
                     });
 
                     /* ---------- هوک دکمه‌های ویرایش — همان رفتار edit-review-modal.js قدیمی:
-                       product_id از data-productid + fetch روی data-url و پرکردن فرم ---------- */
-                    document.addEventListener('click', function (e) {
-                        var btn = e.target.closest('.add-product-review-modal-btn');
-                        if (!btn) return;
-                        e.preventDefault();
+                       product_id از data-productid + fetch روی data-url و پرکردن فرم.
+                       فاز ۵ — فقط یک‌بار روی document ثبت می‌شود (پرچم window) و عناصر
+                       در لحظهٔ رخداد از DOM زنده گرفته می‌شوند (سازگاری با SPA پنل) ---------- */
+                    if (!window.__nxEditReviewHookBound) {
+                        window.__nxEditReviewHookBound = true;
+                        document.addEventListener('click', function (e) {
+                            var btn = e.target.closest('.add-product-review-modal-btn');
+                            if (!btn) return;
+                            e.preventDefault();
 
-                        var pid = form.querySelector('input[name="product_id"]');
-                        if (pid && btn.getAttribute('data-productid')) pid.value = btn.getAttribute('data-productid');
+                            var liveForm = document.getElementById('add-product-review-form');
+                            var liveOv = document.getElementById('edit-product-review-modal');
+                            if (!liveForm || !liveOv) return;
 
-                        /* حالت اولیهٔ امتیاز — معادل $('input[name=rating]').val(3) قدیمی */
-                        if (!form.querySelector('input[name="rating"]:checked')) {
-                            var d = form.querySelector('input[name="rating"][value="3"]');
-                            if (d) d.checked = true;
-                        }
+                            var pid = liveForm.querySelector('input[name="product_id"]');
+                            if (pid && btn.getAttribute('data-productid')) pid.value = btn.getAttribute('data-productid');
 
-                        /* خالی کردن چیپ‌ها قبل از پرکردن — مثل $('.js-advantages-list').empty() قدیمی */
-                        var advList = ov.querySelector('.js-advantages-list');
-                        var disList = ov.querySelector('.js-disadvantages-list');
-                        if (advList) advList.innerHTML = '';
-                        if (disList) disList.innerHTML = '';
+                            /* حالت اولیهٔ امتیاز — معادل $('input[name=rating]').val(3) قدیمی */
+                            if (!liveForm.querySelector('input[name="rating"]:checked')) {
+                                var d = liveForm.querySelector('input[name="rating"][value="3"]');
+                                if (d) d.checked = true;
+                            }
 
-                        open();
+                            /* خالی کردن چیپ‌ها قبل از پرکردن — مثل $('.js-advantages-list').empty() قدیمی */
+                            var advList = liveOv.querySelector('.js-advantages-list');
+                            var disList = liveOv.querySelector('.js-disadvantages-list');
+                            if (advList) advList.innerHTML = '';
+                            if (disList) disList.innerHTML = '';
 
-                        fetch(btn.getAttribute('data-url'), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
-                            .then(function (r) { return r.json(); })
-                            .then(function (data) {
-                                var review = data && data.review ? data.review : null;
-                                if (!review) return;
-                                var pt = document.getElementById('product_title');
-                                if (pt && review.product) pt.textContent = review.product.title;
-                                var t = form.querySelector('input[name="title"]');
-                                if (t) t.value = review.title || '';
-                                var b = form.querySelector('textarea[name="body"]');
-                                if (b) b.value = review.body || '';
-                                if (review.rating) {
-                                    var rIn = form.querySelector('input[name="rating"][value="' + review.rating + '"]');
-                                    if (rIn) { rIn.checked = true; rIn.dispatchEvent(new Event('change')); }
-                                }
-                                if (review.suggest) {
-                                    var sIn = form.querySelector('input[name="suggest"][value="' + review.suggest + '"]');
-                                    if (sIn) sIn.checked = true;
-                                }
-                                /* نقاط قوت/ضعف — همان الگوی قدیمی: مقدار در input + trigger روی دکمهٔ افزودن */
-                                (review.points || []).forEach(function (p) {
-                                    if (p.type === 'positive') {
-                                        var ai = document.getElementById('advantage-input');
-                                        if (ai) { ai.value = p.text; var ab = document.querySelector('#advantages .js-icon-form-add'); if (ab) ab.click(); }
-                                    } else {
-                                        var di = document.getElementById('disadvantage-input');
-                                        if (di) { di.value = p.text; var db = document.querySelector('#disadvantages .js-icon-form-add'); if (db) db.click(); }
+                            liveOv.style.display = 'grid';
+                            document.documentElement.style.overflow = 'hidden';
+
+                            fetch(btn.getAttribute('data-url'), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                                .then(function (r) { return r.json(); })
+                                .then(function (data) {
+                                    var review = data && data.review ? data.review : null;
+                                    if (!review) return;
+                                    var pt = document.getElementById('product_title');
+                                    if (pt && review.product) pt.textContent = review.product.title;
+                                    var t = liveForm.querySelector('input[name="title"]');
+                                    if (t) t.value = review.title || '';
+                                    var b = liveForm.querySelector('textarea[name="body"]');
+                                    if (b) b.value = review.body || '';
+                                    if (review.rating) {
+                                        var rIn = liveForm.querySelector('input[name="rating"][value="' + review.rating + '"]');
+                                        if (rIn) { rIn.checked = true; rIn.dispatchEvent(new Event('change')); }
                                     }
-                                });
-                            })
-                            .catch(function () { /* بدون نظر قبلی — فرم خالی می‌ماند */ });
-                    });
+                                    if (review.suggest) {
+                                        var sIn = liveForm.querySelector('input[name="suggest"][value="' + review.suggest + '"]');
+                                        if (sIn) sIn.checked = true;
+                                    }
+                                    /* نقاط قوت/ضعف — همان الگوی قدیمی: مقدار در input + trigger روی دکمهٔ افزودن */
+                                    (review.points || []).forEach(function (p) {
+                                        if (p.type === 'positive') {
+                                            var ai = document.getElementById('advantage-input');
+                                            if (ai) { ai.value = p.text; var ab = document.querySelector('#advantages .js-icon-form-add'); if (ab) ab.click(); }
+                                        } else {
+                                            var di = document.getElementById('disadvantage-input');
+                                            if (di) { di.value = p.text; var db = document.querySelector('#disadvantages .js-icon-form-add'); if (db) db.click(); }
+                                        }
+                                    });
+                                })
+                                .catch(function () { /* بدون نظر قبلی — فرم خالی می‌ماند */ });
+                        });
+                    }
 
                     /* ---------- سابمیت آجاکسی — endpoint قدیمی front.reviews.store (پاسخ 'success') ---------- */
                     form.addEventListener('submit', function (e) {
@@ -266,7 +283,10 @@
                                 if (String(txt).indexOf('success') !== -1) {
                                     toast('دیدگاه شما ثبت شد و پس از تأیید منتشر می‌شود');
                                     close();
-                                    setTimeout(function () { window.location.reload(); }, 400);
+                                    /* فاز ۵ — بدون رفرش: فهرست دیدگاه‌ها با قطعهٔ تازهٔ پنل رندر می‌شود */
+                                    setTimeout(function () {
+                                        if (window.nexusPanelRefresh) { window.nexusPanelRefresh(); } else { window.location.reload(); }
+                                    }, 400);
                                 } else {
                                     toast('خطا در ثبت دیدگاه؛ فیلدهای ستاره‌دار را کامل کنید.');
                                     if (btn) btn.disabled = false;

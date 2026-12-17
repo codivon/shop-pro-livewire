@@ -116,6 +116,10 @@
   }
 
   function navigate(url, push) {
+    /* فاز ۵ — ناوبری قطعهٔ پنل فقط روی مسیرهای خود پنل معنا دارد؛
+       مسیرهای خارج پنل (درگاه پرداخت، خروج…) با لود عادی باز می‌شوند */
+    if (!isPanelPath(url)) { window.location.href = url; return; }
+
     if (inflight) { try { inflight.abort(); } catch (e) { /* noop */ } }
     setBusy(true);
     var ctrl = typeof AbortController === "function" ? new AbortController() : null;
@@ -212,6 +216,20 @@
      دستگیره را صدا می‌زند تا SPA اختصاصی پنل دوباره مسلح شود؛
      با skipReplace=true تا state لایووایر حفظ شود */
   window.nexusProfileSpaBoot = function () { return boot(true); };
+
+  /* فاز ۵ — ناوبری نرم داخل پنل برای اسکریپت‌های صفحه:
+     نتیجهٔ فرم‌های آجاکسی بدون رفرش صفحه در پنل رندر می‌شود.
+     nexusPanelNavigate(url, push) — رفتن به مسیر پنل با جابه‌جایی قطعه؛
+     nexusPanelRefresh() — رندر دوبارهٔ همین صفحه (پس از ذخیرهٔ دیتا).
+     هر خطا → فال‌بک کامل (reload/هرف) تا هیچ فرمی مسدود نشود. */
+  window.nexusPanelNavigate = function (url, push) {
+    if (!document.querySelector("main[data-profile]")) { window.location.href = url; return; }
+    try { navigate(url, push !== false); } catch (e) { window.location.href = url; }
+  };
+  window.nexusPanelRefresh = function () {
+    if (!document.querySelector("main[data-profile]")) { window.location.reload(); return; }
+    try { navigate(location.href, false); } catch (e) { window.location.reload(); }
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);

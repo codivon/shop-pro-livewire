@@ -276,6 +276,9 @@
     <script src="{{ theme_asset('js/nx-floating.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/nx-notifications.js') }}?v={{ config('front.version') }}"></script>
     <script src="{{ theme_asset('js/nx-profile.js') }}?v={{ config('front.version') }}"></script>
+    {{-- فاز ۵ — SPA اختصاصی پنل مشتری (منوی پنل بدون رفرش جابه‌جا می‌شود؛
+         روی صفحات غیر پنل بی‌اثر است چون main[data-profile] را می‌خواهد) --}}
+    <script src="{{ theme_asset('js/nx-profile-spa.js') }}?v={{ config('front.version') }}"></script>
 
     {{-- Bootstrap Modal shim برای پکیج‌ها (استوری، رگال لباس، ...)
          data-toggle="modal" + data-target="#id" را هندل می‌کند

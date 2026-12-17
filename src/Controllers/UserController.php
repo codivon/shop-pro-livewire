@@ -554,11 +554,14 @@ class UserController extends Controller
         }
 
         $notificationId = $request->notification_id;
+        /* فاز ۵ — آپدیت pivot با newPivotQuery (الگوی قبلی روی جدول پایه می‌نوشت) */
         $updated = $user->notifications()
             ->wherePivot('notification_manage_id', $notificationId)
+            ->wherePivot('read', false)
+            ->newPivotQuery()
             ->update([
-                'notification_manage_users.read' => true,
-                'notification_manage_users.read_at' => now()
+                'read'    => true,
+                'read_at' => now(),
             ]);
         return response()->json([
             'success' => true,

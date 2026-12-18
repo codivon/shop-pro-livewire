@@ -1,6 +1,8 @@
 <!-- Start footer -->
 <footer>
-    <div class="footer-jump">
+    {{-- فاز ۱۵ — دکمهٔ «برگشت به بالا» به درخواست کاربر فعلاً مخفی شد
+         (برای فعال‌شدن style="display:none" را بردارید) --}}
+    <div class="footer-jump" style="display:none">
         <a class="cursor-pointer">
             <span class="footer-jump-angle"><i class="fa fa-angle-up"></i>برگشت به بالا</span>
         </a>
@@ -28,18 +30,40 @@
         <div class="middle-bar-footer">
             <div class="col-lg-6 col-xs-12 pull-right">
                 <div class="footer-links">
-                    @foreach($footer_links as $group)
-                    <div class="links-col">
-                        <a class="head-line">{{ option('link_groups_' . $group['key'], $group['name']) }}</a>
-                        <ul class="links-ul">
-                            @foreach($links->where('link_group_id', $group['key']) as $link)
-                                <li>
-                                    <a href="{{ $link->link }}">{{ $link->title }}</a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                    @endforeach
+                    {{-- فاز ۱۵ — لینک‌های فوتر اختصاصی قالب (امکانات قالب ← لینک‌های فوتر):
+                         اگر دادهٔ جدید موجود باشد، همان منبع اصلی فوتر می‌شود
+                         (گروه‌ها با enabled/pages فیلتر شده + لینک‌ها با enabled/new_tab)؛
+                         وگرنه فالبک به گروه‌های قدیمی پنل (جدول links). --}}
+                    @php
+                        $weblakThemeGroups = function_exists('weblak_footer_link_groups') ? weblak_footer_link_groups() : [];
+                    @endphp
+                    @if(count($weblakThemeGroups))
+                        @foreach($weblakThemeGroups as $weblakGroup)
+                        <div class="links-col">
+                            <a class="head-line">{{ $weblakGroup['title'] }}</a>
+                            <ul class="links-ul">
+                                @foreach($weblakGroup['links'] as $weblakLink)
+                                    <li>
+                                        <a href="{{ $weblakLink['url'] }}" @if($weblakLink['new_tab']) target="_blank" rel="noopener" @endif>{{ $weblakLink['title'] }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        @endforeach
+                    @else
+                        @foreach($footer_links as $group)
+                        <div class="links-col">
+                            <a class="head-line">{{ option('link_groups_' . $group['key'], $group['name']) }}</a>
+                            <ul class="links-ul">
+                                @foreach($links->where('link_group_id', $group['key']) as $link)
+                                    <li>
+                                        <a href="{{ $link->link }}">{{ $link->title }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        @endforeach
+                    @endif
                 </div>
             </div>
 
@@ -106,6 +130,22 @@
                 @endif
 
             </div>
+        </div>
+    </div>
+
+    {{-- فاز ۱۵ — نوار کپی‌رایت: سال شمسی + نام فروشگاه + اعتبار «طراحی و توسعه توسط وب‌لاک» --}}
+    @php
+        $weblakJYear = \Morilog\Jalali\Jalalian::now()->format('Y');
+        $weblakFaYear = str_replace(
+            ['0','1','2','3','4','5','6','7','8','9'],
+            ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'],
+            (string) $weblakJYear
+        );
+    @endphp
+    <div class="col-12">
+        <div class="footer-copy">
+            <span class="footer-copy-right">© {{ $weblakFaYear }} {{ option('info_site_title', 'او پی شاپ') }} — تمام حقوق محفوظ است.</span>
+            <a class="footer-copy-credit" href="https://weblak.ir" target="_blank" rel="noopener" title="طراحی و توسعه توسط وب‌لاک">طراحی و توسعه توسط وب‌لاک</a>
         </div>
     </div>
 

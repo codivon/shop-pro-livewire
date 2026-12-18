@@ -54,8 +54,6 @@ use App\Livewire\Admin\Geo\ProvinceIndex;
 use App\Livewire\Admin\Imports\PostsImport;
 use App\Livewire\Admin\Imports\ProductsImport;
 use App\Livewire\Admin\Imports\UsersImport;
-use App\Livewire\Admin\Links\LinkGroups;
-use App\Livewire\Admin\Links\LinkIndex;
 use App\Livewire\Admin\Menus\MenuManager;
 use App\Livewire\Admin\Messages\MessageBirthday;
 use App\Livewire\Admin\Messages\MessageIndex;
@@ -402,8 +400,11 @@ Route::prefix('admin/'.admin_route_prefix())->name('np.')->group(function () {
         |----------------------
         */
         Route::get('menus', MenuManager::class)->name('menus.index');
-        Route::get('links', LinkIndex::class)->name('links.index');
-        Route::get('links/groups', LinkGroups::class)->name('links.groups');
+        /* فاز ۱۵ — صفحهٔ قدیمی «لینک‌های فوتر» (LinkIndex/LinkGroups سراسری)
+           کامل حذف شد؛ مدیریت لینک‌های فوتر از این به بعد فقط در
+           «امکانات قالب ← لینک‌های فوتر» اختصاصی هر قالب است
+           (کامپوننت ThemeFooterLinks؛ داده در option با کلید
+           theme_footer_links_{قالب}). */
 
         /*
         |----------------------

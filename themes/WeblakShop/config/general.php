@@ -3,6 +3,9 @@ $default_images_path = 'themes/WeblakShop/src/resources/assets/img/default/';
 return [
     'theme_name' => 'WeblakShop',
 
+    /* فاز ۱۵ — نسخهٔ تم برای بازسازی اجباری دارایی‌های public در ThemeAssetSync */
+    'version' => '1.1.0',
+
     'sliderGroups' => [
         'home' => [
             [

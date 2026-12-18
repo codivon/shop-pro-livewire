@@ -3348,6 +3348,45 @@ footer .footer-address {
     margin-bottom: 15px;
 }
 
+/* فاز ۱۵ — نوار کپی‌رایت فوتر: سال شمسی + نام فروشگاه + اعتبار وب‌لاک */
+footer .footer-copy {
+    width: 100%;
+    clear: both;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 10px;
+    border-top: 1px solid #eceff1;
+    font-size: 12.5px;
+    color: #616161;
+    text-align: center;
+}
+
+footer .footer-copy .footer-copy-right {
+    width: auto;
+}
+
+footer .footer-copy .footer-copy-credit {
+    color: #00bfd6;
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity .2s ease;
+}
+
+footer .footer-copy .footer-copy-credit:hover {
+    opacity: .75;
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    footer .footer-copy {
+        flex-direction: column;
+        justify-content: center;
+    }
+}
+
 footer .footer-address .footer-contact {
     width: 50%;
     height: auto;

@@ -69,9 +69,26 @@ class ThemeFooterLinks extends Component
     /** کلید option اختصاصیِ قالب فعال */
     public static function optionKey(): string
     {
+        return 'theme_footer_links_'.self::themeSlug();
+    }
+
+    /** اسلاگ نام قالب فعال (هم‌قرارداد هلپرهای فرانت تم‌ها) */
+    public static function themeSlug(): string
+    {
         $theme = (string) config('front.theme_name', 'theme');
 
-        return 'theme_footer_links_'.strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', $theme) ?: 'theme');
+        return strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', $theme)) ?: 'theme';
+    }
+
+    /**
+     * کلید کش فرانت فوتر قالب فعال — فاز ۱۵: تم‌محور شد.
+     * همهٔ تم‌ها (NexusTheme/VitrinTheme/SaniarTheme/WeblakShop) در هلپر خودشان
+     * گروه‌های فوتر را با همین کلید «footer.theme.links.{اسلاگ‌قالب}» کش می‌کنند
+     * تا save() بتواند دقیقاً کشِ قالب فعال را بشکند.
+     */
+    public static function cacheKey(): string
+    {
+        return 'footer.theme.links.'.self::themeSlug();
     }
 
     /**
@@ -191,7 +208,9 @@ class ThemeFooterLinks extends Component
             json_encode(['groups' => array_values($this->groups)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
         );
 
-        /* کش فرانت فوتر قالب بشکند (کلید هم‌قرارداد تم) */
+        /* کش فرانت فوتر قالب بشکند (کلید تم‌محور — هم‌قرارداد هلپرهای تم‌ها؛
+           کلید قدیمی تم Nexus هم برای دورهٔ گذار پاک می‌شود) */
+        Cache::forget(self::cacheKey());
         Cache::forget('nexus.footer.links');
 
         $this->dispatch('toast', message: 'لینک‌های فوتر قالب ذخیره شد.');
@@ -245,14 +264,10 @@ class ThemeFooterLinks extends Component
                 return [];
             }
 
-            /* فهرست گروه‌های قدیمی = کانفیگ + options (همان قرارداد LinkGroups::allGroups) */
-            $legacyGroups = \App\Livewire\Admin\Links\LinkGroups::allGroups();
-            $titles = [];
-
-            foreach ($legacyGroups as $g) {
-                $key = (string) ($g['key'] ?? '');
-                $titles[$key] = (string) ($g['name'] ?? $key);
-            }
+            /* فهرست گروه‌های قدیمی — فاز ۱۵: منطق LinkGroups (حذف‌شده) همین‌جا
+               درون‌خطی شد: گروه‌های ثابت کانفیگ front.linkGroups + گروه‌های
+               افزودهٔ مدیر با options کلید link_groups_{n} */
+            $titles = self::legacyGroupTitles();
 
             $grouped = Link::query()->orderBy('ordering')->get()->groupBy('link_group_id');
             $out = [];
@@ -281,6 +296,47 @@ class ThemeFooterLinks extends Component
         } catch (\Throwable $e) {
             return [];
         }
+    }
+
+    /**
+     * گروه‌های قدیمی (فاز ۱۵ — جایگزین LinkGroups::allGroups حذف‌شده):
+     * گروه‌های ثابت کانفیگ front.linkGroups + گروه‌های افزودهٔ مدیر (options).
+     * خروجی: [کلید => عنوان نمایشی]
+     */
+    private function legacyGroupTitles(): array
+    {
+        $titles = [];
+
+        try {
+            $configGroups = collect(config('front.linkGroups', []))
+                ->filter(fn ($group) => isset($group['key']))
+                ->values();
+
+            $configKeys = $configGroups->pluck('key')->all();
+
+            foreach ($configGroups as $group) {
+                $titles[(string) $group['key']] = (string) ($group['name'] ?? $group['key']);
+            }
+
+            $extraGroups = \App\Models\Option::query()
+                ->where('option_name', 'like', 'link_groups_%')
+                ->where('lang', app()->getLocale())
+                ->get();
+
+            foreach ($extraGroups as $option) {
+                $key = (int) str_replace('link_groups_', '', $option->option_name);
+
+                if (in_array($key, $configKeys, true)) {
+                    continue;
+                }
+
+                $titles[(string) $key] = (string) $option->option_value;
+            }
+        } catch (\Throwable $e) {
+            return $titles;
+        }
+
+        return $titles;
     }
 
     public function render()

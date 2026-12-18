@@ -695,24 +695,9 @@ return [
                         ],
                     ],
                 ],
-                [
-                    'label' => 'لینک‌های فوتر',
-                    'icon' => 'link-2',
-                    'children' => [
-                        [
-                            'label' => 'لیست لینک‌ها',
-                            'route' => 'np.links.index',
-                            'permission' => 'links.index',
-                            'icon' => 'list',
-                        ],
-                        [
-                            'label' => 'گروه‌های لینک',
-                            'route' => 'np.links.groups',
-                            'permission' => 'links.groups',
-                            'icon' => 'folder',
-                        ],
-                    ],
-                ],
+                /* فاز ۱۵ — منوی «لینک‌های فوتر» (لیست لینک‌ها + گروه‌های لینک)
+                   کامل حذف شد؛ مدیریت فقط در «امکانات قالب ← لینک‌های فوتر»
+                   اختصاصی هر قالب انجام می‌شود (ThemeFooterLinks). */
             ],
         ],
         /*

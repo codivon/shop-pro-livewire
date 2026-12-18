@@ -906,36 +906,35 @@ button [wire\:loading][style]:not([style*="display: none"]):not([style*="display
 .ap-dnd-chosen {
     cursor: grabbing !important;
 }
-/* حین درگ، لیست‌های خالی به‌عنوان ناحیه رهاسازی دیده می‌شوند (فرزند شدن گره بدون فرزند)
-   فاز ۲۹۴ — قانون «:empty» قبلی هرگز مچ نمی‌شد (خروجی blade داخل ul فاصله/خط جدید
-   دارد → :empty فقط گرهِ کاملاً خالی است) و مین‌هِیتِ ۱۰px هم برای هدف‌گیری عملاً صفر بود.
-   حالا ناحیهٔ رهاسازیِ «فرزند شدن» همیشه دیده می‌شود و حین درگ برجسته + برچسب‌دار است. */
-[data-dnd-id] > [data-dnd-list]:not(:has(> [data-dnd-id])) {
-    min-height: 30px;
-    margin-block: 2px;
-    padding-block: 2px;
-    border: 1.5px dashed rgb(16 185 129 / 0.30);
-    border-radius: 0.6rem;
-    background: rgb(16 185 129 / 0.04);
+/* فاز ۲۹۴ — حالت عادی: لیست‌های خالی هیچ فضایی نمی‌گیرند
+   (رفع «فضای خالی بین دسته‌ها» در دسته‌بندی محصولات/وبلاگ، منوها و ابزارک‌ها)
+   کلاس ap-dnd-empty از JS (مقاوم به فاصله‌های خالی Blade، برخلاف :empty) */
+[data-dnd-list].ap-dnd-empty {
+    display: none;
 }
-.ap-dnd-active [data-dnd-id] > [data-dnd-list]:not(:has(> [data-dnd-id])) {
-    min-height: 40px;
-    border-color: rgb(16 185 129 / 0.85);
-    background: rgb(16 185 129 / 0.09);
+/* فقط حین درگ فعال: لیست خالی = ناحیهٔ رهاسازی خط‌چین با برچسب (فرزند شدن گره بدون فرزند) */
+.ap-dnd-active [data-dnd-list].ap-dnd-empty:not([hidden]) {
+    display: block;
+    min-height: 16px;
+    margin-block: 2px;
+    border-radius: 0.5rem;
     outline: 1.5px dashed var(--color-brand-500);
     outline-offset: 2px;
+    background: rgb(16 185 129 / 0.06);
 }
-.ap-dnd-active [data-dnd-id] > [data-dnd-list]:not(:has(> [data-dnd-id]))::after {
-    content: 'رها کردن برای زیرمجموعه شدن';
+.ap-dnd-active [data-dnd-list].ap-dnd-empty:not([hidden])::after {
+    content: "رها کردن برای زیرمجموعه شدن";
     display: block;
-    font-size: 10px;
-    line-height: 30px;
-    font-weight: 600;
     text-align: center;
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 600;
     color: var(--color-brand-600);
     pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
 }
-.dark .ap-dnd-active [data-dnd-id] > [data-dnd-list]:not(:has(> [data-dnd-id]))::after {
+.dark .ap-dnd-active [data-dnd-list].ap-dnd-empty:not([hidden])::after {
     color: var(--color-brand-400);
 }
 /* هندل درگ در حالت فعال */

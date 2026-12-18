@@ -451,7 +451,11 @@
             </div>
 
             {{-- ============ تب نقشه ============ --}}
-            <div x-show="tab === 'map'" x-cloak class="animate-fade-in space-y-4 p-5 sm:p-6">
+            {{-- فاز ۲۹۴ — mapType محلی Alpine: با تغییر رادیو (بدون ذخیره/رفوخ به سرور)
+                 کارت‌های انتخاب و فیلدهای کلید نشان همان لحظه به‌روز می‌شوند.
+                 قبلاً شرط سرسایدی @if($info_map_type === 'neshan') بود و wire:model
+                 deferred تا بعد از ذخیره به سرور نمی‌رفت ⇒ بخش کلیدها نمایش داده نمی‌شد --}}
+            <div x-show="tab === 'map'" x-cloak x-data="{ mapType: @js($info_map_type) }" class="animate-fade-in space-y-4 p-5 sm:p-6">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label class="mb-1.5 block text-xs font-semibold">عرض جغرافیایی (Latitude)</label>
@@ -473,8 +477,8 @@
                         <label class="mb-1.5 block text-xs font-semibold">نوع نقشه</label>
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors has-checked:border-brand-500 has-checked:bg-brand-50/60 dark:has-checked:bg-brand-500/10"
-                                   @class(['border-line dark:border-night-line', 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' => $info_map_type === 'google'])>
-                                <input type="radio" value="google" wire:model="info_map_type" class="size-4 text-brand-600">
+                                   :class="mapType === 'google' ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' : 'border-line dark:border-night-line'">
+                                <input type="radio" value="google" wire:model="info_map_type" x-on:change="mapType = $el.value" class="size-4 text-brand-600">
                                 <span class="flex size-9 items-center justify-center rounded-lg bg-red-50 text-red-500">
                                     <x-admin-panel::icon name="map" class="size-4.5" />
                                 </span>
@@ -484,8 +488,8 @@
                                 </span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors has-checked:border-brand-500 has-checked:bg-brand-50/60 dark:has-checked:bg-brand-500/10"
-                                   @class(['border-line dark:border-night-line', 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' => $info_map_type === 'mapir'])>
-                                <input type="radio" value="mapir" wire:model="info_map_type" class="size-4 text-brand-600">
+                                   :class="mapType === 'mapir' ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' : 'border-line dark:border-night-line'">
+                                <input type="radio" value="mapir" wire:model="info_map_type" x-on:change="mapType = $el.value" class="size-4 text-brand-600">
                                 <span class="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                                     <x-admin-panel::icon name="map-pin" class="size-4.5" />
                                 </span>
@@ -495,8 +499,8 @@
                                 </span>
                             </label>
                             <label class="flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors has-checked:border-brand-500 has-checked:bg-brand-50/60 dark:has-checked:bg-brand-500/10"
-                                   @class(['border-line dark:border-night-line', 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' => $info_map_type === 'neshan'])>
-                                <input type="radio" value="neshan" wire:model="info_map_type" class="size-4 text-brand-600">
+                                   :class="mapType === 'neshan' ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-500/10' : 'border-line dark:border-night-line'">
+                                <input type="radio" value="neshan" wire:model="info_map_type" x-on:change="mapType = $el.value" class="size-4 text-brand-600">
                                 <span class="flex size-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                                     <x-admin-panel::icon name="map-pin" class="size-4.5" />
                                 </span>
@@ -508,9 +512,10 @@
                         </div>
                     </div>
 
-                    @if($info_map_type === 'neshan')
-                        <div class="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/5">
-                            <h4 class="text-[13px] font-bold text-emerald-700 dark:text-emerald-400">کلیدهای API نقشه نشان</h4>
+                    {{-- فاز ۲۹۴ — فیلدهای کلید نشان: همیشه در DOM با x-show محلی (نمایش فوری با انتخاب رادیو، بدون ذخیره) --}}
+                    <div x-show="mapType === 'neshan'" x-cloak
+                         class="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 dark:border-emerald-500/20 dark:bg-emerald-500/5">
+                        <h4 class="text-[13px] font-bold text-emerald-700 dark:text-emerald-400">کلیدهای API نقشه نشان</h4>
                             <p class="mt-1 text-[11px] text-ink-3 dark:text-night-ink-2">کلیدها را از <a href="https://platform.neshan.org" target="_blank" class="text-emerald-600 underline">پلتفرم نشان</a> دریافت کنید.</p>
                             <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div>
@@ -523,7 +528,6 @@
                                 </div>
                             </div>
                         </div>
-                    @endif
                 </div>
             </div>
 

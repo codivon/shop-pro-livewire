@@ -1261,6 +1261,10 @@ window.ApDnd = {
         root.__apDnd = [];
         const group = root.getAttribute('data-dnd-group') || 'ap-dnd';
         root.querySelectorAll('[data-dnd-list]').forEach((list) => {
+            // فاز ۲۹۴ — لیست‌های خالی با کلاس علامت می‌خورند (در حالت عادی display:none،
+            // فقط حین درگ ناحیهٔ رهاسازی می‌شوند) — برخلاف :empty، مقاوم به فاصله‌های
+            // خالیِ خروجی Blade و پشتیبانی‌نشدهٔ قدیمی‌ها
+            list.classList.toggle('ap-dnd-empty', !list.querySelector('[data-dnd-id]'));
             root.__apDnd.push(new Sortable(list, {
                 group: group,
                 animation: 150,
@@ -1296,6 +1300,9 @@ window.ApDnd = {
                     return true;
                 },
                 onEnd: () => {
+                    // فاز ۲۹۴ — قبل از برداشتن حالت درگ، کلاس خالی/پر هر لیست را تازه کنیم
+                    // (آیتمی که در لیست خالی رها شده فوراً دیده شود، نه بعد از مورف)
+                    window.ApDnd.refreshEmpty(root);
                     root.classList.remove('ap-dnd-active');
                     // اگر مورف لایووایر وسط درگ، شبح fallback را روی body رها کرده باشد
                     document.querySelectorAll('body > .ap-dnd-fallback').forEach((el) => el.remove());
@@ -1315,6 +1322,14 @@ window.ApDnd = {
         // فاز ۲۸۹ — وضعیت جمع‌شدن شاخه‌ها بعد از هر رندر مجدد دوباره اعمال شود
         window.ApDnd.applyCollapsed(root);
         window.ApDnd.ensureObserver(root);
+    },
+
+    /* فاز ۲۹۴ — تازه‌سازی کلاس ap-dnd-empty روی همهٔ لیست‌ها (پس از رها کردن/هر تغییر ساختاری) */
+    refreshEmpty(root) {
+        if (!root || !root.querySelectorAll) return;
+        root.querySelectorAll('[data-dnd-list]').forEach((list) => {
+            list.classList.toggle('ap-dnd-empty', !list.querySelector('[data-dnd-id]'));
+        });
     },
 
     /* خروجی حالت درختی: [{ id, children: […] }, …] از خود DOM */
@@ -1414,7 +1429,7 @@ window.ApDnd = {
                 const stuckDisabled = !root.__apDndBusy
                     && (root.__apDnd || []).some((s) => s && s.options && s.options.disabled);
                 if (!live || live !== total || stuckDisabled) window.ApDnd.init(root);
-                else window.ApDnd.applyCollapsed(root);
+                else { window.ApDnd.refreshEmpty(root); window.ApDnd.applyCollapsed(root); }
             }, 120);
         };
         const mo = new MutationObserver(schedule);

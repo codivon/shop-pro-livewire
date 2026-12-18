@@ -189,12 +189,27 @@
     <div class="ap-card overflow-hidden"
          data-ap-dnd-tree data-dnd-group="menus" data-dnd-save="saveTree"
          x-init="$el.__apDndWire = $wire; window.ApDnd && window.ApDnd.init($el)">
-        <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3 dark:border-night-line">
-            <h2 class="flex items-center gap-2 text-sm font-bold">
-                <x-admin-panel::icon name="list" class="size-4.5 text-brand-600 dark:text-brand-400" />
-                درخت منوها
-            </h2>
-            <p class="hidden text-[11px] text-ink-3 dark:text-night-ink-2 sm:block">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 dark:border-night-line">
+            <div class="flex flex-wrap items-center gap-3">
+                <h2 class="flex items-center gap-2 text-sm font-bold">
+                    <x-admin-panel::icon name="list" class="size-4.5 text-brand-600 dark:text-brand-400" />
+                    درخت منوها
+                </h2>
+                {{-- فاز ۲۹۴ — جمع/باز کردن همهٔ شاخه‌ها (جابه‌جایی راحت‌تر منوهای تو‌درتو) --}}
+                <div class="flex items-center gap-2">
+                    <button type="button" data-dnd-collapse-all="1"
+                            class="ap-btn-outline !px-3 !py-2 !text-xs">
+                        <x-admin-panel::icon name="chevron-down" class="size-4" />
+                        جمع کردن همه
+                    </button>
+                    <button type="button" data-dnd-collapse-all="0"
+                            class="ap-btn-outline !px-3 !py-2 !text-xs">
+                        <x-admin-panel::icon name="chevron-up" class="size-4" />
+                        باز کردن همه
+                    </button>
+                </div>
+            </div>
+            <p class="hidden text-[11px] text-ink-3 dark:text-night-ink-2 lg:block">
                 جابه‌جایی با کشیدن هندل ⋮⋮ یا دکمه‌های ▲▼؛ زیرمجموعه شدن با رها کردن روی کادر خط‌چین زیر منو.
             </p>
         </div>
@@ -210,7 +225,7 @@
 
                 <p class="mt-4 flex items-start gap-1.5 text-xs leading-6 text-ink-3 dark:text-night-ink-2">
                     <x-admin-panel::icon name="info" class="mt-1 size-4 shrink-0" />
-                    <span>هندل ⋮⋮ را بکشید: <b class="text-ink-2 dark:text-night-ink">جابه‌جایی بین ردیف‌ها</b> = هم‌سطح، <b class="text-ink-2 dark:text-night-ink">رها کردن روی کادر خط‌چین زیر یک منو</b> = زیرمجموعه شدن، و <b class="text-ink-2 dark:text-night-ink">رها کردن در لیست بالا (ریشه)</b> = خروج از زیرمجموعه. دکمه‌های ▼▲ و «منوی والد» فرم هم برای جابه‌جایی در دسترس‌اند.</span>
+                    <span>هندل ⋮⋮ را بکشید: <b class="text-ink-2 dark:text-night-ink">جابه‌جایی بین ردیف‌ها</b> = هم‌سطح، <b class="text-ink-2 dark:text-night-ink">رها کردن روی کادر خط‌چین زیر یک منو</b> = زیرمجموعه شدن، و <b class="text-ink-2 dark:text-night-ink">رها کردن در لیست بالا (ریشه)</b> = خروج از زیرمجموعه. فلشِ کنار هر منوی دارای زیرمنو (و دکمه‌های «جمع کردن همه») شاخه را می‌بندد تا جابه‌جایی راحت‌تر شود.</span>
                 </p>
             @else
                 <div class="flex flex-col items-center gap-2 py-12 text-ink-3 dark:text-night-ink-2">

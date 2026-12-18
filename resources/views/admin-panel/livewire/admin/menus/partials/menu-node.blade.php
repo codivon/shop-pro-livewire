@@ -7,6 +7,15 @@
 <li wire:key="menu-{{ $menu->id }}" data-dnd-id="{{ $menu->id }}" class="list-none">
     <div class="cat-row relative flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-line bg-surface px-3 py-2.5 transition-all hover:border-brand-300 hover:bg-surface-2 dark:border-night-line dark:bg-night-2 dark:hover:border-brand-500/40 dark:hover:bg-night-3">
 
+        {{-- فاز ۲۹۴ — جمع/باز کردن شاخه به‌همراه زیرمنوها (فقط منوهای دارای زیرمنو) --}}
+        @if (count($node['children']))
+            <button type="button" data-dnd-collapse="{{ $menu->id }}"
+                    class="ap-cat-caret touch-none select-none rounded-md p-1 text-ink-3 transition-colors hover:bg-brand-50 hover:text-brand-600 dark:text-night-ink-2 dark:hover:bg-brand-500/10 dark:hover:text-brand-400"
+                    title="جمع/باز کردن زیرمنوها" aria-label="جمع یا باز کردن زیرمنوهای {{ $menu->title }}">
+                <x-admin-panel::icon name="chevron-down" class="size-4" />
+            </button>
+        @endif
+
         {{-- هندل درگ‌انددراپ (آیکون grip-vertical) — فقط از همین هندل درگ شروع می‌شود --}}
         <span data-dnd-handle
               class="touch-none select-none rounded-md p-1 text-ink-3 transition-colors hover:bg-brand-50 hover:text-brand-600 dark:text-night-ink-2 dark:hover:bg-brand-500/10 dark:hover:text-brand-400"

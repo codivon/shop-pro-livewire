@@ -139,16 +139,11 @@
                 </div>
             @endif
 
-            {{-- ستون اعتماد و مجوزها --}}
+            {{-- ستون مجوزها — فاز ۱۶: بدون عنوان و بدون آیتم‌های اعتماد؛
+                 فقط جای مجوزها (اینماد و …) طبق درخواست کاربر --}}
             <div>
-                <h4>اعتماد و پرداخت</h4>
-                <div class="nx-trust-row" style="margin-top:6px">
-                    <div class="nx-trust-item"><svg width="15" height="15" style="color:var(--volt)"><use href="#i-shield"/></svg> ضمانت اصالت کالا</div>
-                    <div class="nx-trust-item"><svg width="15" height="15" style="color:var(--cyan)"><use href="#i-lock"/></svg> درگاه امن بانکی</div>
-                    <div class="nx-trust-item"><svg width="15" height="15" style="color:var(--magenta)"><use href="#i-award"/></svg> بازگشت ۷ روزه</div>
-                </div>
                 @if($nxBadges)
-                    <div class="nx-fbadges">
+                    <div class="nx-fbadges" style="margin-top:4px">
                         @foreach($nxBadges as $nxBadge)
                             @if($nxBadge['type'] === 'html')
                                 @php

@@ -140,12 +140,35 @@
     });
   }
 
+  /* فاز ۱۲ — اسلایدر تصاویر مودال جستجو (گروه search_sliders پنل اسلایدرها) */
+  function bindSearchSlider() {
+    $$('.nx-search-slider').forEach(function (box) {
+      if (box.__nxssearch) return; box.__nxssearch = true;
+      var slides = $$('.nx-search-slide', box);
+      var dots = $$('[data-search-slide-dot]', box);
+      if (slides.length < 2) return;
+      var idx = 0, timer = null;
+      function go(i) {
+        idx = (i + slides.length) % slides.length;
+        slides.forEach(function (s, k) { s.classList.toggle('is-on', k === idx); });
+        dots.forEach(function (dt, k) { dt.classList.toggle('is-on', k === idx); });
+      }
+      function play() { stop(); timer = setInterval(function () { go(idx + 1); }, 4000); }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      dots.forEach(function (dt, k) {
+        dt.addEventListener('click', function () { go(k); play(); });
+      });
+      box.addEventListener('mouseenter', stop);
+      box.addEventListener('mouseleave', play);
+      play();
+    });
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindSuggest);
+    document.addEventListener('DOMContentLoaded', function () { bindSuggest(); bindSearchSlider(); });
   } else {
-    bindSuggest();
+    bindSuggest(); bindSearchSlider();
   }
   document.addEventListener('nexus:navigated', function () {
-    requestAnimationFrame(bindSuggest);
+    requestAnimationFrame(function () { bindSuggest(); bindSearchSlider(); });
   });
 })();

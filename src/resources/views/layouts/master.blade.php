@@ -19,6 +19,11 @@
     /* ---- تم روشن/تیره: کوکی کاربر مقدم بر انتخاب مدیر ---- */
     $nx_theme_cookie = $_COOKIE['nx-theme'] ?? '';
 
+    /* فاز ۱۲ — رنگ‌بندی نئون هم با کوکی همگام می‌شود تا بعد از ناوبری
+       SPA (به‌روزرسانی اتریبیوت‌های html در wire:navigate) رنگ انتخابی
+       کاربر باقی بماند؛ ریشهٔ «تم بعد از رفتن به صفحهٔ دیگر تغییر می‌کند» */
+    $nx_accent_cookie = $_COOKIE['nx-accent'] ?? '';
+
     try {
         $nx_appearance_state = \Themes\NexusTheme\src\Support\PaletteEngine::stateFromOption();
     } catch (\Throwable $nx_appearance_error) {
@@ -76,7 +81,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="rtl" data-theme="{{ $nx_theme_attr }}">
+<html lang="{{ app()->getLocale() }}" dir="rtl" data-theme="{{ $nx_theme_attr }}"@if(in_array($nx_accent_cookie ?? '', ['volt','magenta','cyan','amber','red'], true)) data-accent="{{ $nx_accent_cookie }}"@endif>
 
 <head>
     <meta charset="UTF-8">

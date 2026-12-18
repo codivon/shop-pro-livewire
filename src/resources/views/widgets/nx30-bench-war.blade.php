@@ -69,6 +69,7 @@
 
             $nxSides[] = [
                 'badge' => $nxBadge,
+                'name'  => trim((string) ($nxEntry['battle_name'] ?? '')),
                 'title' => $nxTitle,
                 'img'   => $nxImg,
                 'link'  => $nxLink,
@@ -105,6 +106,7 @@
 
         $nxBattles[] = [
             'a' => $nxA, 'b' => $nxB, 'games' => $nxRows,
+            'name' => trim((string) ($nxA['name'] ?? '')) !== '' ? trim((string) $nxA['name']) : 'نبرد ' . nexus_fa_num(count($nxBattles) + 1),
             'max' => max(1, (int) ceil($nxMax)),
         ];
     }
@@ -129,6 +131,7 @@
                                 ], JSON_UNESCAPED_UNICODE);
                             @endphp
                             <div class="ar-bench-slide{{ $nxBi === 0 ? ' is-on' : '' }}">
+                                <div class="ar-bench-name"><svg width="15" height="15"><use href="#i-zap"/></svg> {{ $nxBattle['name'] }}</div>
                                 <div class="ar-bench" data-bench data-nx-bench="{{ $nxBenchJson }}">
                                     @include('front::widgets.partials.nx30-side', ['side' => $nxBattle['a'], 'key' => 'a', 'battle' => $nxBattle])
                                     <div class="ar-bench-mid">
@@ -168,6 +171,7 @@
                     ], JSON_UNESCAPED_UNICODE);
                 @endphp
                 @if($nxLayout === 'bench')
+                    <div class="ar-bench-name"><svg width="15" height="15"><use href="#i-zap"/></svg> {{ $nxBattle['name'] }}</div>
                     <div class="ar-bench" data-bench data-nx-bench="{{ $nxBenchJson }}" data-reveal="zoom">
                         @include('front::widgets.partials.nx30-side', ['side' => $nxBattle['a'], 'key' => 'a', 'battle' => $nxBattle])
                         <div class="ar-bench-mid">

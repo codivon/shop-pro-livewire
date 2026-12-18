@@ -274,6 +274,11 @@
                     <div class="nx-gallery" data-gallery>
                         <div class="nx-gallery-main">
                             <img src="{{ $vitGallery['official'][0]['src'] }}" alt="{{ $vitGallery['official'][0]['alt'] }}">
+                            @if(count($vitGallery['official']) > 1)
+                                {{-- فاز ۱۲ — فلش قبلی/بعدی روی تصویر اصلی (سبک دیجی‌کالا) --}}
+                                <button type="button" class="nx-gal-nav nx-gal-nav--prev" data-gal-prev aria-label="تصویر قبلی"><svg width="18" height="18" style="transform:rotate(0deg)"><use href="#i-chev-right"/></svg></button>
+                                <button type="button" class="nx-gal-nav nx-gal-nav--next" data-gal-next aria-label="تصویر بعدی"><svg width="18" height="18"><use href="#i-chev-left"/></svg></button>
+                            @endif
                             <div class="nx-pdp-badges">
                                 @if ($vitOffPercent && $vitOffPercent > 0)
                                     <span class="nx-badge nx-badge--magenta">٪{{ nexus_fa_num($vitOffPercent) }} تخفیف</span>

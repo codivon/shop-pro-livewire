@@ -206,10 +206,11 @@
 /* ============================================================
    هدر — لوگوی دوتایی روشن/تیره (سوییچ بدون JS)
    ============================================================ */
-.nx-has-darklogo .nx-logo-dark { display: none; }
-.nx-has-darklogo .nx-logo-light { display: inline-flex; }
-[data-theme="light"] .nx-has-darklogo .nx-logo-dark { display: inline-flex; }
-[data-theme="light"] .nx-has-darklogo .nx-logo-light { display: none; }
+/* فاز ۱۲ — مصادیق درخواست: در تم تاریک لوگوی دارک (info_logo_dark) و در تم روشن لوگوی اصلی نمایان شود */
+.nx-has-darklogo .nx-logo-dark { display: inline-flex; }
+.nx-has-darklogo .nx-logo-light { display: none; }
+[data-theme="light"] .nx-has-darklogo .nx-logo-dark { display: none; }
+[data-theme="light"] .nx-has-darklogo .nx-logo-light { display: inline-flex; }
 
 /* ============================================================
    هدر — زیرمنوی تک‌ستونه منوی داینامیک پنل

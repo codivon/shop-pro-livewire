@@ -31,12 +31,13 @@
    [P1] صفحهٔ تک‌محصول — گرید و گالری
    ============================================================================ */
 .nx-pdp-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;align-items:start}
-.nx-pdp-grid>.nx-pdp-wide{grid-column:1/-1}
-/* فاز ۱۱ — موبایل تک‌محصول: ستون ۴۰۰px باکس خرید روی صفحهٔ کوچک ریخته‌گری
-   می‌کرد (ریشهٔ «تک‌صفحه محصول در موبایل بهم‌ریخته») — تک‌ستونه می‌شود */
-@media (max-width:1024px){
-  .nx-pdp-grid{grid-template-columns:1fr}
-}
+/* فاز ۱۱/۱۲ — موبایل/تابلت: گرید تک‌ستونه — ستون ثابت ۴۰۰px در عرض کوچک کاملاً جای گالری را می‌گرفت (عرض ۰) */
+@media (max-width:1024px){.nx-pdp-grid{grid-template-columns:minmax(0,1fr)}}
+/* فاز ۱۲ — مشخصات + معرفی کوتاه همیشه زیر تصویر (ستون گالری) می‌مانند؛
+   ریشهء «رفت زیر سایدبار» پهنای کامل گرفتن همین ردیف بود (grid-column:1/-1) */
+.nx-pdp-grid>.nx-pdp-wide{grid-column:1}
+/* موبایل: مشخصات ملازم به تصویر قبل از جعبه خرید بیاید — ترتیب منطقی موبایل */
+@media (max-width:1024px){.nx-pdp-grid>.nx-pdp-wide{grid-column:1/-1;order:1}.nx-pdp-grid>.nx-gallery{order:0}.nx-pdp-grid>.nx-buybox{order:2}}
 .nx-buybox{position:sticky;top:calc(var(--header-h) + 14px);z-index:5}
 .nx-pdp-badges{position:absolute;top:12px;inset-inline-start:12px;display:flex;flex-direction:column;gap:6px;z-index:3;align-items:flex-start}
 .nx-gallery-main{cursor:zoom-in}
@@ -112,10 +113,12 @@
 .nx-vg-row .nx-chip.hidden-chip{display:none}
 .nx-cdot{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid var(--line-2);flex-shrink:0}
 .nx-variants-constant{display:none}
-.nx-pdp-specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
-.nx-pdp-specs .nx-spec-chip{display:flex;align-items:center;gap:6px;justify-content:space-between;font-size:11.5px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
-.nx-pdp-specs .nx-spec-chip .k{color:var(--muted)}
-.nx-pdp-specs .nx-spec-chip .v{color:var(--text);font-weight:700;text-align:end}
+/* فاز ۱۲ — نمایش مشخصات کوچک‌تر/مدرن (8 ستونی در دسکتاپ، چیپ فشرده) */
+.nx-pdp-specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.nx-pdp-specs .nx-spec-chip{display:flex;align-items:center;gap:5px;justify-content:space-between;font-size:10.8px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);min-width:0}
+.nx-pdp-specs .nx-spec-chip .k{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-pdp-specs .nx-spec-chip .v{color:var(--text);font-weight:700;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}
+@media (max-width:640px){.nx-pdp-specs{grid-template-columns:repeat(2,1fr);gap:5px}}
 .nx-spec-hidden{display:none}
 .nx-more-toggle{cursor:pointer}
 .nx-more-toggle .show-less{display:none}
@@ -513,3 +516,10 @@
 }
 .sortbar .sopt:hover { color: var(--text); background: var(--surface-2); }
 .sortbar .sopt.on { background: var(--volt-dim); color: var(--volt); }
+
+
+/* ═══ فاز ۱۲ — فلش قبلی/بعدی گالری تک‌محصول (سبک دیجی‌کالا) ═══ */
+.nx-gal-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:42px;height:42px;border-radius:99px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(6px);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s;box-shadow:var(--shadow)}
+.nx-gal-nav:hover{background:var(--surface);color:var(--volt);border-color:var(--volt)}
+.nx-gal-nav--prev{inset-inline-start:10px}
+.nx-gal-nav--next{inset-inline-end:10px}

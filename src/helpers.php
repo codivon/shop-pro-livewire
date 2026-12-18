@@ -2389,6 +2389,27 @@ if (!function_exists('get_search_sliders')) {
     }
 }
 
+if (!function_exists('nexus_popular_searches')) {
+    /* فاز ۱۲ — جستجوهای پرطرفدار (مودال جستجوی هدر)
+       منبع: جدول searches (همان دیتایی که /admin/searches نشان می‌دهد).
+       پنج کلمهء بیشترین عدد جستجو؛ خالی بودن جدول = مجموعهء خالی. */
+    function nexus_popular_searches(int $take = 5)
+    {
+        try {
+            return \App\Models\Search::query()
+                ->select('keyword', \DB::raw('COUNT(*) as total'))
+                ->groupBy('keyword')
+                ->orderByDesc('total')
+                ->orderBy('keyword')
+                ->limit(max(1, $take))
+                ->pluck('keyword', 'keyword');
+        } catch (\Throwable $e) {
+            return collect();
+        }
+    }
+}
+
+
 /* =====================================================================
  |  فاز ۲۰۷ — مجوزها/نشان‌های اعتماد (اینماد، ساماندهی و ...)
  |  منبع: option «info_licenses» (JSON لیست مجوزهای تنظیمات کلی → تب مجوزها).

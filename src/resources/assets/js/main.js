@@ -144,20 +144,26 @@
   function nxBindUI() {
     bootHide();
 
-    /* toggle تم و رنگ‌بندی */
+    /* toggle تم و رنگ‌بندی — کوکی هم نوشته می‌شود تا بعد از ناوبری SPA،
+       سرور همان تم/رنگ را در data-theme/data-accent رندر کند (ریشهٔ
+       «تم بعد از رفتن به صفحهٔ دیگر تغییر می‌کند» — localStorage فقط
+       در لود کامل خوانده می‌شد) */
     $$('[data-theme-toggle]').forEach(function (btn) {
       if (btn.__nxBound) return; btn.__nxBound = true;
       btn.addEventListener('click', function () {
         var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', cur);
         try { localStorage.setItem('nx-theme', cur); } catch (e) {}
+        try { document.cookie = 'nx-theme=' + cur + ';path=/;max-age=31536000;SameSite=Lax'; } catch (e) {}
       });
     });
     $$('[data-accent-dot]').forEach(function (dot) {
       if (dot.__nxBound) return; dot.__nxBound = true;
       dot.addEventListener('click', function () {
-        applyAccent(dot.getAttribute('data-accent-dot'));
-        try { localStorage.setItem('nx-accent', dot.getAttribute('data-accent-dot')); } catch (e) {}
+        var acc = dot.getAttribute('data-accent-dot');
+        applyAccent(acc);
+        try { localStorage.setItem('nx-accent', acc); } catch (e) {}
+        try { document.cookie = 'nx-accent=' + acc + ';path=/;max-age=31536000;SameSite=Lax'; } catch (e) {}
       });
     });
     $$('[data-accent-toggle]').forEach(function (btn) {
@@ -178,6 +184,14 @@
         t = setTimeout(function () {
           $$('.nx-nav > li.is-open').forEach(function (o) { if (o !== li) o.classList.remove('is-open'); });
           li.classList.add('is-open');
+          /* فاز ۱۲ — ضدبیرون‌زدگی: پنل بازشده هرگز از ویوپورت بیرون نزند */
+          var mega = li.querySelector('.nx-mega');
+          if (mega) {
+            mega.style.removeProperty('left'); mega.style.removeProperty('right');
+            var r = mega.getBoundingClientRect(), vw = window.innerWidth, pad = 12;
+            if (r.left < pad) { mega.style.left = (parseInt(getComputedStyle(mega).left, 10) || 0) + (pad - r.left) + 'px'; }
+            else if (r.right > vw - pad) { mega.style.right = ((parseInt(getComputedStyle(mega).right, 10) || 0) + (r.right - (vw - pad))) + 'px'; }
+          }
         }, 90);
       });
       li.addEventListener('mouseleave', function () {
@@ -186,22 +200,45 @@
       });
     });
 
-    /* ریل‌های درگ‌پذیر — فاز ۱۰: ماوس با Pointer Events (قطع کامل درگ بومی
-       تصویرها) + تاچ با اسکرول بومی مرورگر؛ نوار عمودی صفحه مختل نمی‌شود */
+    /* ریل‌های درگ‌پذیر — فاز ۱۲: درگ ماوس با capture تنبل (فقط پس از
+       حرکت واقعی >6px) — ریشهٔ «کلیک روی کارت محصول به تک‌صفحه نمی‌رود»
+       این بود که setPointerCapture در لحظهٔ pointerdown روی ریل انجام
+       می‌شد و طبق spec، clickِ بعدی به خود ریل RETARGET می‌شد و هرگز به
+       <a> داخل کارت نمی‌رسید (کلیکِ همهٔ کارت‌ها/دکمه‌های داخل ریل‌ها
+       بی‌اثر بود). اکنون: بدون capture و بدون preventDefault در پایین —
+       کلیک سالم به لینک می‌رسد؛ capture فقط وقتی درگ واقعی شروع شود —
+       که در آن حالت click به ریل بازمی‌گردد (همان جایی که با
+       data-dragged سرکوب می‌شود) و پرش ناوبری رخ نمی‌دهد. */
     $$('.nx-rail').forEach(function (rail) {
       if (rail.__nxBound) return; rail.__nxBound = true;
-      var isDown = false, startX = 0, startScroll = 0, moved = 0, dragging = false;
-      function down(x) { isDown = true; dragging = false; moved = 0; startX = x; startScroll = rail.scrollLeft; rail.classList.add('is-drag'); }
+      var isDown = false, startX = 0, startScroll = 0, moved = 0, dragging = false, captured = false, pointerId = null;
+      /* فاز ۱۲ — کلاس is-drag هرگز در لحظهٔ pointerdown اضافه نمی‌شود!
+         ریشهٔ واقعی «کلیک روی کارت محصول به تک‌صفحه نمی‌رود»: CSS قاعدهٔ
+         .nx-rail.is-drag * {pointer-events:none} دارد؛ is-dragِ زودهنگام
+         یعنی در لحظهٔ pointerup/click هیچ فرزندی (img/a) hit-test نمی‌شود
+         و click به خود ریل می‌خورد ⇒ لینک هرگز فعال نمی‌شد. اکنون is-drag
+         فقط با درگ واقعی (>6px) اضافه می‌شود — کلیک سالم به لینک می‌رسد
+         و پایان درگ هم با data-dragged سرکوب می‌شود. */
+      function down(x, id) { isDown = true; dragging = false; captured = false; moved = 0; startX = x; startScroll = rail.scrollLeft; pointerId = id; }
+      function startDrag() {
+        if (dragging) return;
+        dragging = true;
+        rail.classList.add('is-drag');
+        if (!captured && pointerId !== null) {
+          try { rail.setPointerCapture(pointerId); captured = true; } catch (err) { /* noop */ }
+        }
+      }
       function move(x) {
         if (!isDown) return;
-        var dx = x - startX; moved = Math.abs(dx);
-        if (moved > 6) dragging = true;
-        if (dragging) rail.scrollLeft = startScroll - dx;
+        moved = Math.abs(x - startX);
+        if (moved > 6) startDrag();
+        if (dragging) rail.scrollLeft = startScroll - (x - startX);
       }
       function up() {
         if (!isDown) return;
         isDown = false;
         rail.classList.remove('is-drag');
+        if (captured) { try { rail.releasePointerCapture(pointerId); } catch (err) { /* noop */ } }
         if (dragging) {
           rail.dataset.dragged = '1';
           setTimeout(function () { delete rail.dataset.dragged; }, 80);
@@ -212,17 +249,16 @@
       rail.addEventListener('dragstart', function (e) { e.preventDefault(); });
       Array.prototype.forEach.call(rail.querySelectorAll('img'), function (img) { img.draggable = false; });
 
-      /* ماوس: Pointer Events با capture — درگ حتی وقتی نشانگر بیرون ریل می‌رود ادامه دارد */
+      /* ماوس: Pointer Events — بدون capture و بدون is-drag در لحظهٔ پایین */
       rail.addEventListener('pointerdown', function (e) {
         if (e.pointerType === 'touch') return; /* تاچ = اسکرول بومی */
         if (e.button !== 0) return;
-        down(e.clientX);
-        e.preventDefault();
-        try { rail.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+        down(e.clientX, e.pointerId);
       });
       rail.addEventListener('pointermove', function (e) {
         if (e.pointerType === 'touch') return;
         move(e.clientX);
+        if (dragging) e.preventDefault(); /* حین درگ واقعی: انتخاب متن خاموش */
       });
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
         rail.addEventListener(ev, function (e) {
@@ -231,9 +267,12 @@
         });
       });
 
-      /* تاچ: فقط وضعیت را نگه می‌داریم — اسکرول افقی را خود مرورگر انجام می‌دهد */
-      rail.addEventListener('touchstart', function () { rail.classList.add('is-drag'); }, { passive: true });
+      /* تاچ: is-drag فقط وقتی انگشت واقعاً حرکت کرد (سوایپ) — تپ سالم
+         هرگز is-drag نمی‌گیرد تا کلیک/تپ به لینک برسد؛ اسکرول افقی را
+         خود مرورگر انجام می‌دهد و اسنپ با درگ واقعی خاموش می‌شود */
+      rail.addEventListener('touchmove', function () { startDrag(); }, { passive: true });
       rail.addEventListener('touchend', function () { rail.classList.remove('is-drag'); }, { passive: true });
+      rail.addEventListener('touchcancel', function () { rail.classList.remove('is-drag'); }, { passive: true });
 
       rail.addEventListener('click', function (e) { if (rail.dataset.dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
     });
@@ -396,25 +435,33 @@
       });
     });
 
-    /* گالری + لایت‌باکس */
+    /* گالری + لایت‌باکس — فاز ۱۲: فلش قبلی/بعدی روی تصویر اصلی
+       (سبک دیجی‌کالا) + سوییچ با کلیک thumbnail */
     $$('[data-gallery]').forEach(function (g) {
       if (g.__nxBound) return; g.__nxBound = true;
       var main = g.querySelector('.nx-gallery-main img');
-      var thumbs = $$('.nx-gallery-thumb', g);
-      thumbs.forEach(function (t) {
-        t.addEventListener('click', function () {
-          thumbs.forEach(function (x) { x.classList.remove('is-on'); });
-          t.classList.add('is-on');
-          var src = t.getAttribute('data-src') || (t.querySelector('img') || {}).getAttribute('src');
-          if (main && src) { main.style.opacity = 0; setTimeout(function () { main.src = src; main.style.opacity = 1; }, 180); }
-        });
-      });
+      var thumbs = $$('.nx-gallery-thumb', g).filter(function (t) { return !t.hasAttribute('data-gallery-more'); });
       var more = g.querySelector('[data-gallery-more]');
+      var list = thumbs.map(function (t) { return t.getAttribute('data-src') || (t.querySelector('img') || {}).getAttribute('src'); });
+      function show(idx) {
+        idx = (idx + list.length) % list.length;
+        thumbs.forEach(function (x, i) { x.classList.toggle('is-on', i === idx); });
+        var src = list[idx];
+        if (main && src) { main.style.opacity = 0; setTimeout(function () { main.src = src; main.style.opacity = 1; }, 140); }
+        g.__nxGalIdx = idx;
+      }
+      thumbs.forEach(function (t, i) {
+        t.addEventListener('click', function () { show(i); });
+      });
+      function step(dir) { show((g.__nxGalIdx != null ? g.__nxGalIdx : thumbs.findIndex(function (t) { return t.classList.contains('is-on'); })) + dir); }
+      var gprev = g.querySelector('[data-gal-prev]'), gnext = g.querySelector('[data-gal-next]');
+      if (gprev) gprev.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); step(-1); });
+      if (gnext) gnext.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); step(1); });
+      if (more) more.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(idxOfMain()); });
       var lb = $('#nxLightbox');
       if (lb) {
         var lbImg = lb.querySelector('.nx-lightbox-img');
         var lbCount = lb.querySelector('.nx-lightbox-count');
-        var list = thumbs.map(function (t) { return t.getAttribute('data-src') || (t.querySelector('img') || {}).getAttribute('src'); });
         function idxOfMain() {
           var on = thumbs.findIndex(function (t) { return t.classList.contains('is-on'); });
           return on < 0 ? 0 : on;
@@ -426,7 +473,6 @@
           return idx;
         };
         if (main) main.addEventListener('click', function () { open(idxOfMain()); });
-        if (more) more.addEventListener('click', function () { open(idxOfMain()); });
         function open(i) { window.__nxLbShow(i); openOverlay(lb); }
         var prev = lb.querySelector('[data-lb-prev]'), next = lb.querySelector('[data-lb-next]');
         if (prev) prev.addEventListener('click', function () { window.__nxLbShow((window.__nxLbIdx || 0) - 1); });

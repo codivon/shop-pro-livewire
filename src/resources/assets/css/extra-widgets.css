@@ -1454,3 +1454,15 @@ a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY
 @media (max-width:768px){
   .ar-adv{max-width:100%}
 }
+
+
+/* ═══ فاز ۱۲ — نام نبرد در ویجت NX-30 (بالای هر نبرد، اسلایدر و تک‌نبرد) ═══ */
+.ar-bench-name{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 14px;padding:10px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);font-size:13.5px;font-weight:800;color:var(--text)}
+.ar-bench-name svg{color:var(--volt);flex-shrink:0}
+.ar-bench-slide .ar-bench-name{margin-bottom:12px}
+@media (max-width:640px){
+  .ar-bench-name{font-size:12px;padding:8px 11px}
+  .ar-bench{gap:10px}
+  .ar-bench-side{padding:12px}
+  .ar-bench-mid b{font-size:12px}
+}

@@ -145,7 +145,7 @@
                         $nxLogoDim = nexus_img_dim($nxLogo);
                         $nxLogoDarkDim = $nxLogoDark ? nexus_img_dim($nxLogoDark) : null;
                     @endphp
-@php /*  رندر دوتایی لوگو: نسخهٔ روشن در دارک‌مود و نسخهٔ تیره (info_logo_dark) در تم روشن با CSS مخفی می‌شوند ⇒ جابه‌جایی بی‌درنگ با کلید تغییر تم، بدون JS */ @endphp
+@php /* فاز ۱۲ — رندر دوتایی لوگو: در تم تاریک نسخهٔ دارک (info_logo_dark) و در تم روشن لوگوی اصلی نمایش داده می‌شود (CSS: nx-extra.css) ⇒ جابه‌جایی بی‌درنگ با کلید تغییر تم، بدون JS */ @endphp
                     <img class="nx-logo-light" src="{{ nexus_img($nxLogo, 300, 300) }}"
                          width="{{ $nxLogoDim[0] ?? 160 }}" height="{{ $nxLogoDim[1] ?? 38 }}"
                          alt="{{ $nxSiteTitle }}" style="width:auto;height:38px">
@@ -303,20 +303,57 @@
         </form>
         <div class="nx-search-body">
             <div data-nx-suggest-results id="nxSuggestResults" style="display:none"></div>
-            <div class="nx-search-sec">
+
+            @php $nxSearchSliders = get_search_sliders(5); @endphp
+            @if($nxSearchSliders->count())
+                {{-- فاز ۱۲ — اسلایدر تصاویر جستجو: گروه «اسلایدر جستجو» صفحهٔ اسلایدرهای پنل --}}
+                <div class="nx-search-slider" data-nx-search-slider aria-label="اسلایدر تصاویر جستجو">
+                    <div class="nx-search-slider-track">
+                        @foreach($nxSearchSliders as $nxSS)
+                            @php
+                                $nxSSLink = trim((string) ($nxSS->link ?? ''));
+                                $nxSSSrc = $nxSS->image ? nexus_img($nxSS->image, 680, 260) : '';
+                            @endphp
+                            @if($nxSSSrc !== '')
+                                <div class="nx-search-slide{{ $loop->first ? ' is-on' : '' }}" data-search-slide="{{ $loop->index }}">
+                                    @if($nxSSLink !== '')
+                                        <a href="{{ $nxSSLink }}" @if(($nxSS->target ?? '') !== '') target="{{ $nxSS->target }}" rel="noopener" @endif aria-label="{{ $nxSS->title }}">
+                                            <img src="{{ $nxSSSrc }}" alt="{{ $nxSS->title }}" loading="lazy" decoding="async">
+                                        </a>
+                                    @else
+                                        <img src="{{ $nxSSSrc }}" alt="{{ $nxSS->title }}" loading="lazy" decoding="async">
+                                    @endif
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                    @if($nxSearchSliders->count() > 1)
+                        <div class="nx-search-slider-dots" role="tablist" aria-label="اسلایدها">
+                            @foreach($nxSearchSliders as $nxSSi)
+                                <button type="button" class="{{ $loop->first ? 'is-on' : '' }}" data-search-slide-dot="{{ $loop->index }}" aria-label="اسلاید {{ nexus_fa_num($loop->index + 1) }}"></button>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            <div class="nx-search-sec mt16">
                 <b>جستجوهای اخیر</b>
                 <div class="nx-search-tags" data-search-recent></div>
             </div>
-            <div class="nx-search-sec mt24">
-                <b>دسترسی سریع</b>
-                <div class="nx-search-tags">
-                    <a href="{{ route('front.products.specials') }}" class="nx-chip"><svg width="12" height="12"><use href="#i-flame"/></svg> شگفت‌انگیز</a>
-                    <a href="{{ route('front.products.discount') }}" class="nx-chip"><svg width="12" height="12"><use href="#i-percent"/></svg> تخفیف‌دار</a>
-                    <a href="{{ route('front.products.index', ['sort_field' => 'sale']) }}" class="nx-chip"><svg width="12" height="12"><use href="#i-trend"/></svg> پرفروش‌ها</a>
-                    <a href="{{ route('front.products.index', ['sort_field' => 'newest']) }}" class="nx-chip"><svg width="12" height="12"><use href="#i-zap"/></svg> جدیدترین‌ها</a>
-                    <a href="{{ route('front.products.index') }}" class="nx-chip"><svg width="12" height="12"><use href="#i-award"/></svg> برندها</a>
+            @php $nxPopular = nexus_popular_searches(5); @endphp
+            @if($nxPopular->count())
+                {{-- فاز ۱۲ — «دسترسی سریع» با «جستجوهای پرطرفدار» جایگزین شد؛
+                     منبع = همان دادهٔ صفحهٔ /admin/searches (پنج کلمهٔ بیشترین جستجو) --}}
+                <div class="nx-search-sec mt24">
+                    <b>جستجوهای پرطرفدار</b>
+                    <div class="nx-search-tags">
+                        @foreach($nxPopular as $nxPopKw)
+                            <a href="{{ route('front.products.index', ['q' => $nxPopKw]) }}" class="nx-chip"><svg width="12" height="12"><use href="#i-trend"/></svg> {{ $nxPopKw }}</a>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
     </div>
 </div>

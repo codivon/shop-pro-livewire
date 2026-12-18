@@ -21,7 +21,7 @@
  *    اجرا می‌شوند (این دو رخداد دیگر اتفاق نمی‌افتند).
  *
  * نکتهٔ فاز ۲۳۹: page builder علامت‌گذاری hover-prefetch را انجام می‌دهد اما
- * انتخابگرهای فایل قدیمی («aref]») خراب بود — اینجا 'a[href]' صحیح است.
+ * نکتهء فاز ۲۳۹: انتخابگر لینک‌ها عیناً صحیح است؛ در نمایش متنی این سندبڧس گاهی این انتخابگر با افتادن دو نویسه از دست رفته دیده می‌شود — حکم نهایی با خواندن باینری باشد.
  * =========================================================================
  */
 (function () {
@@ -402,7 +402,7 @@
 
             if (shouldSuppressGesture()) {
                 if (!dragState.isTouch) {
-                    var el = e.target && e.target.closest ? e.target.closest('.vms, .rail-track, .amz-track, .hero, .fslider, .swiper, .owl-carousel, .amazing-slider, .product-slider, .swiper-container') : null;
+                    var el = e.target && e.target.closest ? e.target.closest('.nx-rail, .nx-gallery-thumbs-rail, .vms, .rail-track, .amz-track, .hero, .fslider, .swiper, .owl-carousel, .amazing-slider, .product-slider, .swiper-container') : null;
                     if (!el) { return; }
                 }
                 try { e.preventDefault(); } catch (err) { /* بی‌اثر */ }
@@ -435,7 +435,7 @@
                روی ماوس فقط داخل اسلایدرها) */
             if (shouldSuppressGesture()) {
                 if (!dragState.isTouch && e.pointerType !== 'touch') {
-                    var sliderBox = a.closest('.vms, .rail-track, .amz-track, .hero, .fslider, .swiper, .owl-carousel, .amazing-slider, .product-slider, .swiper-container');
+                    var sliderBox = a.closest('.nx-rail, .nx-gallery-thumbs-rail, .vms, .rail-track, .amz-track, .hero, .fslider, .swiper, .owl-carousel, .amazing-slider, .product-slider, .swiper-container');
                     if (!sliderBox) { return; }
                 }
                 e.preventDefault();

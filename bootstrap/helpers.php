@@ -3653,7 +3653,12 @@ if (! function_exists('theme_admin_pages')) {
                 'title'       => (string) ($page['title'] ?? $key),
                 'description' => (string) ($page['description'] ?? ''),
                 'icon'        => (string) ($page['icon'] ?? 'settings-2'),
-                'route'       => 'np.theme-page.show',
+                /* فاز ۱۴ — صفحات با رابط اختصاصی (ui=footer-links) به کامپوننت
+                   مخصوص خودشان می‌روند؛ بقیه مثل قبل فرم عمومی آیتم‌ها */
+                'ui'          => (string) ($page['ui'] ?? ''),
+                'route'       => (($page['ui'] ?? '') === 'footer-links' && \Route::has('np.theme-footer-links.show'))
+                    ? 'np.theme-footer-links.show'
+                    : 'np.theme-page.show',
                 'option_key'  => 'theme_page_'.$key,
                 /* فاز ۱۲ — صفحات جفت‌شده: با هر «افزودن» N آیتم با هم ساخته
                    می‌شوند (نبرد بنچمارک NX-30 با ۲ = طرف ۱ + طرف ۲)؛ پیش‌فرض ۱ */

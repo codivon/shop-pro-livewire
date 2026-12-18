@@ -615,6 +615,8 @@ Route::prefix('admin/'.admin_route_prefix())->name('np.')->group(function () {
         // در کامپوننت ۴۰۴ می‌دهد؛ قالبِ بدون AdminPages فقط منو ندارد و روت هم
         // به صفحهٔ خطای تعریف‌نشده می‌رسد (بدون هیچ صفحهٔ اضافه‌ای).
         Route::get('theme-page', ThemePageSettings::class)->name('theme-page.show');
+        // فاز ۱۴ — مدیریت لینک‌های فوتر اختصاصی قالب (از امکانات قالب؛ مسیر منو از کاتالوگ قالب)
+        Route::get('theme-footer-links', \App\Livewire\Admin\Themes\ThemeFooterLinks::class)->name('theme-footer-links.show');
         Route::get('themes', ThemeIndex::class)->name('themes.index');
         Route::get('imports/posts', PostsImport::class)->name('imports.posts');
         Route::get('imports/products', ProductsImport::class)->name('imports.products');

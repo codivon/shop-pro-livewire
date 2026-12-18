@@ -420,3 +420,25 @@
 @media (prefers-reduced-motion: reduce) {
   .nxb-vid > img, .nxb-ugc img, .nxb-social, .nx-author-card { transition: none; }
 }
+
+/* ============================================================================
+   فاز ۱۴ — تک‌مقاله مطابق تصویر مرجع: ناشر پست، معرفی کوتاه، ویدیو با فالبک،
+   برچسب‌های سایدبار و خلاصهٔ کارت‌های مرتبط
+   ============================================================================ */
+.nxb-publisher { display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+.nxb-publisher .pub-l { color: var(--muted); font-weight: 600; }
+.nxb-publisher a { font-weight: 800; color: var(--text); transition: color .15s; }
+.nxb-publisher a:hover { color: var(--volt); }
+.nxb-artintro { background: var(--surface); border: 1px solid var(--line); border-inline-start: 3px solid var(--volt); border-radius: 18px; padding: 16px 20px; font-size: 13.5px; line-height: 2.2; color: var(--text-2); }
+.nx-article-video { margin: 0; }
+.nx-article-video video { width: 100%; max-height: 480px; display: block; border-radius: 24px; border: 1px solid var(--line-2); background: var(--bg-2); }
+.nx-article-video iframe { width: 100%; aspect-ratio: 16/9; display: block; border: 0; border-radius: 24px; background: var(--bg-2); }
+.nx-article-podcast { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; }
+.nx-article-podcast audio { width: 100%; outline: none; }
+.nx-video-fallback { display: flex; flex-direction: column; gap: 14px; }
+.nx-video-fallback img { width: 100%; border-radius: 24px; border: 1px solid var(--line-2); display: block; object-fit: cover; max-height: 420px; }
+.nx-video-fallback-body { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; background: var(--surface-2); border: 1px dashed var(--line); border-radius: 16px; padding: 14px 16px; }
+.nx-video-fallback-body b { font-size: 13px; color: var(--text); }
+.nx-video-fallback-body span { font-size: 12px; color: var(--muted); line-height: 2; }
+.nxb-side-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.nx-post-excerpt { font-size: 12.5px; color: var(--text-2); line-height: 2.05; margin: 8px 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

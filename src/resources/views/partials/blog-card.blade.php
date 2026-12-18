@@ -77,6 +77,10 @@
             <span class="nx-badge nx-badge--cyan" style="width:max-content">پادکست</span>
         @endif
         <h3><a href="{{ route('front.articles.show', ['slug' => $post->slug ?? $post->id]) }}">{{ $post->title }}</a></h3>
+        {{-- فاز ۱۴ — خلاصهٔ اختیاری مطابق تصویر مرجع کارت‌های «مطالب مرتبط» --}}
+        @if(!empty($showExcerpt) && ($post->short_description ?? '') !== '')
+            <p class="nx-post-excerpt">{{ \Illuminate\Support\Str::limit(strip_tags($post->short_description), 110) }}</p>
+        @endif
         <div class="nx-post-meta">
             @if($nxOptReading)
                 <span><svg width="13" height="13"><use href="#i-clock"/></svg> {{ nexus_fa_num($nxCardReadMin) }} دقیقه</span>

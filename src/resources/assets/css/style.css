@@ -82,10 +82,12 @@ ul,ol{list-style:none}
 :focus-visible{outline:2px solid var(--volt);outline-offset:2px;border-radius:4px}
 
 /* scrollbar */
-::-webkit-scrollbar{width:9px;height:9px}
+/* فاز ۱۴ — اسکرول‌بار پررنگ هماهنگ با رنگ تاکیدی (--volt با تغییر رنگ توسط JS عوض می‌شود) */
+::-webkit-scrollbar{width:11px;height:11px}
 ::-webkit-scrollbar-track{background:var(--bg-2)}
-::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:99px;border:2px solid var(--bg-2)}
-::-webkit-scrollbar-thumb:hover{background:var(--volt-dim)}
+::-webkit-scrollbar-thumb{background:var(--volt);border-radius:99px;border:2px solid var(--bg-2)}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--volt) 82%,#fff)}
+html{scrollbar-color:var(--volt) var(--bg-2);scrollbar-width:auto}
 
 /* ---------- Utilities ---------- */
 .nx-container{width:100%;max-width:1340px;margin-inline:auto;padding-inline:20px}
@@ -304,10 +306,13 @@ select.nx-input{appearance:none;background-image:linear-gradient(45deg,transpare
 @keyframes scrollDot{to{top:40px}}
 
 /* ---------- Rails (drag sliders) ---------- */
-.nx-rail{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;cursor:grab;padding-block:6px;scroll-snap-type:x proximity}
+/* فاز ۱۴ — حذف scroll-snap ریل‌ها: ریشهٔ اصلی «اسکرول ویجت‌ها کند و لگ‌دار»
+   (snap با هر تغییر scrollLeft نقاط snap را دوباره ارزیابی می‌کرد و با درگ JS
+   می‌جنگید)؛ درگ/فلش/سوایپ مثل قبل کار می‌کنند ولی بدون مقاومت snap */
+.nx-rail{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;cursor:grab;padding-block:6px;will-change:scroll-position}
 .nx-rail::-webkit-scrollbar{display:none}
-.nx-rail.is-drag{cursor:grabbing;scroll-snap-type:none}
-.nx-rail>*{scroll-snap-align:start;flex-shrink:0;user-select:none;-webkit-user-select:none}
+.nx-rail.is-drag{cursor:grabbing}
+.nx-rail>*{flex-shrink:0;user-select:none;-webkit-user-select:none}
 .nx-rail.is-drag *{pointer-events:none}
 .nx-rail-nav{display:flex;gap:8px}
 
@@ -623,16 +628,24 @@ select.nx-input{appearance:none;background-image:linear-gradient(45deg,transpare
 .nx-live-toast span{font-size:10.5px;color:var(--muted)}
 
 /* ---------- Mobile bottom nav ---------- */
+/* فاز ۱۴ — ترمیم چیدمان: ریشهٔ «منوهای پایین در موبایل بهم‌ریخته و بدون استایل»
+   = flex:1 روی a بود درحالی‌که li والدش بدون flex بود → پنج آیتم به ۲۵..۵۰px
+   فشرده می‌شدند؛ اکنون liها مساوی می‌شوند و ارتفاع CTA با بقیه هماهنگ است */
 .nx-bnav{display:none;position:fixed;bottom:0;inset-inline:0;z-index:1000;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--line-2);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.nx-bnav ul{display:flex;align-items:stretch}
-.nx-bnav a,.nx-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:10px;font-weight:600;color:var(--muted);transition:.2s;position:relative;min-height:48px;justify-content:center}
+.nx-bnav ul{display:flex;align-items:stretch;gap:2px;margin:0;padding:0;list-style:none}
+.nx-bnav li{flex:1;display:flex;min-width:0}
+.nx-bnav a,.nx-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;font-size:10px;font-weight:600;color:var(--muted);transition:.2s;position:relative;min-height:54px;text-align:center;line-height:1.5}
 .nx-bnav a.is-active,.nx-bnav a:hover{color:var(--volt)}
 .nx-bnav a.is-active::before{content:"";position:absolute;top:-7px;width:34px;height:3px;border-radius:3px;background:var(--volt)}
-.nx-bnav svg{width:21px;height:21px}
+.nx-bnav svg{width:21px;height:21px;flex-shrink:0}
 .nx-bnav .nx-dot-badge{position:absolute;top:2px;inset-inline-end:calc(50% - 18px)}
 .nx-bnav-cta{flex:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;color:var(--volt-ink)}
-.nx-bnav-cta>i{width:44px;height:44px;border-radius:15px;background:var(--grad-volt);display:grid;place-items:center;color:var(--volt-ink);box-shadow:var(--shadow-volt)}
-@media (max-width:1024px){.nx-bnav{display:block}body{padding-bottom:64px}}
+.nx-bnav-cta>i{width:40px;height:40px;border-radius:14px;background:var(--grad-volt);display:grid;place-items:center;color:var(--volt-ink);box-shadow:var(--shadow-volt)}
+@media (max-width:1024px){.nx-bnav{display:block}body{padding-bottom:78px}}
+
+/* فاز ۱۴ — اورلی بسته همیشه غیرقابل‌تعامل (حتی اگر JS هنوز display:none نگذاشته؛
+   ریشهٔ «مودال جستجو پنهان وسط صفحه ولی قابل کلیک») */
+.nx-modal:not(.is-open),.nx-drawer:not(.is-open),.nx-search-overlay:not(.is-open),.nx-lightbox:not(.is-open){pointer-events:none!important}
 
 /* ---------- Floating buttons ---------- */
 .nx-fab-wrap{position:fixed;inset-inline-end:18px;bottom:18px;z-index:980;display:flex;flex-direction:column;gap:10px}

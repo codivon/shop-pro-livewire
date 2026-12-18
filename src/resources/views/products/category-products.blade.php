@@ -35,7 +35,8 @@
     @include('front::partials.nexus-breadcrumbs')
 
     <section class="nx-section" style="padding-top:16px" data-reveal>
-        <div class="nx-container cat-layout">
+        {{-- فاز ۱۴ — cat-layout--full: دستهٔ بدون فیلتر ستون اصلی را تمام‌عرض می‌کند --}}
+        <div class="nx-container cat-layout {{ $vitHasFilter ? '' : 'cat-layout--full' }}">
 
             {{-- ================= سایدبار فیلترها (فرم GET واقعی قدیمی) ================= --}}
             @if ($vitHasFilter)

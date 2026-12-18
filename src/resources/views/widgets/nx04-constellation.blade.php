@@ -120,12 +120,5 @@
                 </div>
             @endif
         @endif
-        @if(count($nxChips))
-            <div class="mt16" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none">
-                @foreach($nxChips as $nxChip)
-                    <a href="/products" class="nx-chip{{ $nxChip['on'] ? ' is-on' : '' }}">{{ $nxChip['text'] }}</a>
-                @endforeach
-            </div>
-        @endif
     </div>
 </section>

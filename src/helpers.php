@@ -3590,3 +3590,89 @@ if (!function_exists('nexus_loot_store_claim')) {
         return $record;
     }
 }
+
+/**
+ * فاز ۱۴ — گروه‌های لینک فوترِ اختصاصی قالب فعال.
+ * ---------------------------------------------------------------------------
+ * داده از پنل «امکانات قالب ← لینک‌های فوتر» (ThemeFooterLinks اپ) می‌آید:
+ * option با کلید theme_footer_links_{قالب} شامل
+ *   ['groups' => [['title','enabled','pages'=>[شناسهٔ صفحهٔ ابزارک],'links'=>[['title','url','enabled','new_tab']]]]]
+ *
+ * فیلتر فرانت:
+ *   • گروه/لینک غیرفعال حذف می‌شود؛ لینک بی‌عنوان/بی‌آدرس حذف می‌شود
+ *   • pages خالی = همهٔ صفحه‌ها؛ در غیر این صورت فقط وقتی زمینهٔ «صفحهٔ فعال»
+ *     (front_widget_page_context — home/posts) در همان صفحات باشد نمایش داده می‌شود
+ * کش ۵ دقیقه‌ای با کلید nexus.footer.links (پنل بعد از ذخیره می‌شکند).
+ */
+if (!function_exists('nexus_footer_link_groups')) {
+function nexus_footer_link_groups(): array
+{
+    try {
+        return \Illuminate\Support\Facades\Cache::remember('nexus.footer.links', 300, function () {
+            $theme = function_exists('current_theme_name') ? current_theme_name() : 'theme';
+            $key = 'theme_footer_links_' . strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', (string) $theme) ?: 'theme');
+
+            $data = json_decode((string) option($key, ''), true);
+            if (!is_array($data) || !isset($data['groups']) || !is_array($data['groups'])) {
+                return [];
+            }
+
+            /* زمینهٔ صفحهٔ فعال (صفحه‌ساز home/posts) — بیرونِ آن صفحات صفر است */
+            $ctx = 0;
+            try {
+                if (app()->bound('front.option.context')) {
+                    $ctx = (int) app('front.option.context');
+                }
+            } catch (\Throwable $e) {
+                $ctx = 0;
+            }
+
+            $out = [];
+
+            foreach ($data['groups'] as $group) {
+                if (!is_array($group) || empty($group['enabled'])) {
+                    continue;
+                }
+
+                $title = trim((string) ($group['title'] ?? ''));
+                if ($title === '') {
+                    continue;
+                }
+
+                /* نمایش در صفحه‌ها — خالی = همهٔ صفحه‌ها */
+                $pages = array_values(array_filter(array_map('intval', (array) ($group['pages'] ?? []))));
+                if ($pages !== [] && !in_array($ctx, $pages, true)) {
+                    continue;
+                }
+
+                $links = [];
+                foreach ((array) ($group['links'] ?? []) as $link) {
+                    if (!is_array($link) || empty($link['enabled'])) {
+                        continue;
+                    }
+                    $lTitle = trim((string) ($link['title'] ?? ''));
+                    $lUrl = trim((string) ($link['url'] ?? ''));
+                    if ($lTitle === '' || $lUrl === '') {
+                        continue;
+                    }
+                    $links[] = [
+                        'title'   => $lTitle,
+                        'url'     => $lUrl,
+                        'new_tab' => !empty($link['new_tab']),
+                    ];
+                }
+
+                if ($links === []) {
+                    continue;
+                }
+
+                $out[] = ['title' => $title, 'links' => $links];
+            }
+
+            return $out;
+        });
+    } catch (\Throwable $e) {
+        return [];
+    }
+}
+}

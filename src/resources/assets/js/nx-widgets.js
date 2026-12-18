@@ -19,22 +19,41 @@
     var isRTL = (document.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl' ||
                 (getComputedStyle(document.documentElement).direction === 'rtl');
 
-    /* ---------- پارالاکس ماوس (data-parallax) ---------- */
+    /* ---------- پارالاکس ماوس (data-parallax) — فاز ۱۴ بازنویسی کارایی ----------
+       ریشهٔ «ویجت‌های اسکرول‌دار خیلی کند و لگ‌دار»: هندلر قبلی در هر
+       mousemove کل صفحه را querySelectorAll می‌کرد و با نوشتن margin
+       (layout-trigger) هر فریم reflow تمام صفحه می‌گرفت؛ اکنون:
+       ۱) فهرست عناصر کش می‌شود ۲) به‌روزرسانی در rAF حداکثر یک‌بار در فریم
+       ۳) به‌جای margin از transform (فقط compositor، بدون reflow) */
     if (window.matchMedia('(hover:hover)').matches) {
       var px = $$('[data-parallax]').filter(function (el) { return !el.__nxPx; });
       if (px.length) {
         px.forEach(function (el) { el.__nxPx = true; });
         if (!document.__nxPxBound) {
           document.__nxPxBound = true;
+          var pxRaf = null, pxX = 0, pxY = 0, pxCached = null;
           document.addEventListener('mousemove', function (e) {
-            var cx = e.clientX / window.innerWidth - .5, cy = e.clientY / window.innerHeight - .5;
-            $$('[data-parallax]').forEach(function (el) {
-              var depth = parseFloat(el.getAttribute('data-parallax')) || 20;
-              el.style.marginLeft = (-cx * depth) + 'px';
-              el.style.marginTop = (-cy * depth) + 'px';
+            pxX = e.clientX / window.innerWidth - .5;
+            pxY = e.clientY / window.innerHeight - .5;
+            if (pxRaf) return;
+            pxRaf = requestAnimationFrame(function () {
+              pxRaf = null;
+              if (!pxCached || pxCached.__nxDirty) {
+                pxCached = $$('[data-parallax]');
+                pxCached.__nxDirty = false;
+              }
+              for (var i = 0; i < pxCached.length; i++) {
+                var el = pxCached[i];
+                if (!el.isConnected) continue;
+                var depth = parseFloat(el.getAttribute('data-parallax')) || 20;
+                el.style.transform = 'translate3d(' + (-pxX * depth) + 'px,' + (-pxY * depth) + 'px,0)';
+              }
             });
-          });
+          }, { passive: true });
         }
+        /* عناصر تازهٔ SPA — فهرست کش‌شده دوباره ساخته شود */
+        if (document.__nxPxList) document.__nxPxList.__nxDirty = true;
+        document.__nxPxList = px;
       }
     }
 

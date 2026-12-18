@@ -174,6 +174,14 @@
   function nxBindUI() {
     bootHide();
 
+    /* فاز ۱۴ — بعد از هر ناوبری SPA هم اورلی‌های بسته display:none می‌شوند؛
+       DOM تازهٔ سرور inline display ندارد (فقط visibility:hidden از CSS) و
+       حلقهٔ یک‌بارهٔ پایین دیگر اجرا نمی‌شود — ریشهٔ «بعد از جابه‌جایی،
+       اورلی جستجو وسط صفحه می‌نشیند و مزاحم است» */
+    $$('.nx-modal,.nx-drawer,.nx-search-overlay,.nx-lightbox').forEach(function (ov) {
+      if (!ov.classList.contains('is-open')) hardHide(ov);
+    });
+
     /* toggle تم و رنگ‌بندی — کوکی هم نوشته می‌شود تا بعد از ناوبری SPA،
        سرور همان تم/رنگ را در data-theme/data-accent رندر کند (ریشهٔ
        «تم بعد از رفتن به صفحهٔ دیگر تغییر می‌کند» — localStorage فقط

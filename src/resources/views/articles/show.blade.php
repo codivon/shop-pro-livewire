@@ -72,6 +72,11 @@
        ۱) جستجو در مجله (b18)  ۲) دسته‌های مجله (b19)
        ۳) تازه‌ترین مقالات (ساخت سفارشی)  ۴) پربحث‌ترین‌ها (ساخت سفارشی)
        ۵) خبرنامه مجله (b16)   ۶) برچسب‌های داغ (b15 در حالت سایدبار) */
+    /* فاز ۲۶۹ — ابزارک‌های سایدبار چپ (بدون بنر حذف‌شده b20)
+       فاز ۱۴ — چیدمان مطابق تصویر مرجع کاربر:
+       جستجو در مجله (b18) ← دسته‌های مجله (b19) ← پربازدیدترین مطالب
+       ← خبرنامه (b16) ← برچسب‌های داغ (b15) — بدون فهرست مطالب/
+       تازه‌ترین/پربحث‌ترین‌ها (در تصویر مرجع نیستند) */
     $vitSideWidgets = [
         'b18-sidebar-search',
         'b19-sidebar-categories',
@@ -81,25 +86,7 @@
         'b16-newsletter-mini',
     ];
 
-    /* فاز ۲۶۹ — پربحث‌ترین‌ها + آخرین مقالات با تصویر (ساخت سفارشی برای سایدبار تک‌مقاله)
-       اصلاح: HAVING روی alias در SQLite «non-aggregate» خطا می‌دهد — فیلتر با
-       whereHas روی رابطه (هم‌معنا و سازگار با همهٔ درایورها). */
-    $vitShowMostCommented = \App\Models\Post::query()
-        ->published()
-        ->whereHas('acceptedComments', fn ($q) => $q->where('status', 'accepted'))
-        ->withCount(['acceptedComments' => fn ($q) => $q->where('status', 'accepted')])
-        ->orderByDesc('accepted_comments_count')
-        ->limit(5)
-        ->get();
-
-    $vitShowLatest = \App\Models\Post::query()
-        ->published()
-        ->where('id', '!=', $post->id)
-        ->latest()
-        ->limit(5)
-        ->get();
-
-    /* فاز ۱۳ — «پرطرفدارترین مطالب» سایدبار (پربازدیدترین مقالات منتشرشده)
+    /* فاز ۱۳ — «پربازدیدترین مطالب» سایدبار (پربازدیدترین مقالات منتشرشده)
        مطابق تصویر مرجع کاربر؛ کارت هم‌سبک «تازه‌ترین مقالات» با شمارندهٔ بازدید */
     $vitShowPopular = \App\Models\Post::query()
         ->published()
@@ -130,44 +117,80 @@
              ======================================================== --}}
         <div class="nx-blog-main">
 
-            {{-- ================= سربرگ مقاله ================= --}}
-            <header class="nxb-arthead">
-                <div class="flex aic g8" style="flex-wrap:wrap">
-                    @if($vitFirstCat)
-                        <a class="nx-chip is-on" href="{{ route('front.articles.index', ['cat' => $vitFirstCat->slug]) }}">{{ $vitFirstCat->title }}</a>
+            {{-- ================= سربرگ مقاله — کارت گرادیانی مطابق تصویر مرجع ================= --}}
+            <header class="nxb-arthead nxb-arthead-card">
+                {{-- فاز ۱۴ — ردیف «ناشر پست» مثل تصویر مرجع --}}
+                <div class="nxb-publisher">
+                    @if($post->admin)
+                        <span class="nxb-av nxb-av--sm" style="background:{{ $vitAuthorColor }}">{{ mb_substr($post->admin->full_name ?? 'ن', 0, 1) }}</span>
+                        <span class="pub-l">ناشر پست:</span>
+                        <a href="{{ route('front.articles.index', ['profile' => $post->admin->username]) }}">{{ $post->admin->full_name ?? 'ناشناس' }}</a>
                     @endif
                     @if($post->is_editor_pick)
                         <span class="nx-badge nx-badge--amber" style="width:max-content"><svg width="12" height="12"><use href="#i-award"/></svg> انتخاب سردبیر</span>
                     @endif
-                    <span class="nx-badge nx-badge--line" style="width:max-content"><svg width="12" height="12"><use href="#i-clock"/></svg> {{ nexus_fa_num($readingTime) }} دقیقه مطالعه</span>
                 </div>
                 <h1>{{ $post->title }}</h1>
-                @if($post->short_description)
-                    <p class="nxb-artex">{{ $post->short_description }}</p>
-                @endif
                 <div class="nxb-artmeta">
-                    @if($post->admin)
-                        <a class="m" href="{{ route('front.articles.index', ['profile' => $post->admin->username]) }}">
-                            <span class="nxb-av nxb-av--sm" style="background:{{ $vitAuthorColor }}">{{ mb_substr($post->admin->full_name ?? 'ن', 0, 1) }}</span>
-                            {{ $post->admin->full_name ?? 'ناشناس' }}
-                        </a>
+                    @if($vitFirstCat)
+                        <span class="m"><svg width="14" height="14"><use href="#i-grid"/></svg> دسته‌بندی: <a href="{{ route('front.articles.index', ['cat' => $vitFirstCat->slug]) }}">{{ $vitFirstCat->title }}</a></span>
                     @endif
-                    <span class="m"><svg width="14" height="14"><use href="#i-clock"/></svg> {{ jdate($post->created_at)->format('d F Y') }}</span>
                     <span class="m"><svg width="14" height="14"><use href="#i-eye"/></svg> {{ $vitViews($post->view) }} بازدید</span>
+                    <span class="m"><svg width="14" height="14"><use href="#i-clock"/></svg> {{ jdate($post->created_at)->format('d F Y') }}</span>
+                    <span class="m"><svg width="14" height="14"><use href="#i-news"/></svg> مطالعه {{ nexus_fa_num($readingTime) }} دقیقه</span>
                     <a class="m" href="#comments"><svg width="14" height="14"><use href="#i-chat"/></svg> {{ nexus_fa_num($post->acceptedComments()->count()) }} دیدگاه</a>
                 </div>
             </header>
 
             {{-- ================= تصویر شاخص / پخش ویدیو ================= --}}
+            {{-- فاز ۱۴ — ویدیو: لینک embed یوتیوب/آپارات/ویمیو با iframe رندر می‌شود؛
+               فایل مستقیم با player واقعی + فالبک «کدک پشتیبانی‌نشده»
+               (ریشهٔ «صدا پخش می‌شود ولی تصویر عکس شاخص است» = ویدیو بدون
+               تراک تصویری قابل decode یا فایل صوتی — videoWidth=0 → فالبک) --}}
             @if($isMedia)
-                <figure style="margin:0">
-                    <video controls preload="metadata"
-                           style="width:100%;max-height:460px;display:block;border-radius:24px;border:1px solid var(--line-2);background:var(--bg-2)"
-                           poster="{{ $post->image ? nexus_img($post->image, 1200, 1200) : theme_asset('img/logo.png') }}">
-                        <source src="{{ asset($mediaUrl) }}" type="video/mp4">
-                        مرورگر شما از ویدیو پشتیبانی نمی‌کند.
-                    </video>
-                </figure>
+                @php
+                    $vitMediaEmbed = $isVideo ? nexus_video_embed($mediaUrl) : ($isPodcast ? null : null);
+                    $vitMediaExt = strtolower(pathinfo(parse_url($mediaUrl, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
+                    $vitMediaMime = match ($vitMediaExt) {
+                        'webm' => 'video/webm',
+                        'ogv', 'ogg' => 'video/ogg',
+                        'mov' => 'video/quicktime',
+                        'm3u8' => 'application/x-mpegURL',
+                        default => 'video/mp4',
+                    };
+                    $vitMediaPoster = $post->image ? nexus_img($post->image, 1200, 1200) : theme_asset('img/logo.png');
+                @endphp
+                @if($isVideo && is_array($vitMediaEmbed) && ($vitMediaEmbed['type'] ?? '') === 'embed')
+                    <figure class="nx-article-cover nx-article-video">
+                        <iframe src="{{ $vitMediaEmbed['src'] }}"
+                                loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen
+                                title="{{ $post->title }}"></iframe>
+                    </figure>
+                @elseif($isVideo)
+                    <figure class="nx-article-cover nx-article-video" data-nx-video>
+                        <video controls playsinline preload="metadata" poster="{{ $vitMediaPoster }}">
+                            <source src="{{ asset($mediaUrl) }}" type="{{ $vitMediaMime }}">
+                            مرورگر شما از ویدیو پشتیبانی نمی‌کند.
+                        </video>
+                        <figcaption class="nx-video-fallback" hidden>
+                            <img src="{{ $vitMediaPoster }}" alt="{{ $post->title }}">
+                            <div class="nx-video-fallback-body">
+                                <b>پخش تصویری این ویدیو در مرورگر شما ممکن نیست</b>
+                                <span>کدک ویدیو پشتیبانی نمی‌شود؛ می‌توانید فایل را دانلود و با پخش‌کنندهٔ دستگاه ببینید.</span>
+                                <a class="nx-btn nx-btn--outline nx-btn--sm" href="{{ asset($mediaUrl) }}" target="_blank" rel="noopener">
+                                    <svg width="14" height="14"><use href="#i-external"/></svg> پخش در تب جدید
+                                </a>
+                            </div>
+                        </figcaption>
+                    </figure>
+                @elseif($isPodcast)
+                    <figure class="nx-article-cover nx-article-podcast">
+                        <audio controls preload="metadata" style="width:100%">
+                            <source src="{{ asset($mediaUrl) }}">
+                        </audio>
+                    </figure>
+                @endif
             @elseif($post->image)
                 <div class="nx-article-cover">
                     <img src="{{ nexus_img($post->image, 1200, 1200) }}" alt="{{ $post->title }}" loading="eager" decoding="async">
@@ -184,6 +207,11 @@
                 <button type="button" class="nxb-sharebtn" aria-label="کپی لینک" data-url="{{ request()->url() }}" data-copy-link><svg width="16" height="16"><use href="#i-external"/></svg></button>
                 <button type="button" class="nxb-sharebtn" aria-label="چاپ مقاله" onclick="window.print()"><svg width="16" height="16"><use href="#i-print"/></svg></button>
             </div>
+
+            {{-- فاز ۱۴ — کارت «معرفی کوتاه» زیر ردیف اشتراک‌گذاری مثل تصویر مرجع --}}
+            @if($post->short_description)
+                <div class="nxb-artintro">{{ $post->short_description }}</div>
+            @endif
 
             {{-- ================= بدنهٔ مقاله (تایپوگرافی prose) ================= --}}
             <article class="nxb-prose">
@@ -212,26 +240,6 @@
                     </button>
                 </div>
             </div>
-
-            {{-- ================= برچسب‌ها — همان هشتگ‌های قدیمی ================= --}}
-            {{-- Post مدل تگ ندارد؛ از جدول taggables (همان الگوی Get_All_Tags در helpers) --}}
-            @php
-                $vitTagIds = \DB::table('taggables')
-                    ->where('taggable_type', \App\Models\Post::class)
-                    ->where('taggable_id', $post->id)
-                    ->pluck('tag_id')->all();
-                $vitTags = $vitTagIds ? \App\Models\Tag::whereIn('id', $vitTagIds)->get() : collect();
-            @endphp
-            @if($vitTags->isNotEmpty())
-                <div class="nxb-tagrow">
-                    <span class="tagl"><svg width="14" height="14"><use href="#i-tag"/></svg> برچسب‌ها:</span>
-                    <div class="tags">
-                        @foreach($vitTags as $tag)
-                            <a class="nx-chip nxb-chip-sm" href="{{ route('front.articles.index', ['tag' => $tag->slug]) }}">{{ $tag->name }}</a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
 
             {{-- ================= کارت نویسنده ================= --}}
             @if($post->admin)
@@ -262,20 +270,20 @@
                 </div>
             @endif
 
-            {{-- ================= مقالات مرتبط — گرید کارت‌های مقاله ================= --}}
+            {{-- ================= مطالب مرتبط — گرید کارت‌های مقاله (مطابق تصویر مرجع) ================= --}}
             @if(($relatedPosts ?? collect())->isNotEmpty())
-                <section aria-label="مقالات مرتبط">
+                <section aria-label="مطالب مرتبط">
                     <div class="nx-sec-head">
                         <div>
                             <span class="nx-sec-tag">RELATED</span>
-                            <h2 class="nx-sec-title">مقالات مرتبط</h2>
+                            <h2 class="nx-sec-title">مطالب مرتبط</h2>
                             <p class="nx-sec-sub">بیشتر بخوانید از مجله {{ option('info_site_title', 'اوپاشاپ') }}</p>
                         </div>
-                        <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ route('front.articles.index') }}">همه مقالات <svg width="14" height="14"><use href="#i-arrow-left"/></svg></a>
+                        <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ route('front.articles.index') }}">همه مطالب <svg width="14" height="14"><use href="#i-arrow-left"/></svg></a>
                     </div>
                     <div class="nxb-grid nxb-grid-3">
                         @foreach($relatedPosts->take(6) as $relatedPost)
-                            @include('front::partials.blog-card', ['post' => $relatedPost])
+                            @include('front::partials.blog-card', ['post' => $relatedPost, 'showExcerpt' => true])
                         @endforeach
                     </div>
                 </section>
@@ -286,20 +294,13 @@
         </div>
 
         {{-- ========================================================
-             سایدبار چپ — ابزارک‌های واقعی مجله با شیء سبک + فهرست مطالب چسبان
+             سایدبار چپ — چیدمان مطابق تصویر مرجع کاربر (فاز ۱۴):
+             جستجو ← دسته‌ها ← پربازدیدترین (با تاریخ) ← خبرنامه ← برچسب‌های داغ
+             + برچسب‌های اختصاصی مقاله. فهرست مطالب/تازه‌ترین/پربحث‌ترین‌ها
+             حذف شدند (در تصویر مرجع نیستند)؛ استخراج شناسهٔ تیترها برای
+             انکرهای داخلی محتوا باقی است.
              ======================================================== --}}
         <aside class="nx-art-side" aria-label="ابزارک‌های کناری مجله">
-            {{-- فهرست مطالب چسبان — nx-side-card sticky (فقط وقتی تیتر وجود دارد) --}}
-            @if(count($vitToc) > 1)
-                <div class="nx-side-card" style="position:sticky;top:calc(var(--header-h, 88px) + 16px)">
-                    <div class="nx-side-title"><svg width="17" height="17"><use href="#i-menu"/></svg> فهرست مطالب</div>
-                    <div class="nxb-toc-list">
-                        @foreach($vitToc as $vitTocItem)
-                            <a href="#{{ $vitTocItem['id'] }}" class="{{ $vitTocItem['lvl'] === 3 ? 'nxb-toc-sub' : '' }}">{{ $vitTocItem['t'] }}</a>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
 
             {{-- ابزارک‌های بالای سایدبار (جستجو / دسته‌های مجله) --}}
             @foreach($vitSideWidgets as $vitSwKey)
@@ -311,52 +312,17 @@
                 @endif
             @endforeach
 
-            {{-- فاز ۲۸۸ — آخرین مقالات با تصویر (لیست مدرن) — پیش از پربحث‌ترین‌ها طبق ترتیب درخواست کاربر --}}
-            @if($vitShowLatest->isNotEmpty())
-                <div class="nx-side-card">
-                    <div class="nx-side-title"><svg width="17" height="17"><use href="#i-news"/></svg> تازه‌ترین مقالات</div>
-                    @foreach($vitShowLatest as $vitLP)
-                        <a class="nxb-minipost" href="{{ route('front.articles.show', ['slug' => $vitLP->slug]) }}">
-                            <img src="{{ $vitLP->image ? nexus_img($vitLP->image, 320, 320) : theme_asset('img/blog-2.jpg') }}"
-                                 alt="{{ $vitLP->title }}" loading="lazy">
-                            <span>
-                                <span class="t">{{ $vitLP->title }}</span>
-                                <span class="m">{{ jdate($vitLP->created_at)->format('d F Y') }}</span>
-                            </span>
-                        </a>
-                    @endforeach
-                </div>
-            @endif
-
-            {{-- فاز ۱۳ — پرطرفدارترین مطالب (پربازدیدترین) — طبق تصویر مرجع --}}
+            {{-- فاز ۱۳ — پربازدیدترین مطالب — با تاریخ مثل تصویر مرجع --}}
             @if($vitShowPopular->isNotEmpty())
                 <div class="nx-side-card">
-                    <div class="nx-side-title"><svg width="17" height="17"><use href="#i-flame"/></svg> پرطرفدارترین مطالب</div>
+                    <div class="nx-side-title"><svg width="17" height="17"><use href="#i-flame"/></svg> پربازدیدترین مطالب</div>
                     @foreach($vitShowPopular as $vitPP)
                         <a class="nxb-minipost" href="{{ route('front.articles.show', ['slug' => $vitPP->slug]) }}">
                             <img src="{{ $vitPP->image ? nexus_img($vitPP->image, 320, 320) : theme_asset('img/blog-2.jpg') }}"
                                  alt="{{ $vitPP->title }}" loading="lazy">
                             <span>
                                 <span class="t">{{ $vitPP->title }}</span>
-                                <span class="m"><svg width="12" height="12" style="vertical-align:-2px"><use href="#i-eye"/></svg> {{ $vitViews($vitPP->view) }} بازدید</span>
-                            </span>
-                        </a>
-                    @endforeach
-                </div>
-            @endif
-
-            {{-- فاز ۲۶۹ — پربحث‌ترین‌ها (لیست مدرن با شماره) --}}
-            @if($vitShowMostCommented->isNotEmpty())
-                <div class="nx-side-card">
-                    <div class="nx-side-title"><svg width="17" height="17"><use href="#i-chat"/></svg> پربحث‌ترین‌ها</div>
-                    @foreach($vitShowMostCommented as $vitMC)
-                        <a class="nxb-poprow" href="{{ route('front.articles.show', ['slug' => $vitMC->slug]) }}">
-                            <span class="nxb-pop-n">{{ nexus_fa_num($loop->iteration) }}</span>
-                            <span class="nxb-pop-body">
-                                <span class="nxb-pop-t">{{ $vitMC->title }}</span>
-                                <span class="nxb-pop-m">
-                                    <span><svg width="12" height="12"><use href="#i-chat"/></svg> {{ nexus_fa_num($vitMC->accepted_comments_count) }} نظر</span>
-                                </span>
+                                <span class="m">{{ jdate($vitPP->created_at)->format('d F Y') }}</span>
                             </span>
                         </a>
                     @endforeach
@@ -373,6 +339,25 @@
                 @endif
             @endforeach
 
+            {{-- فاز ۱۴ — برچسب‌های اختصاصی مقاله (از taggables) — اگر مقاله تگ دارد --}}
+            @php
+                $vitTagIds = \DB::table('taggables')
+                    ->where('taggable_type', \App\Models\Post::class)
+                    ->where('taggable_id', $post->id)
+                    ->pluck('tag_id')->all();
+                $vitTags = $vitTagIds ? \App\Models\Tag::whereIn('id', $vitTagIds)->get() : collect();
+            @endphp
+            @if($vitTags->isNotEmpty())
+                <div class="nx-side-card">
+                    <div class="nx-side-title"><svg width="17" height="17"><use href="#i-tag"/></svg> برچسب‌های این مقاله</div>
+                    <div class="nxb-side-tags">
+                        @foreach($vitTags as $tag)
+                            <a class="nx-chip nxb-chip-sm" href="{{ route('front.articles.index', ['tag' => $tag->slug]) }}">{{ $tag->name }}</a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             {{-- فاز ۲۸۸ — برچسب‌های داغ (b15 در حالت سایدبار: کارت هم‌اندازهٔ بقیه + عنوان با آیکون) --}}
             @if(view()->exists('front::blogs.widgets.b15-tags-cloud'))
                 @php $vitSwWidget = nexus_widget_stub('b15-tags-cloud'); @endphp
@@ -386,6 +371,30 @@
 @endsection
 
 @push('scripts')
+    {{-- فاز ۱۴ — پخش‌کنندهٔ ویدیو مقاله: تشخیص «فایل بدون تراک تصویری قابل decode»
+         (ریشهٔ «صدا پخش می‌شود ولی تصویر همان عکس شاخص می‌ماند») — وقتی
+         videoWidth=0 بود (فایل صوتی/کدک HEVC پشتیبانی‌نشده)، پوستر به‌عنوان
+         فالبک با پیام + لینک پخش در تب جدید نمایش داده می‌شود --}}
+    <script>
+        (function () {
+            document.querySelectorAll('[data-nx-video]').forEach(function (fig) {
+                if (fig.__nxVidBound) return; fig.__nxVidBound = true;
+                var v = fig.querySelector('video');
+                var fb = fig.querySelector('.nx-video-fallback');
+                if (!v || !fb) return;
+                function showFallback() {
+                    if (fb.hidden === false) return;
+                    fb.hidden = false;
+                    v.style.display = 'none';
+                }
+                v.addEventListener('loadedmetadata', function () {
+                    /* videoWidth=0 = فایل بدون تراک تصویری قابل decode */
+                    if (v.videoWidth === 0 && !v.error) showFallback();
+                });
+                v.addEventListener('error', showFallback, true);
+            });
+        })();
+    </script>
     {{-- لایک مقاله (front.articles.like) + کپی لینک — قراردادهای قدیمی حفظ شده
          (.like-button / data-action / data-post-id / .likes-count) --}}
     <script>

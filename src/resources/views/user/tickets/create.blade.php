@@ -40,7 +40,10 @@
                 <div class="fcell wide">
                     <label class="flabel">فایل‌های پیوست (اختیاری)</label>
                     <label class="nt-up" for="nt-files"><svg width="16" height="16"><use href="#i-download"/></svg> افزودن فایل یا تصویر — حداکثر ۵ مگابایت</label>
-                    <input type="file" id="nt-files" name="upload_files[]" multiple accept="image/png,image/jpeg,.zip" style="display:none">
+                    <input type="file" id="nt-files" name="upload_files[]" multiple accept="image/png,image/jpeg,.zip" style="display:none"
+                           data-nx-file-preview="nt-files-preview">
+                    {{-- فاز ۱۴ — پیش‌نمایش فایل/تصویر انتخاب‌شده قبل از ارسال --}}
+                    <div class="nx-file-preview" id="nt-files-preview" hidden></div>
                 </div>
                 <div class="fcell wide">
                     <div class="nt-note"><svg class="ic"><use href="#i-help"/></svg> تیکت‌های «زیاد» در اولویت پاسخ‌گویی قرار می‌گیرند. از ثبت تیکت تکراری برای یک موضوع خودداری کنید.</div>

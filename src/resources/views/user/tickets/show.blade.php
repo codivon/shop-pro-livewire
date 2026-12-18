@@ -66,11 +66,14 @@
                       action="{{ route('front.tickets.update', ['ticket' => $ticket]) }}" method="post" enctype="multipart/form-data">
                     @csrf
                     @method('put')
+                    {{-- فاز ۱۴ — پیش‌نمایش فایل/تصویر انتخاب‌شده قبل از ارسال --}}
+                    <div class="nx-file-preview" id="tk-files-preview" hidden></div>
                     <div class="tk-compose">
                         <label class="tk-at" for="tk-files" aria-label="پیوست فایل" style="cursor:pointer">
                             <svg class="ic"><use href="#i-download"/></svg>
                         </label>
-                        <input type="file" id="tk-files" name="upload_files[]" multiple accept="image/png,image/jpeg,.zip" style="display:none">
+                        <input type="file" id="tk-files" name="upload_files[]" multiple accept="image/png,image/jpeg,.zip" style="display:none"
+                               data-nx-file-preview="tk-files-preview">
                         <textarea rows="1" name="message" placeholder="پیام خود را بنویسید..." aria-label="متن پیام"></textarea>
                         <button type="submit" class="tk-send" aria-label="ارسال پیام"><svg class="ic"><use href="#i-send"/></svg></button>
                     </div>

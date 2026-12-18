@@ -44,6 +44,65 @@
   function initPanel() {
 
   /* =====================================================================
+     0) FILE PREVIEW — پیش‌نمایش فایل/تصویر انتخاب‌شده (فاز ۱۴)
+        صفحهٔ ثبت تیکت (#nt-files) و فرم پاسخ تیکت (#tk-files) — هر ورودی
+        با data-nx-file-preview="شناسهٔ کانتینر"؛ تصویر = بندانگشتی،
+        بقیه = چیپ آیکون‌دار با نام/حجم + دکمهٔ حذف (DataTransfer)
+     ===================================================================== */
+  document.querySelectorAll("input[type=file][data-nx-file-preview]").forEach(function (fpInput) {
+    if (fpInput.__nxFpBound) return;
+    fpInput.__nxFpBound = true;
+    var fpBox = document.getElementById(fpInput.getAttribute("data-nx-file-preview"));
+    if (!fpBox) return;
+    function fpHuman(bytes) {
+      if (bytes >= 1048576) return (bytes / 1048576).toFixed(1).replace(".", "٫") + " MB";
+      if (bytes >= 1024) return Math.round(bytes / 1024) + " KB";
+      return bytes + " B";
+    }
+    function fpRender() {
+      var files = Array.prototype.slice.call(fpInput.files || []);
+      if (!files.length) { fpBox.hidden = true; fpBox.innerHTML = ""; return; }
+      fpBox.hidden = false;
+      fpBox.innerHTML = "";
+      files.forEach(function (file, idx) {
+        var cell = document.createElement("span");
+        cell.className = "nx-fp-cell";
+        var isImg = /^image\//.test(file.type);
+        if (isImg) {
+          var img = document.createElement("img");
+          img.src = URL.createObjectURL(file);
+          img.alt = file.name;
+          img.onload = function () { URL.revokeObjectURL(img.src); };
+          cell.appendChild(img);
+        } else {
+          var ic = document.createElement("i");
+          ic.className = "nx-fp-ico";
+          ic.textContent = "." + (file.name.split(".").pop() || "file").toUpperCase();
+          cell.appendChild(ic);
+        }
+        var meta = document.createElement("span");
+        meta.className = "nx-fp-meta";
+        meta.innerHTML = "<b>" + String(file.name).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }) + "</b><small>" + fpHuman(file.size) + "</small>";
+        cell.appendChild(meta);
+        var x = document.createElement("button");
+        x.type = "button";
+        x.className = "nx-fp-x";
+        x.setAttribute("aria-label", "حذف فایل");
+        x.innerHTML = "&times;";
+        x.addEventListener("click", function () {
+          var dt = new DataTransfer();
+          Array.prototype.slice.call(fpInput.files).forEach(function (f, i) { if (i !== idx) dt.items.add(f); });
+          fpInput.files = dt.files;
+          fpRender();
+        });
+        cell.appendChild(x);
+        fpBox.appendChild(cell);
+      });
+    }
+    fpInput.addEventListener("change", fpRender);
+  });
+
+  /* =====================================================================
      1) ORDER HISTORY — status tabs
      ===================================================================== */
   var tabsWrap = document.querySelector(".pf-tabs");

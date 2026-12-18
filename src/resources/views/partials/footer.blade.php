@@ -35,6 +35,11 @@
         fn ($group) => $links->where('link_group_id', $group['key'])->isNotEmpty()
     )->values();
 
+    /* فاز ۱۴ — لینک‌های فوتر اختصاصی قالب (امکانات قالب ← لینک‌های فوتر):
+       اگر دادهٔ جدید موجود باشد، همان منبع اصلی فوتر می‌شود
+       (گروه‌ها با enabled/pages فیلتر شده + لینک‌ها با enabled/new_tab) */
+    $nxThemeLinkGroups = function_exists('nexus_footer_link_groups') ? nexus_footer_link_groups() : [];
+
     /* نشان‌های اعتماد پنل (تب مجوزها) */
     $nxBadges = [];
     try { $nxBadges = front_trust_badges(); } catch (\Throwable $e) { $nxBadges = []; }
@@ -94,20 +99,34 @@
                 @endif
             </div>
 
-            {{-- ستون‌های لینک پنل ادمین --}}
-            @foreach($nxFilledGroups->take(3) as $nxGroup)
-                <div>
-                    <h4>{{ option('link_groups_' . $nxGroup['key'], $nxGroup['name']) }}</h4>
-                    <ul>
-                        @foreach($links->where('link_group_id', $nxGroup['key'])->take(6) as $nxLink)
-                            <li><a href="{{ $nxLink->link }}">{{ $nxLink->title }}</a></li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endforeach
+            {{-- ستون‌های لینک — فاز ۱۴: دادهٔ اختصاصی قالب اولویت دارد؛
+                 وگرنه فالبک به گروه‌های قدیمی پنل --}}
+            @if(count($nxThemeLinkGroups))
+                @foreach(collect($nxThemeLinkGroups)->take(3) as $nxThemeGroup)
+                    <div>
+                        <h4>{{ $nxThemeGroup['title'] }}</h4>
+                        <ul>
+                            @foreach(collect($nxThemeGroup['links'])->take(7) as $nxThemeLink)
+                                <li><a href="{{ $nxThemeLink['url'] }}" @if($nxThemeLink['new_tab']) target="_blank" rel="noopener" @endif>{{ $nxThemeLink['title'] }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            @else
+                @foreach($nxFilledGroups->take(3) as $nxGroup)
+                    <div>
+                        <h4>{{ option('link_groups_' . $nxGroup['key'], $nxGroup['name']) }}</h4>
+                        <ul>
+                            @foreach($links->where('link_group_id', $nxGroup['key'])->take(6) as $nxLink)
+                                <li><a href="{{ $nxLink->link }}">{{ $nxLink->title }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            @endif
 
             {{-- ستون مجله (وقتی گروه کم است کامل‌تر می‌شود) --}}
-            @if($nxFilledGroups->count() < 4)
+            @if(count($nxThemeLinkGroups) === 0 && $nxFilledGroups->count() < 4)
                 <div>
                     <h4>دسترسی سریع</h4>
                     <ul>

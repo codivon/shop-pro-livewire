@@ -281,8 +281,9 @@
         </ul>
     </nav>
 
-    {{-- دکمهٔ «بازگشت به بالا» — رفتار در main.js --}}
-    <button class="nx-fab nx-fab--top" aria-label="بازگشت به بالا"><svg width="19" height="19" style="transform:rotate(180deg)"><use href="#i-chev-down"/></svg></button>
+    {{-- دکمهٔ «بازگشت به بالا» — رفتار در main.js
+         (فاز ۱۵ — به درخواست کاربر فعلاً مخفی شد؛ برای فعال‌شدن style="display:none" را بردارید) --}}
+    <button class="nx-fab nx-fab--top" aria-label="بازگشت به بالا" style="display:none"><svg width="19" height="19" style="transform:rotate(180deg)"><use href="#i-chev-down"/></svg></button>
 
     <script>
         var BASE_URL = "{{ route('front.index') }}";

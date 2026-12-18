@@ -14,8 +14,35 @@
         $nxProducts = nexus_widget_products($widget, ['count' => max(1, (int) nexus_copt($widget, 'count', 8))]);
     }
 
-    /* شمارش معکوس بنر: گزینهٔ datetime یا پایان ویژهٔ اولین محصول یا ۲۶ ساعت */
-    $nxTarget = trim((string) nexus_copt($widget, 'countdown_target', ''));
+    /* شمارش معکوس بنر — فاز ۱۵: تاریخ شمسی + ساعت جدا؛ خالی = پایان ویژهٔ
+       اولین محصول یا ۲۶ ساعت بعد. تبدیل شمسی → میلادی با Morilog CalendarUtils */
+    $nxTarget = '';
+    $nxJDate = trim((string) nexus_copt($widget, 'countdown_date', ''));
+    $nxJTime = trim((string) nexus_copt($widget, 'countdown_time', ''));
+    if ($nxJDate === '') {
+        /* سازگاری با مقدار قدیمی میلادی (countdown_target) اگر مانده باشد */
+        $nxTarget = trim((string) nexus_copt($widget, 'countdown_target', ''));
+    }
+    if ($nxJDate !== '') {
+        try {
+            /* ارقام فارسی/عربی → لاتین؛ جداکنندهٔ / یا - یا . */
+            $nxNorm = str_replace(['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹','٠','١','٢','٣','٤','٥','٦','٧','٨','٩'], ['0','1','2','3','4','5','6','7','8','9','0','1','2','3','4','5','6','7','8','9'], $nxJDate);
+            $nxParts = preg_split('/[\/\-.\s]+/u', $nxNorm, -1, PREG_SPLIT_NO_EMPTY);
+            if (count($nxParts) === 3) {
+                [$nxJy, $nxJm, $nxJd] = array_map('intval', $nxParts);
+                $nxG = \Morilog\Jalali\CalendarUtils::toGregorian($nxJy, $nxJm, $nxJd);
+                $nxH = 23; $nxI = 59;
+                if ($nxJTime !== '') {
+                    $nxTParts = preg_split('/[:\s]+/', $nxJTime, -1, PREG_SPLIT_NO_EMPTY);
+                    if (isset($nxTParts[0])) $nxH = max(0, min(23, (int) $nxTParts[0]));
+                    if (isset($nxTParts[1])) $nxI = max(0, min(59, (int) $nxTParts[1]));
+                }
+                $nxTarget = sprintf('%04d-%02d-%02dT%02d:%02d:00', $nxG[0], $nxG[1], $nxG[2], $nxH, $nxI);
+            }
+        } catch (\Throwable $e) {
+            $nxTarget = '';
+        }
+    }
     if ($nxTarget === '') {
         $nxFirst = $nxProducts->first();
         $nxTarget = ($nxFirst && $nxFirst->isSpecial() && $nxFirst->special_end_date && now()->lt($nxFirst->special_end_date))

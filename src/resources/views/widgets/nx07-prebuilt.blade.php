@@ -4,65 +4,65 @@
     مارک‌آپ عیناً index.html: سربرگ + تب‌های nx-tabs + ریل کارت‌های
     nx-pcard با حاشیهٔ RGB متحرک هنگام هاور (nx-rgb قالب خام — فاز ۶)
     و نشان درصد تخفیف روی رسانه. محصولات فروشگاه.
+    فاز ۱۵ — تب‌ها ثابت شدند به درخواست کاربر:
+      همه، جدیدترین، پربازدیدترین، پرفروش‌ترین، ارزان‌ترین، گران‌ترین
+    • تب «همه» پیش‌فرض انتخاب است (کلاس is-on سمت سرور)
+    • با انتخاب هر تب، ریلِ محصولات بر اساس همان معیار مرتب‌سازی می‌شود
+      (جدیدترین = created_at، پربازدیدترین = view، پرفروش‌ترین = sell،
+      ارزان/گران‌ترین = قیمت واقعی) — داده‌های مرتب‌سازی سمت سرور داخل
+      data-* هر کارت قرار می‌گیرد و مرتب‌سازی سمت کلاینت بدون درخواست جدید.
     ============================================================ --}}
 @php
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'سیستم‌های آماده', 'PREBUILT ARSENAL', 'تست‌شده، مونتاژشده، آماده‌ی جنگ', '', '', true);
     $nxCount = max(1, (int) nexus_copt($widget, 'count', 8) ?: 8);
-    /* فاز ۱۴ — تب‌ها فعال شدند: هر تب بر اساس تطابق متن با دسته/عنوان کالا،
-       کارت‌های ریل را فیلتر می‌کند؛ تب اول پیش‌فرض انتخاب است؛ فیلتر سمت
-       کلاینت با data-xtab روی کارت‌ها و اسکریپت انتهای ویو انجام می‌شود */
     $nxProducts = nexus_widget_products($widget, ['count' => max($nxCount, 24)]);
     $nxRailId = 'nxPre' . ($widget->id ?? uniqid());
 
+    /* تب‌های ثابت مرتب‌سازی — فاز ۱۵ (تک‌ذخیره‌سازی؛ عین درخواست کاربر) */
     $nxTabs = [];
     if (nexus_copt($widget, 'show_tabs', 'yes') === 'yes') {
-        foreach (preg_split('/\r\n|\r|\n/', (string) nexus_copt($widget, 'tabs_text', '')) as $nxI => $nxLine) {
-            $nxLine = trim($nxLine);
-            if ($nxLine !== '') {
-                $nxTabs[] = [
-                    'text' => $nxLine,
-                    'on' => $nxI === 0,
-                    /* کلید تطبیق — نیم‌فاصله/فاصله حذف و lowercase برای تطابق نرم */
-                    'key' => preg_replace('/[\s\x{200c}]+/u', '', mb_strtolower($nxLine)),
-                ];
-            }
-        }
-    }
-
-    /* برچسب‌گذاری کالاها بر اساس تب — فالبک: تب اول (همیشه خالی نمی‌ماند) */
-    $nxTagged = [];
-    foreach ($nxProducts as $nxProduct) {
-        $nxHay = preg_replace('/[\s\x{200c}]+/u', '', mb_strtolower(($nxProduct->category->title ?? '') . '|' . ($nxProduct->title ?? '')));
-        $nxTabIdx = 0;
-        foreach ($nxTabs as $nxI => $nxT) {
-            if ($nxT['key'] !== '' && mb_strpos($nxHay, $nxT['key']) !== false) { $nxTabIdx = $nxI; break; }
-        }
-        $nxTagged[] = ['product' => $nxProduct, 'tab' => $nxTabIdx];
+        $nxTabs = [
+            ['text' => 'همه',            'sort' => 'all'],
+            ['text' => 'جدیدترین',       'sort' => 'newest'],
+            ['text' => 'پربازدیدترین',   'sort' => 'mostviewed'],
+            ['text' => 'پرفروش‌ترین',    'sort' => 'mostsale'],
+            ['text' => 'ارزان‌ترین',     'sort' => 'cheapest'],
+            ['text' => 'گران‌ترین',      'sort' => 'expensive'],
+        ];
     }
 @endphp
 <section class="{{ $attrs['class'] }}{{ $nxCustom ? ' ' . $nxCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="سیستم‌های آماده">
     <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
         @include('front::partials.nx-widget-head', ['head' => $head, 'navId' => $nxRailId])
         @if(count($nxTabs))
-            <div class="nx-tabs" data-tabs="nxPreTabs{{ $widget->id ?? '' }}" data-xfilter="{{ $nxRailId }}" style="margin-bottom:20px">
+            <div class="nx-tabs" data-tabs="nxPreTabs{{ $widget->id ?? '' }}" data-xsort="{{ $nxRailId }}" style="margin-bottom:20px">
                 @foreach($nxTabs as $nxI => $nxTab)
-                    <button{{ $nxTab['on'] ? ' class="is-on"' : '' }} data-tab="{{ $nxI }}">{{ $nxTab['text'] }}</button>
+                    <button @if($nxI === 0) class="is-on" @endif data-tab="{{ $nxTab['sort'] }}">{{ $nxTab['text'] }}</button>
                 @endforeach
             </div>
         @endif
-        @if(count($nxTagged))
+        @if(count($nxProducts))
             <div class="nx-rail nx-rail--wide" id="{{ $nxRailId }}" data-reveal>
-                @foreach($nxTagged as $nxRow)
+                @foreach($nxProducts as $nxI => $nxProduct)
                     @php
-                        $nxProduct = $nxRow['product'];
                         $nxOff = front_product_discount_percent($nxProduct);
                         $nxPrice = $nxProduct->getLowestPrice(true);
                         $nxOld = $nxProduct->getLowestDiscount(true);
                         $nxImg = $nxProduct->image ? nexus_img($nxProduct->image, 320, 320) : asset('/no-image-product.svg');
+                        /* داده‌های مرتب‌سازی برای اسکریپت تب‌ها */
+                        $nxTs = optional($nxProduct->created_at)->timestamp ?: 0;
+                        $nxView = (int) ($nxProduct->view ?? 0);
+                        $nxSell = (int) ($nxProduct->sell ?? 0);
+                        $nxPriceRaw = ($nxPrice !== null && $nxPrice !== '') ? (int) $nxPrice : null;
                     @endphp
-                    <article class="nx-pcard nx-rgb" data-xtab="{{ $nxRow['tab'] }}">
+                    <article class="nx-pcard nx-rgb"
+                        data-idx="{{ $nxI }}"
+                        data-ts="{{ $nxTs }}"
+                        data-view="{{ $nxView }}"
+                        data-sell="{{ $nxSell }}"
+                        data-price="{{ $nxPriceRaw ?? '' }}">
                         <div class="nx-pcard-media">
                             @if($nxOff && $nxOff > 0)
                                 <span class="nx-badge nx-badge--magenta" style="position:absolute;top:12px;inset-inline-start:12px;z-index:2">{{ nexus_fa_num($nxOff) }}٪ تخفیف</span>
@@ -90,12 +90,6 @@
                     </article>
                 @endforeach
             </div>
-            @if(count($nxTabs))
-                <div class="nx-empty" data-xempty hidden style="padding:26px">
-                    <svg width="26" height="26"><use href="#i-box"/></svg>
-                    <span>برای این تب کالایی نیست.</span>
-                </div>
-            @endif
         @else
             <div class="nx-empty" style="padding:26px">
                 <svg width="26" height="26"><use href="#i-box"/></svg>
@@ -107,24 +101,35 @@
 
 @if(count($nxTabs))
     <script>
-        /* فاز ۱۴ — فیلتر ریل بر اساس تب (delegation سراسری، امن برای SPA) */
+        /* فاز ۱۵ — مرتب‌سازی ریل بر اساس تب انتخابی (delegation سراسری، امن برای SPA):
+           همه = ترتیب اصلی، جدیدترین = ts، پربازدیدترین = view،
+           پرفروش‌ترین = sell، ارزان‌ترین/گران‌ترین = price */
         (function () {
             if (window.__nxPreTabBound) return; window.__nxPreTabBound = true;
             document.addEventListener('click', function (e) {
-                var btn = e.target.closest && e.target.closest('.nx-tabs[data-xfilter] button');
+                var btn = e.target.closest && e.target.closest('.nx-tabs[data-xsort] button');
                 if (!btn) return;
-                var wrap = btn.closest('.nx-tabs[data-xfilter]');
-                var rail = document.getElementById(wrap.getAttribute('data-xfilter'));
+                var wrap = btn.closest('.nx-tabs[data-xsort]');
+                var rail = document.getElementById(wrap.getAttribute('data-xsort'));
                 if (!rail) return;
-                var tab = btn.getAttribute('data-tab');
-                var shown = 0;
-                rail.querySelectorAll('[data-xtab]').forEach(function (card) {
-                    var on = (card.getAttribute('data-xtab') === tab);
-                    card.style.display = on ? '' : 'none';
-                    if (on) shown++;
+                var sort = btn.getAttribute('data-tab') || 'all';
+                var cards = Array.prototype.slice.call(rail.querySelectorAll('.nx-pcard[data-idx]'));
+                if (!cards.length) return;
+                var num = function (el, attr, fallback) {
+                    var v = parseFloat(el.getAttribute(attr));
+                    return isNaN(v) ? fallback : v;
+                };
+                cards.sort(function (a, b) {
+                    switch (sort) {
+                        case 'newest':      return num(b, 'data-ts', 0) - num(a, 'data-ts', 0);
+                        case 'mostviewed':  return num(b, 'data-view', 0) - num(a, 'data-view', 0);
+                        case 'mostsale':    return num(b, 'data-sell', 0) - num(a, 'data-sell', 0);
+                        case 'cheapest':    return num(a, 'data-price', 9e15) - num(b, 'data-price', 9e15);
+                        case 'expensive':   return num(b, 'data-price', -1) - num(a, 'data-price', -1);
+                        default:            return num(a, 'data-idx', 0) - num(b, 'data-idx', 0);
+                    }
                 });
-                var empty = rail.parentElement.querySelector('[data-xempty]');
-                if (empty) empty.hidden = shown > 0;
+                cards.forEach(function (card) { rail.appendChild(card); });
                 rail.scrollTo({ left: 0, behavior: 'auto' });
             });
         })();

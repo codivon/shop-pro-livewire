@@ -3602,15 +3602,19 @@ if (!function_exists('nexus_loot_store_claim')) {
  *   • گروه/لینک غیرفعال حذف می‌شود؛ لینک بی‌عنوان/بی‌آدرس حذف می‌شود
  *   • pages خالی = همهٔ صفحه‌ها؛ در غیر این صورت فقط وقتی زمینهٔ «صفحهٔ فعال»
  *     (front_widget_page_context — home/posts) در همان صفحات باشد نمایش داده می‌شود
- * کش ۵ دقیقه‌ای با کلید nexus.footer.links (پنل بعد از ذخیره می‌شکند).
+ * کش ۵ دقیقه‌ای با کلید تم‌محور «footer.theme.links.{اسلاگ‌قالب}» (فاز ۱۵ —
+ * پنل بعد از ذخیره با ThemeFooterLinks::cacheKey() همین کلید را می‌شکند;
+ * هم‌قرارداد در همهٔ تم‌های SaniarTheme/VitrinTheme/WeblakShop).
  */
 if (!function_exists('nexus_footer_link_groups')) {
 function nexus_footer_link_groups(): array
 {
     try {
-        return \Illuminate\Support\Facades\Cache::remember('nexus.footer.links', 300, function () {
-            $theme = function_exists('current_theme_name') ? current_theme_name() : 'theme';
-            $key = 'theme_footer_links_' . strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', (string) $theme) ?: 'theme');
+        $theme = function_exists('current_theme_name') ? current_theme_name() : 'theme';
+        $slug = strtolower(preg_replace('/[^A-Za-z0-9]+/', '_', (string) $theme) ?: 'theme');
+
+        return \Illuminate\Support\Facades\Cache::remember('footer.theme.links.' . $slug, 300, function () use ($slug) {
+            $key = 'theme_footer_links_' . $slug;
 
             $data = json_decode((string) option($key, ''), true);
             if (!is_array($data) || !isset($data['groups']) || !is_array($data['groups'])) {

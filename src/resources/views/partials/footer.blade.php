@@ -183,10 +183,11 @@
             </div>
         </div>
 
-        {{-- نوار کپی‌رایت --}}
+        {{-- نوار کپی‌رایت — فاز ۱۵: اعتبار «طراحی و توسعه توسط وب‌لاک» کنار کپی‌رایت --}}
         <div class="nx-footer-bottom">
             <span>© {{ nexus_fa_num(jdate(now())->format('Y')) }} {{ $nxSiteTitle }} — تمام حقوق محفوظ است.</span>
-            <span class="flex g12">
+            <span class="flex aic g12">
+                <a href="https://weblak.ir" target="_blank" rel="noopener" title="طراحی و توسعه توسط وب‌لاک">طراحی و توسعه توسط وب‌لاک</a>
                 <a href="{{ route('front.contact.index') }}">تماس با ما</a>
                 <a href="{{ url('pages/faq') }}">پرسش‌های متداول</a>
                 <a href="{{ route('front.showStore') }}">فروشنده شوید</a>

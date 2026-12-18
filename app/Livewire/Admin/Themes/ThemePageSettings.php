@@ -75,16 +75,37 @@ class ThemePageSettings extends Component
         $this->entries = theme_admin_page_entries($def['option_key'], $def['entries']['defaults']);
     }
 
-    /** افزودن آیتم خالی جدید (نامحدود) */
+    /**
+     * فاز ۱۲ — افزودن آیتم جدید (نامحدود).
+     * صفحاتی که در کاتالوگ قالب «add_batch => N» دارند (مثل نبرد بنچمارک
+     * NX-30 با ۲) با هر کلیک، N آیتمِ جفت‌شده با هم می‌سازند: قالب هر آیتم
+     * به‌ترتیب از defaults کاتالوگ چرخه می‌شود (طرف ۱/طرف ۲، طرف ۱/طرف ۲ و…)
+     * تا جفت‌ها کامل ساخته شوند؛ بدون defaults = آیتم خالی مثل قبل.
+     */
     public function addEntry(): void
     {
-        $blank = [];
+        $fields  = $this->pageDef['entries']['fields'];
+        $batch   = max(1, (int) ($this->pageDef['add_batch'] ?? 1));
+        $defaults = $this->pageDef['entries']['defaults'] ?? [];
 
-        foreach ($this->pageDef['entries']['fields'] as $field) {
-            $blank[$field['key']] = $field['default'];
+        for ($b = 0; $b < $batch; $b++) {
+            $row = [];
+
+            if ($batch > 1 && $defaults !== []) {
+                $template = $defaults[((count($this->entries) + $b) % count($defaults))];
+                foreach ($fields as $field) {
+                    $row[$field['key']] = array_key_exists($field['key'], $template)
+                        ? (string) $template[$field['key']]
+                        : ($field['default'] ?? '');
+                }
+            } else {
+                foreach ($fields as $field) {
+                    $row[$field['key']] = $field['default'];
+                }
+            }
+
+            $this->entries[] = $row;
         }
-
-        $this->entries[] = $blank;
 
         /* ایندکس‌ها جابه‌جا می‌شوند — انتخاب‌ها معتبر نمی‌مانند */
         $this->selected = [];

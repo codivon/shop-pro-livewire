@@ -3655,6 +3655,9 @@ if (! function_exists('theme_admin_pages')) {
                 'icon'        => (string) ($page['icon'] ?? 'settings-2'),
                 'route'       => 'np.theme-page.show',
                 'option_key'  => 'theme_page_'.$key,
+                /* فاز ۱۲ — صفحات جفت‌شده: با هر «افزودن» N آیتم با هم ساخته
+                   می‌شوند (نبرد بنچمارک NX-30 با ۲ = طرف ۱ + طرف ۲)؛ پیش‌فرض ۱ */
+                'add_batch'   => max(1, (int) ($page['add_batch'] ?? 1)),
                 'entries'     => [
                     'label'    => (string) ($entries['label'] ?? 'آیتم'),
                     'fields'   => $normalizeFields($entries['fields'] ?? []),

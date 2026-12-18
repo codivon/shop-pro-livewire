@@ -114,7 +114,7 @@
     <template x-teleport="body">
         <div x-show="open"
              x-cloak
-             class="fixed inset-0 z-[300] flex items-center justify-center p-2 sm:p-6"
+             class="fixed inset-0 flex items-center justify-center p-2 sm:p-6" style="z-index:300"
              role="dialog"
              aria-modal="true"
              aria-label="مدیریت فایل‌ها"

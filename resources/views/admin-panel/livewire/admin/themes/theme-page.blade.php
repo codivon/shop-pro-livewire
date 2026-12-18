@@ -64,14 +64,30 @@
 
         <div class="space-y-3">
             @foreach ($entries as $i => $entry)
+                @php
+                    /* فاز ۱۲ — صفحات جفت‌شده (add_batch=2 مثل NX-30): عنوان کارت هر آیتم = «نبرد X — طرف Y»
+                       + نام نبرد (از طرف ۱ همان جفت) هم کنارش می‌آید */
+                    $nxBatch = max(1, (int) ($pageDef['add_batch'] ?? 1));
+                    if ($nxBatch > 1) {
+                        $nxBattleNo = intdiv($i, $nxBatch) + 1;
+                        $nxSideNo = ($i % $nxBatch) + 1;
+                        $nxFa = static fn ($n) => strtr((string) $n, ['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']);
+                        $nxEntryTitle = 'نبرد ' . $nxFa($nxBattleNo) . ' — طرف ' . $nxFa($nxSideNo);
+                        if ($nxSideNo === 1 && trim((string) ($entry['battle_name'] ?? '')) !== '') {
+                            $nxEntryTitle .= ' • ' . trim((string) $entry['battle_name']);
+                        }
+                    } else {
+                        $nxEntryTitle = $pageDef['entries']['label'] . ' ' . ($i + 1);
+                    }
+                @endphp
                 <div class="ap-card p-4" wire:key="entry-{{ $i }}">
                     <div class="mb-3 flex items-center justify-between gap-2">
                         <span class="flex items-center gap-2 text-[12.5px] font-bold">
                             <input type="checkbox" wire:model.live="selected" value="{{ $i }}"
                                    class="size-4 rounded border-surface-4 text-brand-600 focus:ring-brand-500/30 dark:border-night-4"
-                                   aria-label="انتخاب {{ $pageDef['entries']['label'] }} {{ $i + 1 }} برای حذف گروهی">
+                                   aria-label="انتخاب {{ $nxEntryTitle }} برای حذف گروهی">
                             <span class="flex size-7 items-center justify-center rounded-lg bg-surface-2 text-[11px] text-ink-3 dark:bg-night-3 dark:text-night-ink-2 fa-digits">{{ $i + 1 }}</span>
-                            {{ $pageDef['entries']['label'] }} {{ $i + 1 }}
+                            {{ $nxEntryTitle }}
                         </span>
                         <div class="flex items-center gap-1">
                             <button type="button" wire:click="moveUp({{ $i }})" @if($i === 0) disabled @endif
@@ -195,10 +211,16 @@
         </div>
     @endif
 
-    {{-- افزودن آیتم جدید --}}
+    {{-- افزودن آیتم جدید — فاز ۱۲: صفحات جفت‌شده با هر کلیک یک نبرد کامل (طرف ۱ + طرف ۲) می‌سازند --}}
+    @php
+        $nxBatch = max(1, (int) ($pageDef['add_batch'] ?? 1));
+        $nxAddLabel = $nxBatch > 1
+            ? 'افزودن نبرد جدید (طرف ۱ و طرف ۲ با هم ساخته می‌شوند)'
+            : 'افزودن ' . $pageDef['entries']['label'] . ' جدید';
+    @endphp
     <button type="button" wire:click="addEntry" class="ap-btn-ghost w-full !border-dashed">
         <x-admin-panel::icon name="plus" class="size-4" />
-        افزودن {{ $pageDef['entries']['label'] }} جدید
+        {{ $nxAddLabel }}
     </button>
 
     {{-- نوار ذخیره --}}
@@ -221,11 +243,8 @@
     $ppSelectedIds = collect($prodMeta[$prodPickerPath] ?? [])
         ->pluck('id')->map(fn ($v) => (int) $v)->all();
 @endphp
-<div class="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="جستجو و افزودن کالا"
-     style="position:fixed;inset:0;z-index:300">
+<div class="fixed inset-0 flex items-center justify-center p-4 sm:p-6" style="z-index:300" role="dialog" aria-modal="true" aria-label="جستجو و افزودن کالا">
     <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" wire:click="closeProdPicker" aria-hidden="true"></div>
-
-    <div class="relative flex max-h-[86vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-pop dark:border-night-line dark:bg-night-2"
          style="max-height:min(86vh,780px)"
          wire:key="prod-picker-modal">
         {{-- سربرگ مودال --}}

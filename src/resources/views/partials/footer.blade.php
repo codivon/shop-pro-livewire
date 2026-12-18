@@ -34,6 +34,12 @@
         fn ($group) => $links->where('link_group_id', $group['key'])->isNotEmpty()
     )->values();
 
+    /* فاز ۱۵ — لینک‌های فوتر اختصاصی قالب (امکانات قالب ← لینک‌های فوتر):
+       اگر دادهٔ جدید موجود باشد، همان منبع اصلی فوتر می‌شود
+       (گروه‌ها با enabled/pages فیلتر شده + لینک‌ها با enabled/new_tab)؛
+       وگرنه فالبک به گروه‌های قدیمی پنل (جدول links). */
+    $vitThemeLinkGroups = function_exists('vitrin_footer_link_groups') ? vitrin_footer_link_groups() : [];
+
     /* نشان‌های اعتماد پنل (تب مجوزها) */
     $vitBadges = [];
     try { $vitBadges = front_trust_badges(); } catch (\Throwable $e) { $vitBadges = []; }
@@ -99,20 +105,34 @@
                     @endif
                 </div>
 
-                {{-- ستون‌های لینک پنل ادمین --}}
-                @foreach($vitFilledGroups->take(3) as $vitGroup)
-                    <div class="fcol">
-                        <div class="ftitle">{{ option('link_groups_' . $vitGroup['key'], $vitGroup['name']) }}</div>
-                        <ul>
-                            @foreach($links->where('link_group_id', $vitGroup['key'])->take(6) as $vitLink)
-                                <li><a href="{{ $vitLink->link }}">{{ $vitLink->title }}</a></li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
+                {{-- ستون‌های لینک — فاز ۱۵: دادهٔ اختصاصی قالب اولویت دارد؛
+                     وگرنه فالبک به گروه‌های قدیمی پنل --}}
+                @if(count($vitThemeLinkGroups))
+                    @foreach(collect($vitThemeLinkGroups)->take(3) as $vitThemeGroup)
+                        <div class="fcol">
+                            <div class="ftitle">{{ $vitThemeGroup['title'] }}</div>
+                            <ul>
+                                @foreach(collect($vitThemeGroup['links'])->take(7) as $vitThemeLink)
+                                    <li><a href="{{ $vitThemeLink['url'] }}" @if($vitThemeLink['new_tab']) target="_blank" rel="noopener" @endif>{{ $vitThemeLink['title'] }}</a></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+                @else
+                    @foreach($vitFilledGroups->take(3) as $vitGroup)
+                        <div class="fcol">
+                            <div class="ftitle">{{ option('link_groups_' . $vitGroup['key'], $vitGroup['name']) }}</div>
+                            <ul>
+                                @foreach($links->where('link_group_id', $vitGroup['key'])->take(6) as $vitLink)
+                                    <li><a href="{{ $vitLink->link }}">{{ $vitLink->title }}</a></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+                @endif
 
                 {{-- ستون مجله (وقتی گروه کم است کامل‌تر می‌شود) --}}
-                @if($vitFilledGroups->count() < 4)
+                @if(count($vitThemeLinkGroups) === 0 && $vitFilledGroups->count() < 4)
                     <div class="fcol">
                         <div class="ftitle">مجله {{ $vitSiteTitle }}</div>
                         <ul>
@@ -156,9 +176,10 @@
             </div>
         </div>
 
-        {{-- نوار کپی‌رایت — فاز ۲۳۷: فقط یک خط وسط‌چین با لینک weblak.ir --}}
+        {{-- نوار کپی‌رایت — فاز ۱۵: نام فروشگاه + اعتبار «طراحی و توسعه توسط وب‌لاک» --}}
         <div class="fcopy"><div class="wrap-w">
-            <span>© {{ vitrin_fa_num(jdate(now())->format('Y')) }} <a class="fcopy-link" href="https://weblak.ir" target="_blank" rel="noopener">weblak</a> — تمامی حقوق محفوظ است.</span>
+            <span>© {{ vitrin_fa_num(jdate(now())->format('Y')) }} {{ $vitSiteTitle }} — تمامی حقوق محفوظ است.</span>
+            <a class="fcopy-link" href="https://weblak.ir" target="_blank" rel="noopener" title="طراحی و توسعه توسط وب‌لاک">طراحی و توسعه توسط وب‌لاک</a>
         </div></div>
     </div>
 </footer>

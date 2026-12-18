@@ -254,8 +254,9 @@
     {{-- فوتر --}}
     @include('front::partials.footer')
 
-    {{-- دکمهٔ «بازگشت به بالا» — رفتار در theme.js --}}
-    <button class="to-top" aria-label="بازگشت به بالا"><svg class="ic ic20"><use href="#i-arrowup"/></svg></button>
+    {{-- دکمهٔ «بازگشت به بالا» — رفتار در theme.js
+         (فاز ۱۵ — به درخواست کاربر فعلاً مخفی شد؛ برای فعال‌شدن style="display:none" را بردارید) --}}
+    <button class="to-top" aria-label="بازگشت به بالا" style="display:none"><svg class="ic ic20"><use href="#i-arrowup"/></svg></button>
 
     <script>
         var BASE_URL = "{{ route('front.index') }}";

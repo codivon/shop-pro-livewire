@@ -30,6 +30,16 @@ class ThemeServiceProvider extends ServiceProvider
         if ($this->app['config']->get('front') === null) {
             $this->app['config']->set('front', require __DIR__ . '/../config/general.php');
         }
+
+        // فاز ۱۵ — صفحات اختصاصی پنل مدیریت قالب (AdminPages): اپ از همین
+        // کلید می‌خواند و برای هر صفحهٔ اعلام‌شده منو + مسیر + صفحه می‌سازد.
+        // فعلاً فقط «لینک‌های فوتر» (هم‌قرارداد تم NexusTheme).
+        if ($this->app['config']->get('front.adminPages') === null) {
+            $adminPagesPath = __DIR__ . '/../config/AdminPages.php';
+            if (file_exists($adminPagesPath)) {
+                $this->app['config']->set('front.adminPages', require $adminPagesPath);
+            }
+        }
     }
 
     /**

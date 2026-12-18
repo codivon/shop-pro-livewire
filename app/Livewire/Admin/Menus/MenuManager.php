@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Menus;
 
 use App\Models\Category;
 use App\Models\Menu;
+use App\Observers\MenuObserver;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -531,6 +532,16 @@ class MenuManager extends Component
             DB::transaction(function () use ($ids) {
                 Menu::whereIn('id', $ids)->delete();
             });
+
+            /* فاز ۱۶ — حذف دسته‌جمعی (whereIn) رویداد مدل fire نمی‌کند و
+               MenuObserver::deleted اجرا نمی‌شود؛ کش فرانت بدون این فراموش
+               تا ۵ دقیقه منوی حذف‌شده را نشان می‌داد. */
+            MenuObserver::invalidateFrontCache();
+
+            /* فاز ۱۶ — حذف دسته‌جمعی (whereIn) رویداد مدل fire نمی‌کند و
+               MenuObserver::deleted اجرا نمی‌شود؛ کش فرانت بدون این فراموش
+               تا ۵ دقیقه منوی حذف‌شده را نشان می‌داد. */
+            MenuObserver::invalidateFrontCache();
         }
 
         $this->confirmingDelete = null;
@@ -617,6 +628,12 @@ class MenuManager extends Component
             Menu::whereKey($siblings[$to])->update(['ordering' => $from + 1]);
         });
 
+        /* فاز ۱۶ — update دسته‌جمعی رویداد مدل fire نمی‌کند؛ کش فرانت دستی بشکند */
+        MenuObserver::invalidateFrontCache();
+
+        /* فاز ۱۶ — update دسته‌جمعی رویداد مدل fire نمی‌کند؛ کش فرانت دستی بشکند */
+        MenuObserver::invalidateFrontCache();
+
         $this->dispatch('toast', message: 'ترتیب منوها ذخیره شد.', type: 'success');
     }
 
@@ -702,6 +719,12 @@ class MenuManager extends Component
             }
         });
 
+        /* فاز ۱۶ — update دسته‌جمعی رویداد مدل fire نمی‌کند؛ کش فرانت دستی بشکند */
+        MenuObserver::invalidateFrontCache();
+
+        /* فاز ۱۶ — خواهرها با update دسته‌جمعی مرتب می‌شوند (بدون رویداد مدل)؛ کش فرانت دستی بشکند */
+        MenuObserver::invalidateFrontCache();
+
         $this->dispatch('toast', message: 'ساختار منوها به‌روزرسانی شد.', type: 'success');
     }
 
@@ -729,6 +752,12 @@ class MenuManager extends Component
             $this->renumberSiblings($oldParentId); // پاک‌سازی گپ والد قبلی
             $this->renumberSiblings(null);         // نرمال‌سازی ترتیب ریشه‌ها
         });
+
+        /* فاز ۱۶ — update دسته‌جمعی رویداد مدل fire نمی‌کند؛ کش فرانت دستی بشکند */
+        MenuObserver::invalidateFrontCache();
+
+        /* فاز ۱۶ — خواهرها با update دسته‌جمعی مرتب می‌شوند (بدون رویداد مدل)؛ کش فرانت دستی بشکند */
+        MenuObserver::invalidateFrontCache();
 
         $this->dispatch('toast', message: 'منو به سطح ریشه منتقل شد.', type: 'success');
     }
@@ -843,6 +872,13 @@ class MenuManager extends Component
 
             $apply($nodes, null);
         });
+
+        /* فاز ۱۶ — update دسته‌جمعی رویداد مدل fire نمی‌کند؛ کش فرانت دستی بشکند */
+        MenuObserver::invalidateFrontCache();
+
+        /* فاز ۱۶ — ذخیرهٔ درخت فقط با update دسته‌جمعی است (هیچ رویداد مدل fire نمی‌شود)
+           و بدون این فراموش، کش فرانت تا ۵ دقیقه درخت قبلی را نشان می‌دهد. */
+        MenuObserver::invalidateFrontCache();
 
         $this->dispatch('toast', message: 'ساختار منوها به‌روزرسانی شد.', type: 'success');
     }

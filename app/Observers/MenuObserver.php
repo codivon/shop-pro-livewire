@@ -25,8 +25,20 @@ class MenuObserver
         $this->forget();
     }
 
-    protected function forget(): void
+    /*
+    | فاز ۱۶ — مسیرهای دسته‌جمعی پنل (MenuManager: حذف با whereIn، ذخیرهٔ درخت
+    | SortableJS و جابه‌جایی‌ها) با کوئری خام اجرا می‌شوند و رویداد مدل (deleted/
+    | saved) هیچ‌وقت روی آن‌ها fire نمی‌شود؛ یعنی کش تا ۵ دقیقه کهنه می‌ماند و
+    | «منو را حذف کردم ولی همچنان نمایش می‌دهد». این متد استاتیک همهٔ نقاط
+    | تغییرِ دسته‌جمعی هم مستقیم صدا می‌زنند تا باطل‌سازی قطعی باشد.
+    */
+    public static function invalidateFrontCache(): void
     {
         Cache::forget('front.menu.data');
+    }
+
+    protected function forget(): void
+    {
+        self::invalidateFrontCache();
     }
 }

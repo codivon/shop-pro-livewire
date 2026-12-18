@@ -64,7 +64,7 @@
                         $nxOff = front_product_discount_percent($nxProduct);
                         $nxImg = $nxProduct->image ? nexus_img($nxProduct->image, 800, 500) : asset('/no-image-product.svg');
                     @endphp
-                    <article class="nx-card nx-card-pad" style="position:relative;overflow:hidden;width:340px;background:radial-gradient(ellipse at 80% 20%,var(--{{ $nxColor }}-dim),transparent 60%),var(--surface)">
+                    <article class="nx-card nx-card-pad nx-spot-card" style="position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 20%,var(--{{ $nxColor }}-dim),transparent 60%),var(--surface)">
                         <div class="flex aic jbc">
                             @if($nxOff && $nxOff > 0)
                                 <span class="nx-badge nx-badge--{{ $nxColor }}">تخفیف {{ nexus_fa_num($nxOff) }}٪</span>

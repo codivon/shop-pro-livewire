@@ -32,6 +32,11 @@
    ============================================================================ */
 .nx-pdp-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;align-items:start}
 .nx-pdp-grid>.nx-pdp-wide{grid-column:1/-1}
+/* فاز ۱۱ — موبایل تک‌محصول: ستون ۴۰۰px باکس خرید روی صفحهٔ کوچک ریخته‌گری
+   می‌کرد (ریشهٔ «تک‌صفحه محصول در موبایل بهم‌ریخته») — تک‌ستونه می‌شود */
+@media (max-width:1024px){
+  .nx-pdp-grid{grid-template-columns:1fr}
+}
 .nx-buybox{position:sticky;top:calc(var(--header-h) + 14px);z-index:5}
 .nx-pdp-badges{position:absolute;top:12px;inset-inline-start:12px;display:flex;flex-direction:column;gap:6px;z-index:3;align-items:flex-start}
 .nx-gallery-main{cursor:zoom-in}
@@ -258,7 +263,13 @@
    [P1] کارت خرید شناور دسکتاپ (p3) + نوار خرید چسبان موبایل
    ============================================================================ */
 .nx-pdp-lower-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start;margin-top:6px}
-@media (max-width:1024px){.nx-pdp-lower-grid{grid-template-columns:1fr}.nx-p3-side{display:none}}
+/* فاز ۱۱ — در موبایل 1fr ساده برابر minmax(auto,1fr) است و محتوای بدون شکستنی
+   ستون را تا ۴۱۶px می‌کشاند (بهم‌ریختگی موبایل)؛ minmax(0,1fr) قفل می‌شود */
+@media (max-width:1024px){
+  .nx-pdp-lower-grid{grid-template-columns:minmax(0,1fr)}
+  .nx-pdp-lower-content{min-width:0}
+  .nx-p3-side{display:none}
+}
 .nx-p3-side{position:sticky;top:calc(var(--header-h) + 14px)}
 .nx-float-card{text-align:center}
 .nx-float-img{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2);aspect-ratio:1/.85}

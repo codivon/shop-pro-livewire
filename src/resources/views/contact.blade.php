@@ -1,9 +1,8 @@
 @extends('front::layouts.master', ['title' => 'تماس با ما'])
 
 @push('styles')
-    {{-- CSS افزونهٔ نقشه (پلاگین mapp) — برای حالت mapir --}}
-    <link rel="stylesheet" href="{{ theme_asset('plugin/mapp/css/mapp.min.css') }}">
-    <link rel="stylesheet" href="{{ theme_asset('plugin/mapp/css/fa/style.css') }}">
+    {{-- فاز ۱۱ — پلاگین mapp هرگز پورت نشده بود (۴۰۴)؛ حذف مرجع‌های مرده.
+         نقشهٔ گوگل/نشان CDN خودشان را دارند --}}
 @endpush
 
 @push('meta')
@@ -265,15 +264,10 @@
 @endsection
 
 @push('scripts')
-    {{-- اسکریپت‌های قدیمی تماس jQuery‌محورند (block/unblock در scripts.js) --}}
-    <script src="{{ theme_asset('js/jquery.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery.blockUI.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/localization/messages_fa.min.js') }}?v=2"></script>
-    @if(option('info_map_type')=='mapir')
-        <script type="text/javascript" src="{{ theme_asset('plugin/mapp/js/mapp.env.js') }}"></script>
-        <script type="text/javascript" src="{{ theme_asset('plugin/mapp/js/mapp.min.js?v=1') }}"></script>
-    @elseif(option('info_map_type')=='google')
+    {{-- فاز ۱۱ — اسکریپت‌های قدیمی تماس (jquery/blockUI/validate/pages/contact.js)
+         هیچ‌وقت در تم پورت نشده بودند و ۴۰۴ می‌دادند؛ فرم با POST معمولی
+         (front.contact.store) کار می‌کند. فقط مرجع‌های واقعاً موجود می‌مانند --}}
+    @if(option('info_map_type')=='google')
         {{-- defer: اسکریپت گوگل‌مپ روی IP ایران چندثانیه پارس را قفل می‌کند؛ contact.js گارد typeof google دارد --}}
         <script src="https://maps.googleapis.com/maps/api/js?key={{ option('map_api') }}" defer></script>
     @elseif(option('info_map_type')=='neshan')
@@ -282,7 +276,4 @@
         <link rel="stylesheet" href="https://static.neshan.org/sdk/web/leaflet/1.4.0/leaflet.css">
         <script src="https://static.neshan.org/sdk/web/leaflet/1.4.0/static-load.js" defer></script>
     @endif
-
-    <script src="{{ theme_asset('js/pages/blog/contact-page-vars.js') }}"></script>
-    <script src="{{ theme_asset('js/pages/contact.js?v=3') }}"></script>
 @endpush

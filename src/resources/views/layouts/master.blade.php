@@ -257,6 +257,25 @@
     {{-- فوتر --}}
     @include('front::partials.footer')
 
+    {{-- فاز ۱۱ — [NX-030] ناوبری پایین موبایل: مارک‌آپ قالب خام index.html که در
+         تم جا مانده بود (ریشهٔ «منوهای زیر صفحه در موبایل نمایش داده نمی‌شوند»).
+         زیر 1024px نمایش داده می‌شود (CSS تم) و body در همان بریک‌پوینت
+         padding-bottom:64px دارد. --}}
+    @php
+        $nxBnavUser = auth('web')->user();
+        $nxBnavCartCount = 0;
+        try { $nxBnavCartCount = $cart ? $cart->products()->count() : 0; } catch (\Throwable $e) { $nxBnavCartCount = 0; }
+    @endphp
+    <nav class="nx-bnav" aria-label="ناوبری موبایل">
+        <ul>
+            <li><a href="{{ route('front.index') }}"@if(request()->routeIs('front.index')) class="is-active"@endif><svg><use href="#i-pc"/></svg>خانه</a></li>
+            <li><a href="{{ route('front.products.index') }}"@if(request()->routeIs('front.products.index')) class="is-active"@endif><svg><use href="#i-grid"/></svg>دسته‌ها</a></li>
+            <li><a href="{{ route('front.products.specials') }}" class="nx-bnav-cta"><i><svg width="20" height="20"><use href="#i-flame"/></svg></i>شگفت‌انگیز</a></li>
+            <li><a href="{{ route('front.cart') }}" style="position:relative"><svg><use href="#i-cart"/></svg>سبد@if($nxBnavCartCount)<span class="nx-dot-badge" data-cart-count>{{ $nxBnavCartCount }}</span>@endif</a></li>
+            <li><a href="{{ $nxBnavUser ? route('front.user.profile') : route('login') }}"><svg><use href="#i-user"/></svg>پنل</a></li>
+        </ul>
+    </nav>
+
     {{-- دکمهٔ «بازگشت به بالا» — رفتار در main.js --}}
     <button class="nx-fab nx-fab--top" aria-label="بازگشت به بالا"><svg width="19" height="19" style="transform:rotate(180deg)"><use href="#i-chev-down"/></svg></button>
 

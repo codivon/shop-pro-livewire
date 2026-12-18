@@ -401,7 +401,7 @@ select.nx-input{appearance:none;background-image:linear-gradient(45deg,transpare
 .nx-fps-game:hover{border-color:var(--cyan);transform:translateY(-3px)}
 
 /* ---------- Ray-tracing compare ---------- */
-.nx-rt-compare{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line-2);aspect-ratio:16/8;user-select:none;touch-action:none;cursor:ew-resize}
+.nx-rt-compare{position:relative;width:100%;border-radius:20px;overflow:hidden;border:1px solid var(--line-2);user-select:none;touch-action:none;cursor:ew-resize;min-height:220px}
 .nx-rt-compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .nx-rt-after{clip-path:inset(0 0 0 var(--rt,50%))}
 [dir="rtl"] .nx-rt-after{clip-path:inset(0 var(--rt,50%) 0 0)}

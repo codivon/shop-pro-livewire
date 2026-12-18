@@ -951,7 +951,7 @@ return [
                     'input-type' => 'input',
                     'type' => 'text',
                     'default' => '',
-                    'class' => 'col-md-6 col-12 dir-ltr',
+                    'class' => 'col-md-12 col-12 dir-ltr',
                     'help' => 'در صورت پر بودن بر فایل بالا اولویت دارد',
                 ],
                 [
@@ -968,7 +968,7 @@ return [
                     'input-type' => 'input',
                     'type' => 'text',
                     'default' => '',
-                    'class' => 'col-md-6 col-12 dir-ltr',
+                    'class' => 'col-md-12 col-12 dir-ltr',
                     'help' => 'در صورت پر بودن بر فایل بالا اولویت دارد',
                 ],
                 [

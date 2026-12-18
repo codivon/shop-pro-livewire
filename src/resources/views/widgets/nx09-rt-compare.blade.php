@@ -31,8 +31,12 @@
 @endphp
 <section class="{{ $attrs['class'] }}{{ $nxCustom ? ' ' . $nxCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="مقایسهٔ قبل و بعد">
     {{-- فاز ۶ — تمام‌عرض: همیشه بدون کانتینر تا صحنه از لبه تا لبه صفحه برود --}}
+    {{-- فاز ۱۱ — سرصفحه در کانتینر پدینگ‌دار و صحنهٔ مقایسه در کانتینر flush —
+         یعنی خود صحنه ۱۰۰٪ عرض صفحه (لبه تا لبه بدون پدینگ) است --}}
     <div class="nx-container nx-container--full">
         @include('front::partials.nx-widget-head', ['head' => $head])
+    </div>
+    <div class="nx-container nx-container--full nx-container--flush">
         <div class="nx-rt-compare" style="height:{{ $nxHeight }}px;border-radius:0;border-inline:none" data-reveal="zoom">
             <img src="{{ $nxImgA }}" alt="{{ nexus_copt($widget, 'label_a', 'قبل') }}" loading="lazy" draggable="false" style="pointer-events:none">
             <img src="{{ $nxImgB }}" class="nx-rt-after" alt="{{ nexus_copt($widget, 'label_b', 'بعد') }}" loading="lazy" draggable="false" style="pointer-events:none">

@@ -340,14 +340,9 @@
 @endpush
 
 @push('scripts')
-    {{-- منطق قدیمی: اعتبارسنجی با jQuery Validate + ارسال آجاکسی در form-builder.js +
-         جابجایی/CSS سفارشی در form-show.js. jQuery در لایهٔ تم سراسری نیست
-         (همان کاری که contact برای contact.js کرده) پس اینجا صریحاً لود می‌شود. --}}
-    <script src="{{ theme_asset('js/jquery.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/jquery.validate.min.js') }}"></script>
-    <script src="{{ theme_asset('js/plugins/jquery-validation/localization/messages_fa.min.js') }}?v=2"></script>
-    <script src="{{ theme_asset('js/pages/form-builder.js') }}"></script>
-    <script src="{{ theme_asset('js/pages/blog/form-show.js') }}"></script>
+    {{-- فاز ۱۱ — اسکریپت‌های قدیمی فرم‌ساز (jquery/validate/form-builder/form-show)
+         هیچ‌وقت در تم پورت نشده بودند و ۴۰۴ می‌دادند؛ فرم با POST معمولی کار
+         می‌کند و پیام موفقیت با توست تم نشان داده می‌شود --}}
 
     {{-- پیام موفقیت مسیر غیرآجاکسی قدیمی (redirect back with success) با موتور توست تم --}}
     @if (session('success'))

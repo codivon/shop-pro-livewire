@@ -812,8 +812,28 @@ a.nx-wcta:hover { transform: translateY(-3px); border-color: var(--line-2); box-
 .nx-wsec .nx-rail { padding-bottom: 12px; }
 .nx-wsec .nx-rail .nx-pcard { width: 246px; }
 .nx-wsec .nx-rail--wide .nx-pcard { width: 280px; }
+/* فاز ۱۱ — کارت اسپات‌لایت (nx08) عرضش از استایل درون‌خطی به کلاس منتقل شد */
+.nx-rail .nx-card.nx-spot-card { width: 340px; }
 .nx-rail-nav { display: flex; gap: 8px; }
 .nx-rail-nav .nx-icon-btn { width: 40px; height: 40px; }
+
+/* ═══════════ فاز ۱۱ — ریسپانسیو موبایل ویجت‌ها ═══════════
+   • اسلایدرهای محصول در موبایل «۲ کارت کنار هم» (درخواست کاربر)
+   • صحنهٔ قبل/بعد (NX-09) ارتفاع متناسب عرض صفحه می‌گیرد */
+@media (max-width: 640px) {
+  .nx-rail .nx-pcard,
+  .nx-wsec .nx-rail .nx-pcard,
+  .nx-wsec .nx-rail--wide .nx-pcard,
+  .nx-rail .nx-card.nx-spot-card { width: calc(50% - 8px); min-width: 0; }
+  .nx-rt-compare { height: min(58vw, 300px) !important; }
+  .nx-rt-label { font-size: 10px; padding: 4px 9px; }
+  /* ردیف چیپ‌های انتخاب (FPS lab / نبرد بنچمارک) — موبایل: بشکند، نه بیرون‌زدگی */
+  .nx-fps-lab .flex.g8,
+  .nx-wsec .flex.g8[role="group"] { flex-wrap: wrap; max-width: 100%; }
+  /* کارت اسپات‌لایت در عرض ۲تایی: ردیف قیمت/دکمه زیر هم */
+  .nx-spot-card .flex.aic.jbc { flex-wrap: wrap; gap: 10px; }
+  .nx-spot-card .nx-btn { width: 100%; justify-content: center; }
+}
 
 /* ---------- موتور صحنهٔ اسلاید (data-nx-scene) ---------- */
 .nx-scene { position: relative; }

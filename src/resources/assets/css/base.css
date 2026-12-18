@@ -749,7 +749,8 @@ body > header { position: sticky; top: var(--vit-strip-h, 0px); z-index: 96; }
    VITRIN v1.1 — Gallery Lightbox  (official / buyers / grid)
    ===================================================================== */
 .lb-ov {
-  position: fixed; inset: 0; z-index: 200; background: rgba(6, 5, 9, 0.94);
+  /* فاز ۲۹۴ — درخواست کاربر: لایت‌باکس روی همهٔ لایه‌ها (هدر چسبان/مودال‌ها) باز شود */
+  position: fixed; inset: 0; z-index: 9999; background: rgba(6, 5, 9, 0.94);
   backdrop-filter: blur(8px); display: none; flex-direction: column;
   animation: lbFade 0.25s ease-out;
 }

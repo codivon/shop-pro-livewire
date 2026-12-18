@@ -271,14 +271,16 @@
                 <div class="nx-pdp-grid mt24">
 
                     {{-- ستون گالری — قرارداد main.js: [data-gallery] + thumbs با data-src --}}
+                    {{-- ستون گالری — قرارداد main.js: [data-gallery] + thumbs با data-src
+                         فاز ۱۳ — طبق درخواست کاربر:
+                           ۱) فلش قبلی/بعدی حذف شد
+                           ۲) تصاویر کوچک اسلایدر است و فقط ۴ تصویر اول دیده می‌شود؛
+                              روی تصویر آخرِ قابل‌مشاهده برچسب «+N تصویر» هست
+                           ۳) کلیک روی همان برچسب + دکمهٔ بزرگ‌نمایی هر دو گالری کامل
+                              (لایت‌باکس با نوار تصاویر کوچک) را باز می‌کنند --}}
                     <div class="nx-gallery" data-gallery>
                         <div class="nx-gallery-main">
                             <img src="{{ $vitGallery['official'][0]['src'] }}" alt="{{ $vitGallery['official'][0]['alt'] }}">
-                            @if(count($vitGallery['official']) > 1)
-                                {{-- فاز ۱۲ — فلش قبلی/بعدی روی تصویر اصلی (سبک دیجی‌کالا) --}}
-                                <button type="button" class="nx-gal-nav nx-gal-nav--prev" data-gal-prev aria-label="تصویر قبلی"><svg width="18" height="18" style="transform:rotate(0deg)"><use href="#i-chev-right"/></svg></button>
-                                <button type="button" class="nx-gal-nav nx-gal-nav--next" data-gal-next aria-label="تصویر بعدی"><svg width="18" height="18"><use href="#i-chev-left"/></svg></button>
-                            @endif
                             <div class="nx-pdp-badges">
                                 @if ($vitOffPercent && $vitOffPercent > 0)
                                     <span class="nx-badge nx-badge--magenta">٪{{ nexus_fa_num($vitOffPercent) }} تخفیف</span>
@@ -292,27 +294,31 @@
                                 @endif
                                 <span class="nx-badge nx-badge--green"><svg width="12" height="12"><use href="#i-check"/></svg> اصالت کالا</span>
                             </div>
-                            <span class="nx-pdp-zoom" aria-hidden="true"><svg width="14" height="14"><use href="#i-cam"/></svg> بزرگ‌نمایی</span>
+                            <button type="button" class="nx-pdp-zoom" data-gallery-more aria-label="باز کردن گالری تصاویر"><svg width="14" height="14"><use href="#i-cam"/></svg> بزرگ‌نمایی</button>
                         </div>
+                        @php
+                            /* فقط ۴ بندنگاشت اول در ریل دیده می‌شود؛ روی آخریِ قابل‌مشاهده
+                               شمارش کل تصاویر گالری («۸ تصویر») می‌نشیند و کلیک = گالری کامل */
+                            $vitThumbLimit = 4;
+                            $vitGalleryTotal = count($vitGallery['official']);
+                            $vitGalleryMore = max(0, $vitGalleryTotal - $vitThumbLimit);
+                        @endphp
                         <div class="nx-gallery-thumbs-rail nx-rail mt12" aria-label="تصاویر محصول — برای دیدن بیشتر بکشید">
-                            @foreach ($vitGallery['official'] as $vitSlideIndex => $vitSlide)
+                            @foreach (array_slice($vitGallery['official'], 0, $vitThumbLimit) as $vitSlideIndex => $vitSlide)
                                 <button type="button" class="nx-gallery-thumb {{ $vitSlideIndex === 0 ? 'is-on' : '' }}" data-src="{{ $vitSlide['src'] }}" aria-label="{{ $vitSlide['alt'] }}">
-                                    <img src="{{ $vitSlide['src'] }}" alt="{{ $vitSlide['alt'] }}" loading="lazy" decoding="async">
+                                    <img src="{{ $vitSlide['src'] }}" alt="{{ $vitSlide['alt'] }}" loading="lazy" decoding="async" draggable="false">
+                                    @if ($vitSlideIndex === $vitThumbLimit - 1 && $vitGalleryMore > 0)
+                                        <span class="nx-gallery-thumb-more" aria-hidden="true">{{ nexus_fa_num($vitGalleryTotal) }} تصویر</span>
+                                    @endif
                                 </button>
                             @endforeach
-                            @if (count($vitGallery['official']) > 1)
-                                <button type="button" class="nx-gallery-thumb nx-gallery-thumb--more" data-gallery-more data-src="{{ $vitGallery['official'][0]['src'] }}" aria-label="مشاهده گالری کامل تصاویر">
-                                    <svg width="20" height="20"><use href="#i-cam"/></svg>
-                                    <span>{{ nexus_fa_num(count($vitGallery['official'])) }} تصویر</span>
-                                </button>
-                            @endif
                         </div>
                     </div>
 
                     {{-- ستون خرید (buybox) --}}
                     <aside class="nx-card nx-card-pad nx-buybox" aria-label="جعبه خرید">
                         <div class="nx-pdp-title" style="margin:0">
-                            <h1 style="font-size:clamp(19px,2.2vw,25px);font-weight:900;line-height:1.7;margin:0">{{ $product->title }}</h1>
+                            <h1 style="font-size:clamp(16px,1.6vw,20px);font-weight:900;line-height:1.7;margin:0">{{ $product->title }}</h1>
                             @if ($product->title_en)
                                 <div class="nx-pdp-title-en nx-note" dir="ltr" style="text-align:end">{{ $product->title_en }}</div>
                             @endif
@@ -1435,12 +1441,27 @@
          (main.js با [data-gallery] خودش بازش می‌کند؛ nx-app.js هم
           window.nxLightboxOpen برای بازکردن دستی پشتیبانی می‌کند)
          =========================================================== --}}
+    {{-- فاز ۱۳ — گالری کامل سبک دیجی‌کالا: تصویر اصلی در کارت گرد + فلش‌های
+         دو طرف + نوار تصاویر کوچک پایین با حالت فعال --}}
     <div class="nx-lightbox" id="nxLightbox" role="dialog" aria-modal="true" aria-label="گالری تصاویر محصول">
         <button class="nx-icon-btn nx-lightbox-close" data-overlay-close aria-label="بستن" style="width:44px;height:44px"><svg width="18" height="18"><use href="#i-x"/></svg></button>
-        <button class="nx-lightbox-nav" data-lb-prev aria-label="تصویر قبلی" style="inset-inline-start:20px"><svg width="20" height="20"><use href="#i-chev-right"/></svg></button>
-        <img class="nx-lightbox-img" src="{{ $vitGallery['official'][0]['src'] }}" alt="{{ $vitGallery['official'][0]['alt'] }}">
+        <div class="nx-lightbox-stage">
+            <button class="nx-lightbox-nav" data-lb-prev aria-label="تصویر قبلی"><svg width="20" height="20"><use href="#i-chev-right"/></svg></button>
+            <div class="nx-lightbox-frame">
+                <img class="nx-lightbox-img" src="{{ $vitGallery['official'][0]['src'] }}" alt="{{ $vitGallery['official'][0]['alt'] }}">
+            </div>
+            <button class="nx-lightbox-nav" data-lb-next aria-label="تصویر بعدی"><svg width="20" height="20"><use href="#i-chev-left"/></svg></button>
+        </div>
         <span class="nx-lightbox-cap nx-hide"></span>
-        <button class="nx-lightbox-nav" data-lb-next aria-label="تصویر بعدی" style="inset-inline-end:20px"><svg width="20" height="20"><use href="#i-chev-left"/></svg></button>
+        @if (count($vitGallery['official']) > 1)
+            <div class="nx-lightbox-thumbs" data-lb-thumbs aria-label="تصاویر گالری">
+                @foreach ($vitGallery['official'] as $vitLbIndex => $vitLbSlide)
+                    <button type="button" class="nx-lightbox-thumb {{ $vitLbIndex === 0 ? 'is-on' : '' }}" data-lb-thumb="{{ $vitLbIndex }}" aria-label="تصویر {{ nexus_fa_num($vitLbIndex + 1) }}">
+                        <img src="{{ $vitLbSlide['src'] }}" alt="{{ $vitLbSlide['alt'] }}" loading="lazy" decoding="async" draggable="false">
+                    </button>
+                @endforeach
+            </div>
+        @endif
         <span class="nx-lightbox-count">۱ / {{ nexus_fa_num(count($vitGallery['official'])) }}</span>
     </div>
 

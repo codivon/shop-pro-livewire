@@ -575,12 +575,26 @@
          (main.js با [data-gallery] خودش بازش می‌کند؛ nx-app.js هم
           window.nxLightboxOpen برای بازکردن دستی پشتیبانی می‌کند)
          =========================================================== --}}
+    {{-- فاز ۱۳ — گالری کامل سبک دیجی‌کالا (هم‌قرارداد با show.blade.php) --}}
     <div class="nx-lightbox" id="nxLightbox" role="dialog" aria-modal="true" aria-label="گالری تصاویر محصول">
         <button class="nx-icon-btn nx-lightbox-close" data-overlay-close aria-label="بستن" style="width:44px;height:44px"><svg width="18" height="18"><use href="#i-x"/></svg></button>
-        <button class="nx-lightbox-nav" data-lb-prev aria-label="تصویر قبلی" style="inset-inline-start:20px"><svg width="20" height="20"><use href="#i-chev-right"/></svg></button>
-        <img class="nx-lightbox-img" src="{{ $vitGallery['official'][0]['src'] }}" alt="{{ $vitGallery['official'][0]['alt'] }}">
+        <div class="nx-lightbox-stage">
+            <button class="nx-lightbox-nav" data-lb-prev aria-label="تصویر قبلی"><svg width="20" height="20"><use href="#i-chev-right"/></svg></button>
+            <div class="nx-lightbox-frame">
+                <img class="nx-lightbox-img" src="{{ $vitGallery['official'][0]['src'] }}" alt="{{ $vitGallery['official'][0]['alt'] }}">
+            </div>
+            <button class="nx-lightbox-nav" data-lb-next aria-label="تصویر بعدی"><svg width="20" height="20"><use href="#i-chev-left"/></svg></button>
+        </div>
         <span class="nx-lightbox-cap nx-hide"></span>
-        <button class="nx-lightbox-nav" data-lb-next aria-label="تصویر بعدی" style="inset-inline-end:20px"><svg width="20" height="20"><use href="#i-chev-left"/></svg></button>
+        @if (count($vitGallery['official']) > 1)
+            <div class="nx-lightbox-thumbs" data-lb-thumbs aria-label="تصاویر گالری">
+                @foreach ($vitGallery['official'] as $vitLbIndex => $vitLbSlide)
+                    <button type="button" class="nx-lightbox-thumb {{ $vitLbIndex === 0 ? 'is-on' : '' }}" data-lb-thumb="{{ $vitLbIndex }}" aria-label="تصویر {{ nexus_fa_num($vitLbIndex + 1) }}">
+                        <img src="{{ $vitLbSlide['src'] }}" alt="{{ $vitLbSlide['alt'] }}" loading="lazy" decoding="async" draggable="false">
+                    </button>
+                @endforeach
+            </div>
+        @endif
         <span class="nx-lightbox-count">۱ / {{ nexus_fa_num(count($vitGallery['official'])) }}</span>
     </div>
 

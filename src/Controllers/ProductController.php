@@ -86,20 +86,39 @@ class ProductController extends Controller
     {
         $treeIds = front_category_subtree_ids($category);
 
+        /* فاز ۱۳ — ریشهٔ «صفحهٔ فروشگاه/دسته خالی است»:
+           برخی کالاها فقط ستون مستقیم category_id دارند و ردیفی در
+           pivot دسته‌ها (category_product) برایشان ثبت نشده — کوئری قبلی
+           فقط pivot را می‌دید و صفحهٔ دسته کاملاً خالی می‌شد. اکنون کالا با
+           «pivot منتشرشده» یا «category_id مستقیم داخل زیردرخت» هر دو وارد
+           صفحهٔ دسته می‌شوند. */
         $products = Product::orderByStock()
             ->frontFilter($category)
             ->published()
-            ->whereHas('categories', function ($query) use ($treeIds) {
-                $query->whereIn('categories.id', $treeIds)->published();
+            ->where(function ($query) use ($treeIds) {
+                $query->whereHas('categories', function ($q) use ($treeIds) {
+                        $q->whereIn('categories.id', $treeIds)->published();
+                    })
+                    ->orWhere(function ($q) use ($treeIds) {
+                        $q->whereIn('category_id', $treeIds);
+                    });
             })
             ->with(['lowestPrice', 'category:id,title,slug', 'labels'])
             ->latest()
             ->paginate(20);
 
+        /* همان گسترش برای بازهٔ قیمت فیلتر — pivot یا category_id مستقیم */
         $priceScope = function ($query) use ($treeIds) {
-            $query->select('category_product.product_id')
-                ->from('category_product')
-                ->whereIn('category_product.category_id', $treeIds);
+            $query->select('id')
+                ->from('products')
+                ->where(function ($q) use ($treeIds) {
+                    $q->whereIn('category_id', $treeIds)
+                        ->orWhereIn('id', function ($sub) use ($treeIds) {
+                            $sub->select('category_product.product_id')
+                                ->from('category_product')
+                                ->whereIn('category_product.category_id', $treeIds);
+                        });
+                });
         };
 
         $min_price = Price::where('stock', '>', 0)->whereIn('product_id', $priceScope)->min('price');

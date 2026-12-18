@@ -30,7 +30,7 @@
 /* ============================================================================
    [P1] صفحهٔ تک‌محصول — گرید و گالری
    ============================================================================ */
-.nx-pdp-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:26px;align-items:start}
+.nx-pdp-grid{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:26px;align-items:start}
 /* فاز ۱۱/۱۲ — موبایل/تابلت: گرید تک‌ستونه — ستون ثابت ۴۰۰px در عرض کوچک کاملاً جای گالری را می‌گرفت (عرض ۰) */
 @media (max-width:1024px){.nx-pdp-grid{grid-template-columns:minmax(0,1fr)}}
 /* فاز ۱۲ — مشخصات + معرفی کوتاه همیشه زیر تصویر (ستون گالری) می‌مانند؛
@@ -149,7 +149,7 @@
 /* ============================================================================
    [P1] نوار تب‌های چسبان + بخش‌های محتوایی
    ============================================================================ */
-.nx-ptabs-wrap{position:sticky;top:calc(var(--header-h) + 8px);z-index:55;margin-top:26px;padding-block:8px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-block:1px solid var(--line)}
+.nx-ptabs-wrap{position:sticky;top:calc(var(--header-h) + 30px);z-index:55;margin-top:26px;padding-block:8px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-block:1px solid var(--line)}
 .nx-ptabs-wrap .nx-tabs{max-width:100%;margin-inline:auto}
 .nx-ptab-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-inline-start:6px;border-radius:99px;background:var(--volt-dim);color:var(--volt);font-size:10px;font-family:var(--font-display);font-weight:700}
 .nx-ptabs-wrap .nx-tabs button.is-on .nx-ptab-count{background:var(--volt-ink);color:var(--volt)}
@@ -519,7 +519,7 @@
 
 
 /* ═══ فاز ۱۲ — فلش قبلی/بعدی گالری تک‌محصول (سبک دیجی‌کالا) ═══ */
-.nx-gal-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:42px;height:42px;border-radius:99px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(6px);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s;box-shadow:var(--shadow)}
-.nx-gal-nav:hover{background:var(--surface);color:var(--volt);border-color:var(--volt)}
-.nx-gal-nav--prev{inset-inline-start:10px}
-.nx-gal-nav--next{inset-inline-end:10px}
+
+
+
+

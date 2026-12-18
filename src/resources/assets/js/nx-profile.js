@@ -131,6 +131,32 @@
   function bindWallet(scope) {
     var fmt = function (raw) { return money(String(Math.max(0, parseInt(en(raw) || "0", 10)))) };
 
+    /* فاز ۱۳ — مارک‌آپ واقعی تم (فرم POST واقعی) هم پشتیبانی می‌شود:
+       فیلد مبلغ input[name=amount] + چیپ‌های .wl-amt[data-v] + دکمهٔ
+       «برداشت کل» [data-fill-max] + سلکت درگاه — حتی اگر اسکریپت صفحهٔ
+       کیف پول به هر دلیل اجرا نشده باشد، چیپ‌ها مقدار را می‌ریزند. */
+    var realAmt = scope.querySelector('input[name="amount"]');
+    var realChips = scope.querySelectorAll(".wl-amt[data-v]");
+    var realMax = scope.querySelector("[data-fill-max]");
+    realChips.forEach(function (ch) {
+      if (ch.__nxBoundReal) return; ch.__nxBoundReal = true;
+      ch.addEventListener("click", function () {
+        scope.querySelectorAll(".wl-amt").forEach(function (x) { x.classList.remove("on"); });
+        ch.classList.add("on");
+        if (realAmt) realAmt.value = ch.getAttribute("data-v");
+        realAmt && realAmt.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    });
+    if (realMax && realAmt) {
+      if (!realMax.__nxBoundReal) {
+        realMax.__nxBoundReal = true;
+        realMax.addEventListener("click", function () {
+          realAmt.value = realMax.getAttribute("data-fill-max");
+          realAmt.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      }
+    }
+
     /* --- charge --- */
     var cAmt = scope.querySelector("[data-wl-amt]");
     var chips = scope.querySelectorAll(".wl-amt");

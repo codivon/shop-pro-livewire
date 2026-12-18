@@ -281,8 +281,8 @@
                             @else
                                 <img src="{{ asset('/no-image-product.svg') }}" alt="{{ $item->title }}">
                             @endif
-                            <div style="flex:1;min-width:0">
-                                <a href="{{ $item->product ? route('front.products.show', $item->product) : '#' }}" style="font-size:12.5px;font-weight:800;display:block;line-height:1.7">{{ $item->title }}
+                            <div class="nxu-itemtitle">
+                                <a href="{{ $item->product ? route('front.products.show', $item->product) : '#' }}" style="font-size:12.5px;font-weight:800;display:block;line-height:1.9">{{ $item->title }}
                                     @if($item->product && $item->product->isPreOrder())
                                         {{-- نشان پیش‌فروش در سفارش مشتری --}}
                                         <span class="nx-badge nx-badge--cyan">{{ option('dt_pre_order_badge_text', 'پیش‌فروش') }}</span>
@@ -324,7 +324,7 @@
                                     <span class="text-muted" style="font-size:10.5px;font-weight:800">{{ nexus_fa_num($item->quantity) }} عدد</span>
                                 </div>
                             </div>
-                            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+                            <div class="nxu-itemprice">
                                 <span class="nx-num" style="font-size:12.5px">{{ nexus_fa_num(number_format($item->price * $item->quantity)) }} <small style="color:var(--muted)">تومان</small>@if($item->discount > 0) <s style="color:var(--muted);font-size:10.5px">{{ nexus_fa_num(number_format($item->real_price)) }}</s>@endif</span>
                                 @if($item->discount > 0)
                                     <span class="nxu-green" style="font-size:10.5px;font-weight:800">تخفیف {{ nexus_fa_num($item->discount) }}٪</span>

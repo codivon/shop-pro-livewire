@@ -37,7 +37,10 @@
     if (img && src) img.src = src;
     var cap = lb.querySelector('.nx-lightbox-cap');
     if (cap && title) cap.textContent = title;
-    lb.classList.add('is-open');
+    /* فاز ۱۳ — اورلی بسته با display:none پنهان می‌شود؛ قبل از بازکردن برگردانده شود */
+    if (lb.__nxHideTimer) { clearTimeout(lb.__nxHideTimer); lb.__nxHideTimer = null; }
+    if (lb.style.display === 'none') lb.style.display = '';
+    requestAnimationFrame(function () { lb.classList.add('is-open'); });
     document.body.style.overflow = 'hidden';
   };
 

@@ -363,3 +363,7 @@
 .nxu-amber { color: var(--amber); }
 .nxu-cyan { color: var(--cyan); }
 .nxu-magenta { color: var(--magenta); }
+
+/* فاز ۱۳ — علاقه‌مندی‌ها: همهٔ کارت‌ها هم‌اندازه (سلول + کارت با ارتفاع کامل) */
+.nx-fav-grid > .nx-fav-cell { position: relative; min-width: 0; }
+.nx-fav-grid > .nx-fav-cell > .nx-pcard { height: 100%; }

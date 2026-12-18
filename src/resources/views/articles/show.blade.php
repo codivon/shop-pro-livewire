@@ -98,6 +98,15 @@
         ->latest()
         ->limit(5)
         ->get();
+
+    /* فاز ۱۳ — «پرطرفدارترین مطالب» سایدبار (پربازدیدترین مقالات منتشرشده)
+       مطابق تصویر مرجع کاربر؛ کارت هم‌سبک «تازه‌ترین مقالات» با شمارندهٔ بازدید */
+    $vitShowPopular = \App\Models\Post::query()
+        ->published()
+        ->where('id', '!=', $post->id)
+        ->orderByDesc('view')
+        ->limit(5)
+        ->get();
 @endphp
 
 {{-- نوار پیشرفت مطالعه (article-2.html قالب — nx-progress) --}}
@@ -313,6 +322,23 @@
                             <span>
                                 <span class="t">{{ $vitLP->title }}</span>
                                 <span class="m">{{ jdate($vitLP->created_at)->format('d F Y') }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- فاز ۱۳ — پرطرفدارترین مطالب (پربازدیدترین) — طبق تصویر مرجع --}}
+            @if($vitShowPopular->isNotEmpty())
+                <div class="nx-side-card">
+                    <div class="nx-side-title"><svg width="17" height="17"><use href="#i-flame"/></svg> پرطرفدارترین مطالب</div>
+                    @foreach($vitShowPopular as $vitPP)
+                        <a class="nxb-minipost" href="{{ route('front.articles.show', ['slug' => $vitPP->slug]) }}">
+                            <img src="{{ $vitPP->image ? nexus_img($vitPP->image, 320, 320) : theme_asset('img/blog-2.jpg') }}"
+                                 alt="{{ $vitPP->title }}" loading="lazy">
+                            <span>
+                                <span class="t">{{ $vitPP->title }}</span>
+                                <span class="m"><svg width="12" height="12" style="vertical-align:-2px"><use href="#i-eye"/></svg> {{ $vitViews($vitPP->view) }} بازدید</span>
                             </span>
                         </a>
                     @endforeach

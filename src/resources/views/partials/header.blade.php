@@ -304,40 +304,7 @@
         <div class="nx-search-body">
             <div data-nx-suggest-results id="nxSuggestResults" style="display:none"></div>
 
-            @php $nxSearchSliders = get_search_sliders(5); @endphp
-            @if($nxSearchSliders->count())
-                {{-- فاز ۱۲ — اسلایدر تصاویر جستجو: گروه «اسلایدر جستجو» صفحهٔ اسلایدرهای پنل --}}
-                <div class="nx-search-slider" data-nx-search-slider aria-label="اسلایدر تصاویر جستجو">
-                    <div class="nx-search-slider-track">
-                        @foreach($nxSearchSliders as $nxSS)
-                            @php
-                                $nxSSLink = trim((string) ($nxSS->link ?? ''));
-                                $nxSSSrc = $nxSS->image ? nexus_img($nxSS->image, 680, 260) : '';
-                            @endphp
-                            @if($nxSSSrc !== '')
-                                <div class="nx-search-slide{{ $loop->first ? ' is-on' : '' }}" data-search-slide="{{ $loop->index }}">
-                                    @if($nxSSLink !== '')
-                                        <a href="{{ $nxSSLink }}" @if(($nxSS->target ?? '') !== '') target="{{ $nxSS->target }}" rel="noopener" @endif aria-label="{{ $nxSS->title }}">
-                                            <img src="{{ $nxSSSrc }}" alt="{{ $nxSS->title }}" loading="lazy" decoding="async">
-                                        </a>
-                                    @else
-                                        <img src="{{ $nxSSSrc }}" alt="{{ $nxSS->title }}" loading="lazy" decoding="async">
-                                    @endif
-                                </div>
-                            @endif
-                        @endforeach
-                    </div>
-                    @if($nxSearchSliders->count() > 1)
-                        <div class="nx-search-slider-dots" role="tablist" aria-label="اسلایدها">
-                            @foreach($nxSearchSliders as $nxSSi)
-                                <button type="button" class="{{ $loop->first ? 'is-on' : '' }}" data-search-slide-dot="{{ $loop->index }}" aria-label="اسلاید {{ nexus_fa_num($loop->index + 1) }}"></button>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            @endif
-
-            <div class="nx-search-sec mt16">
+            <div class="nx-search-sec">
                 <b>جستجوهای اخیر</b>
                 <div class="nx-search-tags" data-search-recent></div>
             </div>
@@ -352,6 +319,40 @@
                             <a href="{{ route('front.products.index', ['q' => $nxPopKw]) }}" class="nx-chip"><svg width="12" height="12"><use href="#i-trend"/></svg> {{ $nxPopKw }}</a>
                         @endforeach
                     </div>
+                </div>
+            @endif
+
+            @php $nxSearchSliders = get_search_sliders(5); @endphp
+            @if($nxSearchSliders->count())
+                {{-- فاز ۱۲ — اسلایدر تصاویر جستجو: گروه «اسلایدر جستجو» صفحهٔ اسلایدرهای پنل
+                     فاز ۱۳ — طبق درخواست کاربر اسلایدر به پایین‌ترین نقطهٔ مودال (آخر) منتقل شد --}}
+                <div class="nx-search-slider mt24" data-nx-search-slider aria-label="اسلایدر تصاویر جستجو">
+                    <div class="nx-search-slider-track">
+                        @foreach($nxSearchSliders as $nxSS)
+                            @php
+                                $nxSSLink = trim((string) ($nxSS->link ?? ''));
+                                $nxSSSrc = $nxSS->image ? nexus_img($nxSS->image, 680, 260) : '';
+                            @endphp
+                            @if($nxSSSrc !== '')
+                                <div class="nx-search-slide{{ $loop->first ? ' is-on' : '' }}" data-search-slide="{{ $loop->index }}">
+                                    @if($nxSSLink !== '')
+                                        <a href="{{ $nxSSLink }}" @if(($nxSS->target ?? '') !== '') target="{{ $nxSS->target }}" rel="noopener" @endif aria-label="{{ $nxSS->title }}">
+                                            <img src="{{ $nxSSSrc }}" alt="{{ $nxSS->title }}" loading="lazy" decoding="async" draggable="false">
+                                        </a>
+                                    @else
+                                        <img src="{{ $nxSSSrc }}" alt="{{ $nxSS->title }}" loading="lazy" decoding="async" draggable="false">
+                                    @endif
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                    @if($nxSearchSliders->count() > 1)
+                        <div class="nx-search-slider-dots" role="tablist" aria-label="اسلایدها">
+                            @foreach($nxSearchSliders as $nxSSi)
+                                <button type="button" class="{{ $loop->first ? 'is-on' : '' }}" data-search-slide-dot="{{ $loop->index }}" aria-label="اسلاید {{ nexus_fa_num($loop->index + 1) }}"></button>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             @endif
         </div>

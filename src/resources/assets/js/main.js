@@ -71,12 +71,26 @@
   function toast(m, t, s) { window.nxToast(m, t, s); }
 
   /* ---------------- Overlay system (modal / drawer / search / lightbox) ---------------- */
+  /* فاز ۱۳ — اورلی بسته باید واقعاً غیرقابل‌تعامل باشد:
+     visibility:hidden از CSS کافی نیست (کش کهنهٔ SW یا قاعدهٔ لودنشده =
+     تصویر اسلایدر جستجو با درگ وسط صفحه گرفته می‌شد). اکنون پس از پایان
+     ترنزیشن بسته‌شدن display:none می‌شود و هنگام بازشدن برمی‌گردد. */
+  var OVERLAY_CLOSE_MS = 320;
+  function hardHide(ov) {
+    if (ov && !ov.classList.contains('is-open')) ov.style.display = 'none';
+  }
   function openOverlay(sel) {
     var ov = typeof sel === 'string' ? $(sel) : sel; if (!ov) return;
-    ov.classList.add('is-open'); document.body.style.overflow = 'hidden';
+    if (ov.__nxHideTimer) { clearTimeout(ov.__nxHideTimer); ov.__nxHideTimer = null; }
+    if (ov.style.display === 'none') ov.style.display = '';
+    /* یک فریم صبر تا display قبل از ترنزیشن اعمال شود */
+    requestAnimationFrame(function () { ov.classList.add('is-open'); });
+    document.body.style.overflow = 'hidden';
   }
   function closeOverlay(ov) {
     ov.classList.remove('is-open');
+    if (ov.__nxHideTimer) clearTimeout(ov.__nxHideTimer);
+    ov.__nxHideTimer = setTimeout(function () { hardHide(ov); ov.__nxHideTimer = null; }, OVERLAY_CLOSE_MS);
     if (!$('.nx-modal.is-open,.nx-drawer.is-open,.nx-search-overlay.is-open,.nx-lightbox.is-open')) document.body.style.overflow = '';
   }
   window.nxOpenOverlay = openOverlay;
@@ -127,6 +141,22 @@
         if (inp) { e.preventDefault(); openOverlay($('#nxSearch')); setTimeout(function () { inp.focus(); }, 250); }
       }
     });
+
+    /* فاز ۱۳ — اورلی‌های بستهٔ ابتدای لود بلافاصله display:none می‌شوند
+       (حتی اگر CSS قالب هنوز لود/پارس نشده باشد، تصویر اسلایدر جستجو و
+       محتوای مودال‌ها هیچ‌جا قابل درگ/کلیک نیست — ریشهٔ «درگ وسط صفحه،
+       تصویر اسلایدر جستجو درگ می‌شود») */
+    $$('.nx-modal,.nx-drawer,.nx-search-overlay,.nx-lightbox').forEach(hardHide);
+
+    /* فاز ۱۳ — درگ بومی تصویر داخل اورلی‌های بسته به‌هیچ‌عنوان شروع نمی‌شود */
+    document.addEventListener('dragstart', function (e) {
+      var img = e.target && e.target.closest ? e.target.closest('img') : null;
+      if (!img) return;
+      var ov = img.closest('.nx-modal,.nx-drawer,.nx-search-overlay,.nx-lightbox');
+      if (ov && !ov.classList.contains('is-open')) { e.preventDefault(); return; }
+      /* تصویرهای ریل/اسلایدر تم هم هرگز درگ بومی نمی‌گیرند (درگِ خودِ ریل باید کار کند) */
+      if (img.closest('.nx-rail,.nx-search-slider,.nx-gallery,.nx-hv-track,[data-nx-rail]')) e.preventDefault();
+    }, true);
 
     /* مگامنو: بستن با کلیک روی لینکِ خود li در لمس */
     document.addEventListener('click', function (e) {
@@ -435,49 +465,85 @@
       });
     });
 
-    /* گالری + لایت‌باکس — فاز ۱۲: فلش قبلی/بعدی روی تصویر اصلی
-       (سبک دیجی‌کالا) + سوییچ با کلیک thumbnail */
+    /* گالری + لایت‌باکس — فاز ۱۳ (بازطراحی طبق درخواست کاربر):
+       • فلش قبلی/بعدی روی تصویر اصلی حذف شد
+       • ریل بندنگاشت فقط ۴ تصویر اول؛ آخرین تصویرِ قابل‌مشاهده برچسب
+         «N تصویر» (شمارش کل) دارد که گالری کامل را باز می‌کند (دکمهٔ بزرگ‌نمایی هم)
+       • لایت‌باکس = فهرست کامل NX_GALLERY + نوار بندنگاشت پایین با حالت فعال */
     $$('[data-gallery]').forEach(function (g) {
       if (g.__nxBound) return; g.__nxBound = true;
       var main = g.querySelector('.nx-gallery-main img');
-      var thumbs = $$('.nx-gallery-thumb', g).filter(function (t) { return !t.hasAttribute('data-gallery-more'); });
+      var thumbs = $$('.nx-gallery-thumb', g);
       var more = g.querySelector('[data-gallery-more]');
-      var list = thumbs.map(function (t) { return t.getAttribute('data-src') || (t.querySelector('img') || {}).getAttribute('src'); });
+      /* فهرست کامل گالری — از NX_GALLERY (تا «+N» همهٔ تصاویر را باز کند) */
+      var fullList = (window.NX_GALLERY && window.NX_GALLERY.official && window.NX_GALLERY.official.length)
+        ? window.NX_GALLERY.official.map(function (s) { return s.src; })
+        : thumbs.map(function (t) { return t.getAttribute('data-src') || (t.querySelector('img') || {}).getAttribute('src'); });
+      /* تصویرِ هر بندنگاشتِ ریل با ایندکس واقعی خودش در فهرست کامل جفت است */
+      var railSrcs = thumbs.map(function (t) { return t.getAttribute('data-src'); });
+      function idxOfSrc(src) {
+        var i = fullList.indexOf(src);
+        return i < 0 ? 0 : i;
+      }
+      function railIndexOfMain() {
+        var on = thumbs.findIndex(function (t) { return t.classList.contains('is-on'); });
+        if (on < 0) return 0;
+        return Math.max(0, idxOfSrc(railSrcs[on]));
+      }
       function show(idx) {
-        idx = (idx + list.length) % list.length;
+        idx = (idx + railSrcs.length) % railSrcs.length;
         thumbs.forEach(function (x, i) { x.classList.toggle('is-on', i === idx); });
-        var src = list[idx];
+        var src = railSrcs[idx];
         if (main && src) { main.style.opacity = 0; setTimeout(function () { main.src = src; main.style.opacity = 1; }, 140); }
         g.__nxGalIdx = idx;
       }
       thumbs.forEach(function (t, i) {
-        t.addEventListener('click', function () { show(i); });
+        t.addEventListener('click', function (e) {
+          /* کلیک روی برچسب «+N تصویر» = بازکردن گالری کامل، نه سوییچ تصویر */
+          if (e.target.closest && e.target.closest('.nx-gallery-thumb-more')) {
+            e.preventDefault(); e.stopPropagation();
+            openGallery(i);
+            return;
+          }
+          show(i);
+        });
       });
-      function step(dir) { show((g.__nxGalIdx != null ? g.__nxGalIdx : thumbs.findIndex(function (t) { return t.classList.contains('is-on'); })) + dir); }
-      var gprev = g.querySelector('[data-gal-prev]'), gnext = g.querySelector('[data-gal-next]');
-      if (gprev) gprev.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); step(-1); });
-      if (gnext) gnext.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); step(1); });
-      if (more) more.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open(idxOfMain()); });
-      var lb = $('#nxLightbox');
-      if (lb) {
+      /* فاز ۱۳ — «openGallery» در سطح خود callback تعریف می‌شود؛ نام open
+         در اسکوپ بیرونی به window.open می‌رسید و کلیکِ «+N تصویر» به‌جای
+         بازکردن گالری به /product/{index} ناوبری می‌کرد! */
+      function openGallery(i) {
+        var lb = $('#nxLightbox');
+        if (!lb) return;
         var lbImg = lb.querySelector('.nx-lightbox-img');
         var lbCount = lb.querySelector('.nx-lightbox-count');
-        function idxOfMain() {
-          var on = thumbs.findIndex(function (t) { return t.classList.contains('is-on'); });
-          return on < 0 ? 0 : on;
-        }
-        window.__nxLbShow = function (i) {
-          var idx = (i + list.length) % list.length;
-          if (lbImg && list[idx]) lbImg.src = list[idx];
-          if (lbCount) lbCount.textContent = fa(idx + 1) + ' / ' + fa(list.length);
+        var lbThumbs = $$('[data-lb-thumb]', lb);
+        window.__nxLbShow = function (i2) {
+          var idx = (i2 + fullList.length) % fullList.length;
+          if (lbImg && fullList[idx]) lbImg.src = fullList[idx];
+          if (lbCount) lbCount.textContent = fa(idx + 1) + ' / ' + fa(fullList.length);
+          lbThumbs.forEach(function (t, k) { t.classList.toggle('is-on', Number(t.getAttribute('data-lb-thumb')) === idx); });
+          var on = lb.querySelector('.nx-lightbox-thumb.is-on');
+          if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+          window.__nxLbIdx = idx;
           return idx;
         };
-        if (main) main.addEventListener('click', function () { open(idxOfMain()); });
-        function open(i) { window.__nxLbShow(i); openOverlay(lb); }
-        var prev = lb.querySelector('[data-lb-prev]'), next = lb.querySelector('[data-lb-next]');
-        if (prev) prev.addEventListener('click', function () { window.__nxLbShow((window.__nxLbIdx || 0) - 1); });
-        if (next) next.addEventListener('click', function () { window.__nxLbShow((window.__nxLbIdx || 0) + 1); });
+        if (!lb.__nxBound) {
+          lb.__nxBound = true;
+          var prev = lb.querySelector('[data-lb-prev]'), next = lb.querySelector('[data-lb-next]');
+          if (prev) prev.addEventListener('click', function () { window.__nxLbShow((window.__nxLbIdx || 0) - 1); });
+          if (next) next.addEventListener('click', function () { window.__nxLbShow((window.__nxLbIdx || 0) + 1); });
+          lbThumbs.forEach(function (t) {
+            t.addEventListener('click', function () { window.__nxLbShow(Number(t.getAttribute('data-lb-thumb'))); });
+          });
+        }
+        window.__nxLbIdx = i;
+        window.__nxLbShow(i);
+        openOverlay(lb);
       }
+      window.nxGalleryOpen = openGallery;
+
+      if (more) more.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openGallery(railIndexOfMain()); });
+      if (main) main.addEventListener('click', function () { openGallery(railIndexOfMain()); });
     });
 
     /* فیلد نظر: سوییچ دو فرم */

@@ -245,6 +245,8 @@
 @endphp
 <div class="fixed inset-0 flex items-center justify-center p-4 sm:p-6" style="z-index:300" role="dialog" aria-modal="true" aria-label="جستجو و افزودن کالا">
     <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" wire:click="closeProdPicker" aria-hidden="true"></div>
+
+    <div class="relative flex w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-pop dark:border-night-line dark:bg-night-2"
          style="max-height:min(86vh,780px)"
          wire:key="prod-picker-modal">
         {{-- سربرگ مودال --}}

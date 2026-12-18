@@ -37,6 +37,11 @@
             $footerFilledGroups = collect($footer_links)->filter(
                 fn ($group) => $links->where('link_group_id', $group['key'])->isNotEmpty()
             );
+            /* فاز ۱۵ — لینک‌های فوتر اختصاصی قالب (امکانات قالب ← لینک‌های فوتر):
+               اگر دادهٔ جدید موجود باشد، همان منبع اصلی فوتر می‌شود
+               (گروه‌ها با enabled/pages فیلتر شده + لینک‌ها با enabled/new_tab)؛
+               وگرنه فالبک به گروه‌های قدیمی پنل (جدول links). */
+            $footerThemeGroups = function_exists('saniar_footer_link_groups') ? saniar_footer_link_groups() : [];
             /* متن بلند «دربارهٔ ما» مثل نمونه: اول متن فوتر، بعد درباره‌ما، بعد توضیح کوتاه */
             $footerAboutText = trim((string) option('info_footer_text', ''))
                 ?: trim((string) option('info_about_us', ''))
@@ -106,8 +111,30 @@
         </div>
         @endif
 
-        {{-- ۲) ستون‌های لینک — گروه‌های بدون هیچ لینک نمایش داده نمی‌شوند --}}
-        @if ($footerFilledGroups->isNotEmpty())
+        {{-- ۲) ستون‌های لینک — فاز ۱۵: دادهٔ اختصاصی قالب اولویت دارد؛
+             وگرنه فالبک به گروه‌های قدیمی پنل. گروه‌های بدون هیچ لینک نمایش داده نمی‌شوند --}}
+        @if ($footerThemeGroups !== [])
+        <div class="snr-footer-links">
+            <div class="row row-cols-2 row-cols-lg-4 gy-4">
+                @foreach($footerThemeGroups as $group)
+                    <div class="col">
+                        <div class="snr-links-col">
+                            <h4 class="snr-links-title">{{ $group['title'] }}</h4>
+                            <ul>
+                                @foreach($group['links'] as $link)
+                                    <li>
+                                        <a href="{{ $link['url'] }}" @if($link['new_tab']) target="_blank" rel="noopener" @endif>
+                                            <span>{{ $link['title'] }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+        @elseif ($footerFilledGroups->isNotEmpty())
         <div class="snr-footer-links">
             <div class="row row-cols-2 row-cols-lg-4 gy-4">
                 @foreach($footerFilledGroups as $group)
@@ -202,10 +229,11 @@
         </div>
         @endif
 
-        {{-- ۵) نوار کپی‌رایت --}}
+        {{-- ۵) نوار کپی‌رایت — فاز ۱۵: اعتبار «طراحی و توسعه توسط وب‌لاک» کنار کپی‌رایت --}}
         <div class="snr-footer-copy">
             <p class="mb-0">
                 تمامی حقوق این فروشگاه متعلق به <strong>{{ option('info_site_title', 'او پی شاپ') }}</strong> می‌باشد.
+                <span class="snr-copy-credit">| طراحی و توسعه توسط <a href="https://weblak.ir" target="_blank" rel="noopener" title="طراحی و توسعه توسط وب‌لاک">وب‌لاک</a></span>
             </p>
         </div>
     </div>

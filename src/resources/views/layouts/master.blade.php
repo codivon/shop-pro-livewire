@@ -1086,8 +1086,9 @@
 {{-- سبد خرید کشویی (offcanvas) --}}
 @include('front::partials.cart')
 
-{{-- دکمهٔ «برگشت به بالا» — مستطیلی، لبهٔ چپ، وسط ارتفاع صفحه --}}
-<button type="button" id="back-to-top" aria-label="برگشت به بالا">
+{{-- دکمهٔ «برگشت به بالا» — مستطیلی، لبهٔ چپ، وسط ارتفاع صفحه
+     (فاز ۱۵ — به درخواست کاربر فعلاً مخفی شد؛ برای فعال‌شدن style="display:none" را بردارید) --}}
+<button type="button" id="back-to-top" aria-label="برگشت به بالا" style="display:none">
     <i class="bi bi-arrow-up-short"></i>
     <span>برگشت به بالا</span>
 </button>

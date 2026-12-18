@@ -8090,6 +8090,27 @@ body:has(#offcanvasCart.show) #back-to-top {
     font-weight: 700;
 }
 
+/* فاز ۱۵ — اعتبار «طراحی و توسعه توسط وب‌لاک» کنار کپی‌رایت فوتر */
+.snr-copy-credit {
+    color: var(--text-muted, #8a8f9c);
+}
+
+.snr-copy-credit a {
+    color: var(--main-color-one, #1f2937);
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity .2s ease;
+}
+
+.snr-copy-credit a:hover {
+    opacity: .75;
+    text-decoration: underline;
+}
+
+html[data-theme="dark"] .snr-copy-credit a {
+    color: var(--main-color-one, #fff);
+}
+
 /* ---------- موبایل ---------- */
 @media (max-width: 992px) {
     .snr-footer-contact-grid {

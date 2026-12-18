@@ -213,11 +213,20 @@
     </div>
 
 {{-- ═══════════ فاز ۱۰ — مودال محصول‌پیکر جستجودار (یک‌بار در هر صفحه) ═══════════ --}}
+{{-- فاز ۱۱ — سقف ارتفاع/ایندکس با استایل درون‌خطی هم تضمین می‌شود تا حتی اگر
+     کلاس‌های دلخواه تیلویند در بیلد پنل نبودند، مودال هرگز از صفحه نزند بیرون --}}
 @if ($prodPickerOpen)
-<div class="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="جستجو و افزودن کالا">
+@php
+    /* فاز ۱۱ — شناسه‌های کالاهای همین فیلد تا دکمهٔ «انتخاب شده» نشان داده شود */
+    $ppSelectedIds = collect($prodMeta[$prodPickerPath] ?? [])
+        ->pluck('id')->map(fn ($v) => (int) $v)->all();
+@endphp
+<div class="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label="جستجو و افزودن کالا"
+     style="position:fixed;inset:0;z-index:300">
     <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" wire:click="closeProdPicker" aria-hidden="true"></div>
 
     <div class="relative flex max-h-[86vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-pop dark:border-night-line dark:bg-night-2"
+         style="max-height:min(86vh,780px)"
          wire:key="prod-picker-modal">
         {{-- سربرگ مودال --}}
         <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3 dark:border-night-line">
@@ -268,11 +277,20 @@
                                     <p class="font-mono text-[10.5px] text-ink-3 dark:text-night-ink-2 fa-digits">شناسه: {{ $pr['id'] }}</p>
                                 </div>
                             </div>
-                            <button type="button" wire:click="pickProduct({{ $pr['id'] }})"
-                                    class="ap-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3! py-2! text-[11.5px]">
-                                <x-admin-panel::icon name="plus" class="size-3.5" />
-                                افزودن
-                            </button>
+                            @if (in_array((int) $pr['id'], $ppSelectedIds, true))
+                                {{-- فاز ۱۱ — کالای انتخاب‌شدهٔ همین فیلد: دکمهٔ حالت‌دار غیرفعال --}}
+                                <button type="button" disabled aria-disabled="true" title="این کالا برای این فیلد انتخاب شده است"
+                                        class="inline-flex shrink-0 cursor-default items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3! py-2! text-[11.5px] font-bold text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300">
+                                    <x-admin-panel::icon name="check" class="size-3.5" />
+                                    انتخاب شده
+                                </button>
+                            @else
+                                <button type="button" wire:click="pickProduct({{ $pr['id'] }})"
+                                        class="ap-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3! py-2! text-[11.5px]">
+                                    <x-admin-panel::icon name="plus" class="size-3.5" />
+                                    افزودن
+                                </button>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -318,10 +336,12 @@
          x-on:keydown.escape.window="if (open) { $event.stopImmediatePropagation(); open = false }"
          aria-hidden="true">
         <div x-show="open" x-transition.opacity class="fixed inset-0 z-[310] bg-black/50 backdrop-blur-sm"
+             style="position:fixed;inset:0;z-index:310"
              x-on:click="open = false" aria-hidden="true"></div>
 
         <div x-show="open" x-transition.scale.origin.center
              class="fixed inset-4 z-[311] mx-auto flex max-h-[92vh] w-auto max-w-3xl flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl sm:inset-x-auto sm:left-1/2 sm:w-[min(44rem,calc(100vw-2rem))] sm:-translate-x-1/2 dark:border-night-line dark:bg-night-1"
+             style="z-index:311"
              role="dialog" aria-modal="true" aria-label="انتخاب آیکون قالب">
 
             {{-- سربرگ --}}

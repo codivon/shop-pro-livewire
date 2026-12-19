@@ -48,9 +48,14 @@ class CommentPostCreated extends Notification implements ShouldQueue
         /* فاز ۲۹۲ — دیدگاه مهمان (بدون حساب کاربری) هم اعلان می‌دهد؛
            نام از ستون name دیدگاه یا «کاربر مهمان» می‌آید.
            قبلاً دسترسی comment->user->full_name روی دیدگاه مهمان (user_id=null)
-           خطای «member function full_name() on null» می‌داد و اعلان ثبت نمی‌شد. */
+           خطای «member function full_name() on null» می‌داد و اعلان ثبت نمی‌شد.
+           فاز ۲۲ — همگام‌سازی نام: اولویت با نام کامل پروفایل، سپس نام
+           تایپ‌شدهٔ خود دیدگاه (name)، بعد نام کاربری — دیگر username خام
+           جای «نام و نام‌خانوادگی» را نمی‌گیرد. */
         $name = $this->comment->user
-            ? ($this->comment->user->full_name ?: ($this->comment->user->username ?? ''))
+            ? (trim((string) $this->comment->user->full_name) !== ''
+                ? $this->comment->user->full_name
+                : ($this->comment->name ?: ($this->comment->user->username ?? '')))
             : ($this->comment->name ?: 'کاربر مهمان');
         if (trim((string) $name) === '') {
             $name = 'کاربر مهمان';

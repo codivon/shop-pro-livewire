@@ -89,7 +89,10 @@
                                 <span class="flex items-center gap-1.5 font-semibold">
                                     @if ($comment->user)
                                         <x-admin-panel::icon name="user" class="size-4 text-brand-600 dark:text-brand-400" />
-                                        {{ $comment->user->fullname ?? $comment->user->name ?? $comment->UserName() }}
+                                        {{-- فاز ۲۲ — فال‌بک نام ثبت‌شدهٔ دیدگاه: عضوی بدون نام/نام‌خانوادگی
+                                             در پروفایل قبلاً سلول خالی می‌داد (زنجیره تا UserName() ته می‌شد)
+                                             در حالی که نام تایپ‌شده در ستون name ذخیره می‌شد --}}
+                                        {{ trim((string) $comment->user->full_name) !== '' ? $comment->user->full_name : ($comment->name ?: 'مهمان') }}
                                     @elseif ($comment->admin)
                                         <x-admin-panel::icon name="shield" class="size-4 text-violet-600 dark:text-violet-400" />
                                         {{ $comment->admin->fullname ?? '' }}
@@ -99,7 +102,7 @@
                                     @else
                                         {{-- فاز ۲۰۲ پیوست — نام/ایمیل مهمان (فرم دیدگاه تک‌صفحهٔ مقاله) --}}
                                         <x-admin-panel::icon name="user" class="size-4 text-ink-3 dark:text-night-ink-3" />
-                                        {{ $comment->name ?? 'مهمان' }}
+                                        {{ $comment->name ?: 'مهمان' }}
                                         @if ($comment->email)
                                             <span class="text-xs font-normal text-ink-3 dark:text-night-ink-3" dir="ltr">({{ $comment->email }})</span>
                                         @endif
@@ -278,7 +281,8 @@
                             @if ($comment->user)
                                 <span class="flex items-center justify-end gap-1.5">
                                     <x-admin-panel::icon name="user" class="size-4 text-brand-600 dark:text-brand-400" />
-                                    {{ $comment->user->fullname ?? $comment->user->name ?? '' }}
+                                    {{-- فاز ۲۲ — فال‌بک نام ثبت‌شدهٔ دیدگاه (هم‌قرارداد ردیف جدول) --}}
+                                    {{ trim((string) $comment->user->full_name) !== '' ? $comment->user->full_name : ($comment->name ?: 'مهمان') }}
                                     @if (Route::has('np.users.show'))
                                         <a href="{{ route('np.users.show', ['user' => $comment->user]) }}" wire:navigate
                                            class="inline-flex items-center align-middle text-brand-600 transition-colors hover:text-brand-500 dark:text-brand-400" title="نمایش کاربر">

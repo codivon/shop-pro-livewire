@@ -335,8 +335,9 @@ class ArticleController extends Controller
             'email'   => 'nullable|email|max:120',
         ]);
 
+        /* فاز ۲۲ — full_name اکسسوری نداشت؛ نام کامل (fullname) یا نام کاربری */
         $userName = auth()->check()
-            ? (auth()->user()->full_name ?? auth()->user()->username)
+            ? ((trim((string) auth()->user()->fullname) ?: auth()->user()->username))
             : ($request->input('name') ?: 'کاربر مهمان');
         $itemTitle = $item->title ?? $item->name ?? "#{$item->id}";
         $itemType = $type == 'post' ? 'مقاله' : 'محصول';
@@ -406,9 +407,10 @@ class ArticleController extends Controller
 
         if ($request->ajax()) {
             /* فاز ۲۶۹ — رندر HTML دیدگاه جدید برای درج AJAX در بالای فهرست */
+            /* فاز ۲۲ — همگام‌سازی نام فرانت/بک: فال‌بک نام خود دیدگاه + nullsafe */
             $vitCommentName = function ($vitC) {
-                if ($vitC->user) return $vitC->user->full_name ?? 'ناشناس';
-                return $vitC->admin->full_name ?? ($vitC->name ?? 'ناشناس');
+                if ($vitC->user) return trim((string) $vitC->user->full_name) ?: ($vitC->name ?: 'ناشناس');
+                return trim((string) ($vitC->admin?->full_name ?? '')) ?: ($vitC->name ?: 'ناشناس');
             };
             $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
             $vitAvColor = fn ($vitC) => $vitPalette[($vitC->id ?? 0) % count($vitPalette)];
@@ -455,9 +457,9 @@ class ArticleController extends Controller
         $parentCommentText = mb_substr($parentComment->body, 0, 50);
 
         if ($parentComment->user) {
-            $parentCommentUserName = $parentComment->user->full_name;
+            $parentCommentUserName = trim((string) $parentComment->user->full_name) ?: ($parentComment->name ?: 'کاربر');
         } elseif ($parentComment->admin) {
-            $parentCommentUserName = $parentComment->admin->full_name;
+            $parentCommentUserName = trim((string) $parentComment->admin->full_name) ?: 'کاربر';
         } else {
             $parentCommentUserName = 'کاربر';
         }
@@ -465,7 +467,8 @@ class ArticleController extends Controller
         $comment = Comment::create([
             'body' => $request->input('content'),
             /* فاز ۲۰۲ پیوست — نام/ایمیل مودال پاسخ */
-            'name' => $request->input('name') ?: (auth()->check() ? (auth()->user()->full_name ?? auth()->user()->username) : null),
+            /* فاز ۲۲ — fullname/username همگام با پیش‌پر فرمت */
+            'name' => $request->input('name') ?: (auth()->check() ? (trim((string) auth()->user()->fullname) ?: auth()->user()->username) : null),
             'email' => $request->input('email'),
             'commentable_id' => $parentComment->commentable_id,
             'commentable_type' => $parentComment->commentable_type,

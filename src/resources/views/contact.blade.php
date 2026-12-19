@@ -54,7 +54,7 @@
             </div>
         </section>
 
-        @if (option('dt_show_contact_top_description'))
+        @if (trim((string) option('dt_show_contact_top_description')) !== '')
             <section class="nx-section" style="padding-block:26px 0">
                 <div class="nx-container">
                     <div class="nx-card nx-card-pad">
@@ -251,7 +251,7 @@
             </div>
         </section>
 
-        @if (option('dt_show_contact_bottom_description') == 'yes')
+        @if (option('dt_show_contact_bottom_description') == 'yes' && trim((string) option('dt_contact_bottom_description')) !== '')
             <section class="nx-section" style="padding-top:0">
                 <div class="nx-container">
                     <div class="nx-card nx-card-pad">
@@ -264,9 +264,11 @@
 @endsection
 
 @push('scripts')
-    {{-- فاز ۱۱ — اسکریپت‌های قدیمی تماس (jquery/blockUI/validate/pages/contact.js)
-         هیچ‌وقت در تم پورت نشده بودند و ۴۰۴ می‌دادند؛ فرم با POST معمولی
-         (front.contact.store) کار می‌کند. فقط مرجع‌های واقعاً موجود می‌مانند --}}
+    {{-- فاز ۲۲ — اسکریپت‌های صفحهٔ تماس: متغیرهای نقشه (بدون اسکریپت اینلاین)
+         + contact.js (رندر نقشه نشان/گوگل/مپ‌ایر با فالبک OSM + ارسال ای‌جکسی فرم)؛
+         قبل از فاز ۲۲ هیچ JS صفحه‌ای در تم نبود و نقشه هرگز رندر نمی‌شد --}}
+    <script src="{{ theme_asset('js/pages/blog/contact-page-vars.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
+    <script src="{{ theme_asset('js/pages/contact.js') }}?v={{ config('front.version') }}" data-navigate-once></script>
     @if(option('info_map_type')=='google')
         {{-- defer: اسکریپت گوگل‌مپ روی IP ایران چندثانیه پارس را قفل می‌کند؛ contact.js گارد typeof google دارد --}}
         <script src="https://maps.googleapis.com/maps/api/js?key={{ option('map_api') }}" defer></script>

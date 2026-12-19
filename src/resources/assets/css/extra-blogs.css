@@ -442,3 +442,120 @@
 .nx-video-fallback-body span { font-size: 12px; color: var(--muted); line-height: 2; }
 .nxb-side-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .nx-post-excerpt { font-size: 12.5px; color: var(--text-2); line-height: 2.05; margin: 8px 0 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ============================================================================
+   فاز ۲۲ — صفحهٔ تماس با ما: تعریف کلاس‌های گمشده (ریشهٔ «صفحه بهم ریخته»)
+   در قالب مرجع contact.html این کلاس‌ها page-scoped بودند و هرگز به تم
+   منتقل نشده بودند: nx-hero-bg/nx-hero-layer/nx-quick-grid/nx-contact-grid
+   (+ خانوادهٔ nxm-* که ویو تماس با آن‌ها نوشته شده بود و CSS نداشت:
+   nxm-info-row/-ico/-k/-v، nxm-map/-pin/-label، nxm-alert*)
+   ============================================================================ */
+.nx-hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(680px 300px at 12% -10%, var(--volt-dim), transparent 65%),
+    radial-gradient(560px 260px at 88% -20%, var(--magenta-dim, rgba(255,45,120,.12)), transparent 60%),
+    linear-gradient(180deg, var(--bg-2, var(--surface)), transparent 78%);
+  opacity: .9;
+  pointer-events: none;
+}
+.nx-hero-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.85), transparent 85%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.85), transparent 85%);
+}
+[dir="rtl"] .nx-hero-bg::after { direction: ltr; }
+.nx-hero-layer { position: relative; z-index: 2; }
+.nx-quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.nx-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 22px;
+  align-items: start;
+}
+
+/* --- ردیف‌های اطلاعات تماس (nxm-info-*) --- */
+.nxm-info-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; }
+.nxm-info-row + .nxm-info-row { border-top: 1px dashed var(--line); }
+.nxm-info-ico {
+  width: 38px; height: 38px; flex-shrink: 0;
+  border-radius: 12px; display: grid; place-items: center;
+}
+.nxm-info-ico--magenta { background: var(--magenta-dim, rgba(255,45,120,.12)); color: var(--magenta); }
+.nxm-info-ico--green   { background: var(--green-dim, rgba(46,240,142,.12)); color: var(--green); }
+.nxm-info-ico--amber   { background: var(--amber-dim, rgba(255,176,32,.14)); color: var(--amber); }
+.nxm-info-ico--cyan    { background: var(--cyan-dim, rgba(56,225,255,.12)); color: var(--cyan); }
+.nxm-info-k { font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 3px; }
+.nxm-info-v { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.9; overflow-wrap: anywhere; }
+
+/* --- پیش‌نمایش/جای‌گیر نقشه (nxm-map) — JS نقشه داخل همین عنصر رندر می‌شود --- */
+.nxm-map {
+  position: relative;
+  height: 230px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--surface-2), var(--surface-3, var(--surface-2)));
+  overflow: hidden;
+}
+.nxm-map::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.nxm-map > * { position: relative; z-index: 1; }
+.nxm-map .leaflet-container, .nxm-map iframe { width: 100%; height: 100%; min-height: 230px; border: 0; display: block; background: var(--surface-2); }
+.nxm-map-pin {
+  position: absolute; top: 50%; inset-inline-start: 50%;
+  transform: translate(50%, -50%);
+  width: 30px; height: 30px; border-radius: 99px;
+  background: var(--volt); color: var(--volt-ink);
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 7px var(--volt-dim);
+}
+[dir="rtl"] .nxm-map-pin { transform: translate(-50%, -50%); }
+.nxm-map-label {
+  position: absolute; bottom: 14px; inset-inline-start: 14px;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 12px; padding: 8px 12px;
+  font-size: 11.5px; font-weight: 800; color: var(--text);
+  max-width: calc(100% - 28px); overflow-wrap: anywhere;
+}
+.nxm-map-label svg { flex-shrink: 0; color: var(--volt); }
+
+/* --- آلرت‌های فرم (nxm-alert) --- */
+.nxm-alert { border-radius: 14px; padding: 12px 16px; font-size: 12.5px; border: 1.5px solid transparent; }
+.nxm-alert--error {
+  background: var(--red-soft, rgba(255,71,87,.12));
+  border-color: color-mix(in srgb, var(--red, #ff4757) 35%, transparent);
+  color: var(--red, #ff4757);
+}
+.nxm-alert--success {
+  background: var(--green-soft, rgba(46,240,142,.10));
+  border-color: color-mix(in srgb, var(--green, #2ef08e) 35%, transparent);
+  color: var(--green, #2ef08e);
+}
+.nxm-alert-line { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; line-height: 2; }
+
+/* فاز ۲۲ — تکرار پله‌های ریسپانسیو پس از تعریف پایه (تعریف پایه در انتهای فایل
+   بالاتر از media-queryهای میانی فایل می‌نشیند و باید بعدش دوباره مهار شود) */
+@media (max-width: 976px) {
+  .nx-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nx-contact-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 560px) {
+  .nx-quick-grid { grid-template-columns: minmax(0, 1fr); }
+  .nxm-map { height: 200px; }
+  .nxm-map .leaflet-container, .nxm-map iframe { min-height: 200px; }
+}

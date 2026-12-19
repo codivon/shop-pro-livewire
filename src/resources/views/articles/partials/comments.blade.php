@@ -9,9 +9,12 @@
     $vitLikedComments = json_decode(request()->cookie('comment_likes', '[]'), true);
     $vitMainComments  = $post->mainComments()->orderby('created_at', 'desc')->paginate(10)->withQueryString();
 
+    /* فاز ۲۲ — اولویت: نام کامل پروفایل، سپس نام ثبت‌شدهٔ خود دیدگاه
+       (مهمان/عضو بدون نام پروفایل)، در نهایت «ناشناس»؛ ?-> برای جلوگیری
+       از وارنینگ read property on null وقتی رابطه خالی است */
     $vitCommentName = function ($vitC) {
-        if ($vitC->user) return $vitC->user->full_name ?? 'ناشناس';
-        return $vitC->admin->full_name ?? ($vitC->name ?? 'ناشناس');
+        if ($vitC->user) return trim((string) $vitC->user->full_name) ?: ($vitC->name ?: 'ناشناس');
+        return trim((string) ($vitC->admin?->full_name ?? '')) ?: ($vitC->name ?: 'ناشناس');
     };
 
     $vitPalette = ['#e62e4d', '#8b5cf6', '#0e9f6e', '#ff7a1a', '#14b8a6', '#ec4899', '#f2b420', '#3b82f6'];
@@ -42,8 +45,11 @@
         <div class="nxb-frow mt16">
             <div class="nx-field">
                 <label class="nx-label" for="commentName">نام شما <span style="color:var(--red,#ff4757)">*</span></label>
+                {{-- فاز ۲۲ — همگام‌سازی فرانت/بک: برای کاربر عضو، نام کامل یا در نبودش
+                     نام کاربری پیش‌پر می‌شود تا ستون name دیدگاه همیشه پر بماند و
+                     پنل مدیریت (با فال‌بک جدید comment->name) هرگز خالی نبیند --}}
                 <input class="nx-input" type="text" name="name" id="commentName"
-                       value="{{ $vitAuthUser ? ($vitAuthUser->fullname ?? $vitAuthUser->full_name ?? '') : '' }}"
+                       value="{{ $vitAuthUser ? (trim((string) $vitAuthUser->fullname) ?: $vitAuthUser->username) : '' }}"
                        placeholder="مثلاً: علی رضایی" maxlength="60" required>
             </div>
             <div class="nx-field">
@@ -117,8 +123,9 @@
         <div class="nxb-frow mt16">
             <div class="nx-field">
                 <label class="nx-label" for="replyName">نام شما <span style="color:var(--red,#ff4757)">*</span></label>
+                {{-- فاز ۲۲ — همان فال‌بک فرم اصلی دیدگاه --}}
                 <input class="nx-input" type="text" name="name" id="replyName"
-                       value="{{ $vitAuthUser ? ($vitAuthUser->fullname ?? $vitAuthUser->full_name ?? '') : '' }}"
+                       value="{{ $vitAuthUser ? (trim((string) $vitAuthUser->fullname) ?: $vitAuthUser->username) : '' }}"
                        placeholder="مثلاً: علی رضایی" maxlength="60" required>
             </div>
             <div class="nx-field">

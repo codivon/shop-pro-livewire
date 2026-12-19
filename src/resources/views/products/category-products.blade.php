@@ -41,8 +41,13 @@
             {{-- ================= سایدبار فیلترها (فرم GET واقعی قدیمی) ================= --}}
             @if ($vitHasFilter)
                 <aside class="cat-side" aria-label="فیلتر محصولات">
-                    <div class="nx-card nx-card-pad">
-                        <div class="flex aic jbc" style="margin-bottom:16px">
+                    {{-- فاز ۱۸ — سایدبار «نسبت به مانیتور»: ارتفاع پنل با ارتفاع ویوپورت
+                         هم‌تراز است (چند پیکسل از پایین فاصله دارد)؛ هدر ثابت است
+                         (عنوان + دکمهٔ حذف فیلترها)، مقادیر فیلتر در بدنهٔ میانی
+                         اسکرول داخلی می‌گیرند و دکمهٔ «اعمال فیلتر» پایین به‌صورت
+                         ثابت می‌ماند. CSS: .cat-side / .cat-side-card در extra-products.css --}}
+                    <div class="cat-side-card">
+                        <div class="cat-side-head">
                             <b style="font-size:14.5px;display:flex;align-items:center;gap:8px">
                                 <svg width="16" height="16" style="color:var(--volt)"><use href="#i-filter"/></svg> فیلترها
                             </b>
@@ -54,6 +59,9 @@
                         <form class="products-filter-form" id="products-filter-form"
                               method="get"
                               action="{{ route('front.products.category-products', ['category' => $category]) }}">
+
+                            {{-- بدنهٔ اسکرولی — جستجو + همهٔ گروه‌های فیلتر --}}
+                            <div class="cat-side-scroll">
 
                             {{-- جستجو در نتایج — پارامتر s واقعی (frontFilter قدیمی) --}}
                             <div class="nx-field">
@@ -239,9 +247,14 @@
                                 @endswitch
                             @endforeach
 
-                            <button type="submit" class="nx-btn nx-btn--primary nx-btn--block mt24">
-                                <svg width="15" height="15"><use href="#i-filter"/></svg> اعمال فیلتر
-                            </button>
+                            </div><!-- /.cat-side-scroll -->
+
+                            {{-- دکمهٔ اعمال — پایین سایدبار، ثابت (خارج از بدنهٔ اسکرولی) --}}
+                            <div class="cat-side-foot">
+                                <button type="submit" class="nx-btn nx-btn--primary nx-btn--block">
+                                    <svg width="15" height="15"><use href="#i-filter"/></svg> اعمال فیلتر
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </aside>

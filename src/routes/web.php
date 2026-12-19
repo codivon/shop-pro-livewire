@@ -92,6 +92,8 @@ Route::group(['as' => 'front.'], function () {
     /* فاز ۲۸۵ — خط لولهٔ تصویر پاسخگو: /img/{preset}/{path}
        preset = [c]WxH — بدون c = scaleDown، با c = برش cover.
        کش دیسکی public/imgcache بعد از اولین تولید مستقیم (بدون PHP) سرو می‌شود. */
+
+
     Route::get('img/{preset}/{path}', [ImageController::class, 'resize'])
         ->where(['preset' => '[cCc]?\d{1,4}x\d{1,4}', 'path' => '.+'])
         ->name('img.resize');

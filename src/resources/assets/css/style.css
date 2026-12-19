@@ -273,7 +273,7 @@ select.nx-input{appearance:none;background-image:linear-gradient(45deg,transpare
 @keyframes tickR{0%{transform:translateX(0)}100%{transform:translateX(100%)}}
 
 /* ---------- Hero ---------- */
-.nx-hero{position:relative;min-height:calc(100vh - var(--header-h) - 36px);display:flex;align-items:center;overflow:hidden;padding-block:40px}
+.nx-hero{position:relative;min-height:calc(100vh - var(--header-h) - 36px);display:flex;align-items:center;overflow:hidden;padding-block:40px !important}
 .nx-hero-inner{position:relative;z-index:3;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;width:100%}
 .nx-hero-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);font-size:12px;font-weight:700;color:var(--text-2)}
 .nx-hero-kicker i{width:8px;height:8px;border-radius:99px;background:var(--volt);box-shadow:0 0 12px var(--volt);animation:pulseDot 1.6s ease infinite}
@@ -1233,4 +1233,21 @@ body{overscroll-behavior-x:none}
   .nx-sec-title{font-size:17px}
   .nx-sec-head{margin-bottom:14px}
   .nx-chips-row,.nx-fps-chips{flex-wrap:wrap}
+}
+
+/* ═══════════ فاز ۲۰ — تعداد نمایش ریل به انتخاب ادمین (پیش‌فرض ۶ دسکتاپ / ۲ موبایل) ═══════════
+   ویوهای ابزارک‌های محصولی با گزینه‌های «تعداد در دسکتاپ/موبایل» کلاس nx-per-set و متغیرهای
+   --nx-perd/--nx-perm را روی ریل می‌گذارند؛ فقط همین ریل‌ها از پله‌های ثابت بالا (۶/۵/۴/۳) خارج
+   می‌شوند و بقیهٔ ریل‌های قالب رفتار قبلی را دارند. ریل‌های اسپات‌لایت (nx-spot-card) هم پوشش داده می‌شوند. */
+.nx-rail.nx-per-set .nx-pcard,
+.nx-rail--wide.nx-per-set .nx-pcard,
+.nx-rail.nx-per-set .nx-card.nx-spot-card,
+.nx-rail--wide.nx-per-set .nx-card.nx-spot-card{width:calc((100% - (var(--nx-perd,6) - 1)*14px)/var(--nx-perd,6));min-width:0}
+@media (max-width:640px){
+  .nx-rail.nx-per-set .nx-pcard,
+  .nx-rail--wide.nx-per-set .nx-pcard,
+  .nx-wsec .nx-rail.nx-per-set .nx-pcard,
+  .nx-wsec .nx-rail--wide.nx-per-set .nx-pcard,
+  .nx-rail.nx-per-set .nx-card.nx-spot-card,
+  .nx-rail--wide.nx-per-set .nx-card.nx-spot-card{width:calc((100% - (var(--nx-perm,2) - 1)*14px)/var(--nx-perm,2)) !important;flex-shrink:0}
 }

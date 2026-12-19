@@ -266,6 +266,125 @@ if (!function_exists('nx_banner_group_options')) {
     }
 }
 
+/* فاز ۲۰ — تعداد نمایش ریل‌های محصولی به انتخاب ادمین (پیش‌فرض: دسکتاپ ۶ / موبایل ۲).
+   ویو با همین مقادیر کلاس nx-per-set و متغیرهای --nx-perd/--nx-perm را روی ریل می‌گذارد. */
+if (!function_exists('nx_per_opts')) {
+    function nx_per_opts(): array
+    {
+        return [
+            [
+                'title' => 'تعداد در دسکتاپ',
+                'key' => 'per_desktop',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '6',
+                'class' => 'col-md-3 col-6 dir-ltr',
+                'help' => 'در دسکتاپ یک ردیفِ ریل چند کارت نشان دهد (پیش‌فرض ۶)',
+            ],
+            [
+                'title' => 'تعداد در موبایل',
+                'key' => 'per_mobile',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '2',
+                'class' => 'col-md-3 col-6 dir-ltr',
+                'help' => 'در موبایل چند کارت کنار هم بیاید (پیش‌فرض ۲)',
+            ],
+        ];
+    }
+}
+
+/* فاز ۲۰ — گزینه‌های مشترک ویجت‌های بنر (دو/سه/چهار بنر):
+   گروه نمایش از گروه‌های بنر پنل + ارتفاع/گردی/برش/تب جدید + فایل فال‌بک */
+if (!function_exists('nx_banner_row_opts')) {
+    function nx_banner_row_opts(string $groupKey, string $groupLabel): array
+    {
+        return [
+            [
+                'title' => 'گروه بنرها (از مدیریت بنرها)',
+                'key' => 'banner_group',
+                'input-type' => 'select',
+                'class' => 'col-md-8 col-12',
+                'options' => nx_banner_group_options(),
+                'default' => $groupKey,
+                'help' => 'پیش‌فرض همین ویجت: «' . $groupLabel . '» — بنرها را در پنل «بنرها» به این گروه وصل کنید',
+            ],
+            [
+                'title' => 'ترتیب بنرها',
+                'key' => 'banner_ordering',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'asc', 'title' => 'ترتیب دستی (صعودی)'],
+                    ['value' => 'desc', 'title' => 'برعکس (نزولی)'],
+                ],
+                'default' => 'asc',
+            ],
+            [
+                'title' => 'ارتفاع بنرها (px)',
+                'key' => 'banner_height',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '260',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'گردی گوشه‌ها (px)',
+                'key' => 'banner_radius',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '18',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'برش تصویر',
+                'key' => 'banner_fit',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'options' => [
+                    ['value' => 'cover', 'title' => 'پرکردن کادر (cover)'],
+                    ['value' => 'contain', 'title' => 'جای‌دادن کامل (contain)'],
+                ],
+                'default' => 'cover',
+            ],
+            [
+                'title' => 'باز شدن در تب جدید',
+                'key' => 'banner_new_tab',
+                'input-type' => 'select',
+                'class' => 'col-md-3 col-6',
+                'options' => [
+                    ['value' => 'no', 'title' => 'خیر'],
+                    ['value' => 'yes', 'title' => 'بله'],
+                ],
+                'default' => 'no',
+            ],
+            [
+                'title' => 'تصویر فال‌بک (وقتی گروه بنر خالی است) — فایل',
+                'key' => 'fallback_image',
+                'input-type' => 'file',
+                'default' => '',
+                'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'آدرس تصویر فال‌بک (URL — خارجی/داخلی؛ بر فایل اولویت دارد)',
+                'key' => 'fallback_image_url',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-6 col-12 dir-ltr',
+            ],
+            [
+                'title' => 'لینک فال‌بک',
+                'key' => 'fallback_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '#',
+                'class' => 'col-md-6 col-12 dir-ltr',
+            ],
+        ];
+    }
+}
+
 /* فاز ۳ — ورودی شناسهٔ کالا (انتخاب محصول واقعی برای ابزارک) */
 if (!function_exists('nx_product_id_opts')) {
     function nx_product_id_opts(string $key, string $title, string $hint = ''): array
@@ -325,6 +444,49 @@ if (!function_exists('nx_prodcat_opts')) {
 
 return [
 
+    /* ═══════════ ۱۳ — تیکر اخبار لحظه‌ای (بالای اسلایدر) ═══════════ */
+
+    'nx13-ticker' => [
+        'title' => 'تیکر اخبار لحظه‌ای',
+        'image' => 'widgets/nx13-ticker.jpg',
+        /* فاز ۲۰ — نوار خبر NX-004 قالب NEXSU که بالای اسلایدر اصلی می‌نشیند.
+           آیتم‌ها (متن + آیکون) از صفحهٔ «تیکر اخبار (ابزارک NX-13)»
+           امکانات قالب خوانده می‌شوند — نامحدود با جابه‌جایی. */
+        'options' => array_merge(nx_shared_opts('none'), [
+            [
+                'title' => 'مدت هر دور انیمیشن (ثانیه)',
+                'key' => 'speed',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '28',
+                'class' => 'col-md-4 col-6 dir-ltr',
+                'help' => 'عدد بزرگ‌تر = حرکت آرام‌تر (پیش‌فرض ۲۸)',
+            ],
+            [
+                'title' => 'توقف حرکت با هاور',
+                'key' => 'pause_hover',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله — با بردن ماوس توقف می‌کند'],
+                    ['value' => 'no', 'title' => 'خیر — همیشه در حرکت'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'مدیریت آیتم‌ها',
+                'key' => 'items_note',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'page', 'title' => 'امکانات قالب ← تیکر اخبار'],
+                ],
+                'default' => 'page',
+                'help' => 'اخبار با آیکون در صفحهٔ «تیکر اخبار (ابزارک NX-13)» امکانات قالب وارد می‌شوند',
+            ],
+        ]),
+    ],
+
     /* ═══════════ ۰۱ — اسلایدر هیرو (nx-hero) ═══════════ */
 
     'nx01-hero' => [
@@ -360,137 +522,12 @@ return [
     'nx02-trust-bar' => [
         'title' => 'نوار اعتماد — مزایای خرید',
         'image' => 'widgets/nx02-trust-bar.jpg',
-        'options' => array_merge(nx_shared_opts('none'), [
-            [
-                'title' => 'مورد ۱ — متن',
-                'key' => 'item1_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'ارسال اکسپرس سراسری',
-                'class' => 'col-md-4 col-6',
-            ],
-            nx_icon_opts('item1_icon', 'مورد ۱ — آیکون', 'truck'),
-            [
-                'title' => 'رنگ مورد ۱',
-                'key' => 'item1_color',
-                'input-type' => 'select',
-                'class' => 'col-md-2 col-6',
-                'options' => [
-                    ['value' => 'volt', 'title' => 'ولت'],
-                    ['value' => 'cyan', 'title' => 'فیروزه‌ای'],
-                    ['value' => 'magenta', 'title' => 'مجنتا'],
-                    ['value' => 'amber', 'title' => 'کهربایی'],
-                    ['value' => 'green', 'title' => 'سبز'],
-                    ['value' => 'red', 'title' => 'قرمز'],
-                ],
-                'default' => 'volt',
-            ],
-            [
-                'title' => 'مورد ۲ — متن',
-                'key' => 'item2_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'ضمانت اصالت کالا',
-                'class' => 'col-md-4 col-6',
-            ],
-            nx_icon_opts('item2_icon', 'مورد ۲ — آیکون', 'shield'),
-            [
-                'title' => 'رنگ مورد ۲',
-                'key' => 'item2_color',
-                'input-type' => 'select',
-                'class' => 'col-md-2 col-6',
-                'options' => [
-                    ['value' => 'volt', 'title' => 'ولت'],
-                    ['value' => 'cyan', 'title' => 'فیروزه‌ای'],
-                    ['value' => 'magenta', 'title' => 'مجنتا'],
-                    ['value' => 'amber', 'title' => 'کهربایی'],
-                    ['value' => 'green', 'title' => 'سبز'],
-                    ['value' => 'red', 'title' => 'قرمز'],
-                ],
-                'default' => 'cyan',
-            ],
-            [
-                'title' => 'مورد ۳ — متن',
-                'key' => 'item3_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '۷ روز مهلت بازگشت',
-                'class' => 'col-md-4 col-6',
-            ],
-            nx_icon_opts('item3_icon', 'مورد ۳ — آیکون', 'return'),
-            [
-                'title' => 'رنگ مورد ۳',
-                'key' => 'item3_color',
-                'input-type' => 'select',
-                'class' => 'col-md-2 col-6',
-                'options' => [
-                    ['value' => 'volt', 'title' => 'ولت'],
-                    ['value' => 'cyan', 'title' => 'فیروزه‌ای'],
-                    ['value' => 'magenta', 'title' => 'مجنتا'],
-                    ['value' => 'amber', 'title' => 'کهربایی'],
-                    ['value' => 'green', 'title' => 'سبز'],
-                    ['value' => 'red', 'title' => 'قرمز'],
-                ],
-                'default' => 'magenta',
-            ],
-            [
-                'title' => 'مورد ۴ — متن',
-                'key' => 'item4_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'مشاوره فنی رایگان',
-                'class' => 'col-md-4 col-6',
-            ],
-            nx_icon_opts('item4_icon', 'مورد ۴ — آیکون', 'headset'),
-            [
-                'title' => 'رنگ مورد ۴',
-                'key' => 'item4_color',
-                'input-type' => 'select',
-                'class' => 'col-md-2 col-6',
-                'options' => [
-                    ['value' => 'volt', 'title' => 'ولت'],
-                    ['value' => 'cyan', 'title' => 'فیروزه‌ای'],
-                    ['value' => 'magenta', 'title' => 'مجنتا'],
-                    ['value' => 'amber', 'title' => 'کهربایی'],
-                    ['value' => 'green', 'title' => 'سبز'],
-                    ['value' => 'red', 'title' => 'قرمز'],
-                ],
-                'default' => 'amber',
-            ],
-            [
-                'title' => 'مورد ۵ — متن (فقط دسکتاپ)',
-                'key' => 'item5_text',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => 'پرداخت اقساطی',
-                'class' => 'col-md-4 col-6',
-            ],
-            nx_icon_opts('item5_icon', 'مورد ۵ — آیکون', 'wallet'),
-            [
-                'title' => 'رنگ مورد ۵',
-                'key' => 'item5_color',
-                'input-type' => 'select',
-                'class' => 'col-md-2 col-6',
-                'options' => [
-                    ['value' => 'volt', 'title' => 'ولت'],
-                    ['value' => 'cyan', 'title' => 'فیروزه‌ای'],
-                    ['value' => 'magenta', 'title' => 'مجنتا'],
-                    ['value' => 'amber', 'title' => 'کهربایی'],
-                    ['value' => 'green', 'title' => 'سبز'],
-                    ['value' => 'red', 'title' => 'قرمز'],
-                ],
-                'default' => 'volt',
-            ],
-            [
-                'title' => 'مورد ۵ — لینک (اختیاری)',
-                'key' => 'item5_link',
-                'input-type' => 'input',
-                'type' => 'text',
-                'default' => '',
-                'class' => 'col-md-6 col-12 dir-ltr',
-            ],
-            nx_source_opts(['db','manual'], 'db'),
-        ]),
+        /* فاز ۲۰ — آیتم‌ها به صفحهٔ «نوار اعتماد (ابزارک NX-02)» امکانات قالب
+           منتقل شدند (متن + آیکون + رنگ + لینک + مخفی‌در-موبایل، نامحدود)؛
+           فیلدهای item1..item5 و «منبع» از تنظیمات ویجت حذف شدند — آیتم‌ها
+           همیشه از صفحهٔ امکانات قالب می‌آیند (فالبک: optionهای قدیمی رکورد
+           برای دورهٔ گذار نصب‌های موجود). */
+        'options' => nx_shared_opts('none'),
     ],
 
     /* ═══════════ ۰۳ — مارکی برندها ═══════════ */
@@ -638,82 +675,18 @@ return [
         ),
     ],
 
-    /* ═══════════ ۰۵ — فلش‌سیل: بنر + ریل تخفیف‌ها ═══════════ */
+    /* ═══════════ ۰۵ — ریل تخفیف‌ها (DEALS FEED) ═══════════ */
 
     'nx05-flash-deals' => [
-        'title' => 'پیشنهاد شگفت‌انگیز (فلش‌سیل)',
+        'title' => 'ریل تخفیف‌ها (DEALS FEED)',
         'image' => 'widgets/nx05-flash-deals.jpg',
+        /* فاز ۲۰ — جداسازی: بخش بنرِ «پیشنهاد شگفت‌انگیز» به ویجت مستقل
+           «nx23-deal-banner» منتقل شد و این ویجت فقط ریل تخفیف‌هاست.
+           رکوردهای قدیمی همچنان ریل را رندر می‌کنند؛ برای بنر، ویجت جدید
+           را به صفحه اضافه کنید. تعداد نمایش دسکتاپ/موبایل هم اضافه شد. */
         'options' => array_merge(
             nx_shared_opts('none'),
             [
-                [
-                    'title' => 'نشان بنر',
-                    'key' => 'badge_text',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'FLASH SALE',
-                    'class' => 'col-md-4 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'عنوان بنر — خط اول',
-                    'key' => 'banner_title_1',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'قطعات پرچمدار،',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'عنوان بنر — خط دوم (گرادیان آتشین)',
-                    'key' => 'banner_title_2',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'چند ساعت آتشین',
-                    'class' => 'col-md-4 col-6',
-                ],
-                /* فاز ۱۵ — تاریخ و زمان پایان شمارش معکوس جدا شدند و تاریخ
-                   شمسی است؛ در ویو با CalendarUtils به میلادی تبدیل می‌شود */
-                [
-                    'title' => 'تاریخ پایان شمارش معکوس (شمسی)',
-                    'key' => 'countdown_date',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '',
-                    'class' => 'col-md-4 col-6',
-                    'help' => 'نمونه: ۱۴۰۵/۰۳/۲۵ — خالی = ۲۶ ساعت بعد از همین لحظه',
-                ],
-                [
-                    'title' => 'ساعت پایان شمارش معکوس',
-                    'key' => 'countdown_time',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '23:59',
-                    'class' => 'col-md-4 col-6 dir-ltr',
-                    'help' => 'نمونه: 23:59 — ساعت و دقیقه با دو رقم؛ دقیقه اختیاری است (نمونه: 21)',
-                ],
-                [
-                    'title' => 'تصویر بنر',
-                    'key' => 'banner_image',
-                    'input-type' => 'input',
-                    'type' => 'file',
-                    'default' => '',
-                    'class' => 'col-md-6 col-12',
-                ],
-                [
-                    'title' => 'متن دکمهٔ بنر',
-                    'key' => 'cta_text',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'مشاهده همه پیشنهادها',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'لینک دکمهٔ بنر',
-                    'key' => 'cta_link',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '/product/specials',
-                    'class' => 'col-md-4 col-6 dir-ltr',
-                ],
                 [
                     'title' => 'عنوان سربرگ ریل',
                     'key' => 'title',
@@ -766,16 +739,102 @@ return [
                     ],
                     'default' => 'yes',
                 ],
+            ],
+            nx_per_opts()
+        ),
+    ],
+
+    /* ═══════════ ۲۳ — بنر شگفت‌انگیز (جداشده از NX-05) ═══════════ */
+
+    'nx23-deal-banner' => [
+        'title' => 'بنر شگفت‌انگیز (FLASH SALE)',
+        'image' => 'widgets/nx23-deal-banner.jpg',
+        /* فاز ۲۰ — بنر «قطعات پرچمدار / چند ساعت آتشین» با شمارش معکوس
+           به‌صورت ویجت مستقل. اولویت تصویر: آدرس URL > فایل آپلودی >
+           بنر گروه بنرها > تصویر پیش‌فرض قالب. تاریخ شمارش معکوس شمسی است. */
+        'options' => array_merge(nx_shared_opts('none'), [
             [
-                'title' => 'رسانهٔ بنر شگفت‌انگیز — گروه بنرها (خالی = فایل زیر)',
+                'title' => 'نشان بنر',
+                'key' => 'badge_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'FLASH SALE',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'عنوان بنر — خط اول',
+                'key' => 'banner_title_1',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'قطعات پرچمدار،',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'عنوان بنر — خط دوم (گرادیان آتشین)',
+                'key' => 'banner_title_2',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'چند ساعت آتشین',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'تاریخ پایان شمارش معکوس (شمسی)',
+                'key' => 'countdown_date',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6',
+                'help' => 'نمونه: ۱۴۰۵/۰۳/۲۵ — خالی = ۲۶ ساعت بعد از همین لحظه',
+            ],
+            [
+                'title' => 'ساعت پایان شمارش معکوس',
+                'key' => 'countdown_time',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '23:59',
+                'class' => 'col-md-4 col-6 dir-ltr',
+                'help' => 'نمونه: 23:59 — ساعت و دقیقه با دو رقم؛ دقیقه اختیاری است (نمونه: 21)',
+            ],
+            [
+                'title' => 'تصویر بنر — فایل',
+                'key' => 'banner_image',
+                'input-type' => 'file',
+                'default' => '',
+                'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'آدرس تصویر بنر (URL — خارجی/داخلی؛ بر فایل اولویت دارد)',
+                'key' => 'banner_image_url',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-6 col-12 dir-ltr',
+            ],
+            [
+                'title' => 'متن دکمهٔ بنر',
+                'key' => 'cta_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'مشاهده همه پیشنهادها',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'لینک دکمهٔ بنر',
+                'key' => 'cta_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '/product/specials',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'رسانهٔ بنر — گروه بنرها (اولویت پایین‌تر از فایل/URL)',
                 'key' => 'banner_group',
                 'input-type' => 'select',
                 'class' => 'col-md-8 col-12',
                 'options' => nx_banner_group_options(),
                 'default' => '',
             ],
-            ]
-        ),
+        ]),
     ],
 
     /* ═══════════ ۰۶ — ریگ هفته (اسلایدر دیتابیس‌محور با نقاط داغ) ═══════════ */
@@ -850,7 +909,7 @@ return [
                     'input-type' => 'product_categories',
                     'class' => 'col-span-full',
                 ],
-            ]
+            ], nx_per_opts()
         ),
     ],
 
@@ -929,7 +988,7 @@ return [
                 'default' => 'پرچمداران فروشگاه',
                 'class' => 'col-md-8 col-12',
             ],
-        ]),
+        ], nx_per_opts()),
     ],
 
     /* ═══════════ ۰۹ — مقایسهٔ رهگیری پرتو (RT ON/OFF) ═══════════ */
@@ -948,8 +1007,7 @@ return [
                 [
                     'title' => 'تصویر سمت شروع (قبل) — فایل',
                     'key' => 'image_a',
-                    'input-type' => 'input',
-                    'type' => 'file',
+                    'input-type' => 'file',
                     'default' => '',
                     'class' => 'col-md-6 col-12',
                 ],
@@ -965,8 +1023,7 @@ return [
                 [
                     'title' => 'تصویر سمت پایان (بعد) — فایل',
                     'key' => 'image_b',
-                    'input-type' => 'input',
-                    'type' => 'file',
+                    'input-type' => 'file',
                     'default' => '',
                     'class' => 'col-md-6 col-12',
                 ],
@@ -1035,6 +1092,187 @@ return [
                می‌آیند؛ فیلدهای دستی قدیمی (gpu1..3، بازی‌ها، ضریب‌ها، شناسهٔ کالاها)
                حذف شدند چون صفحهٔ اختصاصی همهٔ این‌ها را نامحدود مدیریت می‌کند. */
         ),
+    ],
+
+    /* ═══════════ ۱۱ — اسپات‌لایت دوگانه (GPU/CPU) ═══════════ */
+
+    'nx11-spotlights' => [
+        'title' => 'اسپات‌لایت دوگانه (GPU/CPU)',
+        'image' => 'widgets/nx11-spotlights.jpg',
+        /* فاز ۲۰ — سکشن NX-011 قالب NEXSU: دو کارت پرچمدار کنار هم
+           (GPU SPOTLIGHT / CPU SPOTLIGHT) با تصویر، توضیح، قیمت و دکمه.
+           اولویت تصویر هر کارت: آدرس URL > فایل آپلودی > تصویر پیش‌فرض قالب.
+           لینک دکمه: شناسهٔ کالا (عدد) → صفحهٔ همان کالا؛ رشته → مسیر. */
+        'options' => array_merge(nx_shared_opts('none'), [
+            [
+                'title' => 'کارت ۱ — نشان',
+                'key' => 'c1_badge',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'GPU SPOTLIGHT',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۱ — برچسب مونو (گوشه)',
+                'key' => 'c1_tag',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'AD103 · TSMC 4N',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۱ — تصویر (فایل)',
+                'key' => 'c1_image',
+                'input-type' => 'file',
+                'default' => '',
+                'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'کارت ۱ — آدرس تصویر (URL — بر فایل اولویت دارد)',
+                'key' => 'c1_image_url',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-6 col-12 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۱ — عنوان',
+                'key' => 'c1_title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'Phantom RTX 5090 Fusion',
+                'class' => 'col-md-6 col-12 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۱ — توضیح',
+                'key' => 'c1_desc',
+                'input-type' => 'textarea',
+                'default' => '۳۲ گیگ GDDR7، DLSS 4.5 چندفریم‌سازی، و خنک‌کاری بخارگرم. برای 8K 240Hz ساخته شده.',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'کارت ۱ — قیمت (نمایشی)',
+                'key' => 'c1_price',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '۲۸۹,۰۰۰,۰۰۰',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'کارت ۱ — متن دکمه',
+                'key' => 'c1_btn_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'مشخصات کامل',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'کارت ۱ — لینک دکمه (شناسهٔ کالا یا مسیر)',
+                'key' => 'c1_btn_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+                'help' => 'عدد = شناسهٔ کالا (لینک خرید همان کالا)؛ رشته = مسیر؛ خالی = بدون دکمه',
+            ],
+            [
+                'title' => 'کارت ۱ — رنگ تزئینی',
+                'key' => 'c1_color',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'volt', 'title' => 'ولت (سبز)'],
+                    ['value' => 'cyan', 'title' => 'فیروزه‌ای'],
+                    ['value' => 'magenta', 'title' => 'مجنتا'],
+                    ['value' => 'amber', 'title' => 'کهربایی'],
+                ],
+                'default' => 'volt',
+            ],
+            [
+                'title' => 'کارت ۲ — نشان',
+                'key' => 'c2_badge',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'CPU SPOTLIGHT',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۲ — برچسب مونو (گوشه)',
+                'key' => 'c2_tag',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'ZEN 5 · 4nm',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۲ — تصویر (فایل)',
+                'key' => 'c2_image',
+                'input-type' => 'file',
+                'default' => '',
+                'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'کارت ۲ — آدرس تصویر (URL — بر فایل اولویت دارد)',
+                'key' => 'c2_image_url',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-6 col-12 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۲ — عنوان',
+                'key' => 'c2_title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'Ryzen 9 9950X3D V-Cache',
+                'class' => 'col-md-6 col-12 dir-ltr',
+            ],
+            [
+                'title' => 'کارت ۲ — توضیح',
+                'key' => 'c2_desc',
+                'input-type' => 'textarea',
+                'default' => '۱۶ هسته تا 5.7GHz، کش 144MB سه‌بعدی. پادشاه مطلق فریم در بازی‌های رقابتی.',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'کارت ۲ — قیمت (نمایشی)',
+                'key' => 'c2_price',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '۵۶,۵۰۰,۰۰۰',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'کارت ۲ — متن دکمه',
+                'key' => 'c2_btn_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'مشخصات کامل',
+                'class' => 'col-md-4 col-6',
+            ],
+            [
+                'title' => 'کارت ۲ — لینک دکمه (شناسهٔ کالا یا مسیر)',
+                'key' => 'c2_btn_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+                'help' => 'عدد = شناسهٔ کالا (لینک خرید همان کالا)؛ رشته = مسیر؛ خالی = بدون دکمه',
+            ],
+            [
+                'title' => 'کارت ۲ — رنگ تزئینی',
+                'key' => 'c2_color',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'cyan', 'title' => 'فیروزه‌ای'],
+                    ['value' => 'volt', 'title' => 'ولت (سبز)'],
+                    ['value' => 'magenta', 'title' => 'مجنتا'],
+                    ['value' => 'amber', 'title' => 'کهربایی'],
+                ],
+                'default' => 'cyan',
+            ],
+        ]),
     ],
 
     /* ═══════════ ۱۲ — گنجینهٔ قطعات (کارت‌های لینک‌دار) ═══════════ */
@@ -1750,6 +1988,33 @@ return [
             ],
             ]
         ),
+    ],
+
+    /* ═══════════ ۲۶ — دو بنر ═══════════ */
+
+    'nx26-duo-banners' => [
+        'title' => 'دو بنر (کنار هم)',
+        'image' => 'widgets/nx26-duo-banners.jpg',
+        /* فاز ۲۰ — دو تصویر بنر کنار هم از گروه بنرهای پنل (ساده، مثل نمونه). */
+        'options' => array_merge(nx_shared_opts('none'), nx_banner_row_opts('nx_banner_duo', 'دو بنر')),
+    ],
+
+    /* ═══════════ ۲۹ — سه بنر ═══════════ */
+
+    'nx29-trio-banners' => [
+        'title' => 'سه بنر (کنار هم)',
+        'image' => 'widgets/nx29-trio-banners.jpg',
+        /* فاز ۲۰ — سه تصویر بنر کنار هم از گروه بنرهای پنل (ساده، مثل نمونه). */
+        'options' => array_merge(nx_shared_opts('none'), nx_banner_row_opts('nx_banner_trio', 'سه بنر')),
+    ],
+
+    /* ═══════════ ۳۱ — چهار بنر ═══════════ */
+
+    'nx31-quad-banners' => [
+        'title' => 'چهار بنر (کنار هم)',
+        'image' => 'widgets/nx31-quad-banners.jpg',
+        /* فاز ۲۰ — چهار تصویر بنر کنار هم از گروه بنرهای پنل (ساده، مثل نمونه). */
+        'options' => array_merge(nx_shared_opts('none'), nx_banner_row_opts('nx_banner_quad', 'چهار بنر')),
     ],
 
     /* ═══════════ ۲۷ — سوالات پرتکرار + جامعه ═══════════ */

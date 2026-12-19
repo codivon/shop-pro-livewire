@@ -33,9 +33,14 @@
         }
     }
     if ($nxData === null) {
-        $nxManualImg = trim((string) nexus_copt($widget, 'manual_image', ''));
+        /* فاز ۲۰ — اولویت تصویر: آدرس URL (خارجی/داخلی) > فایل آپلودی > پیش‌فرض قالب */
+        $nxManualImgUrl = trim((string) nexus_copt($widget, 'manual_image_url', ''));
+        if ($nxManualImgUrl === '') {
+            $nxManualImg = trim((string) nexus_copt($widget, 'manual_image', ''));
+            $nxManualImgUrl = $nxManualImg !== '' ? nexus_media_url($nxManualImg) : theme_asset('img/blog-1.jpg');
+        }
         $nxData = [
-            'image'  => $nxManualImg !== '' ? nexus_media_url($nxManualImg) : theme_asset('img/blog-1.jpg'),
+            'image'  => $nxManualImgUrl,
             'badge'  => trim((string) nexus_copt($widget, 'manual_badge', '')),
             'title'  => trim((string) nexus_copt($widget, 'manual_title', '')),
             'desc'   => trim((string) nexus_copt($widget, 'manual_desc', '')),

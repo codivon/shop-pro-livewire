@@ -301,12 +301,19 @@ return [
                 'default' => 'db',
             ],
             [
-                'title' => 'فهرست دستی — تصویر',
+                'title' => 'فهرست دستی — تصویر (فایل)',
                 'key' => 'manual_image',
-                'input-type' => 'input',
-                'type' => 'file',
+                'input-type' => 'file',
                 'default' => '',
                 'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'فهرست دستی — آدرس تصویر (URL — بر فایل اولویت دارد)',
+                'key' => 'manual_image_url',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-6 col-12 dir-ltr',
             ],
             [
                 'title' => 'فهرست دستی — نشان',

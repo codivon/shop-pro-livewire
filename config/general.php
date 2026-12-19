@@ -7,7 +7,7 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.18.0',
+    'version' => '1.19.0',
 
     /* فاز ۴ — شناسهٔ نمایشی قالب در پنل ادمین:
        • asset_path — پیشوند URL دارایی‌های منتشرشدهٔ تم در public (الگوی VitrinTheme)
@@ -280,346 +280,47 @@ return [
 
     'bannerGroups' => [
         'home' => [
-            /* فاز ۲۲۶ — گروه بنرهای کنار اسلایدر اصلی؛ ابزارک «اسلایدر اصلی و
-               محصولات شگفت‌انگیز» (main-slider) با گزینهٔ «نمایش دو بنر کناری»
-               بنرهای این گروه را کنار اسلایدر می‌چیند. */
+            /* فاز ۲۰ — همهٔ گروه‌های بنرِ به‌جامانده از تم قبلی حذف شدند (در این
+               تم بنر نداریم و گروه‌ها فقط در فرم بنرها نمایش داده می‌شدند).
+               سه گروه جدید ویجت‌های «دو بنر / سه بنر / چهار بنر»:
+               هر ردیف به‌صورت خودکار در «گروه‌های نمایش» فرم افزودن/ویرایش
+               بنر ظاهر می‌شود و ادمین بنرهایش را به همین گروه‌ها وصل می‌کند. */
             [
-                'group' => 'main_slider_banners',
-                'name' => 'بنر کنار اسلایدر اصلی (main-slider)',
-                'width' => 300,
-                'height' => 480,
-                'count' => 2,
-                'size' => '480 * 300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w04_two_banners',
-                'name' => 'دو بنر (W-04)',
-                'width' => 820,
+                'group' => 'nx_banner_duo',
+                'name' => 'دو بنر (ویجت دو بنر)',
+                'width' => 640,
                 'height' => 300,
                 'count' => 2,
-                'size' => '300 * 820',
+                'size' => '300 × 640',
                 'images' => [
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
             [
-                'group' => 'w07_three_banners',
-                'name' => 'سه بنر (W-07)',
-                'width' => 540,
+                'group' => 'nx_banner_trio',
+                'name' => 'سه بنر (ویجت سه بنر)',
+                'width' => 420,
                 'height' => 300,
                 'count' => 3,
-                'size' => '300 * 540',
+                'size' => '300 × 420',
                 'images' => [
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],
-            /* فاز ۲۵۶ — گروه بنر ویجت «چهار بنر» (W-91)؛ با تعریف این ردیف،
-               گروه به‌صورت خودکار در «گروه‌های نمایش» فرم افزودن/ویرایش بنر
-               (theme_banner_groups) ظاهر می‌شود و ادمین می‌تواند بنرهایش را
-               به همین گروه متصل کند. */
             [
-                'group' => 'w91_four_banners',
-                'name' => 'چهار بنر (W-91)',
-                'width' => 400,
+                'group' => 'nx_banner_quad',
+                'name' => 'چهار بنر (ویجت چهار بنر)',
+                'width' => 310,
                 'height' => 300,
                 'count' => 4,
-                'size' => '300 * 400',
+                'size' => '300 × 310',
                 'images' => [
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w09_sale_wide_banner',
-                'name' => 'بنر عریض حراج پایان فصل (W-09)',
-                'width' => 1300,
-                'height' => 300,
-                'count' => 1,
-                'size' => '300 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w16_instagram',
-                'name' => 'اینستاگرام (W-16)',
-                'width' => 220,
-                'height' => 170,
-                'count' => 6,
-                'size' => '170 * 220',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w20_magazine_video_banner',
-                'name' => 'بنر ویدیویی مجله (W-20)',
-                'width' => 1300,
-                'height' => 300,
-                'count' => 1,
-                'size' => '300 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w24_gift_side_banner',
-                'name' => 'بنر کنار ایده‌های کادویی (W-24)',
-                'width' => 540,
-                'height' => 520,
-                'count' => 1,
-                'size' => '520 * 540',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w28_wallet_banner',
-                'name' => 'کیف پول (W-28)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w29_installment_banner',
-                'name' => 'خرید اقساطی (W-29)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w31_daily_fresh_banner',
-                'name' => 'تازگی هر روز (W-31)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w35_half_banners',
-                'name' => 'بنرهای دونیمه (W-35)',
-                'width' => 820,
-                'height' => 300,
-                'count' => 2,
-                'size' => '300 * 820',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w36_season_collections',
-                'name' => 'کالکشن‌های فصل (W-36)',
-                'width' => 540,
-                'height' => 260,
-                'count' => 3,
-                'size' => '260 * 540',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w43_giftcard_banner',
-                'name' => 'گیفت‌کارت (W-43)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w44_warranty_banner',
-                'name' => 'گارانتی و ضمانت (W-44)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w45_corporate_buy_banner',
-                'name' => 'خرید سازمانی (W-45)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w49_club_banner',
-                'name' => 'باشگاه مشتریان (W-49)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w52_flash_sale_banner',
-                'name' => 'فلاش سیل (W-52)',
-                'width' => 1300,
-                'height' => 300,
-                'count' => 1,
-                'size' => '300 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w58_economy_packs',
-                'name' => 'پک‌های اقتصادی (W-58)',
-                'width' => 420,
-                'height' => 320,
-                'count' => 6,
-                'size' => '320 * 420',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w60_stock_retrieval_banner',
-                'name' => 'استوک‌برد و تحویل (W-60)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w65_buyers_photos',
-                'name' => 'عکس خریداران (W-65)',
-                'width' => 300,
-                'height' => 180,
-                'count' => 6,
-                'size' => '180 * 300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w73_staggered_discount_banner',
-                'name' => 'تخفیف پلکانی (W-73)',
-                'width' => 1300,
-                'height' => 300,
-                'count' => 1,
-                'size' => '300 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w76_become_seller_banner',
-                'name' => 'فروشنده شوید (W-76)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w83_rent_instead_banner',
-                'name' => 'اجاره به‌جای خرید (W-83)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w86_phone_insurance_banner',
-                'name' => 'بیمه گوشی (W-86)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w87_corporate_gift_banner',
-                'name' => 'گیفت سازمانی (W-87)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-            [
-                'group' => 'w88_bulk_buy_banner',
-                'name' => 'خرید عمده (W-88)',
-                'width' => 1300,
-                'height' => 220,
-                'count' => 1,
-                'size' => '220 * 1300',
-                'images' => [
-                    'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
-                ],
-            ],
-        ],
-
-            'posts' => [
-            [
-                'group' => 'b20_sidebar_banner',
-                'name' => 'بنر سایدبار مجله (B-20)',
-                'width' => 320,
-                'height' => 280,
-                'count' => 1,
-                'size' => '280 * 320',
-                'images' => [
                     'themes/NexusTheme/src/resources/assets/img/hero-rig.jpg',
                 ],
             ],

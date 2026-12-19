@@ -20,6 +20,10 @@
     $nxProducts = nexus_widget_products($widget, ['count' => max($nxCount, 24)]);
     $nxRailId = 'nxPre' . ($widget->id ?? uniqid());
 
+    /* فاز ۲۰ — تعداد نمایش دسکتاپ/موبایل ریل (پیش‌فرض ۶/۲) */
+    $nxPerD = max(2, min(10, (int) nexus_copt($widget, 'per_desktop', 6) ?: 6));
+    $nxPerM = max(1, min(6, (int) nexus_copt($widget, 'per_mobile', 2) ?: 2));
+
     /* تب‌های ثابت مرتب‌سازی — فاز ۱۵ (تک‌ذخیره‌سازی؛ عین درخواست کاربر) */
     $nxTabs = [];
     if (nexus_copt($widget, 'show_tabs', 'yes') === 'yes') {
@@ -44,7 +48,7 @@
             </div>
         @endif
         @if(count($nxProducts))
-            <div class="nx-rail nx-rail--wide" id="{{ $nxRailId }}" data-reveal>
+            <div class="nx-rail nx-rail--wide nx-per-set" id="{{ $nxRailId }}" data-reveal style="--nx-perd:{{ $nxPerD }};--nx-perm:{{ $nxPerM }}">
                 @foreach($nxProducts as $nxI => $nxProduct)
                     @php
                         $nxOff = front_product_discount_percent($nxProduct);

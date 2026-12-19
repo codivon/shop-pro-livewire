@@ -14,6 +14,10 @@
     $nxCount = max(1, (int) nexus_copt($widget, 'count', 6) ?: 6);
     $nxRailId = 'nxSpot' . ($widget->id ?? uniqid());
 
+    /* فاز ۲۰ — تعداد نمایش دسکتاپ/موبایل ریل (پیش‌فرض ۶/۲) */
+    $nxPerD = max(2, min(10, (int) nexus_copt($widget, 'per_desktop', 6) ?: 6));
+    $nxPerM = max(1, min(6, (int) nexus_copt($widget, 'per_mobile', 2) ?: 2));
+
     /* منبع محصولات — شناسه‌های مشخص در اولویت */
     $nxIdsRaw = trim((string) nexus_copt($widget, 'product_ids', ''));
     $nxIds = array_values(array_filter(array_map('intval', preg_split('/[\s,،]+/u', $nxIdsRaw)), fn ($v) => $v > 0));
@@ -55,7 +59,7 @@
                     </div>
                 </div>
             @endif
-            <div class="nx-rail nx-rail--wide" id="{{ $nxRailId }}" data-reveal>
+            <div class="nx-rail nx-rail--wide nx-per-set" id="{{ $nxRailId }}" data-reveal style="--nx-perd:{{ $nxPerD }};--nx-perm:{{ $nxPerM }}">
                 @foreach($nxProducts as $nxProduct)
                     @php
                         $nxColor = $nxColors[$loop->index % count($nxColors)];

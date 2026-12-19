@@ -70,7 +70,26 @@ class ImageController extends Controller
         $absolute = public_path($path);
         $realBase = realpath(public_path());
         $realFile = realpath($absolute);
-        if (!$realBase || !$realFile || !str_starts_with($realFile, $realBase . DIRECTORY_SEPARATOR) || !is_file($realFile)) {
+        /* فاز ۲۰ — public/themes/{تم} ممکن است symlink زندهٔ دارایی تم باشد؛
+           در آن حالت realpath فایل بیرون از public می‌افتد و این گارد همهٔ
+           درخواست‌های خط لولهٔ تصویر را ۴۰۴ می‌کرد. ریشهٔ واقعی هر تم هم
+           به‌عنوان مبنای مجاز پذیرفته می‌شود (گارد traversal با گارد '..'
+           بالاتر پوشش داده شده است). */
+        $allowedRoots = [$realBase];
+        foreach ((array) glob(public_path('themes') . '/*', GLOB_ONLYDIR) as $themeDir) {
+            $themeReal = realpath($themeDir);
+            if ($themeReal) {
+                $allowedRoots[] = $themeReal;
+            }
+        }
+        $pathAllowed = false;
+        foreach ($allowedRoots as $root) {
+            if ($root && $realFile && str_starts_with($realFile, $root . DIRECTORY_SEPARATOR)) {
+                $pathAllowed = true;
+                break;
+            }
+        }
+        if (!$realFile || !$pathAllowed || !is_file($realFile)) {
             abort(404);
         }
 

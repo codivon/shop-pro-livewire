@@ -1054,8 +1054,14 @@ a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY
 .nx-wbanner-row { display: grid; gap: 14px; }
 .nx-wbanner-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .nx-wbanner-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* فاز ۲۰ — ردیف چهار بنر (ویجت NX-31): چهار تصویر کنار هم */
+.nx-wbanner-row--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 860px) {
   .nx-wbanner-row--2, .nx-wbanner-row--3 { grid-template-columns: 1fr; }
+  .nx-wbanner-row--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .nx-wbanner-row--4 { grid-template-columns: 1fr; }
 }
 .nx-wbanner--cta { display: flex; align-items: center; gap: 14px; padding: 26px 24px; min-height: 118px; }
 .nx-wbanner--grad-green { background: linear-gradient(140deg, var(--green), var(--cyan)); }
@@ -1465,4 +1471,17 @@ a.nx-inline-service:hover { border-color: var(--volt-dim); transform: translateY
   .ar-bench{gap:10px}
   .ar-bench-side{padding:12px}
   .ar-bench-mid b{font-size:12px}
+}
+
+/* ═══════════ فاز ۲۰ — تیکر اخبار لحظه‌ای (NX-13) و اسپات‌لایت دوگانه (NX-11) ═══════════ */
+/* توقف حرکت تیکر با هاور (گزینهٔ ویجت) */
+.nx-ticker--pause:hover .nx-ticker-track { animation-play-state: paused; }
+/* احترام به کاهش-حرکت کاربران */
+@media (prefers-reduced-motion: reduce) {
+  .nx-ticker-track { animation: none; }
+}
+/* گرید دو کارت اسپات‌لایت — عین قالب NEXSU (سکشن NX-011) */
+.nx-spot-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 860px) {
+  .nx-spot-duo { grid-template-columns: 1fr; }
 }

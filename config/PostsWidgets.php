@@ -177,6 +177,75 @@ if (!function_exists('nbx_head_opts')) {
     }
 }
 
+if (!function_exists('nbx_sidebar_toggle')) {
+    /**
+     * فاز ۲۳ — گزینهٔ مشترک «نمایش سایدبار کنار ویجت».
+     * وقتی «بله» باشد، ستون سایدبار (۳۲۰px سمت راست در RTL — کنارِ این ویجت)
+     * رندر می‌شود و ابزارک‌های ناحیهٔ sidebar به ترتیب خودشان داخلش می‌نشینند.
+     * خودِ ویجت در ستون اصلی کنار سایدبار می‌ماند (رفتار blog.html قالب NEXSU).
+     */
+    function nbx_sidebar_toggle(string $default = 'no'): array
+    {
+        return [
+            'title' => 'نمایش سایدبار کنار ویجت',
+            'key' => 'sidebar_active',
+            'input-type' => 'select',
+            'class' => 'col-md-4 col-6',
+            'help' => 'با «بله»، ستون سایدبار (ابزارک‌های ناحیهٔ sidebar) کنار همین ویجت و در سمت راست رندر می‌شود.',
+            'options' => [
+                ['value' => 'yes', 'title' => 'بله — سایدبار کنار این ویجت'],
+                ['value' => 'no', 'title' => 'خیر — تمام‌عرض'],
+            ],
+            'default' => $default,
+        ];
+    }
+}
+
+if (!function_exists('nbx_side_opts')) {
+    /**
+     * فاز ۲۳ — بستهٔ تنظیمات مشترک ابزارک‌های ناحیهٔ sidebar.
+     * این ابزارک‌ها کارت‌های nx-side-card داخل ستون سایدبار هستند؛
+     * bg_style/container/shared مثل سکشن‌های تمام‌عرض معنا ندارند.
+     */
+    function nbx_side_opts(): array
+    {
+        return [
+            [
+                'title' => 'رنگ دلخواه پس‌زمینه (کد HEX)',
+                'key' => 'bg_custom',
+                'input-type' => 'input',
+                'type' => 'color',
+                'default' => '',
+                'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از بالا (px)',
+                'key' => 'mt',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'فاصلهٔ اضافی از پایین (px)',
+                'key' => 'mb',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '0',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'کلاس سفارشی CSS',
+                'key' => 'custom_class',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-6 col-6 dir-ltr',
+            ],
+        ];
+    }
+}
+
 return [
 
     /* ═══════════ ۰۱ — سرصفحهٔ مجله ═══════════ */
@@ -184,7 +253,7 @@ return [
     'nb01-mag-head' => [
         'title' => 'سرصفحهٔ مجله (عنوان بزرگ + آمار)',
         'area' => 'top',
-        'image' => 'widgets/nb01-mag-head.jpg',
+        'image' => 'img/widgets/nb01-mag-head.jpg',
         'options' => array_merge(nbx_shared_opts('none'), [
             [
                 'title' => 'نشان بالای عنوان',
@@ -279,6 +348,7 @@ return [
                 ],
                 'default' => 'db',
             ],
+            nbx_sidebar_toggle(),
         ]),
     ],
 
@@ -287,7 +357,7 @@ return [
     'nb02-featured-hero' => [
         'title' => 'مقاله شاخص (بنر بزرگ مقاله)',
         'area' => 'top',
-        'image' => 'widgets/nb02-featured-hero.jpg',
+        'image' => 'img/widgets/nb02-featured-hero.jpg',
         'options' => array_merge(nbx_shared_opts('none'), [
             [
                 'title' => 'منبع مقاله',
@@ -387,6 +457,7 @@ return [
                 'input-type' => 'post_categories',
                 'class' => 'col-span-full',
             ],
+            nbx_sidebar_toggle(),
         ]),
     ],
 
@@ -395,7 +466,7 @@ return [
     'nb03-editors-pick' => [
         'title' => 'انتخاب سردبیر (ریل مقالات)',
         'area' => 'main',
-        'image' => 'widgets/nb03-editors-pick.jpg',
+        'image' => 'img/widgets/nb03-editors-pick.jpg',
         'options' => array_merge(
             nbx_shared_opts('none'),
             nbx_head_opts('EDITORS PICK', 'انتخاب سردبیر', 'مطالبی که تیم تحریریه خواندنی‌تر دانست', '', '', false, true),
@@ -447,6 +518,7 @@ return [
                     ],
                     'default' => 'yes',
                 ],
+                nbx_sidebar_toggle(),
             ]
         ),
     ],
@@ -456,7 +528,7 @@ return [
     'nb04-category-chips' => [
         'title' => 'دسته‌بندی مقالات (چیپ‌ها)',
         'area' => 'main',
-        'image' => 'widgets/nb04-category-chips.jpg',
+        'image' => 'img/widgets/nb04-category-chips.jpg',
         'options' => array_merge(nbx_shared_opts('none'), [
             [
                 'title' => 'منبع دسته‌ها',
@@ -500,6 +572,7 @@ return [
                 'default' => '/blog/articles',
                 'class' => 'col-md-6 col-6 dir-ltr',
             ],
+            nbx_sidebar_toggle(),
         ]),
     ],
 
@@ -508,7 +581,7 @@ return [
     'nb05-latest-grid' => [
         'title' => 'جدیدترین مقالات (گرید اصلی مجله)',
         'area' => 'main',
-        'image' => 'widgets/nb05-latest-grid.jpg',
+        'image' => 'img/widgets/nb05-latest-grid.jpg',
         'options' => array_merge(
             nbx_shared_opts('none'),
             nbx_head_opts('FRESH DROP', 'جدیدترین مقالات', 'تازه‌های تحریریه؛ به‌روزرسانی هر روز صبح', '', 'نسخه‌ی خبرنامه'),
@@ -594,6 +667,7 @@ return [
                     ],
                     'default' => 'yes',
                 ],
+                nbx_sidebar_toggle(),
             ]
         ),
     ],
@@ -603,7 +677,7 @@ return [
     'nb06-video-grid' => [
         'title' => 'ویدیوهای مجله (کارت‌های ویدیویی)',
         'area' => 'bottom',
-        'image' => 'widgets/nb06-video-grid.jpg',
+        'image' => 'img/widgets/nb06-video-grid.jpg',
         'options' => array_merge(
             nbx_shared_opts('none'),
             nbx_head_opts('TV', 'ویدیوهای مجله', 'بازکردن جعبه، تست دما و مصاحبه‌های اختصاصی', '', '', false),
@@ -633,6 +707,7 @@ return [
                     'input-type' => 'post_categories',
                     'class' => 'col-span-full',
                 ],
+                nbx_sidebar_toggle(),
             ]
         ),
     ],
@@ -642,7 +717,7 @@ return [
     'nb07-trends-ticker' => [
         'title' => 'ترندهای جستجو (تیکر داغ)',
         'area' => 'bottom',
-        'image' => 'widgets/nb07-trends-ticker.jpg',
+        'image' => 'img/widgets/nb07-trends-ticker.jpg',
         'options' => array_merge(nbx_shared_opts('none'), [
             [
                 'title' => 'ترندها (هر خط یک مورد، با یا بدون #)',
@@ -679,7 +754,849 @@ return [
                 'default' => '10',
                 'class' => 'col-md-3 col-6 dir-ltr',
             ],
+            nbx_sidebar_toggle(),
         ]),
+    ],
+
+    /* ═══════════ سایدبار — ابزارک‌های ستون کنار (فاز ۲۳) ═══════════
+       این ابزارک‌ها فقط داخل ستون سایدبار رندر می‌شوند؛ ستون سایدبار
+       کنارِ اولین ویجتِ دارای «نمایش سایدبار» (sidebar_active=yes) ظاهر
+       می‌شود و ترتیب ابزارک‌های داخل آن = ترتیب پنل است. */
+
+    /* ═══════════ SB-01 — جعبهٔ جستجو ═══════════ */
+
+    'b18-sidebar-search' => [
+        'title' => 'سایدبار: جعبهٔ جستجو',
+        'area' => 'sidebar',
+        'image' => 'img/widgets/b18-sidebar-search.jpg',
+        'options' => array_merge(nbx_side_opts(), [
+            [
+                'title' => 'عنوان کارت',
+                'key' => 'title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'جستجو در مجله',
+                'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'متن جای‌گزین فیلد',
+                'key' => 'placeholder',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'مثلاً: بهترین گوشی تا ۲۰ میلیون',
+                'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'آیکون عنوان',
+                'key' => 'icon',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'search',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ SB-02 — دسته‌های مجله ═══════════ */
+
+    'b19-sidebar-categories' => [
+        'title' => 'سایدبار: دسته‌های مجله',
+        'area' => 'sidebar',
+        'image' => 'img/widgets/b19-sidebar-categories.jpg',
+        'options' => array_merge(nbx_side_opts(), [
+            [
+                'title' => 'عنوان کارت',
+                'key' => 'title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'دسته‌های مجله',
+                'class' => 'col-md-6 col-12',
+            ],
+            [
+                'title' => 'آیکون عنوان',
+                'key' => 'icon',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'grid',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'تعداد دسته‌ها',
+                'key' => 'count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '7',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ SB-03 — پربازدیدترین مقالات (جدید فاز ۲۳) ═══════════ */
+
+    'b20-sidebar-mostviewed' => [
+        'title' => 'سایدبار: پربازدیدترین مقالات (رتبه‌دار)',
+        'area' => 'sidebar',
+        'image' => 'img/widgets/b20-sidebar-mostviewed.jpg',
+        'options' => array_merge(nbx_side_opts(), [
+            [
+                'title' => 'عنوان کارت',
+                'key' => 'title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'پربازدیدترین‌های این ماه',
+                'class' => 'col-md-8 col-12',
+            ],
+            [
+                'title' => 'آیکون عنوان',
+                'key' => 'icon',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'flame',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'بازهٔ زمانی',
+                'key' => 'range',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'month', 'title' => 'این ۳۰ روز'],
+                    ['value' => 'quarter', 'title' => 'این ۹۰ روز'],
+                    ['value' => 'all', 'title' => 'همهٔ زمان‌ها'],
+                ],
+                'default' => 'month',
+            ],
+            [
+                'title' => 'تعداد مقالات',
+                'key' => 'count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '5',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'نمایش تعداد بازدید',
+                'key' => 'show_views',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'نمایش تاریخ',
+                'key' => 'show_date',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'لینک پایین کارت',
+                'key' => 'more_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '/blog/articles?sort=most_viewed',
+                'class' => 'col-md-6 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'متن لینک پایین کارت',
+                'key' => 'more_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'مشاهدهٔ همهٔ پرخواننده‌ها',
+                'class' => 'col-md-6 col-6',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ SB-04 — دسترسی سریع به آرشیو (جدید فاز ۲۳) ═══════════ */
+
+    'b21-sidebar-archive' => [
+        'title' => 'سایدبار: دسترسی سریع به آرشیو',
+        'area' => 'sidebar',
+        'image' => 'img/widgets/b21-sidebar-archive.jpg',
+        'options' => array_merge(nbx_side_opts(), [
+            [
+                'title' => 'عنوان کارت',
+                'key' => 'title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'دسترسی سریع به آرشیو',
+                'class' => 'col-md-8 col-12',
+            ],
+            [
+                'title' => 'توضیح کوتاه',
+                'key' => 'desc',
+                'input-type' => 'textarea',
+                'default' => 'می‌توانید بین بیش از ۵۰ کلیدواژهٔ فنی جستجو کنید یا مستقیم سراغ تازه‌ترین‌ها بروید.',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'نمایش فیلد جستجو',
+                'key' => 'show_search',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'متن جای‌گزین جستجو',
+                'key' => 'search_placeholder',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'کلیدواژه را بنویسید…',
+                'class' => 'col-md-8 col-6',
+            ],
+            [
+                'title' => 'منبع کلیدواژه‌های داغ',
+                'key' => 'keywords_source',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'popular', 'title' => 'جستجوهای پرطرفدار سایت'],
+                    ['value' => 'manual', 'title' => 'فهرست دستی (زیر)'],
+                    ['value' => 'none', 'title' => 'بدون کلیدواژه'],
+                ],
+                'default' => 'popular',
+            ],
+            [
+                'title' => 'تعداد کلیدواژه‌ها',
+                'key' => 'keywords_count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '6',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'فهرست دستی کلیدواژه‌ها (هر خط یک مورد)',
+                'key' => 'keywords_text',
+                'input-type' => 'textarea',
+                'default' => "RTX 5090\nگیمینگ\n240Hz\nHDR\nDDR5\nکیبورد مکانیکی",
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'دکمهٔ ۱ — متن',
+                'key' => 'btn1_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'مقالات این هفته',
+                'class' => 'col-md-6 col-6',
+            ],
+            [
+                'title' => 'دکمهٔ ۱ — لینک',
+                'key' => 'btn1_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '/blog/articles',
+                'class' => 'col-md-6 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'دکمهٔ ۲ — متن',
+                'key' => 'btn2_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'خبرنامهٔ تکنولوژی',
+                'class' => 'col-md-6 col-6',
+            ],
+            [
+                'title' => 'دکمهٔ ۲ — لینک',
+                'key' => 'btn2_link',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '/blog/articles?sort=most_viewed',
+                'class' => 'col-md-6 col-6 dir-ltr',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ SB-05 — خبرنامهٔ مجله ═══════════ */
+
+    'b16-newsletter-mini' => [
+        'title' => 'سایدبار: خبرنامهٔ مجله',
+        'area' => 'sidebar',
+        'image' => 'img/widgets/b16-newsletter-mini.jpg',
+        'options' => array_merge(nbx_side_opts(), [
+            [
+                'title' => 'نمایش عنوان',
+                'key' => 'show_title',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'عنوان کارت',
+                'key' => 'title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'خبرنامهٔ مجله',
+                'class' => 'col-md-8 col-12',
+            ],
+            [
+                'title' => 'توضیح زیر عنوان',
+                'key' => 'subtitle',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'خلاصهٔ هفتگی؛ هر شنبه صبح در صندوق ایمیل شما.',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'متن دکمهٔ عضویت',
+                'key' => 'button_text',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'عضویت در خبرنامه',
+                'class' => 'col-md-6 col-6',
+            ],
+            [
+                'title' => 'آیکون عنوان',
+                'key' => 'icon',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'mail',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ SB-06 — برچسب‌های داغ ═══════════ */
+
+    'b15-tags-cloud' => [
+        'title' => 'سایدبار: برچسب‌های داغ',
+        'area' => 'sidebar',
+        'image' => 'img/widgets/b15-tags-cloud.jpg',
+        'options' => array_merge(nbx_side_opts(), [
+            [
+                'title' => 'نمایش عنوان',
+                'key' => 'show_title',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'عنوان کارت',
+                'key' => 'title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'برچسب‌های داغ',
+                'class' => 'col-md-8 col-12',
+            ],
+            [
+                'title' => 'آیکون عنوان',
+                'key' => 'icon',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'tag',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'تعداد برچسب‌ها',
+                'key' => 'count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => '12',
+                'class' => 'col-md-3 col-6 dir-ltr',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ SB-07 — شبکه‌های اجتماعی (جدید فاز ۲۳) ═══════════ */
+
+    'b22-sidebar-social' => [
+        'title' => 'سایدبار: شبکه‌های اجتماعی (آمار دنبال‌کننده)',
+        'area' => 'sidebar',
+        'image' => 'img/widgets/b22-sidebar-social.jpg',
+        'options' => array_merge(nbx_side_opts(), [
+            [
+                'title' => 'عنوان کارت',
+                'key' => 'title',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'مجله را دنبال کنید',
+                'class' => 'col-md-8 col-12',
+            ],
+            [
+                'title' => 'آیکون عنوان',
+                'key' => 'icon',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'share',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'توضیح کوتاه',
+                'key' => 'note',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => 'تازه‌ترین بررسی‌ها را زودتر از همه ببینید.',
+                'class' => 'col-span-full',
+            ],
+            [
+                'title' => 'نمایش تلگرام',
+                'key' => 'show_telegram',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'شمارش تلگرام (مثلاً 23.5K)',
+                'key' => 'telegram_members',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '23.5K',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'نمایش اینستاگرام',
+                'key' => 'show_instagram',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'شمارش اینستاگرام',
+                'key' => 'instagram_followers',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '18.1K',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'نمایش یوتیوب',
+                'key' => 'show_youtube',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'yes',
+            ],
+            [
+                'title' => 'شمارش یوتیوب',
+                'key' => 'youtube_subscribers',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '9.6K',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+            [
+                'title' => 'نمایش آپارات',
+                'key' => 'show_aparat',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله'],
+                    ['value' => 'no', 'title' => 'خیر'],
+                ],
+                'default' => 'no',
+            ],
+            [
+                'title' => 'شمارش آپارات',
+                'key' => 'aparat_followers',
+                'input-type' => 'input',
+                'type' => 'text',
+                'default' => '',
+                'class' => 'col-md-4 col-6 dir-ltr',
+            ],
+        ]),
+    ],
+
+    /* ═══════════ ۰۸ — موضوعات داغ مجله (جدید فاز ۲۳) ═══════════ */
+
+    'nb08-topics-grid' => [
+        'title' => 'موضوعات داغ مجله (کارت‌های موضوعی)',
+        'area' => 'main',
+        'image' => 'img/widgets/nb08-topics-grid.jpg',
+        'options' => array_merge(
+            nbx_shared_opts('none'),
+            nbx_head_opts('HOT TOPICS', 'موضوعات داغ مجله', 'از راهنمای خرید تا تورنمنت؛ هر موضوع یک ایستگاه کامل', '', '', false),
+            [
+                [
+                    'title' => 'منبع موضوعات',
+                    'key' => 'source',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'db', 'title' => 'دسته‌های مجله (واقعی)'],
+                        ['value' => 'manual', 'title' => 'فهرست دستی (زیر)'],
+                    ],
+                    'default' => 'db',
+                ],
+                [
+                    'title' => 'تعداد کارت‌ها',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '6',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'تعداد ستون‌ها',
+                    'key' => 'cols',
+                    'input-type' => 'select',
+                    'class' => 'col-md-3 col-6',
+                    'options' => [
+                        ['value' => '2', 'title' => '۲ ستون'],
+                        ['value' => '3', 'title' => '۳ ستون (پیش‌فرض)'],
+                        ['value' => '4', 'title' => '۴ ستون'],
+                    ],
+                    'default' => '3',
+                ],
+                [
+                    'title' => 'نمایش تعداد مقاله',
+                    'key' => 'show_count',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                [
+                    'title' => 'نمایش آخرین مقالهٔ موضوع',
+                    'key' => 'show_latest',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                [
+                    'title' => 'فهرست دستی (هر خط: عنوان | لینک | توضیح کوتاه)',
+                    'key' => 'manual_text',
+                    'input-type' => 'textarea',
+                    'default' => "راهنمای خرید |/blog/articles|دکمه‌ها و معیارهای انتخاب درست\nبررسی سخت‌افزار |/blog/articles|تست واقعی روی میز تحریریه\nگیمینگ و تورنمنت |/blog/articles|اخبار مسابقات و تجهیزات رقابتی\nهوش مصنوعی |/blog/articles|ابزارها و مدل‌های کاربردی",
+                    'class' => 'col-span-full',
+                ],
+                nbx_sidebar_toggle(),
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۰۹ — نویسندگان مجله (جدید فاز ۲۳) ═══════════ */
+
+    'nb09-authors' => [
+        'title' => 'نویسندگان مجله (کارت‌های نویسنده)',
+        'area' => 'main',
+        'image' => 'img/widgets/nb09-authors.jpg',
+        'options' => array_merge(
+            nbx_shared_opts('none'),
+            nbx_head_opts('AUTHORS', 'نویسندگان و کارشناسان', 'چهره‌های پشت بررسی‌ها، تست‌ها و راهنماهای خرید', '', '', false),
+            [
+                [
+                    'title' => 'منبع نویسندگان',
+                    'key' => 'source',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'db', 'title' => 'نویسندگان واقعی مقالات'],
+                        ['value' => 'manual', 'title' => 'فهرست دستی (زیر)'],
+                    ],
+                    'default' => 'db',
+                ],
+                [
+                    'title' => 'تعداد نویسنده',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '4',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'تعداد ستون‌ها',
+                    'key' => 'cols',
+                    'input-type' => 'select',
+                    'class' => 'col-md-3 col-6',
+                    'options' => [
+                        ['value' => '2', 'title' => '۲ ستون'],
+                        ['value' => '3', 'title' => '۳ ستون'],
+                        ['value' => '4', 'title' => '۴ ستون (پیش‌فرض)'],
+                    ],
+                    'default' => '4',
+                ],
+                [
+                    'title' => 'نمایش شمارش مقاله',
+                    'key' => 'show_count',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                [
+                    'title' => 'عنوان نقش پیش‌فرض',
+                    'key' => 'role_label',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'نویسنده و کارشناس',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'فهرست دستی (هر خط: نام | نقش | لینک)',
+                    'key' => 'manual_text',
+                    'input-type' => 'textarea',
+                    'default' => "مهدی رضایی |سردبیر سخت‌افزار|/blog/articles\nسارا کریمی |کارشناس موبایل|/blog/articles\nعلی نادری |تست‌کنندهٔ گیمینگ|/blog/articles",
+                    'class' => 'col-span-full',
+                ],
+                nbx_sidebar_toggle(),
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۱۰ — تقویم تکنولوژی (جدید فاز ۲۳) ═══════════ */
+
+    'nb10-tech-calendar' => [
+        'title' => 'تقویم رویدادهای تکنولوژی (تایم‌لاین با شمارش معکوس)',
+        'area' => 'main',
+        'image' => 'img/widgets/nb10-tech-calendar.jpg',
+        'options' => array_merge(
+            nbx_shared_opts('none'),
+            nbx_head_opts('TECH CALENDAR', 'تقویم تکنولوژی', 'رونمایی‌ها، کمپین‌ها و رویدادهای پیشِ رو؛ با شمارش معکوس زنده', '', '', false),
+            [
+                [
+                    'title' => 'رویداد ۱ — عنوان',
+                    'key' => 'ev1_title',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'رونمایی سری RTX 50 Super در فروشگاه',
+                    'class' => 'col-md-8 col-12',
+                ],
+                [
+                    'title' => 'رویداد ۱ — تاریخ (شمسی)',
+                    'key' => 'ev1_date',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '۱۴۰۵/۱۰/۱۵',
+                    'help' => 'نمونه: ۱۴۰۵/۱۰/۱۵',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'رویداد ۱ — ساعت (اختیاری)',
+                    'key' => 'ev1_time',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '21:30',
+                    'help' => 'نمونه: 21:30',
+                    'class' => 'col-md-4 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'رویداد ۱ — نشان',
+                    'key' => 'ev1_badge',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'رونمایی',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'رویداد ۱ — توضیح',
+                    'key' => 'ev1_desc',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'اولین محمولهٔ کارت‌های پرچمدار جدید + تست ساعت صفر تحریریه.',
+                    'class' => 'col-span-full',
+                ],
+                [
+                    'title' => 'رویداد ۱ — لینک',
+                    'key' => 'ev1_link',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '/products',
+                    'class' => 'col-md-6 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'رویداد ۲ — عنوان',
+                    'key' => 'ev2_title',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'کمپین تخفیف گیمینگ تابستانی',
+                    'class' => 'col-md-8 col-12',
+                ],
+                [
+                    'title' => 'رویداد ۲ — تاریخ (شمسی)',
+                    'key' => 'ev2_date',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '۱۴۰۵/۱۱/۰۲',
+                    'help' => 'نمونه: ۱۴۰۵/۱۱/۰۲',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'رویداد ۲ — ساعت (اختیاری)',
+                    'key' => 'ev2_time',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '12:00',
+                    'help' => 'نمونه: 12:00',
+                    'class' => 'col-md-4 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'رویداد ۲ — نشان',
+                    'key' => 'ev2_badge',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'کمپین تخفیف',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'رویداد ۲ — توضیح',
+                    'key' => 'ev2_desc',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'تا ۲۵٪ تخفیف روی مانیتورهای گیمینگ و لوازم جانبی RGB.',
+                    'class' => 'col-span-full',
+                ],
+                [
+                    'title' => 'رویداد ۲ — لینک',
+                    'key' => 'ev2_link',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '/products?discounted=1',
+                    'class' => 'col-md-6 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'رویداد ۳ — عنوان',
+                    'key' => 'ev3_title',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'مسابقهٔ esports جام تابستان',
+                    'class' => 'col-md-8 col-12',
+                ],
+                [
+                    'title' => 'رویداد ۳ — تاریخ (شمسی)',
+                    'key' => 'ev3_date',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '۱۴۰۵/۱۲/۰۵',
+                    'help' => 'نمونه: ۱۴۰۵/۱۲/۰۵',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'رویداد ۳ — ساعت (اختیاری)',
+                    'key' => 'ev3_time',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '18:00',
+                    'help' => 'نمونه: 18:00',
+                    'class' => 'col-md-4 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'رویداد ۳ — نشان',
+                    'key' => 'ev3_badge',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'تورنمنت',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'رویداد ۳ — توضیح',
+                    'key' => 'ev3_desc',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'پخش زنده از استودیوی مجله + جایزهٔ تجهیزات برای تیم برتر.',
+                    'class' => 'col-span-full',
+                ],
+                [
+                    'title' => 'رویداد ۳ — لینک',
+                    'key' => 'ev3_link',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '/blog/articles',
+                    'class' => 'col-md-6 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'رویداد ۴ — عنوان (خالی = رندر نمی‌شود)',
+                    'key' => 'ev4_title',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '',
+                    'class' => 'col-md-8 col-12',
+                ],
+                [
+                    'title' => 'رویداد ۴ — تاریخ (شمسی)',
+                    'key' => 'ev4_date',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '',
+                    'help' => 'نمونه: ۱۴۰۵/۰۶/۰۱',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'رویداد ۴ — ساعت (اختیاری)',
+                    'key' => 'ev4_time',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '',
+                    'help' => 'نمونه: 20:00',
+                    'class' => 'col-md-4 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'رویداد ۴ — نشان',
+                    'key' => 'ev4_badge',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '',
+                    'class' => 'col-md-4 col-6',
+                ],
+                [
+                    'title' => 'رویداد ۴ — توضیح',
+                    'key' => 'ev4_desc',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '',
+                    'class' => 'col-span-full',
+                ],
+                [
+                    'title' => 'رویداد ۴ — لینک',
+                    'key' => 'ev4_link',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '',
+                    'class' => 'col-md-6 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'نمایش شمارش معکوس رویدادهای آینده',
+                    'key' => 'show_countdown',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                nbx_sidebar_toggle(),
+            ]
+        ),
     ],
 
 ];

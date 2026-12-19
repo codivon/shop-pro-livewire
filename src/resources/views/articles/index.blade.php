@@ -76,12 +76,10 @@
     </section>
 @endif
 
-{{-- nx-blog-layout : سایدبار + ستون فهرست --}}
+{{-- nx-blog-layout : ستون فهرست در راست (فرزند اول RTL) + سایدبار ۳۲۰px در چپ — مثل blog.html قالب (فاز ۲۳) --}}
 <section class="nx-section">
     <div class="nx-container">
         <div class="nx-blog-layout">
-
-            @include('front::articles.partials.sidebar')
 
             <div class="nx-blog-main">
 
@@ -123,6 +121,7 @@
 
             </div>
 
+            @include('front::articles.partials.sidebar')
         </div>
     </div>
 </section>

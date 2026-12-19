@@ -559,3 +559,139 @@
   .nxm-map { height: 200px; }
   .nxm-map .leaflet-container, .nxm-map iframe { min-height: 200px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   فاز ۲۳ — ابزارک‌های سایدبار جدید مجله + ویجت‌های محتوایی مدرن
+   (b20 پربازدیدترین / b21 آرشیو / b22 شبکه‌های اجتماعی /
+    nb08 موضوعات / nb09 نویسندگان / nb10 تقویم تکنولوژی)
+   طبق درس فاز ۲۲: تعریف پایه + تکرار پله‌های ریسپانسیو در «انتهای» فایل.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ---------- b20 — پربازدیدترین مقالات (رتبه‌دار) ---------- */
+.nxb-mvcard .nx-side-title { margin-bottom: 8px; }
+.nxb-mv { display: flex; gap: 12px; align-items: flex-start; padding-block: 11px; border-bottom: 1px dashed var(--line); }
+.nxb-mv:last-of-type { border-bottom: 0; padding-bottom: 2px; }
+.nxb-mv-n { min-width: 32px; height: 30px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-family: var(--font-display); font-weight: 800; font-size: 13px; color: var(--text-2); transition: all .18s; }
+.nxb-mv--top .nxb-mv-n, .nxb-mv:hover .nxb-mv-n { background: var(--volt-dim); border-color: transparent; color: var(--volt); }
+.nxb-mv-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.nxb-mv-t { font-size: 12.5px; font-weight: 700; line-height: 1.8; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color .15s; }
+.nxb-mv:hover .nxb-mv-t { color: var(--volt); }
+.nxb-mv-m { display: flex; flex-wrap: wrap; gap: 12px; font-size: 10.5px; color: var(--muted); }
+.nxb-mv-m span { display: inline-flex; align-items: center; gap: 5px; }
+.nxb-mv-m b { color: var(--text-2); font-weight: 700; }
+.nxb-mv-more { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 11.5px; font-weight: 800; color: var(--volt); transition: gap .18s; }
+.nxb-mv-more:hover { gap: 11px; }
+
+/* ---------- b21 — دسترسی سریع به آرشیو ---------- */
+.nxb-arccard { background: linear-gradient(165deg, var(--volt-dim), var(--surface) 62%); border-color: color-mix(in srgb, var(--volt) 30%, var(--line)); overflow: hidden; position: relative; }
+.nxb-arccard::after { content: ''; position: absolute; inset-inline-start: -40px; top: -40px; width: 130px; height: 130px; border-radius: 99px; background: radial-gradient(circle, color-mix(in srgb, var(--volt) 14%, transparent), transparent 70%); pointer-events: none; }
+.nxb-arc-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; position: relative; }
+.nxb-arc-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; letter-spacing: .4px; color: var(--volt); background: var(--volt-dim); border: 1px solid color-mix(in srgb, var(--volt) 30%, transparent); border-radius: 99px; padding: 4px 11px; }
+.nxb-arc-desc { font-size: 11.5px; color: var(--muted); line-height: 1.95; margin-top: 9px; }
+.nxb-arc-form { margin-top: 11px; }
+.nxb-arc-kws { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.nxb-arc-kw { font-size: 10.5px; font-weight: 700; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 4px 11px; transition: all .15s; }
+.nxb-arc-kw:hover { color: var(--volt); border-color: color-mix(in srgb, var(--volt) 45%, transparent); background: var(--volt-dim); }
+.nxb-arc-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+/* ---------- b22 — شبکه‌های اجتماعی ---------- */
+.nxb-soccard .nxb-side-note { margin-bottom: 12px; }
+.nxb-soc { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: 15px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 8px; transition: all .18s; }
+.nxb-soc:last-child { margin-bottom: 0; }
+.nxb-soc:hover { border-color: color-mix(in srgb, var(--volt) 45%, transparent); transform: translateY(-1px); }
+.nxb-soc-tile { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--muted); transition: color .18s; }
+.nxb-soc:hover .nxb-soc-tile { color: var(--volt); }
+.nxb-soc-tile.nxb-ton--magenta { color: var(--magenta); }
+.nxb-soc-tile.nxb-ton--red { color: var(--red, #ff4757); }
+.nxb-soc-tile.nxb-ton--cyan { color: var(--cyan); }
+.nxb-soc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nxb-soc-l { font-size: 12px; font-weight: 800; color: var(--text); }
+.nxb-soc-c { font-size: 10.5px; color: var(--muted); }
+.nxb-soc-c b { font-size: 12px; color: var(--volt); font-weight: 800; margin-inline-end: 4px; }
+.nxb-soc-arrow { color: var(--muted); flex-shrink: 0; transition: color .18s, transform .18s; }
+.nxb-soc:hover .nxb-soc-arrow { color: var(--volt); transform: translateX(-2px); }
+
+/* ---------- nb08 — موضوعات داغ مجله ---------- */
+.nx-topics { display: grid; gap: 14px; }
+.nx-topics-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nx-topics-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nx-topics-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nx-topic { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: var(--r-lg, 20px); background: var(--surface); border: 1px solid var(--line); overflow: hidden; transition: all .2s; }
+.nx-topic:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--volt) 45%, transparent); box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--volt) 26%, transparent); }
+.nx-topic-num { position: absolute; top: 8px; inset-inline-end: 14px; font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1; color: var(--surface-2); pointer-events: none; transition: color .2s; }
+.nx-topic:hover .nx-topic-num { color: var(--volt-dim); }
+.nx-topic-ico { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; background: var(--volt-dim); color: var(--volt); transition: transform .2s; }
+.nx-topic:hover .nx-topic-ico { transform: scale(1.06) rotate(-4deg); }
+.nx-topic-ico.nxb-ton--amber { color: var(--amber); background: var(--amber-dim, rgba(255,171,64,.12)); }
+.nx-topic-ico.nxb-ton--magenta { color: var(--magenta); background: var(--magenta-dim, rgba(230,46,77,.12)); }
+.nx-topic-ico.nxb-ton--cyan { color: var(--cyan); background: var(--teal-dim, rgba(64,224,208,.12)); }
+.nx-topic-ico.nxb-ton--green { color: var(--green); background: var(--green-dim, rgba(46,240,142,.10)); }
+.nx-topic-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.nx-topic-t { font-size: 14px; font-weight: 800; color: var(--text); transition: color .15s; }
+.nx-topic:hover .nx-topic-t { color: var(--volt); }
+.nx-topic-cnt { width: max-content; font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; line-height: 1.7; }
+.nx-topic-latest { font-size: 11px; color: var(--muted); line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.nx-topic-arrow { position: absolute; bottom: 16px; inset-inline-start: 18px; width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; background: var(--volt-dim); color: var(--volt); opacity: 0; transform: translateX(6px); transition: all .2s; }
+.nx-topic:hover .nx-topic-arrow { opacity: 1; transform: none; }
+.nx-topic::before { content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 3px; background: var(--volt); opacity: 0; transition: opacity .2s; }
+.nx-topic:hover::before { opacity: 1; }
+
+/* ---------- nb09 — نویسندگان مجله ---------- */
+.nx-authors { display: grid; gap: 14px; }
+.nx-authors-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nx-authors-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nx-authors-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nx-author { display: flex; align-items: center; gap: 13px; padding: 16px 18px; border-radius: var(--r-lg, 20px); background: var(--surface); border: 1px solid var(--line); transition: all .2s; min-width: 0; }
+.nx-author:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--volt) 45%, transparent); box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--volt) 26%, transparent); }
+.nx-author-av { width: 52px; height: 52px; font-size: 18px; overflow: hidden; }
+.nx-author-av img { width: 100%; height: 100%; object-fit: cover; }
+.nx-author-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.nx-author-name { font-size: 13.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+.nx-author:hover .nx-author-name { color: var(--volt); }
+.nx-author-role { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nx-author-cnt { font-size: 10.5px; font-weight: 800; color: var(--volt); }
+.nx-author .nx-topic-arrow { position: static; flex-shrink: 0; opacity: 0; transform: translateX(6px); }
+.nx-author:hover .nx-topic-arrow { opacity: 1; transform: none; }
+
+/* ---------- nb10 — تقویم تکنولوژی ---------- */
+.nx-cal { display: flex; flex-direction: column; gap: 14px; }
+.nx-cal-row { display: flex; gap: 15px; align-items: stretch; }
+.nx-cal-date { width: 66px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line); padding: 10px 6px; }
+.nx-cal-date b { font-family: var(--font-display); font-weight: 800; font-size: 21px; color: var(--text); line-height: 1.2; }
+.nx-cal-date span { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.nx-cal-row--next .nx-cal-date { background: var(--volt); border-color: transparent; }
+.nx-cal-row--next .nx-cal-date b, .nx-cal-row--next .nx-cal-date span { color: var(--volt-ink, #0a0a0a); }
+.nx-cal-body { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 15px 18px; position: relative; transition: border-color .2s; }
+.nx-cal-row--next .nx-cal-body { border-color: color-mix(in srgb, var(--volt) 42%, transparent); box-shadow: 0 12px 30px -16px color-mix(in srgb, var(--volt) 30%, transparent); }
+.nx-cal-head { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.nx-cal-t { font-size: 14px; font-weight: 800; color: var(--text); }
+.nx-cal-done { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; color: var(--green, #2ef08e); background: var(--green-soft, rgba(46,240,142,.10)); border-radius: 99px; padding: 3px 10px; }
+.nx-cal-soon { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; color: var(--amber); background: var(--amber-dim, rgba(255,171,64,.12)); border-radius: 99px; padding: 3px 10px; }
+.nx-cal-desc { margin: 7px 0 0; font-size: 12px; color: var(--muted); line-height: 1.9; }
+.nx-cal-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 13px; }
+.nx-cal-when { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.nx-cal-count { display: inline-flex; align-items: center; gap: 6px; }
+.nx-cd-cell { display: flex; flex-direction: column; align-items: center; gap: 1px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 5px 9px; min-width: 40px; }
+.nx-cd-cell b { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; color: var(--volt); line-height: 1.3; }
+.nx-cd-cell small { font-size: 9px; color: var(--muted); }
+.nx-cal-link { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--volt); transition: gap .18s; }
+.nx-cal-link:hover { gap: 10px; }
+.nx-cal-row--next .nx-cal-link { margin-inline-start: auto; }
+
+/* ---------- پله‌های ریسپانسیو فاز ۲۳ (بعد از تعریف پایه) ---------- */
+@media (max-width: 976px) {
+  .nx-topics-4, .nx-authors-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .nx-authors-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .nx-topics-3, .nx-topics-4, .nx-topics-2 { grid-template-columns: minmax(0, 1fr); }
+  .nx-authors-4, .nx-authors-3 { grid-template-columns: minmax(0, 1fr); }
+  .nx-topic-num { font-size: 28px; }
+  .nx-cal-row { gap: 11px; }
+  .nx-cal-date { width: 56px; }
+  .nx-cal-date b { font-size: 17px; }
+  .nx-cal-body { padding: 13px 14px; }
+  .nx-cd-cell { min-width: 34px; padding: 4px 7px; }
+}

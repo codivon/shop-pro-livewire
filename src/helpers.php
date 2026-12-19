@@ -367,6 +367,74 @@ function nexus_widget_file($widget, string $optionKey, string $themeFallback = '
 }
 }
 
+if (!function_exists('nexus_widget_image_source')) {
+/**
+ * فاز ۲۱ — منبع یکسان تصویر برای همهٔ ابزارک‌های آپلودردار.
+ * ---------------------------------------------------------------------------
+ * اولویت نهایی (قرارداد ثابت همهٔ آپلودردارهای تم):
+ *   ۱) آدرس URL (فیلد *_url — خارجی/داخلی)
+ *   ۲) فایل آپلودی (فیلد input-type:file — از /uploads/widgets/…)
+ *   ۳) تصویر کالا (فیلد شناسهٔ کالای انتخابی؛ یا فالبک «پیش‌فرض زیبا» مثل
+ *      newest/mostviewed وقتی هیچ‌کدام از URL/فایل ست نشده باشد)
+ *   ۴) تصویر پیش‌فرض قالب (theme)
+ *
+ * ریشهٔ باگ «تصویر آپلودی نمایش داده نمی‌شود» در NX-09 همین بود که کالای
+ * فالبک همیشه یک کالا می‌گرفت و روی فایل اولویت پیدا می‌کرد.
+ *
+ * خروجی: ['url' => string, 'raw' => string, 'kind' => url|file|product|theme]
+ */
+function nexus_widget_image_source($widget, array $cfg): array
+{
+    $urlKey  = (string) ($cfg['url'] ?? '');
+    $fileKey = (string) ($cfg['file'] ?? '');
+    $prodKey = (string) ($cfg['product'] ?? '');
+    $theme   = (string) ($cfg['theme'] ?? '');
+    $w       = (int) ($cfg['w'] ?? 0);
+    $h       = (int) ($cfg['h'] ?? 0);
+
+    $url = $urlKey !== '' ? trim((string) nexus_copt($widget, $urlKey, '')) : '';
+    if ($url !== '') {
+        return ['url' => $url, 'raw' => $url, 'kind' => 'url'];
+    }
+
+    $file = $fileKey !== '' ? trim((string) nexus_copt($widget, $fileKey, '')) : '';
+    if ($file !== '') {
+        /* خط لولهٔ تصویر تم (نسبت ابعاد نمایش) برای فایل‌های آپلودی هم اجرا شود —
+           nexus_img روی مسیر خام اجرا می‌شود؛ URL مطلق خارجی به خط لوله نمی‌رود */
+        if ($w >= 8 && $h >= 8 && !preg_match('/^(https?:)?\/\//i', $file)) {
+            $url = nexus_img($file, $w, $h);
+        } else {
+            $url = nexus_media_url($file);
+        }
+        return ['url' => $url, 'raw' => $file, 'kind' => 'file'];
+    }
+
+    /* کالا فقط وقتی URL و فایل خالی‌اند خوانده می‌شود */
+    if ($prodKey !== '') {
+        $prod = null;
+        try {
+            $prod = nexus_widget_product_by_id($widget, $prodKey, (string) ($cfg['product_fallback'] ?? 'newest'));
+        } catch (\Throwable $e) {
+            $prod = null;
+        }
+
+        if ($prod && (string) $prod->image !== '') {
+            return [
+                'url'  => $w >= 8 && $h >= 8 ? nexus_img((string) $prod->image, $w, $h) : asset((string) $prod->image),
+                'raw'  => (string) $prod->image,
+                'kind' => 'product',
+            ];
+        }
+    }
+
+    return [
+        'url'  => $theme !== '' ? theme_asset('img/' . $theme) : asset('/no-image-product.svg'),
+        'raw'  => '',
+        'kind' => 'theme',
+    ];
+}
+}
+
 if (!function_exists('nexus_slot')) {
 /**
  * خواندن گزینهٔ اسلات شماره‌دار (slot3_title و ...)

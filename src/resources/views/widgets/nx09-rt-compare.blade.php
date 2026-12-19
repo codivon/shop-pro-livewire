@@ -5,27 +5,41 @@
     با nx-rt-after و متغیر --rt) + دستگیرهٔ nx-rt-handle + برچسب‌ها.
     فاز ۶ — سکشن همیشه تمام‌عرض (بدون کانتینر) رندر می‌شود؛ تصاویر
     draggable=false تا درگ بومی مرورگر (ریشهٔ «تصویر بلند می‌شود»)
-    فعال نشود؛ منبع هر تصویر با اولویت: آدرس URL > فایل > تصویر کالا
-    > تصویر پیش‌فرض قالب. درگ توسط nx-widgets.js (RTL-aware).
+    فعال نشود؛ منبع هر تصویر با اولویت: آدرس URL > فایل آپلودی > تصویر کالا
+    (انتخابی یا پیش‌فرض جدیدترین/پربازدید) > تصویر پیش‌فرض قالب.
+    درگ توسط nx-widgets.js (RTL-aware).
     ============================================================ --}}
 @php
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'قبل و بعد را ببین', 'BEFORE / AFTER', 'دستگیره را بکش و تفاوت واقعی را حس کن', '', '', false);
 
-    /* منبع تصویر «قبل» — آدرس URL در اولویت، سپس فایل، سپس کالا */
-    $nxUrlA = trim((string) nexus_copt($widget, 'image_a_url', ''));
-    $nxProdA = $nxUrlA === '' ? nexus_widget_product_by_id($widget, 'product_a_id', 'newest') : null;
-    $nxImgA = $nxUrlA !== ''
-        ? $nxUrlA
-        : (($nxProdA && $nxProdA->image) ? nexus_img($nxProdA->image, 1000, 640) : nexus_widget_file($widget, 'image_a', 'blog-1.jpg'));
+    /* فاز ۲۱ — ریشهٔ «تصویر آپلودی نمایش داده نمی‌شود»: کالای پیش‌فرض
+       (nexus_widget_product_by_id با فالبک newest/mostviewed همیشه یک کالا
+       برمی‌گرداند) روی فایل آپلودی اولویت داشت و فایل هرگز رندر نمی‌شد.
+       اولویت درست طبق کامنت و لیبل فیلدها: URL > فایل آپلودی > تصویر کالا >
+       تصویر پیش‌فرض قالب — کالا فقط وقتی URL و فایل خالی‌اند خوانده می‌شود. */
+    $nxSrcA = nexus_widget_image_source($widget, [
+        'url'     => 'image_a_url',
+        'file'    => 'image_a',
+        'product' => 'product_a_id',
+        'product_fallback' => 'newest',
+        'theme'   => 'blog-1.jpg',
+        'w' => 1000, 'h' => 640,
+    ]);
 
     /* منبع تصویر «بعد» — همان اولویت */
-    $nxUrlB = trim((string) nexus_copt($widget, 'image_b_url', ''));
-    $nxProdB = $nxUrlB === '' ? nexus_widget_product_by_id($widget, 'product_b_id', 'mostviewed') : null;
-    $nxImgB = $nxUrlB !== ''
-        ? $nxUrlB
-        : (($nxProdB && $nxProdB->image) ? nexus_img($nxProdB->image, 1000, 640) : nexus_widget_file($widget, 'image_b', 'esports.jpg'));
+    $nxSrcB = nexus_widget_image_source($widget, [
+        'url'     => 'image_b_url',
+        'file'    => 'image_b',
+        'product' => 'product_b_id',
+        'product_fallback' => 'mostviewed',
+        'theme'   => 'esports.jpg',
+        'w' => 1000, 'h' => 640,
+    ]);
+
+    $nxImgA = $nxSrcA['url'];
+    $nxImgB = $nxSrcB['url'];
 
     $nxHeight = max(200, (int) nexus_copt($widget, 'height', 560) ?: 560);
 @endphp

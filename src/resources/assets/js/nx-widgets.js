@@ -180,10 +180,12 @@
           b.classList.add('is-on');
           curGpu = i;
           render(parseFloat(thumb && thumb.style.getPropertyValue('--fps')) || 50);
-          /* فاز ۳ — لینک خرید کارت انتخابی از کالای واقعی فروشگاه */
+          /* فاز ۳ — لینک خرید کارت انتخابی از کالای واقعی فروشگاه
+             فاز ۲۱ — اگر ادمین «لینک دکمهٔ خرید» را در تنظیمات ویجت ثابت
+             کرده باشد (data-fps-static)، لینک با تعویض کارت بازنویسی نمی‌شود */
           var buy = $('#nxFpsBuyLink', lab) || $('[data-fps-buy]', lab);
           var g = (cfg.gpus || [])[i];
-          if (buy && g && g.link) buy.setAttribute('href', g.link);
+          if (buy && !buy.hasAttribute('data-fps-static') && g && g.link) buy.setAttribute('href', g.link);
         });
       });
       render(60);

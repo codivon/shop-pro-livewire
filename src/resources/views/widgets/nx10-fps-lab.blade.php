@@ -66,6 +66,25 @@
     }
 
     $nxDefault = 1; /* کارت پیش‌فرض = اولین کارت صفحهٔ امکانات قالب */
+
+    /* فاز ۲۱ — متن و لینک دکمهٔ خرید از تنظیمات ویجت (تا قبل هاردکد بود و
+       از پنل تغییر نمی‌کرد). اولویت لینک: تنظیم صریح ادمین > لینک کالای
+       کارت پیش‌فرض > /products. عدد = شناسهٔ کالا مثل الگوی nx11. */
+    $nxBuyText = trim((string) nexus_copt($widget, 'buy_text', '')) ?: 'خرید کارت انتخابی';
+    $nxBuyLink = trim((string) nexus_copt($widget, 'buy_link', ''));
+    if ($nxBuyLink !== '' && ctype_digit($nxBuyLink)) {
+        try {
+            $nxBuyProd = \App\Models\Product::query()->published()->find((int) $nxBuyLink);
+            $nxBuyLink = $nxBuyProd ? route('front.products.show', ['product' => $nxBuyProd]) : '';
+        } catch (\Throwable $e) {
+            $nxBuyLink = '';
+        }
+    } elseif ($nxBuyLink !== '' && !str_starts_with($nxBuyLink, 'http') && !str_starts_with($nxBuyLink, '/')) {
+        $nxBuyLink = '/' . $nxBuyLink;
+    }
+    $nxDefaultGpu = $nxGpus[min(count($nxGpus), max(1, $nxDefault)) - 1] ?? null;
+    $nxBuyHref = $nxBuyLink !== '' ? $nxBuyLink : (($nxDefaultGpu['link'] ?? '') ?: '/products');
+
     $nxFpsJson = json_encode([
         'default' => min(count($nxGpus), max(1, $nxDefault)) - 1,
         'gpus' => $nxGpus,
@@ -88,7 +107,7 @@
                         <button class="nx-chip{{ $nxI === (min(count($nxGpus), max(1, $nxDefault)) - 1) ? ' is-on' : '' }}" data-fps-gpu="{{ $nxI }}">{{ $nxGpu['name'] }}@if($nxGpu['price'] !== '') <small style="color:var(--volt);font-size:10px">{{ $nxGpu['price'] }}</small>@endif</button>
                     @endforeach
                 </div>
-                <a id="nxFpsBuyLink" class="nx-btn nx-btn--primary nx-btn--sm" href="{{ $nxGpus[min(count($nxGpus), max(1, $nxDefault)) - 1]['link'] ?: '/products' }}" aria-label="خرید کارت انتخابی"><svg width="15" height="15"><use href="#i-cart"/></svg> خرید کارت انتخابی</a>
+                <a id="nxFpsBuyLink" class="nx-btn nx-btn--primary nx-btn--sm" href="{{ $nxBuyHref }}"@if($nxBuyLink !== '') data-fps-static="1"@endif aria-label="{{ $nxBuyText }}"><svg width="15" height="15"><use href="#i-cart"/></svg> {{ $nxBuyText }}</a>
             </div>
             <div class="flex g8 mt16" role="group" aria-label="انتخاب کیفیت">
                 <button class="nx-chip" data-fps-quality="low">Low</button>

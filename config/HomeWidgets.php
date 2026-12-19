@@ -454,6 +454,18 @@ return [
            امکانات قالب خوانده می‌شوند — نامحدود با جابه‌جایی. */
         'options' => array_merge(nx_shared_opts('none'), [
             [
+                'title' => 'رنگ اولیه از پوستهٔ رنگی پنل',
+                'key' => 'panel_color',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'yes', 'title' => 'بله — نوار از رنگ اصلی پنل (پوستهٔ رنگی قالب) پیروی می‌کند'],
+                    ['value' => 'no', 'title' => 'خیر — همیشه سبز ولت پیش‌فرض خود قالب (#c8ff2e)'],
+                ],
+                'default' => 'yes',
+                'help' => 'تغییر رنگ دلخواه با فیلد «رنگ دلخواه پس‌زمینه» پایین‌تر همچنان بر هر دو حالت اولویت دارد',
+            ],
+            [
                 'title' => 'مدت هر دور انیمیشن (ثانیه)',
                 'key' => 'speed',
                 'input-type' => 'input',
@@ -1091,6 +1103,28 @@ return [
             /* فاز ۹ — کارت‌ها و بازی‌ها فقط از «امکانات قالب ← آزمایشگاه فریم»
                می‌آیند؛ فیلدهای دستی قدیمی (gpu1..3، بازی‌ها، ضریب‌ها، شناسهٔ کالاها)
                حذف شدند چون صفحهٔ اختصاصی همهٔ این‌ها را نامحدود مدیریت می‌کند. */
+            /* فاز ۲۱ — دکمهٔ «خرید کارت انتخابی» بالاخره قابل تغییر است؛ تا قبل
+               از این متن و لینکش هاردکد بود و از پنل عوض نمی‌شد. */
+            [
+                [
+                    'title' => 'متن دکمهٔ خرید کارت',
+                    'key' => 'buy_text',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => 'خرید کارت انتخابی',
+                    'class' => 'col-md-4 col-6',
+                    'help' => 'دکمهٔ «خرید کارت انتخابی» کنار چیپ‌های انتخاب کارت',
+                ],
+                [
+                    'title' => 'لینک دکمهٔ خرید کارت',
+                    'key' => 'buy_link',
+                    'input-type' => 'input',
+                    'type' => 'text',
+                    'default' => '',
+                    'class' => 'col-md-4 col-6 dir-ltr',
+                    'help' => 'خالی = لینک کالای متصل به کارتِ انتخاب‌شده (کارت بدون کالا = /products)؛ عدد = شناسهٔ کالا؛ مسیر مثل /products هم قبول است',
+                ],
+            ]
         ),
     ],
 
@@ -1331,11 +1365,14 @@ return [
         ),
     ],
 
-    /* ═══════════ ۱۴ — مجلهٔ سخت‌افزار (ریل مقاله + تیکر اصطلاحات) ═══════════ */
+    /* ═══════════ ۱۴ — مجلهٔ سخت‌افزار (ریل مقاله) ═══════════ */
 
     'nx14-magazine' => [
-        'title' => 'مجلهٔ فروشگاه (ریل مقاله + تیکر)',
+        'title' => 'مجلهٔ فروشگاه (ریل مقاله)',
         'image' => 'widgets/nx14-magazine.jpg',
+        /* فاز ۲۱ — تیکر اصطلاحات زیر ریل به درخواست کاربر حذف شد؛ گزینه‌های
+           show_ticker/ticker_terms/ticker_speed از کاتالوگ برداشته شدند و
+           «منبع مقالات» به مقادیر واقعی nexus_widget_posts وصل شد. */
         'options' => array_merge(
             nx_shared_opts('none'),
             nx_head_opts('NEXSU MAG', 'مجله‌ی سخت‌افزار', 'راهنمای خرید، بنچمارک واقعی و ترفندهای اورکلاک', '/blog', 'همه مقالات'),
@@ -1355,32 +1392,17 @@ return [
                     'class' => 'col-span-full',
                 ],
                 [
-                    'title' => 'نمایش تیکر اصطلاحات پایین',
-                    'key' => 'show_ticker',
+                    'title' => 'منبع مقالات',
+                    'key' => 'source',
                     'input-type' => 'select',
                     'class' => 'col-md-4 col-6',
                     'options' => [
-                        ['value' => 'yes', 'title' => 'بله'],
-                        ['value' => 'no', 'title' => 'خیر'],
+                        ['value' => 'latest', 'title' => 'جدیدترین مقالات'],
+                        ['value' => 'mostviewed', 'title' => 'پربازدیدترین مقالات'],
+                        ['value' => 'category', 'title' => 'دسته‌های انتخابی بالا'],
                     ],
-                    'default' => 'yes',
+                    'default' => 'latest',
                 ],
-                [
-                    'title' => 'اصطلاحات تیکر (هر خط: کلمه‌ی لاتین|معنی فارسی)',
-                    'key' => 'ticker_terms',
-                    'input-type' => 'textarea',
-                    'default' => "FPS|فریم بر ثانیه\nVRAM|حافظه گرافیکی\nRay Tracing|رهگیری پرتو\nOverclock|اورکلاک\nLatency|تأخیر ورودی\nUndervolt|کاهش ولتاژ\nFreeSync|همگام‌سازی نرخ",
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'مدت هر دور تیکر (ثانیه)',
-                    'key' => 'ticker_speed',
-                    'input-type' => 'input',
-                    'type' => 'number',
-                    'default' => '36',
-                    'class' => 'col-md-4 col-6 dir-ltr',
-                ],
-            nx_source_opts(['tags','manual'], 'tags'),
             ]
         ),
     ],

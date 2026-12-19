@@ -10,6 +10,10 @@
 @php
     $attrs = nexus_section_attrs($widget);
 
+    /* فاز ۲۱ — کلاس سفارشی CSS بستهٔ مشترک هم در این پارشیال اعمال شود
+       (تا قبل برای سه ویجت بنر نادیده گرفته می‌شد) */
+    $vitCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
+
     /* فاز ۲۰ — گروه بنرها: گزینهٔ ویجت؛ خالی بودن = گروه پیش‌فرض همین ویجت از کاتالوگ.
        تعداد = ردیفِ ویجت (دو/سه/چهار) — بیش از آن از همان گروه نمایش داده نمی‌شود. */
     $vitRowCount = max(1, (int) ($rowCount ?? 0) ?: (int) preg_replace('/\D/', '', $rowClass ?? '2') ?: 2);
@@ -33,7 +37,7 @@
     $vitFallLink = trim((string) nexus_copt($widget, 'fallback_link', '#')) ?: '#';
 @endphp
 @if(count($banners))
-    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="{{ $ariaLabel ?? 'بنرها' }}">
+    <section class="{{ $attrs['class'] }}{{ $vitCustom ? ' ' . $vitCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="{{ $ariaLabel ?? 'بنرها' }}">
         <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
             <div class="nx-wbanner-row {{ $rowClass }}" data-reveal>
                 @foreach($banners as $banner)
@@ -51,7 +55,7 @@
         </div>
     </section>
 @elseif($vitFallUrl !== '')
-    <section class="{{ $attrs['class'] }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="{{ $ariaLabel ?? 'بنرها' }}">
+    <section class="{{ $attrs['class'] }}{{ $vitCustom ? ' ' . $vitCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="{{ $ariaLabel ?? 'بنرها' }}">
         <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
             <div class="nx-wbanner-row {{ $rowClass }}" data-reveal>
                 <a class="nx-wbanner" href="{{ $vitFallLink }}"{!! $vitTarget !!}

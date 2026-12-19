@@ -266,6 +266,9 @@ select.nx-input{appearance:none;background-image:linear-gradient(45deg,transpare
 
 /* ---------- Ticker ---------- */
 .nx-ticker{background:var(--volt);color:var(--volt-ink);overflow:hidden;font-size:12.5px;font-weight:700;height:36px;display:flex;align-items:center}
+/* فاز ۲۱ — حالت «رنگ اولیه = سبز ولت پیش‌فرض قالب» (بیتعمی از پوستهٔ رنگی پنل):
+   بازتعریف متغیرها روی خود عنصر از هر بازتعریف html-level (تِم/رنگ‌بندی) بالاتر است */
+.nx-ticker--fixed{--volt:#c8ff2e;--volt-ink:#0d1200;--volt-dim:rgba(200,255,46,.14)}
 .nx-ticker-track{display:flex;gap:56px;white-space:nowrap;animation:tick 28s linear infinite;padding-inline-start:100%}
 .nx-ticker-track span{display:inline-flex;align-items:center;gap:8px}
 @keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}

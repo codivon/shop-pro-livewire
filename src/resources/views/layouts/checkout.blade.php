@@ -75,6 +75,13 @@
     $vitSiteTitle  = option('info_site_title', 'فروشگاه');
     $vitSupportTel = trim((string) option('info_support_phone', '')) ?: trim((string) option('info_tel', ''));
     $vitLogo       = trim((string) option('info_logo', ''));
+    /* فاز ۱۷ — لوگوی دارک‌مود در چک‌اوت: مثل هدر اصلی، در تم تیره «info_logo_dark»
+       و در تم روشن لوگوی اصلی رندر می‌شود (مارک‌آپ دوتایی + CSS سوییچ nx-extra.css) */
+    $vitLogoDark   = trim((string) option('info_logo_dark', ''));
+
+    /* فاز ۱۷ — رنگ‌بندی نئون (data-accent) هم با کوکی همگام می‌شود تا چک‌اوت
+       دقیقاً مثل صفحات دیگر رفتار کند (ریشهٔ «چک‌اوت از تم رنگی پشتیبانی نمی‌کند») */
+    $vit_accent_cookie = $_COOKIE['nx-accent'] ?? '';
 
     /* ---- مرحلهٔ فعال خرید: ویو می‌تواند @section('ch-step','3') بدهد (پیش‌فرض: چک‌اوت = ۲) ---- */
     $vitCoStep  = (int) trim((string) $__env->yieldContent('ch-step')) ?: 2;
@@ -82,28 +89,33 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="rtl" data-theme="{{ $vit_theme_attr }}">
+<html lang="{{ app()->getLocale() }}" dir="rtl" data-theme="{{ $vit_theme_attr }}"@if(in_array($vit_accent_cookie, ['volt','magenta','cyan','amber','red'], true)) data-accent="{{ $vit_accent_cookie }}"@endif>
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    {{-- تم روشن/تیره: مقداردهی قبل از رندر برای جلوگیری از فلش (الگوی master) --}}
+    {{-- تم روشن/تیره + رنگ‌بندی نئون: مقداردهی قبل از رندر برای جلوگیری از فلش (الگوی master) --}}
     <script>
-/* VITRIN — anti-FOUC guard (نسخهٔ تم با همگام‌سازی کوکی سرور) */
+/* NEXUS — anti-FOUC guard (نسخهٔ تم با همگام‌سازی کوکی سرور + رنگ‌بندی نئون) */
 (function () {
     'use strict';
     function currentTheme() {
-        var theme = 'light';
         try {
-            if (document.documentElement.getAttribute('data-theme') === 'dark') theme = 'dark';
             var s = localStorage.getItem('nx-theme');
-            theme = s === 'dark' ? 'dark' : (s === 'light' ? 'light' : theme);
+            if (s === 'dark' || s === 'light') return s;
         } catch (e) { /* localStorage در دسترس نیست */ }
-        return theme;
+        return document.documentElement.getAttribute('data-theme') || 'dark';
     }
-    function applyTheme() { document.documentElement.setAttribute('data-theme', currentTheme()); }
-    applyTheme();
+    (function applyTheme() {
+        try {
+            var t = localStorage.getItem('nx-theme');
+            if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+            var a = localStorage.getItem('nx-accent');
+            if (a) document.documentElement.setAttribute('data-accent', a);
+        } catch (e) { /* localStorage در دسترس نیست */ }
+        document.documentElement.setAttribute('data-theme', currentTheme());
+    })();
     try {
         if (document.cookie.indexOf('nx-theme=' + currentTheme()) === -1) {
             document.cookie = 'nx-theme=' + currentTheme() + ';path=/;max-age=31536000;SameSite=Lax';
@@ -182,9 +194,15 @@
     {{-- ═══════════ نوار کمینهٔ چک‌اوت: فقط لوگو + مراحل خرید + تماس ═══════════ --}}
     <header class="ch-top">
         <div class="nx-container ch-top-in">
-            <a class="nx-logo" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
+            <a class="nx-logo{{ $vitLogoDark ? ' nx-has-darklogo' : '' }}" href="{{ route('front.index') }}" aria-label="{{ $vitSiteTitle }}">
                 @if($vitLogo)
-                    <img src="{{ asset($vitLogo) }}" alt="{{ $vitSiteTitle }}" style="max-height:40px;width:auto">
+@php /* فاز ۱۷ — رندر دوتایی لوگو: در تم تاریک نسخهٔ دارک (info_logo_dark) و در تم روشن لوگوی اصلی نمایش داده می‌شود (CSS: nx-extra.css .nx-has-darklogo) */ @endphp
+                    <img class="nx-logo-light" src="{{ nexus_img($vitLogo, 300, 300) }}"
+                         alt="{{ $vitSiteTitle }}" style="width:auto;height:38px;max-width:none">
+                    @if($vitLogoDark)
+                        <img class="nx-logo-dark" src="{{ nexus_img($vitLogoDark, 300, 300) }}"
+                             alt="{{ $vitSiteTitle }}" style="width:auto;height:38px;max-width:none">
+                    @endif
                 @else
                     <span><b>{{ strtoupper($vitSiteTitle) }}</b><small>{{ $vitSiteTitle }}</small></span>
                 @endif

@@ -864,6 +864,52 @@
 }
 .nxc-slot-grid .nx-slot.disabled { opacity: .45; cursor: not-allowed; }
 
+/* فاز ۱۷ — بازهٔ انتخاب‌شدهٔ تحویل: JS چک‌اوت کلاس «on» می‌دهد؛
+   قبلاً هیچ استایلی برای آن در تم نبود و کارت انتخاب‌شده دیده نمی‌شد */
+.nx-slot.on {
+  border-color: var(--volt);
+  background: var(--volt-dim);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--volt) 88%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--volt) 45%, transparent);
+  position: relative;
+}
+.nx-slot.on::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--volt);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--volt) 25%, transparent);
+}
+.nx-slot.on b { color: var(--volt-strong); }
+.nx-slot.on span { color: var(--text-2); }
+.nx-slot.on .nxc-slot-jd { color: var(--text-2); }
+.nx-slot.on:hover { border-color: var(--volt); }
+
+/* فاز ۱۷ — ردیف‌های نتیجهٔ «جستجوی آدرس روی نقشهٔ چک‌اوت» */
+#showMap .search-results { padding: 4px; gap: 2px; display: flex; flex-direction: column; }
+#showMap .search-results[hidden] { display: none; }
+.nx-search-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: start;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .15s;
+}
+.nx-search-item:hover { background: var(--volt-dim); }
+.nx-search-item b { font-size: 12px; font-weight: 800; }
+.nx-search-item span { font-size: 10.5px; color: var(--muted); line-height: 1.7; }
+
 /* بخش پرداخت اقساطی/اعتباری (هوک vit-inst-hub برای JS لایه حفظ شده) */
 .nxc-inst-hub {
   border: 1px solid var(--line);

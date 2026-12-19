@@ -48,7 +48,7 @@
         @if($products->count())
             {{-- شبکه پیشنهادهای شگفت‌انگیز — کارت آمادهٔ قالب با تایمر هر کالا --}}
             <section class="mt24" data-reveal>
-                <div class="nx-pgrid">
+                <div class="nx-pgrid nx-pgrid--wide">
                     @foreach($products as $product)
                         @include('front::partials.product-card', ['product' => $product, 'withTimer' => true])
                     @endforeach

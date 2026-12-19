@@ -127,6 +127,9 @@
     <link rel="stylesheet" href="{{ theme_asset('css/nx-extra.css') }}?v={{ config('front.version') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/extra-carts.css') }}?v={{ config('front.version') }}">
     <link rel="stylesheet" href="{{ theme_asset('css/nx-profile.css') }}?v={{ config('front.version') }}">
+    {{-- فاز ۱۷ — پل Bootstrap برای مودال‌ها/فرم‌های پکیج‌های پرداخت (اقساطی/اعتباری) —
+         این لایه هم مودال پکیج می‌گیرد؛ بدون آن مودال «بلوک عادی» بدون استایل رندر می‌شد --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/checkout-bridge.min.css') }}?v={{ config('front.version') }}">
 
     {{-- پوستهٔ رنگی پنل — بعد از همهٔ CSSها تا override کند (مثل master)
          نکسو دارک بومی است؛ :root = حالت تیره، [data-theme=light] = حالت روشن --}}

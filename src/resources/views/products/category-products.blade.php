@@ -65,7 +65,12 @@
                                 </div>
                             </div>
 
-                            {{-- حلقهٔ فیلترهای واقعی دسته — همان منطق category-filters-body قدیمی --}}
+                            {{-- حلقهٔ فیلترهای واقعی دسته — همان منطق category-filters-body قدیمی.
+                                 فاز ۱۷ — هر فیلتر داخل «منوی آکاردئونی» (details/summary) است:
+                                 پیش‌فرض بسته، گروهِ دارای انتخاب فعال خودکار باز می‌شود و بدنهٔ
+                                 هر گروه در گزینه‌های زیاد اسکرول داخلی می‌گیرد (CSS: .cat-fgroup).
+                                 (اسکریپت پایین همین فرم را برای مودال موبایل کلون می‌کند؛
+                                  details/summary در کلون هم بدون JS کار می‌کند) --}}
                             @foreach ($category->getFilter()->related()->orderBy('ordering')->get() as $filter)
 
                                 @switch($filter->filterable_type)
@@ -73,47 +78,57 @@
                                     @case('App\Models\Specification')
                                         @php
                                             $vitSpecValues = front_filter_spec_values($category, $filter);
+                                            $vitFgroupOpen = (bool) request('filters.' . $filter->id);
                                         @endphp
 
                                         @if (count($vitSpecValues))
-                                            <div class="nx-divider" style="margin-block:16px"></div>
-                                            <b class="nx-label">{{ $filter->filterable->name }}</b>
-                                            <div style="margin-top:10px">
-                                                @foreach ($vitSpecValues as $vitSpecVal)
-                                                    <label class="nx-check" style="margin-bottom:10px">
-                                                        <input type="checkbox"
-                                                               name="filters[{{ $filter->id }}][{{ $vitSpecVal }}]"
-                                                               {{ request('filters.' . $filter->id . '.' . $vitSpecVal) ? 'checked' : '' }}>
-                                                        <span>{{ $vitSpecVal }}</span>
-                                                    </label>
-                                                @endforeach
-                                            </div>
+                                            <details class="cat-fgroup" {{ $vitFgroupOpen ? 'open' : '' }}>
+                                                <summary>
+                                                    <span class="cat-fgroup-t">{{ $filter->filterable->name }}</span>
+                                                    <svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg>
+                                                </summary>
+                                                <div class="cat-fgroup-body">
+                                                    @foreach ($vitSpecValues as $vitSpecVal)
+                                                        <label class="nx-check">
+                                                            <input type="checkbox"
+                                                                   name="filters[{{ $filter->id }}][{{ $vitSpecVal }}]"
+                                                                   {{ request('filters.' . $filter->id . '.' . $vitSpecVal) ? 'checked' : '' }}>
+                                                            <span>{{ $vitSpecVal }}</span>
+                                                        </label>
+                                                    @endforeach
+                                                </div>
+                                            </details>
                                         @endif
                                     @break
 
                                     @case('App\Models\AttributeGroup')
                                         @php
                                             $vitGroupValues = front_filter_attribute_values($category, $filter);
+                                            $vitFgroupOpen = (bool) request('filters.' . $filter->id);
                                         @endphp
 
                                         @if ($vitGroupValues->count())
-                                            <div class="nx-divider" style="margin-block:16px"></div>
-                                            <b class="nx-label">{{ $filter->filterable->name }}</b>
-                                            <div style="margin-top:10px">
-                                                @foreach ($vitGroupValues as $vitGroupVal)
-                                                    <label class="nx-check" style="margin-bottom:10px">
-                                                        <input class="attribute_group_input" type="checkbox"
-                                                               name="filters[{{ $filter->id }}][{{ $vitGroupVal->id }}]"
-                                                               {{ request('filters.' . $filter->id . '.' . $vitGroupVal->id) ? 'checked' : '' }}>
-                                                        <span style="display:inline-flex;align-items:center;gap:6px">
-                                                            {{ $vitGroupVal->name }}
-                                                            @if ($vitGroupVal->group->type == "color")
-                                                                <i class="nx-cdot" style="background:{{ $vitGroupVal->value }}" title="{{ $vitGroupVal->name }}"></i>
-                                                            @endif
-                                                        </span>
-                                                    </label>
-                                                @endforeach
-                                            </div>
+                                            <details class="cat-fgroup" {{ $vitFgroupOpen ? 'open' : '' }}>
+                                                <summary>
+                                                    <span class="cat-fgroup-t">{{ $filter->filterable->name }}</span>
+                                                    <svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg>
+                                                </summary>
+                                                <div class="cat-fgroup-body">
+                                                    @foreach ($vitGroupValues as $vitGroupVal)
+                                                        <label class="nx-check">
+                                                            <input class="attribute_group_input" type="checkbox"
+                                                                   name="filters[{{ $filter->id }}][{{ $vitGroupVal->id }}]"
+                                                                   {{ request('filters.' . $filter->id . '.' . $vitGroupVal->id) ? 'checked' : '' }}>
+                                                            <span style="display:inline-flex;align-items:center;gap:6px">
+                                                                {{ $vitGroupVal->name }}
+                                                                @if ($vitGroupVal->group->type == "color")
+                                                                    <i class="nx-cdot" style="background:{{ $vitGroupVal->value }}" title="{{ $vitGroupVal->name }}"></i>
+                                                                @endif
+                                                            </span>
+                                                        </label>
+                                                    @endforeach
+                                                </div>
+                                            </details>
                                         @endif
                                     @break
 
@@ -122,14 +137,18 @@
                                         @switch($filter->filterable->type)
 
                                             @case('stock')
-                                                <div class="nx-divider" style="margin-block:16px"></div>
-                                                <b class="nx-label">وضعیت کالا</b>
-                                                <div style="margin-top:10px">
-                                                    <label class="nx-check">
-                                                        <input class="in_stock" type="checkbox" name="in_stock" {{ request('in_stock') ? 'checked' : '' }}>
-                                                        <span>فقط کالاهای موجود</span>
-                                                    </label>
-                                                </div>
+                                                <details class="cat-fgroup" {{ request('in_stock') ? 'open' : '' }}>
+                                                    <summary>
+                                                        <span class="cat-fgroup-t">وضعیت کالا</span>
+                                                        <svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg>
+                                                    </summary>
+                                                    <div class="cat-fgroup-body">
+                                                        <label class="nx-check">
+                                                            <input class="in_stock" type="checkbox" name="in_stock" {{ request('in_stock') ? 'checked' : '' }}>
+                                                            <span>فقط کالاهای موجود</span>
+                                                        </label>
+                                                    </div>
+                                                </details>
                                             @break
 
                                             @case('brand')
@@ -137,65 +156,81 @@
                                                     $vitBrands = \App\Models\Brand::whereHas('products', function($vitQ) use ($vitStaticCtx) {
                                                         $vitQ->whereIn('id', $vitStaticCtx['products_id']);
                                                     })->get();
+                                                    $vitFgroupOpen = (bool) request('filters.' . $filter->id);
                                                 @endphp
 
                                                 @if ($vitBrands->count())
-                                                    <div class="nx-divider" style="margin-block:16px"></div>
-                                                    <b class="nx-label">برند</b>
-                                                    <div style="margin-top:10px">
-                                                        @foreach ($vitBrands as $vitBrand)
-                                                            <label class="nx-check" style="margin-bottom:10px">
-                                                                <input type="checkbox"
-                                                                       name="filters[{{ $filter->id }}][{{ $vitBrand->id }}]"
-                                                                       {{ request('filters.' . $filter->id . '.' . $vitBrand->id) ? 'checked' : '' }}>
-                                                                <span>{{ $vitBrand->name }}</span>
-                                                            </label>
-                                                        @endforeach
-                                                    </div>
+                                                    <details class="cat-fgroup" {{ $vitFgroupOpen ? 'open' : '' }}>
+                                                        <summary>
+                                                            <span class="cat-fgroup-t">برند</span>
+                                                            <svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg>
+                                                        </summary>
+                                                        <div class="cat-fgroup-body">
+                                                            @foreach ($vitBrands as $vitBrand)
+                                                                <label class="nx-check">
+                                                                    <input type="checkbox"
+                                                                           name="filters[{{ $filter->id }}][{{ $vitBrand->id }}]"
+                                                                           {{ request('filters.' . $filter->id . '.' . $vitBrand->id) ? 'checked' : '' }}>
+                                                                    <span>{{ $vitBrand->name }}</span>
+                                                                </label>
+                                                            @endforeach
+                                                        </div>
+                                                    </details>
                                                 @endif
                                             @break
 
                                             @case('child_category')
                                                 @if ($category->childrenCategories->count())
-                                                    <div class="nx-divider" style="margin-block:16px"></div>
-                                                    <b class="nx-label">دسته‌بندی</b>
-                                                    <div style="margin-top:10px">
-                                                        @foreach ($category->childrenCategories as $vitChildCategory)
-                                                            <label class="nx-check" style="margin-bottom:10px">
-                                                                <input type="checkbox"
-                                                                       name="filters[{{ $filter->id }}][{{ $vitChildCategory->id }}]"
-                                                                       {{ request('filters.' . $filter->id . '.' . $vitChildCategory->id) ? 'checked' : '' }}>
-                                                                <span>{{ $vitChildCategory->title }}</span>
-                                                            </label>
-                                                        @endforeach
-                                                    </div>
+                                                    <details class="cat-fgroup" {{ request('filters.' . $filter->id) ? 'open' : '' }}>
+                                                        <summary>
+                                                            <span class="cat-fgroup-t">دسته‌بندی</span>
+                                                            <svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg>
+                                                        </summary>
+                                                        <div class="cat-fgroup-body">
+                                                            @foreach ($category->childrenCategories as $vitChildCategory)
+                                                                <label class="nx-check">
+                                                                    <input type="checkbox"
+                                                                           name="filters[{{ $filter->id }}][{{ $vitChildCategory->id }}]"
+                                                                           {{ request('filters.' . $filter->id . '.' . $vitChildCategory->id) ? 'checked' : '' }}>
+                                                                    <span>{{ $vitChildCategory->title }}</span>
+                                                                </label>
+                                                            @endforeach
+                                                        </div>
+                                                    </details>
                                                 @endif
                                             @break
 
                                             @case('price')
-                                                <div class="nx-divider" style="margin-block:16px"></div>
-                                                <b class="nx-label">محدوده قیمت</b>
-                                                <div style="margin-top:10px">
-                                                    <label class="nx-check">
-                                                        <input class="price_filter" type="checkbox" name="price_filter" {{ request('price_filter') ? 'checked' : '' }}>
-                                                        <span>فیلتر بر اساس قیمت</span>
-                                                    </label>
-                                                    <div class="nx-prange" aria-hidden="true">
-                                                        <i class="knob" style="inset-inline-start:12%"></i>
-                                                        <i class="knob k2" style="inset-inline-end:30%"></i>
+                                                @php
+                                                    $vitFgroupOpen = (bool) (request('price_filter') || request('min_price') || request('max_price'));
+                                                @endphp
+                                                <details class="cat-fgroup" {{ $vitFgroupOpen ? 'open' : '' }}>
+                                                    <summary>
+                                                        <span class="cat-fgroup-t">محدوده قیمت</span>
+                                                        <svg class="chev" width="14" height="14"><use href="#i-chev-down"/></svg>
+                                                    </summary>
+                                                    <div class="cat-fgroup-body">
+                                                        <label class="nx-check">
+                                                            <input class="price_filter" type="checkbox" name="price_filter" {{ request('price_filter') ? 'checked' : '' }}>
+                                                            <span>فیلتر بر اساس قیمت</span>
+                                                        </label>
+                                                        <div class="nx-prange" aria-hidden="true">
+                                                            <i class="knob" style="inset-inline-start:12%"></i>
+                                                            <i class="knob k2" style="inset-inline-end:30%"></i>
+                                                        </div>
+                                                        <div class="flex aic g8 mt8">
+                                                            <input type="text" class="nx-input js-price-input" name="min_price"
+                                                                   value="{{ request('min_price') }}"
+                                                                   placeholder="{{ nexus_fa_num(number_format((int) $vitStaticCtx['min_price'])) }}"
+                                                                   inputmode="numeric" style="text-align:center" aria-label="از قیمت">
+                                                            <span class="nx-note">تا</span>
+                                                            <input type="text" class="nx-input js-price-input" name="max_price"
+                                                                   value="{{ request('max_price') }}"
+                                                                   placeholder="{{ nexus_fa_num(number_format((int) $vitStaticCtx['max_price'])) }}"
+                                                                   inputmode="numeric" style="text-align:center" aria-label="تا قیمت">
+                                                        </div>
                                                     </div>
-                                                    <div class="flex aic g8 mt8">
-                                                        <input type="text" class="nx-input js-price-input" name="min_price"
-                                                               value="{{ request('min_price') }}"
-                                                               placeholder="{{ nexus_fa_num(number_format((int) $vitStaticCtx['min_price'])) }}"
-                                                               inputmode="numeric" style="text-align:center" aria-label="از قیمت">
-                                                        <span class="nx-note">تا</span>
-                                                        <input type="text" class="nx-input js-price-input" name="max_price"
-                                                               value="{{ request('max_price') }}"
-                                                               placeholder="{{ nexus_fa_num(number_format((int) $vitStaticCtx['max_price'])) }}"
-                                                               inputmode="numeric" style="text-align:center" aria-label="تا قیمت">
-                                                    </div>
-                                                </div>
+                                                </details>
                                             @break
 
                                         @endswitch

@@ -574,6 +574,61 @@
     });
 
     /* ---------- مودال ثبت / ویرایش آدرس ---------- */
+    /* فاز ۱۷ — تطبیق نام فارسی استان/شهرِ برگشتی از reverse geocoding نشان
+       با optionهای selectهای فرم آدرس (ریشهٔ «با انتخاب لوکیشن، استان و شهر
+       خودکار انتخاب نمی‌شود»). نرمال‌سازی: نیم‌فاصله، ي/ی، ك/ک، حذف واژهٔ «استان». */
+    function nxNormFa(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/\u200c/g, ' ')
+            .replace(/ي/g, 'ی')
+            .replace(/ك/g, 'ک')
+            .replace(/استان\s*/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+    function nxMatchSelectByText(select, name) {
+        if (!select || !name) return false;
+        var norm = nxNormFa(name);
+        if (!norm) return false;
+        var opts = Array.prototype.slice.call(select.options).filter(function (o) { return o.value !== ''; });
+        var i, t;
+        /* تطابق دقیق */
+        for (i = 0; i < opts.length; i++) {
+            if (nxNormFa(opts[i].textContent) === norm) { select.value = opts[i].value; return true; }
+        }
+        /* تطابق حاوی (دوطرفه) */
+        for (i = 0; i < opts.length; i++) {
+            t = nxNormFa(opts[i].textContent);
+            if (t && (t.indexOf(norm) > -1 || norm.indexOf(t) > -1)) { select.value = opts[i].value; return true; }
+        }
+        return false;
+    }
+    /* فال‌بک: اگر استان برگشتی با هیچ استانی تطابق نداشت ولی شهر شناخته شد،
+       از نگاشت استان→شهرهای واقعی (NX_CITIES) استانِ همان شهر را پیدا و انتخاب می‌کند */
+    function nxMatchCityAnywhere(cityName) {
+        var map = window.NX_CITIES || {};
+        var norm = nxNormFa(cityName);
+        if (!norm) return false;
+        for (var pid in map) {
+            if (!Object.prototype.hasOwnProperty.call(map, pid)) continue;
+            var list = map[pid] || [];
+            for (var i = 0; i < list.length; i++) {
+                var cn = nxNormFa(list[i].name);
+                if (cn && (cn === norm || cn.indexOf(norm) > -1 || norm.indexOf(cn) > -1)) {
+                    var provSel = document.getElementById('province');
+                    if (!provSel) return false;
+                    provSel.value = pid;
+                    provSel.dispatchEvent(new Event('change', { bubbles: true }));
+                    var citySel = document.getElementById('city');
+                    if (citySel) citySel.value = list[i].id;
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     var addrModal = document.getElementById('add-edit-address-modal');
     if (addrModal) {
         var paneMap = document.getElementById('showMap');
@@ -585,6 +640,7 @@
             addrModal.hidden = false;
             document.body.style.overflow = 'hidden';
             initCheckoutNeshan();
+            initCheckoutSearch();
         }
         function closeAddrModal() {
             addrModal.hidden = true;
@@ -600,6 +656,7 @@
         /* فاز ۲۷۰ — Neshan map برای checkout */
         var vitCheckoutMap = null;
         var vitCheckoutMarker = null;
+        var vitPush = null; /* فاز ۱۷ — push در اِسکوپ onload تعریف می‌شود؛ برای استفاده در جستجو hoisted شد */
         function initCheckoutNeshan() {
             if (vitCheckoutMap) { setTimeout(function(){ vitCheckoutMap.invalidateSize(); }, 100); return; }
             var key = window.NESHAN_WEB_KEY || '';
@@ -625,7 +682,10 @@
                     });
                     setTimeout(function () {
                         vitCheckoutMarker = L.marker([35.6997, 51.338], { draggable: true }).addTo(vitCheckoutMap);
-                        function push(lat, lng) {
+                        /* userPick: فقط با انتخاب واقعی کاربر (کلیک/درگ/نتیجهٔ جستجو)
+                           استان/شهر خودکار پر می‌شود؛ موقعیت مرکزیِ پیش‌فرض لود نقشه
+                           هرگز مقدار استان/شهر را بازنویسی نمی‌کند */
+                        function push(lat, lng, userPick) {
                             var latEl = document.getElementById('map-coords-lat');
                             var lngEl = document.getElementById('map-coords-lng');
                             if (latEl) latEl.textContent = lat.toFixed(5);
@@ -635,25 +695,114 @@
                             if (latInput) latInput.value = lat;
                             if (lngInput) lngInput.value = lng;
                             var sKey = window.NESHAN_SERVICE_KEY || '';
-                            if (sKey) {
-                                fetch('https://api.neshan.org/v5/reverse?lat=' + lat + '&lng=' + lng, { headers: { 'Api-Key': sKey } })
-                                    .then(function (r) { return r.json(); })
-                                    .then(function (d) {
-                                        if (d && d.formatted_address) {
-                                            var addr = document.getElementById('address');
-                                            if (addr && (!addr.value || addr.value.trim() === '')) addr.value = d.formatted_address;
+                            if (!sKey) return;
+                            fetch('https://api.neshan.org/v5/reverse?lat=' + lat + '&lng=' + lng, { headers: { 'Api-Key': sKey } })
+                                .then(function (r) { return r.json(); })
+                                .then(function (d) {
+                                    if (!d) return;
+                                    if (d.formatted_address) {
+                                        var addr = document.getElementById('address');
+                                        if (addr && (userPick || !addr.value || addr.value.trim() === '')) {
+                                            addr.value = d.formatted_address;
                                         }
-                                    }).catch(function () {});
-                            }
+                                    }
+                                    /* فاز ۱۷ — انتخاب خودکار استان و شهر بر اساس لوکیشن انتخابی */
+                                    if (!userPick) return;
+                                    var provSel = document.getElementById('province');
+                                    var provName = d.province || d.state || '';
+                                    var cityName = d.city || d.town || '';
+                                    if (provSel && provName && nxMatchSelectByText(provSel, provName)) {
+                                        /* تغییر استان، شهرها را با رویداد change (fillCities) پر می‌کند */
+                                        if (cityName) {
+                                            setTimeout(function () {
+                                                var citySel = document.getElementById('city');
+                                                if (citySel && !nxMatchSelectByText(citySel, cityName)) {
+                                                    /* شهر برگشتی با لیست شهرهای استان مطابق نبود — فال‌بک نگاشت کامل */
+                                                    nxMatchCityAnywhere(cityName);
+                                                }
+                                            }, 80);
+                                        }
+                                    } else if (cityName) {
+                                        nxMatchCityAnywhere(cityName);
+                                    }
+                                }).catch(function () {});
                         }
-                        push(35.6997, 51.338);
-                        vitCheckoutMarker.on('dragend', function () { var p = vitCheckoutMarker.getLatLng(); push(p.lat, p.lng); });
-                        vitCheckoutMap.on('click', function (e) { vitCheckoutMarker.setLatLng(e.latlng); push(e.latlng.lat, e.latlng.lng); });
+                        push(35.6997, 51.338, false);
+                        vitCheckoutMarker.on('dragend', function () { var p = vitCheckoutMarker.getLatLng(); push(p.lat, p.lng, true); });
+                        vitCheckoutMap.on('click', function (e) { vitCheckoutMarker.setLatLng(e.latlng); push(e.latlng.lat, e.latlng.lng, true); });
+                        vitPush = push;
                     }, 350);
                 } catch (e) { /* fallback */ }
             };
             if (!window.L || !window.L.Map) { document.head.appendChild(s); }
             else { s.onload(); }
+        }
+
+        /* فاز ۱۷ — جستجوی آدرس روی نقشهٔ چک‌اوت (جعبهٔ جستجوی مارک‌آپ نقشه که
+           بعد از بازنویسی اسکریپت بی‌واسطه مانده بود) — API v1 نشان */
+        var searchTimer = null;
+        function initCheckoutSearch() {
+            var input = document.getElementById('search');
+            var box = document.querySelector('#showMap .search-results');
+            if (!input || !box || input.__nxBound) return;
+            input.__nxBound = true;
+
+            function renderResults(items) {
+                box.innerHTML = '';
+                if (!items.length) { box.hidden = true; return; }
+                items.slice(0, 5).forEach(function (item) {
+                    var loc = (item.location || {});
+                    var div = document.createElement('button');
+                    div.type = 'button';
+                    div.className = 'nx-search-item';
+                    div.innerHTML = '<b>' + (item.title || '') + '</b>' +
+                        ((item.address || '') ? '<span>' + item.address + '</span>' : '');
+                    div.addEventListener('click', function () {
+                        var lat = parseFloat(loc.y), lng = parseFloat(loc.x);
+                        if (isNaN(lat) || isNaN(lng)) return;
+                        if (vitCheckoutMap && vitCheckoutMarker) {
+                            vitCheckoutMap.setView([lat, lng], 16);
+                            vitCheckoutMarker.setLatLng([lat, lng]);
+                        }
+                        if (vitPush) {
+                            vitPush(lat, lng, true);
+                        } else {
+                            /* نقشه هنوز آماده نیست — مختصات حداقل در فرم ثبت شود */
+                            var li = document.getElementById('lat'); var gi = document.getElementById('lng');
+                            if (li) li.value = lat; if (gi) gi.value = lng;
+                        }
+                        box.hidden = true;
+                    });
+                    box.appendChild(div);
+                });
+                box.hidden = false;
+            }
+
+            input.addEventListener('input', function () {
+                clearTimeout(searchTimer);
+                var term = input.value.trim();
+                if (term.length < 3) { box.hidden = true; return; }
+                searchTimer = setTimeout(function () {
+                    var sKey = window.NESHAN_SERVICE_KEY || '';
+                    if (!sKey) return;
+                    var c = vitCheckoutMap ? vitCheckoutMap.getCenter() : null;
+                    var lat = c ? c.lat : 35.6997, lng = c ? c.lng : 51.338;
+                    fetch('https://api.neshan.org/v1/search?term=' + encodeURIComponent(term) + '&lat=' + lat + '&lng=' + lng,
+                        { headers: { 'Api-Key': sKey } })
+                        .then(function (r) { return r.json(); })
+                        .then(function (d) { renderResults((d && d.items) || []); })
+                        .catch(function () { box.hidden = true; });
+                }, 550);
+            });
+
+            var clearBtn = document.getElementById('search-clear');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function () {
+                    input.value = '';
+                    box.hidden = true;
+                    input.focus();
+                });
+            }
         }
 
         function fillCities(provinceId, selectedId) {

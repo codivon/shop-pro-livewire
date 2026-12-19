@@ -810,8 +810,8 @@ a.nx-wcta:hover { transform: translateY(-3px); border-color: var(--line-2); box-
 
 /* ---------- ریل‌ها داخل ویجت ---------- */
 .nx-wsec .nx-rail { padding-bottom: 12px; }
-.nx-wsec .nx-rail .nx-pcard { width: 246px; }
-.nx-wsec .nx-rail--wide .nx-pcard { width: 280px; }
+/* فاز ۱۷ — عرض کارت ریل‌ها به style.css منتقل شد (دسکتاپ ۶تایی / موبایل ۲تایی)؛
+   قاعدهٔ ثابتِ قبلی (246px/280px) حذف شد تا calc واکنش‌گو اعمال شود */
 /* فاز ۱۱ — کارت اسپات‌لایت (nx08) عرضش از استایل درون‌خطی به کلاس منتقل شد */
 .nx-rail .nx-card.nx-spot-card { width: 340px; }
 .nx-rail-nav { display: flex; gap: 8px; }
@@ -824,7 +824,7 @@ a.nx-wcta:hover { transform: translateY(-3px); border-color: var(--line-2); box-
   .nx-rail .nx-pcard,
   .nx-wsec .nx-rail .nx-pcard,
   .nx-wsec .nx-rail--wide .nx-pcard,
-  .nx-rail .nx-card.nx-spot-card { width: calc(50% - 8px); min-width: 0; }
+  .nx-rail .nx-card.nx-spot-card { width: calc(50% - 7px); min-width: 0; }
   .nx-rt-compare { height: min(58vw, 300px) !important; }
   .nx-rt-label { font-size: 10px; padding: 4px 9px; }
   /* ردیف چیپ‌های انتخاب (FPS lab / نبرد بنچمارک) — موبایل: بشکند، نه بیرون‌زدگی */

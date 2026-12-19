@@ -296,8 +296,20 @@
 /* ============================================================================
    [P2] آرشیو — هیرو، چیدمان سایدبار/فیلتر، گرید، کاشی دسته/برند
    ============================================================================ */
-.nx-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.nx-pgrid--wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.nx-pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+/* فاز ۱۷ — گرید فروشگاه: با سایدبار ۴تایی، بدون سایدبار (--wide) ۶تایی */
+.nx-pgrid--wide{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1279px){
+  .nx-pgrid--wide{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (max-width:1024px){
+  .nx-pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nx-pgrid--wide{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:767px){
+  .nx-pgrid,
+  .nx-pgrid--wide{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 .cat-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start}
 /* فاز ۱۴ — دستهٔ بدون فیلتر: بدون سایدبار، ستون اصلی کل عرض را می‌گیرد
    (ریشهٔ «محصولات در یک ستون باریک سمت راست + فضای خالی بزرگ») */
@@ -305,6 +317,36 @@
 .cat-layout.cat-layout--full{grid-template-columns:minmax(0,1fr)}
 .cat-side{position:sticky;top:calc(var(--header-h) + 16px)}
 .cat-side .nx-label{display:block;margin-bottom:10px}
+
+/* ============================================================================
+   فاز ۱۷ — منوی آکاردئونی فیلترهای سایدبار (.cat-fgroup)
+   پیش‌فرض بسته؛ گروهِ دارای انتخاب فعال سروری با open رندر می‌شود؛
+   بدنهٔ هر گروه ارتفاع محدود + اسکرول داخلی دارد؛ هر گزینه یک سطر کامل.
+   ============================================================================ */
+.cat-fgroup{border:1px solid var(--line);border-radius:12px;background:var(--surface-2);margin-top:10px;overflow:hidden;transition:border-color .2s}
+.cat-fgroup[open]{border-color:var(--line-2)}
+.cat-fgroup + .cat-fgroup{margin-top:8px}
+.cat-fgroup summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;cursor:pointer;font-size:12.5px;font-weight:800;color:var(--text);user-select:none;transition:color .15s,background .15s}
+.cat-fgroup summary::-webkit-details-marker{display:none}
+.cat-fgroup summary:hover{background:var(--surface-3)}
+.cat-fgroup[open] summary{color:var(--volt);border-bottom:1px solid var(--line);background:var(--surface-3)}
+.cat-fgroup summary .chev{flex-shrink:0;transition:transform .25s var(--ease);color:var(--muted)}
+.cat-fgroup[open] summary .chev{transform:rotate(180deg);color:var(--volt)}
+.cat-fgroup .cat-fgroup-t{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-fgroup-body{padding:10px 12px 12px;max-height:230px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.cat-fgroup-body::-webkit-scrollbar{width:6px}
+.cat-fgroup-body::-webkit-scrollbar-track{background:transparent}
+.cat-fgroup-body::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
+/* هر گزینهٔ فیلتر یک سطر کامل زیر هم */
+.cat-fgroup-body .nx-check{display:flex;width:100%;margin-bottom:9px;font-size:12.5px}
+.cat-fgroup-body .nx-check:last-child{margin-bottom:0}
+.cat-fgroup-body .nx-check:hover span{color:var(--text)}
+.cat-fgroup-body .nx-check input{flex-shrink:0}
+.cat-fgroup-body .nx-check span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-fgroup-body .nx-prange{margin-top:10px}
+.cat-fgroup-body .js-price-input{min-width:0}
+/* سایدبار فیلتر موبایل (کلون داخل مودال) — همان آکاردئون بدون sticky */
+#cat-filter-modal .cat-fgroup{background:var(--surface-2)}
 .cat-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 /* فاز ۱۴ — نوار مرتب‌سازی در موبایل: ریشهٔ «بیرون‌زدگی افقی صفحهٔ دسته»
    = flex item با min-width:auto که nx-tabs عرض:max-content را به ۴۷۶px
@@ -323,7 +365,9 @@
   .cat-filter-btn{display:inline-flex}
 }
 @media (max-width:640px){
-  .nx-pgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  /* فاز ۱۷ — موبایل: گرید فروشگاه ۲تایی (قبلاً auto-fill 220px در ۳۹۰px تک‌ستون می‌شد) */
+  .nx-pgrid,
+  .nx-pgrid--wide{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .nx-pgrid>*{min-width:0}
   .cat-count{display:none}
 }

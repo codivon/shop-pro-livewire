@@ -309,47 +309,68 @@ select.nx-input{appearance:none;background-image:linear-gradient(45deg,transpare
 /* فاز ۱۴ — حذف scroll-snap ریل‌ها: ریشهٔ اصلی «اسکرول ویجت‌ها کند و لگ‌دار»
    (snap با هر تغییر scrollLeft نقاط snap را دوباره ارزیابی می‌کرد و با درگ JS
    می‌جنگید)؛ درگ/فلش/سوایپ مثل قبل کار می‌کنند ولی بدون مقاومت snap */
-.nx-rail{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;cursor:grab;padding-block:6px;will-change:scroll-position}
+.nx-rail{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;cursor:grab;padding-block:6px;will-change:scroll-position}
 .nx-rail::-webkit-scrollbar{display:none}
 .nx-rail.is-drag{cursor:grabbing}
 .nx-rail>*{flex-shrink:0;user-select:none;-webkit-user-select:none}
 .nx-rail.is-drag *{pointer-events:none}
 .nx-rail-nav{display:flex;gap:8px}
 
-/* ---------- Product card ---------- */
-.nx-pcard{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s;width:100%}
-.nx-pcard:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
+/* ---------- Product card (فاز ۱۷ — کارت کوچک‌تر و مدرن‌تر) ---------- */
+.nx-pcard{position:relative;background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--surface) 88%,var(--bg)));border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .25s var(--ease),border-color .25s,box-shadow .25s;width:100%}
+.nx-pcard:hover{border-color:color-mix(in srgb,var(--volt) 42%,var(--line));box-shadow:var(--shadow-volt);transform:translateY(-4px)}
 .nx-pcard--tilt:hover{transform:translateY(-5px)}
-.nx-pcard-media{position:relative;aspect-ratio:1/.82;background:var(--bg-2);overflow:hidden}
-.nx-pcard-media img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
-.nx-pcard:hover .nx-pcard-media img{transform:scale(1.07)}
-.nx-pcard-badges{position:absolute;top:12px;inset-inline-start:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
-.nx-pcard-actions{position:absolute;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;gap:8px;z-index:2;opacity:0;transform:translateX(-8px);transition:.25s}
+.nx-pcard-media{position:relative;aspect-ratio:1/.9;background:var(--bg-2);overflow:hidden;padding:8px 8px 0}
+.nx-pcard-media img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease);border-radius:10px}
+.nx-pcard:hover .nx-pcard-media img{transform:scale(1.05)}
+.nx-pcard-badges{position:absolute;top:9px;inset-inline-start:9px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.nx-pcard-badges .nx-badge{font-size:10px;padding:3px 8px}
+.nx-pcard-actions{position:absolute;top:9px;inset-inline-end:9px;display:flex;flex-direction:column;gap:8px;z-index:2;opacity:0;transform:translateX(-8px);transition:.25s}
 .nx-pcard:hover .nx-pcard-actions{opacity:1;transform:none}
-.nx-pcard-actions button{width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line-2);display:grid;place-items:center;color:var(--text-2);transition:.2s}
+.nx-pcard-actions button{width:33px;height:33px;border-radius:10px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line-2);display:grid;place-items:center;color:var(--text-2);transition:.2s}
 .nx-pcard-actions button:hover{color:var(--volt);border-color:var(--volt)}
 .nx-pcard-actions button.is-on{color:var(--magenta);border-color:var(--magenta);background:var(--magenta-dim)}
-.nx-pcard-body{padding:16px}
-.nx-pcard-title{font-size:13.5px;font-weight:700;line-height:1.65;height:2.9em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nx-pcard-body{padding:11px 13px 13px}
+.nx-pcard-title{font-size:12.5px;font-weight:700;line-height:1.6;height:2.6em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .nx-pcard-title a:hover{color:var(--volt)}
-.nx-pcard-meta{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--muted)}
-.nx-pcard-specs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.nx-pcard-specs span{font-size:10.5px;padding:3px 9px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;color:var(--text-2)}
-.nx-pcard-foot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+.nx-pcard-meta{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:10.5px;color:var(--muted)}
+.nx-pcard-meta .nx-rating svg{width:12px;height:12px}
+.nx-pcard-specs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.nx-pcard-specs span{font-size:10px;padding:2px 8px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;color:var(--text-2)}
+.nx-pcard-foot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .nx-price{display:flex;flex-direction:column;align-items:flex-start}
-.nx-price del{font-size:11px;color:var(--muted)}
-.nx-price b{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--text)}
-.nx-price b small{font-size:10.5px;color:var(--muted);font-family:var(--font);font-weight:400;margin-inline-start:3px}
+.nx-price del{font-size:10.5px;color:var(--muted)}
+.nx-price b{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text)}
+.nx-price b small{font-size:10px;color:var(--muted);font-family:var(--font);font-weight:400;margin-inline-start:3px}
 .nx-price--special b{color:var(--volt)}
-.nx-discount{position:absolute;top:12px;inset-inline-start:12px;background:var(--magenta);color:#fff;font-family:var(--font-display);font-size:12px;font-weight:700;border-radius:9px;padding:3px 9px;z-index:2}
-.nx-stock-bar{height:5px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-top:10px}
+/* دکمهٔ خرید کارت: کوچک‌تر و مدرن‌تر (فقط داخل کارت) */
+.nx-pcard-foot .nx-btn{min-height:34px;height:34px;width:34px;padding:0;border-radius:10px;flex-shrink:0}
+.nx-pcard-foot .nx-btn:hover{transform:translateY(-2px)}
+.nx-pcard .nx-countdown--card{margin-top:9px}
+.nx-pcard .nx-countdown--card .nx-cd-cell b{font-size:11px}
+.nx-pcard .nx-countdown--card .nx-cd-cell i{font-size:8.5px}
+.nx-discount{position:absolute;top:9px;inset-inline-start:9px;background:var(--magenta);color:#fff;font-family:var(--font-display);font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;z-index:2}
+.nx-stock-bar{height:5px;background:var(--surface-3);border-radius:99px;overflow:hidden;margin-top:8px}
 .nx-stock-bar i{display:block;height:100%;background:var(--grad-fire);border-radius:99px}
-.nx-rating{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--amber);font-family:var(--font-display);font-weight:700}
+.nx-rating{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--amber);font-family:var(--font-display);font-weight:700}
 .nx-rating svg{width:13px;height:13px;fill:var(--amber)}
 
-/* rails width fixes */
-.nx-rail .nx-pcard{width:250px}
-.nx-rail--wide .nx-pcard{width:290px}
+/* rails width fixes — فاز ۱۷: اسلایدرهای محصولی دسکتاپ ۶تایی، موبایل ۲تایی
+   (عرض کارت از عرض ریل محاسبه می‌شود تا دقیقاً N کارت در دید باشد) */
+.nx-rail .nx-pcard,
+.nx-rail--wide .nx-pcard{width:calc((100% - 4*14px)/5);min-width:0}
+@media (min-width:1280px){
+  .nx-rail .nx-pcard,
+  .nx-rail--wide .nx-pcard{width:calc((100% - 5*14px)/6)}
+}
+@media (max-width:1023px){
+  .nx-rail .nx-pcard,
+  .nx-rail--wide .nx-pcard{width:calc((100% - 3*14px)/4)}
+}
+@media (max-width:767px){
+  .nx-rail .nx-pcard,
+  .nx-rail--wide .nx-pcard{width:calc((100% - 2*14px)/3)}
+}
 
 /* ---------- Constellation categories ---------- */
 .nx-constellation{position:relative;border:1px solid var(--line);border-radius:26px;background:radial-gradient(ellipse 80% 100% at 50% 0%,var(--surface),var(--bg-2));overflow:hidden;padding:30px 20px}
@@ -1195,12 +1216,13 @@ body{overscroll-behavior-x:none}
 @media (max-width:640px){
   /* فاز ۱۲ — اسلایدر محصولی موبایل = دو کارت کنار هم؛ اولویتِ انتخابگرها
      با قواعد desktop رقابت می‌کند (nx-wsec با سه کلاس) — همه با همان
-     ترکیب + important جبران می‌شود تا در همهٔ ریل‌ها دوتایی شود */
+     ترکیب + important جبران می‌شود تا در همهٔ ریل‌ها دوتایی شود.
+     فاز ۱۷ — با گپ جدید ریل (۱۴px) عرض دوتایی = calc(50% - 7px) */
   .nx-rail .nx-pcard,
   .nx-rail--wide .nx-pcard,
   .nx-wsec .nx-rail .nx-pcard,
   .nx-wsec .nx-rail--wide .nx-pcard,
-  .nx-rail .nx-spot-card{width:calc(50% - 8px) !important;flex-shrink:0}
+  .nx-rail .nx-spot-card{width:calc(50% - 7px) !important;flex-shrink:0}
   .nx-rail .nx-pcard .nx-pcard-media img{aspect-ratio:1/1;height:auto}
   .nx-rail{scroll-padding-inline-start:0}
 }

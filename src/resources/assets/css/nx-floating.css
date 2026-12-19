@@ -87,6 +87,13 @@
     }
 
     /* Popup panel */
+    /* فاز ۱۹ — پنل «نسبت به مانیتور» سقف ارتفاع می‌گیرد:
+       کف پنل روی دسکتاپ ۱۰۲px بالای لبهٔ ویوپورت است (۲۸ wrapper + ۵۸ FAB + ۱۶ فاصله)،
+       پس max-height = ۱۰۰vh − ۱۱۶px یعنی همیشه ۱۴px از بالای صفحه فاصله می‌ماند
+       و روی مانیتورهای کوچک/کوتاه پنل از بالا بیرون نمی‌زند — به‌جای آن بدنهٔ پنل
+       (fw-body) و در صورت نیاز خود پنل اسکرول داخلی می‌گیرند. چتِ پکیج «هوش مصنوعی»
+       وقتی نصب باشد داخل همین پنل اضافه می‌شود و زیر همین سقف و اسکرول می‌ماند؛
+       اگر پکیج نصب نباشد هم پشتیبانی با همان رفتار کار می‌کند. */
     .fw-panel {
         position: absolute;
         bottom: calc(100% + 16px);
@@ -101,7 +108,17 @@
         opacity: 0;
         pointer-events: none;
         transition: transform .32s cubic-bezier(.34,1.3,.64,1), opacity .22s ease;
+        /* سقفِ نسبت به مانیتور (fallback برای مرورگرهای بدون dvh) */
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 116px);
+        max-height: calc(100dvh - 116px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
+    /* بخش‌های ثابت پنل فشرده نمی‌شوند؛ فقط بدنه بالا/پایین می‌رود و اسکرول می‌گیرد */
+    .fw-panel > * { flex-shrink: 0; }
+    .fw-panel > .fw-body { flex: 1 1 auto; min-height: 0; }
     .fw-panel.fw-panel-open {
         transform: scale(1) translateY(0);
         opacity: 1;
@@ -175,8 +192,8 @@
         font-weight: 600;
     }
 
-    /* Tab content */
-    .fw-body { padding: 16px; }
+    /* Tab content — فاز ۱۹: بدنهٔ پنل در سقفِ ویوپورت اسکرول داخلی می‌گیرد */
+    .fw-body { padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
     .fw-tab-pane { display: none; animation: fw-fadein .2s ease; }
     .fw-tab-pane.fw-active { display: block; }
     @keyframes fw-fadein { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
@@ -290,6 +307,10 @@
         /* پنل گفتگو در صفحه‌های باریک کل عرض مفید را بگیرد */
         .fw-panel {
             width: min(320px, calc(100vw - 28px));
+            /* کف پنل این‌جا ۱۴۴px بالای لبهٔ ویوپورت است (۷۶ wrapper + ۵۲ FAB + ۱۶ فاصله)
+               ⇒ سقف با ۱۴px فاصله از بالای صفحه */
+            max-height: calc(100vh - 158px);
+            max-height: calc(100dvh - 158px);
         }
 
         /* برچسب کنار دکمه در موبایل جا ندارد و بیرون می‌زند */

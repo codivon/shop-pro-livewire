@@ -1381,6 +1381,16 @@
 
                         {{-- توضیحات کامل --}}
                         @if (!empty($detail['long_description']) || !empty($detail['description']))
+                            @php
+                                // فاز ۲۹۶ — متنِ کامل توضیحات (حتی اگر > سقف اسنپ‌شات) از کشِ سرور می‌آید؛
+                                // اسنپ‌شات لایووایر سبک می‌ماند ولی مودال کل صفحهٔ معرفی پکیج را کامل نشان می‌دهد.
+                                $pkgDescKey = 'packages.detail.desc.package.'.($detail['slug'] ?? '');
+                                $pkgDescFull = \Illuminate\Support\Facades\Cache::get($pkgDescKey.'.long_description');
+                                $pkgDesc = $pkgDescFull
+                                    ?? ($detail['long_description'] ?? null)
+                                    ?? \Illuminate\Support\Facades\Cache::get($pkgDescKey.'.description')
+                                    ?? ($detail['description'] ?? null);
+                            @endphp
                             <div class="mt-5">
                                 <h5 class="mb-2 flex items-center gap-1.5 text-[13px] font-bold">
                                     <x-admin-panel::icon name="file-text" class="size-4 text-brand-600 dark:text-brand-400" />
@@ -1388,8 +1398,10 @@
                                 </h5>
                                 {{-- : مثل پنل قدیمی — بدون محدودیت ارتفاع (pkg-long-desc قدیمی فقط جعبه‌ی حاشیه‌دار بود؛
                                      اسکرول را خودِ مودال می‌دهد) و با پاک‌سازی مخصوص پکیج که تگ <style> توضیحات API را نگه می‌دارد --}}
-                                <div class="ap-rich mt-0 rounded-e-xl rounded-s-xl border border-line border-e-4 border-e-brand-500 bg-surface-2/50 p-4 text-[13px] leading-7 text-ink-2 dark:border-night-line dark:bg-night-3/40 dark:text-night-ink-2">
-                                    {!! sanitize_package_html($detail['long_description'] ?? $detail['description']) !!}
+                                {{-- overflow-x-auto: هر HTML پهنِ پکیج (جدول/گراف ثابت) اسکرولِ افقی را فقط همین‌جا می‌دهد؛
+                                     بدنهٔ مودال و فوتر هرگز به‌هم نمی‌ریزند --}}
+                                <div class="ap-rich mt-0 min-w-0 overflow-x-auto rounded-e-xl rounded-s-xl border border-line border-e-4 border-e-brand-500 bg-surface-2/50 p-4 text-[13px] leading-7 text-ink-2 dark:border-night-line dark:bg-night-3/40 dark:text-night-ink-2">
+                                    {!! sanitize_package_html($pkgDesc) !!}
                                 </div>
                             </div>
                         @endif
@@ -1448,7 +1460,7 @@
                         @endif
 
                         {{-- پیش‌نیازها --}}
-                        @if (!empty($detail['requirements']))
+                        @if (!empty($detail['requirements']) && is_array($detail['requirements']))
                             <div class="mt-5">
                                 <h5 class="mb-2 flex items-center gap-1.5 text-[13px] font-bold">
                                     <x-admin-panel::icon name="list" class="size-4 text-brand-600 dark:text-brand-400" />
@@ -1574,7 +1586,8 @@
                                     <x-admin-panel::icon name="list" class="size-4 text-brand-600 dark:text-brand-400" />
                                     لاگ‌های اخیر
                                 </h5>
-                                <div class="max-h-56 overflow-y-auto rounded-xl border border-line dark:border-night-line">
+                                {{-- overflow-x-auto: لاگِ پهن هم فقط همین‌جا اسکرول افقی می‌گیرد (ضد ریختن مودال) --}}
+                                <div class="max-h-56 overflow-x-auto overflow-y-auto rounded-xl border border-line dark:border-night-line">
                                     <table class="w-full text-[12px]">
                                         <thead class="sticky top-0 bg-surface-2 text-ink-3 dark:bg-night-3">
                                             <tr>
@@ -1928,7 +1941,14 @@
                     $tSold     = (bool) ($tDetail['is_sold_exclusively'] ?? false);
                     // /۶۷ — تشخیص رایگان + جزئیات HTML + تصویر شاخص thumbnail_url
                     $tIsFree   = ! empty($tDetail['is_free']) || $tPrice === 0;
-                    $tLongDesc = $tDetail['long_description'] ?? $tDetail['description'] ?? $tDetail['content'] ?? null;
+                    // فاز ۲۹۶ — متنِ کامل توضیحات قالب از کشِ سرور می‌آید (خارج از اسنپ‌شات لایووایر)
+                    $tDescCacheKey = 'packages.detail.desc.template.'.($tDetail['slug'] ?? '');
+                    $tLongDesc = \Illuminate\Support\Facades\Cache::get($tDescCacheKey.'.long_description')
+                        ?? ($tDetail['long_description'] ?? null)
+                        ?? \Illuminate\Support\Facades\Cache::get($tDescCacheKey.'.description')
+                        ?? ($tDetail['description'] ?? null)
+                        ?? \Illuminate\Support\Facades\Cache::get($tDescCacheKey.'.content')
+                        ?? ($tDetail['content'] ?? null);
                     // گاردهای اسکالر (لایهٔ دوم دفاع؛ نرمال‌سازی اصلی در openTemplateDetail است):
                     // API واقعی برخی فیلدها را آبجکت می‌دهد → htmlspecialchars crash
                     $tLongDesc = is_string($tLongDesc) && trim($tLongDesc) !== '' ? $tLongDesc : null;
@@ -2161,7 +2181,7 @@
                                 <x-admin-panel::icon name="file-text" class="size-4 text-brand-600 dark:text-brand-400" />
                                 جزئیات قالب
                             </p>
-                            <div class="ap-rich mt-0 rounded-e-xl rounded-s-xl border border-line border-e-4 border-e-brand-500 bg-surface-2/50 p-4 text-[13px] leading-7 text-ink-2 dark:border-night-line dark:bg-night-3/40 dark:text-night-ink-2">
+                            <div class="ap-rich mt-0 min-w-0 overflow-x-auto rounded-e-xl rounded-s-xl border border-line border-e-4 border-e-brand-500 bg-surface-2/50 p-4 text-[13px] leading-7 text-ink-2 dark:border-night-line dark:bg-night-3/40 dark:text-night-ink-2">
                                 {!! sanitize_package_html($tLongDesc) !!}
                             </div>
                         </div>

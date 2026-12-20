@@ -2152,17 +2152,41 @@ class PackageIndex extends Component
      * POSTهای بعدی لایووایر دوباره چند صد کیلوبایتی می‌شدند (همان ریشهٔ RESET).
      * متن‌های توضیحی تا سقف سخاوتمندانه‌ای برش می‌خورند (۱۲ هزار کاراکتر —
      * معادل چند صفحهٔ کامل متن) و تاریخچهٔ نسخه‌ها به ۱۰ نسخهٔ آخر محدود می‌شود.
+     *
+     * مهم ۱ (مودال بهم‌ریختهٔ بازار): توضیحاتِ پکیج/قالب HTMLِ کامل است و برشِ خامِ
+     * آن (Str::limit) تگ‌ها را «وسط تگ» می‌بُرد؛ تگِ بازِ بقیهٔ مودال (وضعیت نصب،
+     * لاگ‌ها، فوتر) را قورت می‌داد و چیدمان مودال کاملاً به‌هم می‌ریخت. برش از
+     * truncate_package_html می‌گذرد تا HTML خروجی همیشه متعادل بماند.
+     *
+     * مهم ۲ (فوتر نابودشدهٔ صفحهٔ معرفی پکیج): متنِ کاملِ توضیحات «خارج از
+     * اسنپ‌شات» در کشِ سرور ذخیره می‌شود (packages.detail.desc.*) و Blade موقع
+     * رندر از کش می‌خواند؛ یعنی مودال کل صفحهٔ معرفی — حتی انتهای آن — را کامل
+     * نشان می‌دهد ولی POSTهای لایووایر همچنان سبک می‌مانند.
      */
-    public static function slimDetailForSnapshot(mixed $package): mixed
+    public static function slimDetailForSnapshot(mixed $package, string $kind = 'package'): mixed
     {
         if (! is_array($package)) {
             return $package;
         }
 
-        foreach (['long_description', 'description', 'content', 'requirements'] as $key) {
+        $slug = is_scalar($package['slug'] ?? null) ? trim((string) $package['slug']) : '';
+        $descKey = ($slug !== '') ? 'packages.detail.desc.'.$kind.'.'.$slug : null;
+
+        // توضیحاتِ HTML کامل — برشِ آگاه به تگ (بستن خودکار تگ‌های بازمانده)
+        foreach (['long_description', 'description', 'content'] as $key) {
             if (isset($package[$key]) && is_string($package[$key]) && mb_strlen($package[$key]) > self::SNAPSHOT_DETAIL_TEXT_LIMIT) {
-                $package[$key] = Str::limit($package[$key], self::SNAPSHOT_DETAIL_TEXT_LIMIT, '…');
+                // متن کامل → کشِ سمت سرور (خارج از اسنپ‌شات؛ Blade از همین کلید می‌خواند)
+                if ($descKey !== null) {
+                    Cache::put($descKey.'.'.$key, $package[$key], now()->addHours(6));
+                }
+                // نسخهٔ داخل اسنپ‌شات → برشِ متعادل (fallback وقتی کش منقضی شد)
+                $package[$key] = truncate_package_html($package[$key], self::SNAPSHOT_DETAIL_TEXT_LIMIT);
             }
+        }
+
+        // requirements معمولاً آرایه است؛ اگر رشتهٔ طولانی بیاید برش سادهٔ متن کافی است
+        if (isset($package['requirements']) && is_string($package['requirements']) && mb_strlen($package['requirements']) > self::SNAPSHOT_DETAIL_TEXT_LIMIT) {
+            $package['requirements'] = Str::limit($package['requirements'], self::SNAPSHOT_DETAIL_TEXT_LIMIT, '…');
         }
 
         // چنج‌لاگ طبق قرارداد API آرایه است (نسخه => تغییرات)؛ هر شکلی که بیاید مهار می‌شود
@@ -2177,7 +2201,7 @@ class PackageIndex extends Component
                 }
             }
         } elseif (isset($package['changelog']) && is_string($package['changelog']) && mb_strlen($package['changelog']) > 4000) {
-            $package['changelog'] = Str::limit($package['changelog'], 4000, '…');
+            $package['changelog'] = truncate_package_html($package['changelog'], 4000);
         }
 
         foreach (['versions', 'active_versions'] as $key) {

@@ -903,6 +903,137 @@ function sanitize_rich_text(?string $html): ?string
 }
 
 /*
+ * برش «آگاه به HTML» برای متن‌های سنگین مودال (فاز ۲۹۵ + رفع مودال بهم‌ریختهٔ بازار)
+ *
+ * slimDetailForSnapshot برای سبک‌ماندن اسنپ‌شات لایووایر توضیحات را با Str::limit
+ * برش می‌خورد؛ ولی Str::limit رشته را «وسط تگ» می‌بُرد و HTML ناتمام (مثل
+ * <div class="row"> بسته‌نشده یا <style> بدون بستن) تحویل مرورگر می‌داد. تگِ بازِ
+ * بقیه‌ی مودال (وضعیت نصب، لاگ‌ها و حتی فوتر) را قورت می‌داد و چیدمان مودال
+ * کاملاً به‌هم می‌ریخت. این هلپر:
+ *   ۱. برش را به قبل از تگِ نیمه‌باز (و انتیتی ناقص و کامنتِ ناقص) عقب می‌برد؛
+ *   ۲. تگ‌های بازمانده را با پارسر پشته‌ای به‌ترتیب معکوس می‌بندد تا HTML خروجی
+ *      همیشه متعادل باشد و چیدمان مودال هرگز خراب نشود.
+ */
+function truncate_package_html(?string $html, int $limit = 12000, string $end = '…'): ?string
+{
+    if ($html === null || $html === '' || mb_strlen($html) <= $limit) {
+        return $html;
+    }
+
+    $cut = mb_substr($html, 0, $limit);
+
+    // کامنت ناتمام (<!-- بدون -->) → برگشت به قبل از شروع کامنت
+    $cm = mb_strrpos($cut, '<!--');
+    if ($cm !== false && mb_strpos($cut, '-->', $cm + 4) === false) {
+        $cut = mb_substr($cut, 0, $cm);
+    }
+
+    // تگ نیمه‌باز (آخرین '<' بعد از آخرین '>') → برگشت به قبل از '<'
+    $lt = mb_strrpos($cut, '<');
+    if ($lt !== false) {
+        $gt = mb_strrpos($cut, '>');
+        if ($gt === false || $gt < $lt) {
+            $cut = mb_substr($cut, 0, $lt);
+        }
+    }
+
+    // انتیتی ناقص پایانی (مثل &amp بدون ;) → حذف تا متن به‌هم نچسبد
+    if (preg_match('/&[a-zA-Z][a-zA-Z0-9]*$|&#\d*$|&#x[0-9a-fA-F]*$/u', $cut)) {
+        $cut = preg_replace('/&[a-zA-Z][a-zA-Z0-9]*$|&#\d*$|&#x[0-9a-fA-F]*$/u', '', $cut) ?? $cut;
+    }
+
+    // پارسر پشته‌ای: فقط تگ‌های کاملِ داخل $cut دیده می‌شوند
+    $voidTags = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
+    $stack = [];
+    $len = mb_strlen($cut);
+    $i = 0;
+
+    while ($i < $len) {
+        if (mb_substr($cut, $i, 1) !== '<') {
+            $i++;
+            continue;
+        }
+
+        // کامنت (در این نقطه همیشه کامل است)
+        if (mb_substr($cut, $i, 4) === '<!--') {
+            $endPos = mb_strpos($cut, '-->', $i + 4);
+            $i = ($endPos === false) ? $len : $endPos + 3;
+            continue;
+        }
+
+        $next = mb_substr($cut, $i + 1, 1);
+        if ($next === '' || !preg_match('/[a-zA-Z\/!?]/', $next)) {
+            $i++;
+            continue;
+        }
+
+        // اسکن تا '>' واقعی — با احترام به کوتیشن داخل اتریبیوت‌ها (مثل title="a > b")
+        $j = $i + 1;
+        $quote = null;
+        while ($j < $len) {
+            $c = mb_substr($cut, $j, 1);
+            if ($quote !== null) {
+                if ($c === $quote) {
+                    $quote = null;
+                }
+            } elseif ($c === '"' || $c === "'") {
+                $quote = $c;
+            } elseif ($c === '>') {
+                break;
+            }
+            $j++;
+        }
+
+        if ($j >= $len) {
+            break; // تگ کامل نشده (باید قبلاً هندل شده باشد) — جلوتر نمی‌رویم
+        }
+
+        $tagText = mb_substr($cut, $i + 1, $j - $i - 1);
+        $i = $j + 1;
+
+        if ($tagText === '' || $tagText[0] === '!' || $tagText[0] === '?') {
+            continue; // DOCTYPE / processing instruction
+        }
+
+        $isClose = $tagText[0] === '/';
+        $nameSrc = $isClose ? mb_substr($tagText, 1) : $tagText;
+
+        if (!preg_match('/^[a-zA-Z][a-zA-Z0-9:_-]*/u', $nameSrc, $nm)) {
+            continue;
+        }
+        $name = strtolower($nm[0]);
+
+        if (in_array($name, $voidTags, true)) {
+            continue; // تگ‌های بدون بستن
+        }
+
+        if ($isClose) {
+            // بستن: نزدیک‌ترین بازِ هم‌نام را پیدا و همهٔ تگ‌های ناسازگارِ زیرش را کنار بگذار
+            for ($k = count($stack) - 1; $k >= 0; $k--) {
+                if ($stack[$k] === $name) {
+                    array_splice($stack, $k);
+                    break;
+                }
+            }
+        } else {
+            // self-closing (<div/>) چیزی روی پشته نمی‌گذارد
+            if (str_ends_with(rtrim($tagText), '/')) {
+                continue;
+            }
+            $stack[] = $name;
+        }
+    }
+
+    // بستن تگ‌های بازمانده به‌ترتیب معکوس (شامل <style> نیمه‌تمام تا بقیهٔ مودال قورت داده نشود)
+    $close = '';
+    foreach (array_reverse($stack) as $name) {
+        $close .= '</'.$name.'>';
+    }
+
+    return $cut.$end.$close;
+}
+
+/*
  * پاک‌سازی HTML توضیحات پکیج‌ها (بازار — مثل پنل قدیمی)
  *
  * توضیحات بلندِ API پکیج‌ها «صفحه‌ی معرفی» کامل است (hero، گالری، جدول ویژگی‌ها

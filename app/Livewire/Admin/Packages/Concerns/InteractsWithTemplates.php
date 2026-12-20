@@ -406,7 +406,8 @@ trait InteractsWithTemplates
             $template['has_update'] = $installed && $latestVersion
                 && version_compare((string) $latestVersion, (string) $installed->version, '>');
 
-            $this->tDetail = $template;
+            // فاز ۲۹۵ — متن‌های سنگین مودال قالب برش می‌خورند تا POST بعدی هم سبک بماند
+            $this->tDetail = \App\Livewire\Admin\Packages\PackageIndex::slimDetailForSnapshot($template);
         } catch (RuntimeException $e) {
             \Illuminate\Support\Facades\Cache::forget($cacheKey);
             $this->tDetailError = $e->getMessage();

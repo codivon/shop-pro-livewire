@@ -132,6 +132,13 @@ class PackageIndex extends Component
     /** حداکثر صفحاتی که در حالت فیلتر رایگان/پولی از API جمع می‌شود (ضد حلقه‌ی بی‌پایان) */
     protected const MAX_AGGREGATE_PAGES = 25;
 
+    /**
+     * فاز ۲۹۵ — سقف «بدون پیشرفت» نصب/بروزرسانی (دقیقه):
+     * بعد از این مدت بدون لاگ تازه، نصبِ updating به‌صورت خودکار failed می‌شود
+     * تا مودال بلوکه‌شدهٔ پیشرفت هیچ‌وقت صفحه را برای همیشه قفل نکند.
+     */
+    protected const STALE_INSTALL_MINUTES = 10;
+
     /* ---------------- دیتای صفحه ---------------- */
 
     public array $packages = [];
@@ -507,7 +514,8 @@ class PackageIndex extends Component
 
             $templates = array_values(array_filter($templates, fn ($t) => is_array($t)));
 
-            $this->templates = $templates;
+            // فاز ۲۹۵ — نسخهٔ لاغر برای props (کارت‌ها فقط فیلدهای سبک می‌خواهند)
+            $this->templates = array_map([self::class, 'slimTemplateForSnapshot'], $templates);
             $this->templateMeta = is_array($data['meta'] ?? $data['pagination'] ?? null)
                 ? ($data['meta'] ?? $data['pagination'])
                 : [];
@@ -775,7 +783,8 @@ class PackageIndex extends Component
 
             $this->syncInstalledState();
 
-            $this->packages = $packages;
+            // فاز ۲۹۵ — نسخهٔ لاغر برای props تا snapshot هر درخواست چند کیلوبایتی بماند
+            $this->packages = array_map([self::class, 'slimPackageForSnapshot'], $packages);
             $this->paginationMeta = $pagination;
             $this->subscriptionSummary = $subscriptionSummary;
             $this->subscriptionLoaded = true;
@@ -888,7 +897,10 @@ class PackageIndex extends Component
             $this->page = min(max(1, $this->page), $syntheticLastPage);
             $offset = ($this->page - 1) * $perPage;
 
-            $this->packages = array_slice($allPackages, $offset, $perPage);
+            $this->packages = array_map(
+                [self::class, 'slimPackageForSnapshot'],
+                array_slice($allPackages, $offset, $perPage)
+            );
             $this->paginationMeta = [
                 'current_page' => $this->page,
                 'last_page' => $syntheticLastPage,
@@ -1384,6 +1396,15 @@ class PackageIndex extends Component
 
         $slug = $this->progressSlug;
         $module = InstalledModule::where('slug', $slug)->first();
+
+        // فاز ۲۹۵ — رفع «قفل ابدی صفحه»: نصب/بروزرسانی که بیش از سقف بدون پیشرفت
+        // مانده (job مرده روی هاست، قطع شبکه، کرش PHP) را خودکار failed می‌کنیم
+        // تا مودال بلوکه‌شده همیشه بالاخره بسته شود و صفحه آزاد بماند.
+        $staleMessage = $this->releaseStalePackageInstall($module);
+        if ($staleMessage !== null) {
+            $module = InstalledModule::where('slug', $slug)->first();
+        }
+
         $lastLog = ModuleInstallLog::where('module_slug', $slug)->latest()->first();
 
         $status = $module?->status;
@@ -1392,6 +1413,21 @@ class PackageIndex extends Component
         $done = false;
         $failed = false;
         $message = 'در حال نصب — لطفاً صبر کنید…';
+
+        // فاز ۲۹۵ — رکورد نصب و لاگ هر دو نیستند ⇒ نصبی در جریان نیست؛ مودال آزاد شود
+        if ($module === null && $lastLog === null) {
+            $failed = true;
+            $percent = 100;
+            $message = 'وضعیت نصب یافت نشد — مودال بسته شد؛ دوباره تلاش کنید.';
+        } elseif ($module === null && $lastLog !== null
+            && $lastLog->status === ModuleInstallLog::STATUS_RUNNING
+            && $lastLog->created_at !== null
+            && $lastLog->created_at->lt(now()->subMinutes(self::STALE_INSTALL_MINUTES))) {
+            // فاز ۲۹۵ — رکورد پاک شده ولی لاگِ running کهنه مانده ⇒ لغو
+            $failed = true;
+            $percent = 100;
+            $message = 'پیشرفت نصب بیش از '.self::STALE_INSTALL_MINUTES.' دقیقه متوقف ماند — نصب لغو شد؛ دوباره تلاش کنید.';
+        }
 
         if ($lastLog) {
             if ($lastLog->status === ModuleInstallLog::STATUS_RUNNING) {
@@ -1407,6 +1443,7 @@ class PackageIndex extends Component
         }
 
         if ($status === InstalledModule::STATUS_UPDATING) {
+            // فاز ۲۹۵ — Updatingِ کهنه بالاتر با releaseStalePackageInstall خودکار failed شده است
             $percent = max($percent, 35);
         } elseif ($status === InstalledModule::STATUS_INSTALLED) {
             $percent = 100;
@@ -1464,6 +1501,18 @@ class PackageIndex extends Component
         $slug = $this->progressSlug;
         $theme = InstalledTheme::where('slug', $slug)->first();
 
+        // فاز ۲۹۵ — رفع «قفل ابدی صفحه» برای قالب‌ها هم: updating کهنه ⇒ failed
+        if ($theme && $theme->status === InstalledTheme::STATUS_UPDATING
+            && $theme->updated_at !== null
+            && $theme->updated_at->lt(now()->subMinutes(self::STALE_INSTALL_MINUTES))) {
+            $theme->forceFill([
+                'status' => InstalledTheme::STATUS_FAILED,
+                'last_error' => $theme->last_error ?: ('نصب/بروزرسانی قالب بیش از '
+                    .self::STALE_INSTALL_MINUTES.' دقیقه بدون پیشرفت ماند و به‌صورت خودکار لغو شد — دوباره تلاش کنید.'),
+            ])->save();
+            $theme->refresh();
+        }
+
         $done = $theme !== null && $theme->status === InstalledTheme::STATUS_INSTALLED;
         $failed = $theme !== null && $theme->status === InstalledTheme::STATUS_FAILED;
         $errorMessage = $failed ? ($theme->last_error ?: 'خطا در نصب قالب') : null;
@@ -1502,6 +1551,52 @@ class PackageIndex extends Component
         $this->progressSlug = null;
         $this->progressName = null;
         $this->progressState = [];
+    }
+
+    /**
+     * فاز ۲۹۵ — آزادسازی نصب/بروزرسانیِ «رهاشده» پکیج.
+     *
+     * ریشهٔ «مودال پیشرفت برای همیشه باز می‌ماند و کل صفحه قفل است» (زنده روی
+     * هاست: اسمبل هوشمند روی percent 35 قفل): اگر job نصب/آپدیت روی هاست بمیرد
+     * (کرش PHP، قطع شبکه، نبود worker)، رکورد InstalledModule برای همیشه روی
+     * updating می‌ماند؛ resumeActiveInstall هم بعد از هر ورود دوباره مودال را
+     * باز می‌کند. راهکار: بعد از سقف بدون پیشرفت (آخرین لاگ یا updated_at)،
+     * رکورد را failed می‌کنیم + لاگ شفاف می‌نویسیم تا مودال با پیام خطا بسته شود.
+     *
+     * @return string|null پیام لغو در صورت آزادسازی، وگرنه null
+     */
+    protected function releaseStalePackageInstall(?InstalledModule $module): ?string
+    {
+        if ($module === null || $module->status !== InstalledModule::STATUS_UPDATING) {
+            return null;
+        }
+
+        // مرجع پیشرفت: آخرین لاگ نصب (اگر هست) وگرنه زمان‌بروزرسانی خود رکورد
+        $lastLogAt = ModuleInstallLog::where('module_slug', $module->slug)->max('created_at');
+        $reference = $lastLogAt !== null ? Carbon::parse($lastLogAt) : $module->updated_at;
+
+        if ($reference === null || $reference->gt(now()->subMinutes(self::STALE_INSTALL_MINUTES))) {
+            return null; // هنوز تازه است — نصب احتمالاً در جریان است
+        }
+
+        $staleMessage = 'نصب/بروزرسانی «'.($module->name ?: $module->slug).'» بیش از '
+            .self::STALE_INSTALL_MINUTES.' دقیقه بدون پیشرفت ماند و به‌صورت خودکار لغو شد — دوباره تلاش کنید.';
+
+        $module->forceFill([
+            'status' => InstalledModule::STATUS_FAILED,
+            'last_error' => $module->last_error ?: $staleMessage,
+        ])->save();
+
+        ModuleInstallLog::create([
+            'admin_id' => auth('adminPanel')->id(),
+            'module_slug' => $module->slug,
+            'module_name' => $module->name,
+            'action' => ModuleInstallLog::ACTION_UPDATE,
+            'status' => ModuleInstallLog::STATUS_FAILED,
+            'message' => $staleMessage,
+        ]);
+
+        return $staleMessage;
     }
 
     /* ---------------- مودال جزئیات (جایگزین تک‌صفحه packages/{slug}) ---------------- */
@@ -1595,7 +1690,8 @@ class PackageIndex extends Component
                 ])
                 ->all();
 
-            $this->detail = $package;
+            // فاز ۲۹۵ — متن‌های سنگین مودال برش می‌خورند تا POST بعدی هم سبک بماند
+            $this->detail = self::slimDetailForSnapshot($package);
 
             // پلن پیش‌فرض: ارزان‌ترین (پورت modal.js قدیمی)
             $plans = $package['active_pricing_plans'] ?? $package['pricing_plans'] ?? $package['plans'] ?? [];
@@ -1922,7 +2018,8 @@ class PackageIndex extends Component
                         'name' => $module->name,
                         'current' => $module->version,
                         'latest' => $result['latest_version'],
-                        'changelog' => $result['changelog'] ?? null,
+                        // فاز ۲۹۵ — چنج‌لاگ سنگین را به props نمی‌بریم (کنترل حجم snapshot)
+                        'changelog' => Str::limit((string) ($result['changelog'] ?? ''), 2000),
                     ];
                 }
             } catch (\Exception $e) {
@@ -1978,6 +2075,118 @@ class PackageIndex extends Component
                 ]);
             }
         }
+    }
+
+    /* ===================================================================
+     * فاز ۲۹۵ — کنترل حجم snapshot لایووایر (رفع «صفحه دوم پکیج نمی‌رود»)
+     *
+     * ریشهٔ خطای ERR_CONNECTION_RESET هنگام صفحه‌بندی بازار: پاسخ سرور بازار
+     * برای «یک» پکیج می‌تواند descriptionِ ~۶۴KB (HTML کامل معرفی) داشته باشد؛
+     * با ۱۲ پکیج در هر صفحه، snapshot هر درخواست لایووایر تا ~۴۲۰KB می‌رسید و
+     * هر POST به /livewire/update این بدنهٔ بزرگ را می‌برد — WAF سرور
+     * (BitNinja) و شبکهٔ داخلی ایران چنین آپلودی را به‌صورت متناوب RESET می‌کنند
+     * (رفتار مشاهده‌شده: «صفحه دوم نمی‌رود / گاهی باید چند بار رفرش کنم»).
+     *
+     * کارت‌های بازار فقط short_description (و در نبودش برشِ کوتاهِ description)
+     * را نشان می‌دهند و مودال جزئیات دیتای خودش را مستقیم از packages.detail
+     * می‌خواند — پس دیتای سنگین پیش از ورود به props حذف/برش می‌شود تا هر POST
+     * چند کیلوبایتی بماند و هیچ میانه‌رویِ شبکه‌ای آن را نَبُرد.
+     * =================================================================== */
+
+    /** سقف طول description در props ویو (کارت‌ها همین برش کوتاه را نشان می‌دهند) */
+    protected const SNAPSHOT_DESC_LIMIT = 300;
+
+    /** سقف متن‌های توضیحی مودال جزئیات — ۱۲ هزار کاراکتر = چند صفحهٔ کامل متن */
+    protected const SNAPSHOT_DETAIL_TEXT_LIMIT = 12000;
+
+    /** کلیدهای سنگینی که در کارت‌ها استفاده نمی‌شوند (مودال جزئیات دیتای خودش را جدا می‌خواند) */
+    protected static array $snapshotHeavyKeys = [
+        'long_description', 'content', 'readme', 'docs', 'changelog',
+        'plans', 'active_pricing_plans', 'pricing_plans',
+        'versions', 'features', 'faq', 'screenshots', 'gallery', 'images', 'meta',
+    ];
+
+    /** لاغرسازی یک آیتم پکیج برای props ویو (enrich/syncCache/آمار قبل از این صدا زده می‌شوند) */
+    public static function slimPackageForSnapshot(mixed $pkg): mixed
+    {
+        return self::slimItemForSnapshot($pkg);
+    }
+
+    /** لاغرسازی یک آیتم قالب برای props ویو (templateFinalPrice به فیلدهای سبک قیمت وابسته است) */
+    public static function slimTemplateForSnapshot(mixed $tpl): mixed
+    {
+        return self::slimItemForSnapshot($tpl);
+    }
+
+    protected static function slimItemForSnapshot(mixed $item): mixed
+    {
+        if (! is_array($item)) {
+            return $item;
+        }
+
+        foreach (['description', 'short_description', 'meta_description'] as $key) {
+            if (isset($item[$key]) && is_string($item[$key]) && mb_strlen($item[$key]) > self::SNAPSHOT_DESC_LIMIT) {
+                $item[$key] = Str::limit(strip_tags($item[$key]), self::SNAPSHOT_DESC_LIMIT, '…');
+            }
+        }
+
+        foreach (self::$snapshotHeavyKeys as $key) {
+            unset($item[$key]);
+        }
+
+        // چنج‌لاگ داخل latest_version هم می‌تواند سنگین شود — کارت فقط نسخه/تاریخ می‌خواهد
+        if (isset($item['latest_version']) && is_array($item['latest_version'])) {
+            $item['latest_version'] = array_intersect_key(
+                $item['latest_version'],
+                ['version' => true, 'released_at' => true, 'critical' => true, 'is_critical' => true]
+            );
+        }
+
+        return $item;
+    }
+
+    /**
+     * لاغرسازی دیتای مودال جزئیات (پکیج/قالب) — فاز ۲۹۵.
+     *
+     * مودال جزئیات long_descriptionِ ~۶۴KB را کامل نشان می‌دهد؛ با باز شدن مودال،
+     * POSTهای بعدی لایووایر دوباره چند صد کیلوبایتی می‌شدند (همان ریشهٔ RESET).
+     * متن‌های توضیحی تا سقف سخاوتمندانه‌ای برش می‌خورند (۱۲ هزار کاراکتر —
+     * معادل چند صفحهٔ کامل متن) و تاریخچهٔ نسخه‌ها به ۱۰ نسخهٔ آخر محدود می‌شود.
+     */
+    public static function slimDetailForSnapshot(mixed $package): mixed
+    {
+        if (! is_array($package)) {
+            return $package;
+        }
+
+        foreach (['long_description', 'description', 'content', 'requirements'] as $key) {
+            if (isset($package[$key]) && is_string($package[$key]) && mb_strlen($package[$key]) > self::SNAPSHOT_DETAIL_TEXT_LIMIT) {
+                $package[$key] = Str::limit($package[$key], self::SNAPSHOT_DETAIL_TEXT_LIMIT, '…');
+            }
+        }
+
+        // چنج‌لاگ طبق قرارداد API آرایه است (نسخه => تغییرات)؛ هر شکلی که بیاید مهار می‌شود
+        if (isset($package['changelog']) && is_array($package['changelog'])) {
+            if (count($package['changelog']) > 10) {
+                $package['changelog'] = array_slice($package['changelog'], 0, 10, true);
+            }
+
+            foreach ($package['changelog'] as $ver => $changes) {
+                if (is_array($changes) && count($changes) > 10) {
+                    $package['changelog'][$ver] = array_slice($changes, 0, 10);
+                }
+            }
+        } elseif (isset($package['changelog']) && is_string($package['changelog']) && mb_strlen($package['changelog']) > 4000) {
+            $package['changelog'] = Str::limit($package['changelog'], 4000, '…');
+        }
+
+        foreach (['versions', 'active_versions'] as $key) {
+            if (isset($package[$key]) && is_array($package[$key]) && count($package[$key]) > 10) {
+                $package[$key] = array_slice($package[$key], 0, 10);
+            }
+        }
+
+        return $package;
     }
 
     /* ---------------- ابزار ویو ---------------- */

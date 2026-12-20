@@ -60,18 +60,27 @@
         ];
     };
 
-    /* بستن رویدادهای چهارگانه از گزینه‌های کاتالوگ */
+    /* فاز ۲۴ — رویدادها از «امکانات قالب ← تقویم تکنولوژی (NB-10)» خوانده
+       می‌شوند (آیتم‌های نامحدود). اگر صفحه هنوز ذخیره نشده باشد (option خالی)
+       به اسلات‌های قدیمی ev1..ev4 خود ابزارک فالبک می‌کنیم تا دیتای موجود
+       نصب‌ها از دست نرود — الگوی nx02-trust-bar. */
     $vitEvents = collect();
-    foreach ([1, 2, 3, 4] as $vitI) {
-        $vitTitle = trim((string) nexus_copt($widget, "ev{$vitI}_title", ''));
+    $vitCalPage = function_exists('theme_admin_page') ? theme_admin_page('nb10-tech-calendar') : null;
+    $vitCalSaved = false;
+    if ($vitCalPage !== null) {
+        try {
+            $vitCalSaved = trim((string) option($vitCalPage['option_key'], '')) !== '';
+        } catch (\Throwable $e) {
+            $vitCalSaved = false;
+        }
+    }
+
+    $vitPushEvent = function (string $vitTitle, string $vitDate, string $vitTime, string $vitBadge, string $vitDesc, string $vitLink) use ($vitJalaliToIso, $vitEvents, $vitJMonths) {
         if ($vitTitle === '') {
-            continue;
+            return;
         }
 
-        [$vitIso, $vitJParts, $vitJRaw, $vitH, $vitMin, $vitEnd] = $vitJalaliToIso(
-            nexus_copt($widget, "ev{$vitI}_date", ''),
-            nexus_copt($widget, "ev{$vitI}_time", '')
-        );
+        [$vitIso, $vitJParts, $vitJRaw, $vitH, $vitMin, $vitEnd] = $vitJalaliToIso($vitDate, $vitTime);
 
         $vitEvents->push([
             'title'  => $vitTitle,
@@ -81,10 +90,35 @@
             'iso'    => $vitIso,
             'end'    => $vitEnd,
             'is_past' => $vitEnd ? $vitEnd->isPast() : null,
-            'badge'  => trim((string) nexus_copt($widget, "ev{$vitI}_badge", '')),
-            'desc'   => trim((string) nexus_copt($widget, "ev{$vitI}_desc", '')),
-            'link'   => trim((string) nexus_copt($widget, "ev{$vitI}_link", '')),
+            'badge'  => $vitBadge,
+            'desc'   => $vitDesc,
+            'link'   => $vitLink,
         ]);
+    };
+
+    if ($vitCalPage !== null && $vitCalSaved) {
+        foreach (theme_admin_page_entries($vitCalPage['option_key'], []) as $vitEntry) {
+            $vitPushEvent(
+                trim((string) ($vitEntry['title'] ?? '')),
+                trim((string) ($vitEntry['date'] ?? '')),
+                trim((string) ($vitEntry['time'] ?? '')),
+                trim((string) ($vitEntry['badge'] ?? '')),
+                trim((string) ($vitEntry['desc'] ?? '')),
+                trim((string) ($vitEntry['link'] ?? ''))
+            );
+        }
+    } else {
+        /* فالبک قدیمی — اسلات‌های چهارگانهٔ خود ابزارک */
+        foreach ([1, 2, 3, 4] as $vitI) {
+            $vitPushEvent(
+                trim((string) nexus_copt($widget, "ev{$vitI}_title", '')),
+                trim((string) nexus_copt($widget, "ev{$vitI}_date", '')),
+                trim((string) nexus_copt($widget, "ev{$vitI}_time", '')),
+                trim((string) nexus_copt($widget, "ev{$vitI}_badge", '')),
+                trim((string) nexus_copt($widget, "ev{$vitI}_desc", '')),
+                trim((string) nexus_copt($widget, "ev{$vitI}_link", ''))
+            );
+        }
     }
 
     /* نخستین رویداد آینده — برای هایلایت «در پیش» */

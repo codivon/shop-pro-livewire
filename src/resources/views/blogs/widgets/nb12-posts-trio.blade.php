@@ -1,0 +1,120 @@
+{{-- ============================================================
+    NexusTheme — NB-12 مقالات سه‌تایی برجسته (عنوان روی تصویر) — فاز ۲۴
+    ------------------------------------------------------------
+    کارت‌های تمام‌قد تصویر-محور با گرادیان تیره و عنوان روی تصویر
+    (سبک جلد مجله)؛ درخواست «۳تایی» کاربر. حالت دستی = آیتم‌های
+    «امکانات قالب ← مقالات سه‌تایی برجسته (NB-12)».
+    ============================================================ --}}
+@php
+    $attrs = nexus_section_attrs($widget);
+    $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
+    $head = nexus_nx_head($widget, 'سه‌تایی برجسته', 'FEATURED TRIO', 'سه مقالهٔ ویژه با تصویر تمام‌قد و عنوان روی گرادیان', route('front.articles.index'), 'همه مقالات');
+
+    $nxSource    = (string) nexus_copt($widget, 'source', 'db');
+    $nxCount     = max(1, (int) nexus_copt($widget, 'count', 3) ?: 3);
+    $nxCols      = max(2, (int) nexus_copt($widget, 'cols', 3) ?: 3);
+    $nxSort      = (string) nexus_copt($widget, 'sort', 'latest') === 'mostviewed' ? 'mostviewed' : 'latest';
+    $nxShowBadge = nexus_copt($widget, 'show_cat_badge', 'yes') === 'yes';
+    $nxShowMeta  = nexus_copt($widget, 'show_meta', 'yes') === 'yes';
+
+    $vitDemoImgs = ['img/blog-1.jpg', 'img/blog-2.jpg', 'img/blog-3.jpg', 'img/blog-4.jpg'];
+
+    $vitViewsTxt = function ($vitV) {
+        $vitV = (int) $vitV;
+        $vitTxt = $vitV >= 1000000
+            ? rtrim(rtrim(number_format($vitV / 1000000, 1, '.', ''), '0'), '.') . 'M'
+            : ($vitV >= 1000
+                ? rtrim(rtrim(number_format($vitV / 1000, 1, '.', ''), '0'), '.') . 'K'
+                : (string) $vitV);
+        return nexus_fa_num(str_replace('.', '٫', $vitTxt));
+    };
+
+    $vitFromPost = function ($vitPost, int $vitIdx) use ($vitDemoImgs, $vitViewsTxt) {
+        $vitCat = $vitPost->category->title ?? ($vitPost->categories->first()->title ?? '');
+        $vitSrc = $vitPost->image ? asset($vitPost->image) : theme_asset($vitDemoImgs[$vitIdx % 4]);
+
+        return [
+            'title' => (string) $vitPost->title,
+            'link'  => route('front.articles.show', ['slug' => $vitPost->slug ?? $vitPost->id]),
+            'badge' => (string) $vitCat,
+            'image' => nexus_img($vitSrc, 800, 960),
+            'views' => $vitViewsTxt($vitPost->view ?? 0),
+            'read'  => nexus_fa_num(max(1, (int) ceil(str_word_count(strip_tags((string) ($vitPost->content ?? ''))) / 200))),
+            'video' => ($vitPost->post_type ?? '') === 'video',
+        ];
+    };
+
+    $vitFromEntry = function (array $vitEntry, int $vitIdx) use ($vitDemoImgs) {
+        $vitImg = trim((string) ($vitEntry['image'] ?? ''));
+        return [
+            'title' => trim((string) ($vitEntry['title'] ?? '')),
+            'link'  => trim((string) ($vitEntry['link'] ?? '')) ?: route('front.articles.index'),
+            'badge' => trim((string) ($vitEntry['badge'] ?? '')),
+            'image' => $vitImg !== '' ? nexus_img($vitImg, 800, 960) : theme_asset($vitDemoImgs[$vitIdx % 4]),
+            'views' => null,
+            'read'  => null,
+            'video' => false,
+        ];
+    };
+
+    $vitItems = collect();
+    if ($nxSource === 'db') {
+        $vitIds = nexus_widget_category_ids($widget, 'post_categories');
+        $vitQ = \App\Models\Post::query()->with(['admin', 'categories'])->published();
+        if (!empty($vitIds)) {
+            $vitQ->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $vitIds));
+        }
+        if ($nxSort === 'mostviewed') {
+            $vitQ->orderByDesc('view');
+        } else {
+            $vitQ->latest();
+        }
+        foreach ($vitQ->take($nxCount)->get() as $vitIdx => $vitPost) {
+            $vitItems->push($vitFromPost($vitPost, $vitIdx));
+        }
+    }
+    if ($vitItems->isEmpty()) {
+        $vitPage = function_exists('theme_admin_page') ? theme_admin_page('nb12-posts-trio') : null;
+        if ($vitPage !== null) {
+            foreach (theme_admin_page_entries($vitPage['option_key'], $vitPage['entries']['defaults']) as $vitIdx => $vitEntry) {
+                if ($vitItems->count() >= $nxCount) {
+                    break;
+                }
+                $vitItem = $vitFromEntry($vitEntry, $vitIdx);
+                if ($vitItem['title'] === '') {
+                    continue;
+                }
+                $vitItems->push($vitItem);
+            }
+        }
+    }
+@endphp
+@if(count($vitItems))
+    <section class="{{ $attrs['class'] }}{{ $nxCustom ? ' ' . $nxCustom : '' }}"@if($attrs['style']) style="{{ $attrs['style'] }}"@endif aria-label="مقالات سه‌تایی برجسته">
+        <div class="{{ $attrs['wrap'] ? 'nx-container' : 'nx-container nx-container--full' }}">
+            @include('front::partials.nx-widget-head', ['head' => $head])
+            <div class="nxb-trio nxb-trio-{{ $nxCols }}" data-reveal>
+                @foreach($vitItems as $vitItem)
+                    <a class="nxb-trio-card" href="{{ $vitItem['link'] }}">
+                        <img src="{{ $vitItem['image'] }}" alt="{{ $vitItem['title'] }}" loading="lazy" decoding="async">
+                        @if($nxShowBadge && $vitItem['badge'] !== '')
+                            <span class="nx-media-badge"><span class="nx-badge nx-badge--volt">{{ $vitItem['badge'] }}</span></span>
+                        @endif
+                        @if($vitItem['video'])
+                            <span class="nx-video-play"><svg width="18" height="18"><use href="#i-play"/></svg></span>
+                        @endif
+                        <span class="nxb-trio-body">
+                            <span class="nxb-trio-title">{{ $vitItem['title'] }}</span>
+                            @if($nxShowMeta && ($vitItem['read'] !== null || $vitItem['views'] !== null))
+                                <span class="nxb-trio-meta">
+                                    @if($vitItem['read'] !== null)<span><svg width="12" height="12"><use href="#i-clock"/></svg> {{ $vitItem['read'] }} دقیقه</span>@endif
+                                    @if($vitItem['views'] !== null)<span><svg width="12" height="12"><use href="#i-eye"/></svg> {{ $vitItem['views'] }}</span>@endif
+                                </span>
+                            @endif
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+@endif

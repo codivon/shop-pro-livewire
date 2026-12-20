@@ -180,9 +180,11 @@ if (!function_exists('nbx_head_opts')) {
 if (!function_exists('nbx_sidebar_toggle')) {
     /**
      * فاز ۲۳ — گزینهٔ مشترک «نمایش سایدبار کنار ویجت».
-     * وقتی «بله» باشد، ستون سایدبار (۳۲۰px سمت راست در RTL — کنارِ این ویجت)
+     * وقتی «بله» باشد، ستون سایدبار (۳۲۰px سمت چپ در RTL — کنارِ این ویجت)
      * رندر می‌شود و ابزارک‌های ناحیهٔ sidebar به ترتیب خودشان داخلش می‌نشینند.
-     * خودِ ویجت در ستون اصلی کنار سایدبار می‌ماند (رفتار blog.html قالب NEXSU).
+     * فاز ۲۴ (درخواست کاربر) — سخت‌گیری کامل: با «خیر» ویجت یک سطرِ کاملِ
+     * مستقل می‌گیرد و هیچ فالبکی سایدبار را کنارش رندر نمی‌کند؛ اگر هیچ
+     * ویجتی «بله» نباشد، ستون سایدبار اصلاً نمایش داده نمی‌شود.
      */
     function nbx_sidebar_toggle(string $default = 'no'): array
     {
@@ -191,10 +193,10 @@ if (!function_exists('nbx_sidebar_toggle')) {
             'key' => 'sidebar_active',
             'input-type' => 'select',
             'class' => 'col-md-4 col-6',
-            'help' => 'با «بله»، ستون سایدبار (ابزارک‌های ناحیهٔ sidebar) کنار همین ویجت و در سمت راست رندر می‌شود.',
+            'help' => 'با «بله»، ستون سایدبار (ابزارک‌های ناحیهٔ sidebar) کنار همین ویجت و در سمت چپ رندر می‌شود؛ با «خیر» این ویجت یک سطر کامل مستقل می‌گیرد و سایدبار کنارش نمی‌آید.',
             'options' => [
                 ['value' => 'yes', 'title' => 'بله — سایدبار کنار این ویجت'],
-                ['value' => 'no', 'title' => 'خیر — تمام‌عرض'],
+                ['value' => 'no', 'title' => 'خیر — سطر کامل مستقل'],
             ],
             'default' => $default,
         ];
@@ -1373,7 +1375,12 @@ return [
         ),
     ],
 
-    /* ═══════════ ۱۰ — تقویم تکنولوژی (جدید فاز ۲۳) ═══════════ */
+    /* ═══════════ ۱۰ — تقویم تکنولوژی (جدید فاز ۲۳) ═══════════
+       فاز ۲۴ — رویدادها فقط از «امکانات قالب ← تقویم تکنولوژی (NB-10)»
+       می‌آیند (آیتم‌های نامحدود: عنوان/تاریخ شمسی/ساعت/نشان/توضیح/لینک)؛
+       فیلدهای دستی قدیمی ev1..ev4 از تنظیمات ویجت حذف شدند چون صفحهٔ
+       اختصاصی همهٔ این‌ها را نامحدود مدیریت می‌کند. ویو اگر صفحه هنوز
+       ذخیره نشده باشد به اسلات‌های قدیمی ev1..ev4 فالبک می‌کند. */
 
     'nb10-tech-calendar' => [
         'title' => 'تقویم رویدادهای تکنولوژی (تایم‌لاین با شمارش معکوس)',
@@ -1384,208 +1391,312 @@ return [
             nbx_head_opts('TECH CALENDAR', 'تقویم تکنولوژی', 'رونمایی‌ها، کمپین‌ها و رویدادهای پیشِ رو؛ با شمارش معکوس زنده', '', '', false),
             [
                 [
-                    'title' => 'رویداد ۱ — عنوان',
-                    'key' => 'ev1_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'رونمایی سری RTX 50 Super در فروشگاه',
-                    'class' => 'col-md-8 col-12',
-                ],
-                [
-                    'title' => 'رویداد ۱ — تاریخ (شمسی)',
-                    'key' => 'ev1_date',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '۱۴۰۵/۱۰/۱۵',
-                    'help' => 'نمونه: ۱۴۰۵/۱۰/۱۵',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'رویداد ۱ — ساعت (اختیاری)',
-                    'key' => 'ev1_time',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '21:30',
-                    'help' => 'نمونه: 21:30',
-                    'class' => 'col-md-4 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'رویداد ۱ — نشان',
-                    'key' => 'ev1_badge',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'رونمایی',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'رویداد ۱ — توضیح',
-                    'key' => 'ev1_desc',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'اولین محمولهٔ کارت‌های پرچمدار جدید + تست ساعت صفر تحریریه.',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'رویداد ۱ — لینک',
-                    'key' => 'ev1_link',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '/products',
-                    'class' => 'col-md-6 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'رویداد ۲ — عنوان',
-                    'key' => 'ev2_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'کمپین تخفیف گیمینگ تابستانی',
-                    'class' => 'col-md-8 col-12',
-                ],
-                [
-                    'title' => 'رویداد ۲ — تاریخ (شمسی)',
-                    'key' => 'ev2_date',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '۱۴۰۵/۱۱/۰۲',
-                    'help' => 'نمونه: ۱۴۰۵/۱۱/۰۲',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'رویداد ۲ — ساعت (اختیاری)',
-                    'key' => 'ev2_time',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '12:00',
-                    'help' => 'نمونه: 12:00',
-                    'class' => 'col-md-4 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'رویداد ۲ — نشان',
-                    'key' => 'ev2_badge',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'کمپین تخفیف',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'رویداد ۲ — توضیح',
-                    'key' => 'ev2_desc',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'تا ۲۵٪ تخفیف روی مانیتورهای گیمینگ و لوازم جانبی RGB.',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'رویداد ۲ — لینک',
-                    'key' => 'ev2_link',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '/products?discounted=1',
-                    'class' => 'col-md-6 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'رویداد ۳ — عنوان',
-                    'key' => 'ev3_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'مسابقهٔ esports جام تابستان',
-                    'class' => 'col-md-8 col-12',
-                ],
-                [
-                    'title' => 'رویداد ۳ — تاریخ (شمسی)',
-                    'key' => 'ev3_date',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '۱۴۰۵/۱۲/۰۵',
-                    'help' => 'نمونه: ۱۴۰۵/۱۲/۰۵',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'رویداد ۳ — ساعت (اختیاری)',
-                    'key' => 'ev3_time',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '18:00',
-                    'help' => 'نمونه: 18:00',
-                    'class' => 'col-md-4 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'رویداد ۳ — نشان',
-                    'key' => 'ev3_badge',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'تورنمنت',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'رویداد ۳ — توضیح',
-                    'key' => 'ev3_desc',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => 'پخش زنده از استودیوی مجله + جایزهٔ تجهیزات برای تیم برتر.',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'رویداد ۳ — لینک',
-                    'key' => 'ev3_link',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '/blog/articles',
-                    'class' => 'col-md-6 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'رویداد ۴ — عنوان (خالی = رندر نمی‌شود)',
-                    'key' => 'ev4_title',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '',
-                    'class' => 'col-md-8 col-12',
-                ],
-                [
-                    'title' => 'رویداد ۴ — تاریخ (شمسی)',
-                    'key' => 'ev4_date',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '',
-                    'help' => 'نمونه: ۱۴۰۵/۰۶/۰۱',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'رویداد ۴ — ساعت (اختیاری)',
-                    'key' => 'ev4_time',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '',
-                    'help' => 'نمونه: 20:00',
-                    'class' => 'col-md-4 col-6 dir-ltr',
-                ],
-                [
-                    'title' => 'رویداد ۴ — نشان',
-                    'key' => 'ev4_badge',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '',
-                    'class' => 'col-md-4 col-6',
-                ],
-                [
-                    'title' => 'رویداد ۴ — توضیح',
-                    'key' => 'ev4_desc',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '',
-                    'class' => 'col-span-full',
-                ],
-                [
-                    'title' => 'رویداد ۴ — لینک',
-                    'key' => 'ev4_link',
-                    'input-type' => 'input',
-                    'type' => 'text',
-                    'default' => '',
-                    'class' => 'col-md-6 col-6 dir-ltr',
-                ],
-                [
                     'title' => 'نمایش شمارش معکوس رویدادهای آینده',
                     'key' => 'show_countdown',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'help' => 'رویدادها از «امکانات قالب ← تقویم تکنولوژی (NB-10)» مدیریت می‌شوند (عنوان، تاریخ شمسی، ساعت، نشان، توضیح و لینک هر رویداد).',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                nbx_sidebar_toggle(),
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۱۱ — مقالات بزرگ + کوچک (جدید فاز ۲۴) ═══════════
+       یک کارت بزرگ شاخص کنار ستون کارت‌های کوچک افقی — «بزرگ کوچک». */
+
+    'nb11-posts-split' => [
+        'title' => 'مقالات بزرگ + کوچک (لیست دوستونه)',
+        'area' => 'main',
+        'image' => 'img/widgets/nb11-posts-split.jpg',
+        'options' => array_merge(
+            nbx_shared_opts('none'),
+            nbx_head_opts('BIG & SMALL', 'بزرگ و کوچک', 'یک مقالهٔ شاخص کنار تازه‌ترین‌های تحریریه', '', 'همه مقالات'),
+            [
+                [
+                    'title' => 'منبع محتوا',
+                    'key' => 'source',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'help' => 'حالت «دستی» آیتم‌های خودش را از «امکانات قالب ← مقالات بزرگ + کوچک (NB-11)» می‌خواند (آیتم اول = کارت بزرگ).',
+                    'options' => [
+                        ['value' => 'db', 'title' => 'مقالات واقعی مجله'],
+                        ['value' => 'page', 'title' => 'صفحهٔ امکانات قالب (NB-11)'],
+                    ],
+                    'default' => 'db',
+                ],
+                [
+                    'title' => 'ترتیب مقالات (حالت مجله)',
+                    'key' => 'sort',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'latest', 'title' => 'تازه‌ترین'],
+                        ['value' => 'mostviewed', 'title' => 'پربازدیدترین'],
+                    ],
+                    'default' => 'latest',
+                ],
+                [
+                    'title' => 'تعداد کارت کوچک',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '4',
+                    'help' => 'کارت بزرگ همیشه اولین مقاله است؛ این تعداد کنارش ستون کوچک می‌شود.',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'انتخاب دسته‌های مجله',
+                    'key' => 'post_categories',
+                    'input-type' => 'post_categories',
+                    'class' => 'col-span-full',
+                ],
+                [
+                    'title' => 'نمایش نشان دسته',
+                    'key' => 'show_cat_badge',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                [
+                    'title' => 'نمایش متادیتا (بازدید/زمان مطالعه)',
+                    'key' => 'show_meta',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                nbx_sidebar_toggle(),
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۱۲ — مقالات سه‌تایی برجسته (جدید فاز ۲۴) ═══════════
+       کارت‌های عریض تصویر-محور با عنوان روی گرادیان تصویر — «۳تایی». */
+
+    'nb12-posts-trio' => [
+        'title' => 'مقالات سه‌تایی برجسته (عنوان روی تصویر)',
+        'area' => 'main',
+        'image' => 'img/widgets/nb12-posts-trio.jpg',
+        'options' => array_merge(
+            nbx_shared_opts('none'),
+            nbx_head_opts('FEATURED TRIO', 'سه‌تایی برجسته', 'سه مقالهٔ ویژه با تصویر تمام‌قد و عنوان روی گرادیان', '', 'همه مقالات'),
+            [
+                [
+                    'title' => 'منبع محتوا',
+                    'key' => 'source',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'help' => 'حالت «دستی» آیتم‌های خودش را از «امکانات قالب ← مقالات سه‌تایی برجسته (NB-12)» می‌خواند.',
+                    'options' => [
+                        ['value' => 'db', 'title' => 'مقالات واقعی مجله'],
+                        ['value' => 'page', 'title' => 'صفحهٔ امکانات قالب (NB-12)'],
+                    ],
+                    'default' => 'db',
+                ],
+                [
+                    'title' => 'ترتیب مقالات (حالت مجله)',
+                    'key' => 'sort',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'latest', 'title' => 'تازه‌ترین'],
+                        ['value' => 'mostviewed', 'title' => 'پربازدیدترین'],
+                    ],
+                    'default' => 'latest',
+                ],
+                [
+                    'title' => 'تعداد کارت‌ها',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '3',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'تعداد ستون‌ها',
+                    'key' => 'cols',
+                    'input-type' => 'select',
+                    'class' => 'col-md-3 col-6',
+                    'options' => [
+                        ['value' => '2', 'title' => '۲ ستون'],
+                        ['value' => '3', 'title' => '۳ ستون (پیش‌فرض)'],
+                        ['value' => '4', 'title' => '۴ ستون'],
+                    ],
+                    'default' => '3',
+                ],
+                [
+                    'title' => 'انتخاب دسته‌های مجله',
+                    'key' => 'post_categories',
+                    'input-type' => 'post_categories',
+                    'class' => 'col-span-full',
+                ],
+                [
+                    'title' => 'نمایش نشان دسته',
+                    'key' => 'show_cat_badge',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                [
+                    'title' => 'نمایش متادیتا (بازدید/زمان مطالعه)',
+                    'key' => 'show_meta',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                nbx_sidebar_toggle(),
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۱۳ — موزاییک مقالات (جدید فاز ۲۴) ═══════════
+       گرید ترکیبی: اولین مقاله ۲×۲ بزرگ و بقیه خانه‌های ۱×۱ — «موزاییک». */
+
+    'nb13-posts-mosaic' => [
+        'title' => 'موزاییک مقالات (کارت بزرگ ۲×۲ + خانه‌های کوچک)',
+        'area' => 'main',
+        'image' => 'img/widgets/nb13-posts-mosaic.jpg',
+        'options' => array_merge(
+            nbx_shared_opts('none'),
+            nbx_head_opts('MOSAIC', 'موزاییک مجله', 'چیدمان ترکیبی تصویر-محور؛ اولین مقاله بزرگ‌تر از بقیه', '', 'همه مقالات'),
+            [
+                [
+                    'title' => 'منبع محتوا',
+                    'key' => 'source',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'help' => 'حالت «دستی» آیتم‌های خودش را از «امکانات قالب ← موزاییک مقالات (NB-13)» می‌خواند (آیتم اول = خانهٔ بزرگ).',
+                    'options' => [
+                        ['value' => 'db', 'title' => 'مقالات واقعی مجله'],
+                        ['value' => 'page', 'title' => 'صفحهٔ امکانات قالب (NB-13)'],
+                    ],
+                    'default' => 'db',
+                ],
+                [
+                    'title' => 'ترتیب مقالات (حالت مجله)',
+                    'key' => 'sort',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'latest', 'title' => 'تازه‌ترین'],
+                        ['value' => 'mostviewed', 'title' => 'پربازدیدترین'],
+                    ],
+                    'default' => 'latest',
+                ],
+                [
+                    'title' => 'تعداد خانه‌ها',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '6',
+                    'help' => 'پیشنهاد: ۶ یا ۹ — گرید ۳ ستونه کامل می‌شود (یک بزرگ ۲×۲ + بقیه خانه‌های کوچک).',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'انتخاب دسته‌های مجله',
+                    'key' => 'post_categories',
+                    'input-type' => 'post_categories',
+                    'class' => 'col-span-full',
+                ],
+                [
+                    'title' => 'نمایش نشان دسته',
+                    'key' => 'show_cat_badge',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله'],
+                        ['value' => 'no', 'title' => 'خیر'],
+                    ],
+                    'default' => 'yes',
+                ],
+                nbx_sidebar_toggle(),
+            ]
+        ),
+    ],
+
+    /* ═══════════ ۱۴ — فهرست رتبه‌دار مقالات (جدید فاز ۲۴) ═══════════
+       ردیف‌های شماره‌دار (۰۱..) با تصویر بندانگشتی — سبک «برترین‌ها». */
+
+    'nb14-posts-ranked' => [
+        'title' => 'فهرست رتبه‌دار مقالات (برترین‌ها)',
+        'area' => 'main',
+        'image' => 'img/widgets/nb14-posts-ranked.jpg',
+        'options' => array_merge(
+            nbx_shared_opts('none'),
+            nbx_head_opts('TOP RANKED', 'برترین‌های مجله', 'پرخواننده‌ترین‌ها با شمارهٔ رتبهٔ بزرگ', '', 'همه مقالات'),
+            [
+                [
+                    'title' => 'منبع محتوا',
+                    'key' => 'source',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'help' => 'حالت «دستی» آیتم‌های خودش را از «امکانات قالب ← فهرست رتبه‌دار مقالات (NB-14)» می‌خواند.',
+                    'options' => [
+                        ['value' => 'db', 'title' => 'مقالات واقعی مجله'],
+                        ['value' => 'page', 'title' => 'صفحهٔ امکانات قالب (NB-14)'],
+                    ],
+                    'default' => 'db',
+                ],
+                [
+                    'title' => 'ترتیب رتبه‌بندی (حالت مجله)',
+                    'key' => 'sort',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'mostviewed', 'title' => 'پربازدیدترین'],
+                        ['value' => 'latest', 'title' => 'تازه‌ترین'],
+                    ],
+                    'default' => 'mostviewed',
+                ],
+                [
+                    'title' => 'تعداد ردیف‌ها',
+                    'key' => 'count',
+                    'input-type' => 'input',
+                    'type' => 'number',
+                    'default' => '6',
+                    'class' => 'col-md-3 col-6 dir-ltr',
+                ],
+                [
+                    'title' => 'چیدمان دوستونه در دسکتاپ',
+                    'key' => 'twocol',
+                    'input-type' => 'select',
+                    'class' => 'col-md-4 col-6',
+                    'options' => [
+                        ['value' => 'yes', 'title' => 'بله — دو ستون'],
+                        ['value' => 'no', 'title' => 'خیر — تک‌ستون'],
+                    ],
+                    'default' => 'yes',
+                ],
+                [
+                    'title' => 'انتخاب دسته‌های مجله',
+                    'key' => 'post_categories',
+                    'input-type' => 'post_categories',
+                    'class' => 'col-span-full',
+                ],
+                [
+                    'title' => 'نمایش تصویر بندانگشتی',
+                    'key' => 'show_thumb',
                     'input-type' => 'select',
                     'class' => 'col-md-4 col-6',
                     'options' => [

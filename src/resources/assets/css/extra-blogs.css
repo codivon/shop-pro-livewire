@@ -695,3 +695,113 @@
   .nx-cal-body { padding: 13px 14px; }
   .nx-cd-cell { min-width: 34px; padding: 4px 7px; }
 }
+
+/* ============================================================
+   فاز ۲۴ — چهار ویجت نمایش مقالات: بزرگ+کوچک (NB-11)، سه‌تایی (NB-12)،
+   موزاییک (NB-13) و فهرست رتبه‌دار (NB-14) — زبان طراحی NEXSU؛ همه با
+   توکن‌های تم (--surface/--line/--volt/...) و فالبک امن.
+   ============================================================ */
+
+/* ---------- NB-11 بزرگ + کوچک ---------- */
+.nxb-split { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.nxb-split-big { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; transition: .3s var(--ease); }
+.nxb-split-big:hover { transform: translateY(-4px); border-color: var(--line-2); box-shadow: var(--shadow); }
+.nxb-split-media { position: relative; aspect-ratio: 16 / 9.4; overflow: hidden; background: var(--bg-2); }
+.nxb-split-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.nxb-split-big:hover .nxb-split-media img { transform: scale(1.05); }
+.nxb-split-body { padding: 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.nxb-split-title { font-size: 17px; font-weight: 900; line-height: 1.7; color: var(--text); }
+.nxb-split-big:hover .nxb-split-title { color: var(--volt); }
+.nxb-split-ex { font-size: 12px; color: var(--muted); line-height: 1.9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nxb-split-meta { display: flex; align-items: center; gap: 13px; margin-top: auto; padding-top: 11px; border-top: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
+.nxb-split-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.nxb-split-side { display: flex; flex-direction: column; gap: 12px; }
+.nxb-split-row { display: flex; gap: 13px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 11px; flex: 1; transition: .25s var(--ease); min-height: 0; }
+.nxb-split-row:hover { border-color: var(--volt-dim); transform: translateY(-2px); }
+.nxb-split-thumb { position: relative; width: 118px; height: 82px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: var(--bg-2); }
+.nxb-split-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.nxb-split-rbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.nxb-split-rt { font-size: 13px; font-weight: 800; line-height: 1.7; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nxb-split-row:hover .nxb-split-rt { color: var(--volt); }
+.nxb-split-rmeta { display: flex; gap: 10px; font-size: 10.5px; color: var(--muted); }
+.nxb-split-rmeta span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---------- NB-12 سه‌تایی برجسته (جلد مجله) ---------- */
+.nxb-trio { display: grid; gap: 18px; }
+.nxb-trio-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nxb-trio-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nxb-trio-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nxb-trio-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 340px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); transition: .3s var(--ease); isolation: isolate; }
+.nxb-trio-card:hover { transform: translateY(-5px); border-color: var(--line-2); box-shadow: var(--shadow); }
+.nxb-trio-card > img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .55s var(--ease); }
+.nxb-trio-card:hover > img { transform: scale(1.06); }
+.nxb-trio-card::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(4, 5, 7, .95) 8%, rgba(4, 5, 7, .62) 40%, rgba(4, 5, 7, .06) 72%); pointer-events: none; }
+.nxb-trio-body { position: relative; z-index: 2; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.nxb-trio-title { font-size: 15.5px; font-weight: 900; line-height: 1.75; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nxb-trio-card:hover .nxb-trio-title { color: var(--volt); }
+.nxb-trio-meta { display: flex; align-items: center; gap: 12px; font-size: 10.5px; color: rgba(255, 255, 255, .72); }
+.nxb-trio-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.nxb-trio-card .nx-media-badge { z-index: 3; }
+.nxb-trio-card .nx-video-play { z-index: 3; }
+
+/* ---------- NB-13 موزاییک ---------- */
+.nxb-mosaic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 200px; gap: 14px; }
+.nxb-mosaic-item { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--bg-2); transition: .3s var(--ease); isolation: isolate; display: block; }
+.nxb-mosaic-item:hover { border-color: var(--line-2); transform: translateY(-3px); box-shadow: var(--shadow); }
+.nxb-mosaic-item > img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .55s var(--ease); }
+.nxb-mosaic-item:hover > img { transform: scale(1.05); }
+.nxb-mosaic-item::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(4, 5, 7, .93) 6%, rgba(4, 5, 7, .55) 44%, rgba(4, 5, 7, .05) 75%); pointer-events: none; }
+.nxb-mosaic-item--big { grid-column: span 2; grid-row: span 2; }
+.nxb-mosaic-body { position: absolute; inset-inline: 0; bottom: 0; z-index: 2; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.nxb-mosaic-t { font-size: 13px; font-weight: 800; line-height: 1.7; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nxb-mosaic-item--big .nxb-mosaic-t { font-size: 18.5px; -webkit-line-clamp: 3; }
+.nxb-mosaic-item:hover .nxb-mosaic-t { color: var(--volt); }
+.nxb-mosaic-ex { font-size: 11.5px; color: rgba(255, 255, 255, .78); line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nxb-mosaic-meta { display: flex; align-items: center; gap: 11px; font-size: 10.5px; color: rgba(255, 255, 255, .68); }
+.nxb-mosaic-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.nxb-mosaic-item .nx-media-badge { z-index: 3; }
+.nxb-mosaic-item .nx-video-play { z-index: 3; }
+
+/* ---------- NB-14 فهرست رتبه‌دار ---------- */
+.nxb-rank { display: grid; gap: 14px; }
+.nxb-rank-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nxb-rank-row { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 13px 14px; transition: .25s var(--ease); min-width: 0; }
+.nxb-rank-row:hover { border-color: var(--volt-dim); transform: translateY(-2px); }
+.nxb-rank-n { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; background: var(--volt-dim, rgba(200, 255, 46, .10)); border: 1px solid transparent; font-family: var(--font-display); font-size: 19px; font-weight: 800; color: var(--volt); transition: .22s var(--ease); }
+.nxb-rank-row:hover .nxb-rank-n { background: var(--volt); color: var(--volt-ink, #0a0a0b); }
+.nxb-rank-thumb { position: relative; width: 104px; height: 72px; border-radius: 12px; overflow: hidden; flex-shrink: 0; background: var(--bg-2); }
+.nxb-rank-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.nxb-rank-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.nxb-rank-badge { font-size: 10px; font-weight: 800; color: var(--volt); background: var(--volt-dim, rgba(200, 255, 46, .10)); border-radius: 99px; padding: 2px 9px; width: max-content; }
+.nxb-rank-t { font-size: 13px; font-weight: 800; line-height: 1.7; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nxb-rank-row:hover .nxb-rank-t { color: var(--volt); }
+.nxb-rank-meta { display: flex; gap: 10px; font-size: 10.5px; color: var(--muted); }
+.nxb-rank-meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---------- پله‌های ریسپانسیو فاز ۲۴ (بعد از تعریف پایه) ---------- */
+@media (max-width: 976px) {
+  .nxb-split { grid-template-columns: minmax(0, 1fr); }
+  .nxb-split-row { flex: 0 0 auto; }
+  .nxb-trio-3, .nxb-trio-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nxb-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 180px; }
+  .nxb-rank-2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .nxb-trio-2, .nxb-trio-3, .nxb-trio-4 { grid-template-columns: minmax(0, 1fr); }
+  .nxb-trio-card { min-height: 290px; }
+  .nxb-mosaic { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 170px; }
+  .nxb-mosaic-item--big { grid-column: span 1; grid-row: span 2; }
+  .nxb-mosaic-t { font-size: 12.5px; }
+  .nxb-mosaic-item--big .nxb-mosaic-t { font-size: 15.5px; }
+  .nxb-split-thumb { width: 96px; height: 70px; }
+  .nxb-rank-thumb { width: 86px; height: 62px; }
+  .nxb-rank-n { width: 44px; height: 44px; border-radius: 12px; font-size: 16px; }
+}
+
+/* ---------- فاز ۲۴ اصلاحیه — گرید nb05 در موبایل (قاعدهٔ جامانده از فاز ۲۶۴) ---------- */
+@media (max-width: 860px) {
+  .nx-blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .nx-blog-grid { grid-template-columns: minmax(0, 1fr); }
+}

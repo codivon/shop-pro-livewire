@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 class PackageApiService
 {
@@ -41,6 +43,56 @@ class PackageApiService
     public function getPackage(string $slug, ?int $timeoutSec = null): array
     {
         return $this->request('GET', "/api/v1/packages/{$slug}", [], false, $timeoutSec);
+    }
+
+    /* ===================================================================
+     * خریدِ ثبت‌شدهٔ تازه روی سرور بازار (فاز ۲۹۷ — رفع «لایسنس تموم شده»)
+     *
+     * کاربر لایسنس را مستقیم از سایت بازار می‌خرد/تمدید می‌کند؛ رکورد محلی
+     * فروشگاه (package_purchases و installed_modules) همچنان کلیدِ قدیمیِ
+     * منقضی را دارد و پاک‌کردن کش هم رکوردِ دیتابیس را ترمیم نمی‌کند. این
+     * متد منبعِ حقیقتِ «خرید تازه» را از خودِ سرور برمی‌گرداند تا هر مسیری
+     * که با کلیدِ محلیِ کهنه به بن‌بست خورد، بتواند خودش را ترمیم کند.
+     *
+     * فقط خریدِ دارای اعتبارِ زمانی برمی‌گردد؛ خریدِ غایب/منقضی ⇒ null.
+     * Response fields: is_purchased + purchased_license{license_key, expires_at, days_remaining}
+     * =================================================================== */
+    public function freshPurchasedLicense(string $slug): ?array
+    {
+        try {
+            $package = $this->getPackage($slug);
+            $package = $package['data'] ?? $package;
+            $license = $package['purchased_license'] ?? null;
+
+            if (($package['is_purchased'] ?? false)
+                && is_array($license)
+                && filled($license['license_key'] ?? null)) {
+                $expiresAt = $license['expires_at'] ?? null;
+
+                $hasTime = true;
+                if (! empty($expiresAt)) {
+                    try {
+                        $hasTime = Carbon::parse((string) $expiresAt)->isFuture();
+                    } catch (Throwable) {
+                        $hasTime = false;
+                    }
+                }
+
+                if ($hasTime) {
+                    return [
+                        'license_key'       => (string) $license['license_key'],
+                        'expires_at'        => $expiresAt,
+                        'package'           => $package,
+                        'purchased_license' => $license,
+                    ];
+                }
+            }
+        } catch (Throwable $e) {
+            // API در دسترس نیست یا ساختار پاسخ غیرمنتظره بود — فراخواننده مسیر عادی‌اش را می‌رود
+            Log::warning('Fresh purchased-license lookup failed', ['slug' => $slug, 'error' => $e->getMessage()]);
+        }
+
+        return null;
     }
 
     /* ===================================================================

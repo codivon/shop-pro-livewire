@@ -1831,9 +1831,22 @@ class PackageIndex extends Component
         }
 
         if ($installed->isExpired()) {
-            $this->dispatch('toast', message: 'لایسنس ماژول منقضی شده است. ابتدا آن را تمدید کنید.', type: 'error');
+            /*
+             * فاز ۲۹۷ — رفع «لایسنس تموم شده ولی من تازه لایسنس خریدم»:
+             * تاریخِ آینه‌ایِ محلی (license_expires_at) فقط بعد از چک آنلاین موفق
+             * تازه می‌شود؛ کاربری که در بازار تمدید/خرید تازه کرده، تا چک بعدی
+             * (۲۴ ساعت) با تاریخِ کهنه اینجا قفل می‌شد. کلیدِ خریدشدهٔ تازه از
+             * سرور گرفته و رکورد محلی همگام می‌شود؛ اگر واقعاً خرید معتبری نیست،
+             * همان پیغام قبلی.
+             */
+            $this->resyncLicenseFromMarket($installed);
+            $installed->refresh();
 
-            return;
+            if ($installed->isExpired()) {
+                $this->dispatch('toast', message: 'لایسنس ماژول منقضی شده است. ابتدا آن را تمدید کنید.', type: 'error');
+
+                return;
+            }
         }
 
         // آپدیت هم از لحظه‌ی درخواست «در حال نصب» نمایش داده شود

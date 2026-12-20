@@ -565,6 +565,14 @@ trait InteractsWithPackages
      * اگر رکورد محلی نبود ولی سرور بازار این پکیج را برای پروژه «خریداری‌شده»
      * اعلام کند (خرید مستقیم از سایت بازار)، لایسنس از پاسخ detail گرفته،
      * رکورد محلی همگام و نصب ادامه می‌یابد — نه «خرید معتبری یافت نشد».
+     *
+     * فاز ۲۹۷ — رفع «لایسنس تموم شده ولی من تازه لایسنس خریدم»:
+     * کلیدِ محلیِ کهنه (رکورد package_purchases قبلی) حقِ خرید/تمدیدِ تازهٔ
+     * بازار را سایه نمی‌زند — ترتیب قبلی «اول کلید محلی، بعد API فقط در نبودِ
+     * رکورد» بود؛ با رکوردِ کهنه، verify کلیدِ منقضی رد می‌شد و پیغام
+     * «لایسنس شما منقضی شده است» می‌آمد (پاک‌کردن کش هم رکورد DB را ترمیم
+     * نمی‌کند). حالا اگر راستی‌آزماییِ کلیدِ محلی رد شد، کلیدِ خریدشدهٔ تازه
+     * از سرور بازار برمی‌آید (freshPurchasedLicense) و با آن ادامه می‌دهیم.
      */
     protected function reinstallWithExistingLicense(string $slug): void
     {
@@ -580,27 +588,49 @@ trait InteractsWithPackages
         $purchaseId = $purchase?->id;
         $packageName = $purchase?->package_name;
 
-        if (empty($licenseKey)) {
+        $verify = null;
+        $licenseSource = 'local';
+        $failedMessage = null; // پیام ردِ کلیدِ محلی — وقتی خریدِ تازهٔ بازار هم پیدا نشد نمایش داده می‌شود
+        /* گام ۱ — کلید محلی: فقط اگر راستی‌آزماییِ آنلاینش «معتبر» باشد استفاده می‌شود */
+        if (! empty($licenseKey)) {
             try {
-                $apiPackage = $this->api()->getPackage($slug);
-                $apiPackage = $apiPackage['data'] ?? $apiPackage;
-                $purchasedLicense = $apiPackage['purchased_license'] ?? null;
-
-                if (($apiPackage['is_purchased'] ?? false)
-                    && is_array($purchasedLicense)
-                    && filled($purchasedLicense['license_key'] ?? null)
-                    && $this->licenseHasTime($purchasedLicense['expires_at'] ?? null)) {
-                    $licenseKey = (string) $purchasedLicense['license_key'];
-                    $packageName = $apiPackage['name'] ?? $slug;
-                    $this->syncMarketplacePurchase($slug, $apiPackage, $purchasedLicense);
-                    $purchaseId = PackagePurchase::query()
-                        ->where('package_slug', $slug)
-                        ->where('license_key', $licenseKey)
-                        ->orderByDesc('paid_at')
-                        ->value('id');
-                }
+                $verify = $this->api()->verifyLicense($slug, $licenseKey);
             } catch (Throwable $e) {
-                Log::warning('Marketplace license lookup failed', ['slug' => $slug, 'error' => $e->getMessage()]);
+                $this->lastInstallError = 'بررسی لایسنس ناموفق بود: '.$e->getMessage();
+                $this->dispatch('toast', message: $this->lastInstallError, type: 'error');
+
+                return;
+            }
+
+            if (! ($verify['valid'] ?? false)) {
+                $failedMessage = $verify['message'] ?? null; // پیام واقعی سرور برای کلیدِ محلی حفظ می‌شود
+                $verify = null; // کلید محلی منقضی/نامعتبر — گام ۲
+            }
+        }
+
+        /* گام ۲ — خریدِ ثبت‌شدهٔ تازه روی سرور بازار (خرید/تمدید مستقیم از سایت بازار) */
+        if ($verify === null) {
+            $market = $this->marketplaceLicenseFor($slug);
+
+            if ($market !== null) {
+                $licenseKey = $market['license_key'];
+                $licenseSource = 'market';
+                $packageName = $market['package']['name'] ?? $packageName ?? $slug;
+                $this->syncMarketplacePurchase($slug, $market['package'], $market['purchased_license']);
+                $purchaseId = PackagePurchase::query()
+                    ->where('package_slug', $slug)
+                    ->where('license_key', $licenseKey)
+                    ->orderByDesc('paid_at')
+                    ->value('id');
+
+                try {
+                    $verify = $this->api()->verifyLicense($slug, $licenseKey);
+                } catch (Throwable $e) {
+                    $this->lastInstallError = 'بررسی لایسنس ناموفق بود: '.$e->getMessage();
+                    $this->dispatch('toast', message: $this->lastInstallError, type: 'error');
+
+                    return;
+                }
             }
         }
 
@@ -611,17 +641,8 @@ trait InteractsWithPackages
             return;
         }
 
-        try {
-            $verify = $this->api()->verifyLicense($slug, $licenseKey);
-        } catch (Throwable $e) {
-            $this->lastInstallError = 'بررسی لایسنس ناموفق بود: '.$e->getMessage();
-            $this->dispatch('toast', message: $this->lastInstallError, type: 'error');
-
-            return;
-        }
-
-        if (! ($verify['valid'] ?? false)) {
-            $this->lastInstallError = $verify['message'] ?? 'لایسنس شما منقضی شده است. برای ادامه، یکی از پلن‌ها را انتخاب کنید.';
+        if ($verify === null || ! ($verify['valid'] ?? false)) {
+            $this->lastInstallError = $verify['message'] ?? $failedMessage ?? 'لایسنس شما منقضی شده است. برای ادامه، یکی از پلن‌ها را انتخاب کنید.';
             $this->dispatch('toast', message: $this->lastInstallError, type: 'error');
 
             return;
@@ -641,10 +662,76 @@ trait InteractsWithPackages
         Log::info('Package reinstall with existing license', [
             'slug' => $slug,
             'purchase_id' => $purchaseId,
+            'license_source' => $licenseSource,
         ]);
 
         $this->dispatch('toast', message: 'نصب پکیج آغاز شد — تا پایان، وضعیت «در حال نصب» نمایش داده می‌شود.', type: 'success');
         $this->afterInstallQueued($slug);
+    }
+
+    /**
+     * کلیدِ خریدِ ثبت‌شدهٔ تازه روی سرور بازار (خرید مستقیم از سایت بازار)
+     * — فقط خریدِ دارای اعتبار زمانی؛ خریدِ منقضی/غایب ⇒ null.
+     * (منبعِ حقیقت سرور است — رکورد محلی کهنه را سایه نمی‌زند)
+     */
+    protected function marketplaceLicenseFor(string $slug): ?array
+    {
+        try {
+            $apiPackage = $this->api()->getPackage($slug);
+            $apiPackage = $apiPackage['data'] ?? $apiPackage;
+            $purchasedLicense = $apiPackage['purchased_license'] ?? null;
+
+            if (($apiPackage['is_purchased'] ?? false)
+                && is_array($purchasedLicense)
+                && filled($purchasedLicense['license_key'] ?? null)
+                && $this->licenseHasTime($purchasedLicense['expires_at'] ?? null)) {
+                return [
+                    'package'           => $apiPackage,
+                    'purchased_license' => $purchasedLicense,
+                    'license_key'       => (string) $purchasedLicense['license_key'],
+                ];
+            }
+        } catch (Throwable $e) {
+            Log::warning('Marketplace license lookup failed', ['slug' => $slug, 'error' => $e->getMessage()]);
+        }
+
+        return null;
+    }
+
+    /**
+     * همگام‌سازی رکورد لایسنس ماژول نصب‌شده با خریدِ تازهٔ بازار (فاز ۲۹۷).
+     * رکورد محلیِ کهنه (کلید منقضی + تاریخِ آینه‌ایِ گذشته) را با کلیدِ خریدشدهٔ
+     * تازهٔ سرور به‌روز می‌کند؛ رکورد package_purchase همگام می‌شود.
+     *
+     * @return bool کلیدِ تازه‌ای پیدا و اعمال شد؟
+     */
+    protected function resyncLicenseFromMarket(InstalledModule $module): bool
+    {
+        $market = $this->marketplaceLicenseFor($module->slug);
+
+        if ($market === null) {
+            return false;
+        }
+
+        try {
+            $module->forceFill([
+                'license_key'        => $market['license_key'],
+                'license_expires_at' => $market['purchased_license']['expires_at'] ?? $module->license_expires_at,
+            ])->save();
+
+            $this->syncMarketplacePurchase($module->slug, $market['package'], $market['purchased_license']);
+
+            Log::info('License resynced from marketplace', [
+                'slug'        => $module->slug,
+                'expires_at'  => $market['purchased_license']['expires_at'] ?? null,
+            ]);
+
+            return true;
+        } catch (Throwable $e) {
+            Log::warning('License resync failed', ['slug' => $module->slug, 'error' => $e->getMessage()]);
+
+            return false;
+        }
     }
 
     /**

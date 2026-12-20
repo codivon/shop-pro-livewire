@@ -920,114 +920,134 @@ function truncate_package_html(?string $html, int $limit = 12000, string $end = 
         return $html;
     }
 
-    $cut = mb_substr($html, 0, $limit);
+    /*
+     * فاز ۲۹۶ اصلاحیه — بودجهٔ نویسه‌ایِ تگ‌های بستن (قرارداد تست CI):
+     * خروجیِ نهایی = cut + «…» + تگ‌های بستن باید حداکثر limit + طولِ end
+     * نویسه باشد (سقف مودال: ۱۲۰۰۱)؛ وگرنه snapshot همان‌قدر باد می‌کند
+     * (رفعِ «۱۲۰۰۵ ≤ ۱۲۰۰۱ نیست» در detail_modal_data_is_capped_for_snapshot).
+     * طولِ تگ‌های بستن فقط بعد از پارس معلوم می‌شود ⇒ برش با بودجهٔ واقعی
+     * (limit − طولِ بستن‌ها) در حلقهٔ کوتاه همگرا می‌شود؛ تعادل HTML حفظ می‌شود.
+     */
+    $closeLen = 0;
+    $cut = '';
+    $close = '';
 
-    // کامنت ناتمام (<!-- بدون -->) → برگشت به قبل از شروع کامنت
-    $cm = mb_strrpos($cut, '<!--');
-    if ($cm !== false && mb_strpos($cut, '-->', $cm + 4) === false) {
-        $cut = mb_substr($cut, 0, $cm);
-    }
+    for ($tries = 0; $tries < 24; $tries++) {
+        $cut = mb_substr($html, 0, max(0, $limit - $closeLen));
 
-    // تگ نیمه‌باز (آخرین '<' بعد از آخرین '>') → برگشت به قبل از '<'
-    $lt = mb_strrpos($cut, '<');
-    if ($lt !== false) {
-        $gt = mb_strrpos($cut, '>');
-        if ($gt === false || $gt < $lt) {
-            $cut = mb_substr($cut, 0, $lt);
-        }
-    }
-
-    // انتیتی ناقص پایانی (مثل &amp بدون ;) → حذف تا متن به‌هم نچسبد
-    if (preg_match('/&[a-zA-Z][a-zA-Z0-9]*$|&#\d*$|&#x[0-9a-fA-F]*$/u', $cut)) {
-        $cut = preg_replace('/&[a-zA-Z][a-zA-Z0-9]*$|&#\d*$|&#x[0-9a-fA-F]*$/u', '', $cut) ?? $cut;
-    }
-
-    // پارسر پشته‌ای: فقط تگ‌های کاملِ داخل $cut دیده می‌شوند
-    $voidTags = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
-    $stack = [];
-    $len = mb_strlen($cut);
-    $i = 0;
-
-    while ($i < $len) {
-        if (mb_substr($cut, $i, 1) !== '<') {
-            $i++;
-            continue;
+        // کامنت ناتمام (<!-- بدون -->) → برگشت به قبل از شروع کامنت
+        $cm = mb_strrpos($cut, '<!--');
+        if ($cm !== false && mb_strpos($cut, '-->', $cm + 4) === false) {
+            $cut = mb_substr($cut, 0, $cm);
         }
 
-        // کامنت (در این نقطه همیشه کامل است)
-        if (mb_substr($cut, $i, 4) === '<!--') {
-            $endPos = mb_strpos($cut, '-->', $i + 4);
-            $i = ($endPos === false) ? $len : $endPos + 3;
-            continue;
-        }
-
-        $next = mb_substr($cut, $i + 1, 1);
-        if ($next === '' || !preg_match('/[a-zA-Z\/!?]/', $next)) {
-            $i++;
-            continue;
-        }
-
-        // اسکن تا '>' واقعی — با احترام به کوتیشن داخل اتریبیوت‌ها (مثل title="a > b")
-        $j = $i + 1;
-        $quote = null;
-        while ($j < $len) {
-            $c = mb_substr($cut, $j, 1);
-            if ($quote !== null) {
-                if ($c === $quote) {
-                    $quote = null;
-                }
-            } elseif ($c === '"' || $c === "'") {
-                $quote = $c;
-            } elseif ($c === '>') {
-                break;
+        // تگ نیمه‌باز (آخرین '<' بعد از آخرین '>') → برگشت به قبل از '<'
+        $lt = mb_strrpos($cut, '<');
+        if ($lt !== false) {
+            $gt = mb_strrpos($cut, '>');
+            if ($gt === false || $gt < $lt) {
+                $cut = mb_substr($cut, 0, $lt);
             }
-            $j++;
         }
 
-        if ($j >= $len) {
-            break; // تگ کامل نشده (باید قبلاً هندل شده باشد) — جلوتر نمی‌رویم
+        // انتیتی ناقص پایانی (مثل &amp بدون ;) → حذف تا متن به‌هم نچسبد
+        if (preg_match('/&[a-zA-Z][a-zA-Z0-9]*$|&#\d*$|&#x[0-9a-fA-F]*$/u', $cut)) {
+            $cut = preg_replace('/&[a-zA-Z][a-zA-Z0-9]*$|&#\d*$|&#x[0-9a-fA-F]*$/u', '', $cut) ?? $cut;
         }
 
-        $tagText = mb_substr($cut, $i + 1, $j - $i - 1);
-        $i = $j + 1;
+        // پارسر پشته‌ای: فقط تگ‌های کاملِ داخل $cut دیده می‌شوند
+        $voidTags = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
+        $stack = [];
+        $len = mb_strlen($cut);
+        $i = 0;
 
-        if ($tagText === '' || $tagText[0] === '!' || $tagText[0] === '?') {
-            continue; // DOCTYPE / processing instruction
-        }
-
-        $isClose = $tagText[0] === '/';
-        $nameSrc = $isClose ? mb_substr($tagText, 1) : $tagText;
-
-        if (!preg_match('/^[a-zA-Z][a-zA-Z0-9:_-]*/u', $nameSrc, $nm)) {
-            continue;
-        }
-        $name = strtolower($nm[0]);
-
-        if (in_array($name, $voidTags, true)) {
-            continue; // تگ‌های بدون بستن
-        }
-
-        if ($isClose) {
-            // بستن: نزدیک‌ترین بازِ هم‌نام را پیدا و همهٔ تگ‌های ناسازگارِ زیرش را کنار بگذار
-            for ($k = count($stack) - 1; $k >= 0; $k--) {
-                if ($stack[$k] === $name) {
-                    array_splice($stack, $k);
-                    break;
-                }
-            }
-        } else {
-            // self-closing (<div/>) چیزی روی پشته نمی‌گذارد
-            if (str_ends_with(rtrim($tagText), '/')) {
+        while ($i < $len) {
+            if (mb_substr($cut, $i, 1) !== '<') {
+                $i++;
                 continue;
             }
-            $stack[] = $name;
-        }
-    }
 
-    // بستن تگ‌های بازمانده به‌ترتیب معکوس (شامل <style> نیمه‌تمام تا بقیهٔ مودال قورت داده نشود)
-    $close = '';
-    foreach (array_reverse($stack) as $name) {
-        $close .= '</'.$name.'>';
+            // کامنت (در این نقطه همیشه کامل است)
+            if (mb_substr($cut, $i, 4) === '<!--') {
+                $endPos = mb_strpos($cut, '-->', $i + 4);
+                $i = ($endPos === false) ? $len : $endPos + 3;
+                continue;
+            }
+
+            $next = mb_substr($cut, $i + 1, 1);
+            if ($next === '' || !preg_match('/[a-zA-Z\/!?]/', $next)) {
+                $i++;
+                continue;
+            }
+
+            // اسکن تا '>' واقعی — با احترام به کوتیشن داخل اتریبیوت‌ها (مثل title="a > b")
+            $j = $i + 1;
+            $quote = null;
+            while ($j < $len) {
+                $c = mb_substr($cut, $j, 1);
+                if ($quote !== null) {
+                    if ($c === $quote) {
+                        $quote = null;
+                    }
+                } elseif ($c === '"' || $c === "'") {
+                    $quote = $c;
+                } elseif ($c === '>') {
+                    break;
+                }
+                $j++;
+            }
+
+            if ($j >= $len) {
+                break; // تگ کامل نشده (باید قبلاً هندل شده باشد) — جلوتر نمی‌رویم
+            }
+
+            $tagText = mb_substr($cut, $i + 1, $j - $i - 1);
+            $i = $j + 1;
+
+            if ($tagText === '' || $tagText[0] === '!' || $tagText[0] === '?') {
+                continue; // DOCTYPE / processing instruction
+            }
+
+            $isClose = $tagText[0] === '/';
+            $nameSrc = $isClose ? mb_substr($tagText, 1) : $tagText;
+
+            if (!preg_match('/^[a-zA-Z][a-zA-Z0-9:_-]*/u', $nameSrc, $nm)) {
+                continue;
+            }
+            $name = strtolower($nm[0]);
+
+            if (in_array($name, $voidTags, true)) {
+                continue; // تگ‌های بدون بستن
+            }
+
+            if ($isClose) {
+                // بستن: نزدیک‌ترین بازِ هم‌نام را پیدا و همهٔ تگ‌های ناسازگارِ زیرش را کنار بگذار
+                for ($k = count($stack) - 1; $k >= 0; $k--) {
+                    if ($stack[$k] === $name) {
+                        array_splice($stack, $k);
+                        break;
+                    }
+                }
+            } else {
+                // self-closing (<div/>) چیزی روی پشته نمی‌گذارد
+                if (str_ends_with(rtrim($tagText), '/')) {
+                    continue;
+                }
+                $stack[] = $name;
+            }
+        }
+
+        // بستن تگ‌های بازمانده به‌ترتیب معکوس (شامل <style> نیمه‌تمام تا بقیهٔ مودال قورت داده نشود)
+        $close = '';
+        foreach (array_reverse($stack) as $name) {
+            $close .= '</'.$name.'>';
+        }
+        $closeLen = mb_strlen($close);
+
+        // بودجهٔ کامل رعایت شد (cut + تگ‌های بستن ≤ limit) — «…» روی بودجهٔ +۱ می‌نشیند
+        if (mb_strlen($cut) + $closeLen <= $limit) {
+            break;
+        }
     }
 
     return $cut.$end.$close;

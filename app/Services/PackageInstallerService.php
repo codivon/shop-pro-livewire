@@ -202,6 +202,22 @@ class PackageInstallerService
         try {
             $verify = $this->api->verifyLicense($slug, $installed->license_key);
 
+            /*
+             * فاز ۲۹۷ — رفع «لایسنس تموم شده ولی من تازه لایسنس خریدم»:
+             * کلیدِ محلیِ کهنه حقِ خرید/تمدیدِ تازهٔ بازار را سایه نمی‌زند —
+             * اگر راستی‌آزمایی رد شد، کلیدِ خریدشدهٔ تازه از سرور گرفته، روی
+             * رکورد provision و با آن دوباره verify می‌شود (پاک‌کردن کش هم
+             * رکورد DB را ترمیم نمی‌کند).
+             */
+            if (! ($verify['valid'] ?? false)) {
+                $fresh = $this->api->freshPurchasedLicense($slug);
+
+                if ($fresh !== null && $fresh['license_key'] !== (string) $installed->license_key) {
+                    $installed->forceFill(['license_key' => $fresh['license_key']])->save();
+                    $verify = $this->api->verifyLicense($slug, $fresh['license_key']);
+                }
+            }
+
             if (! ($verify['valid'] ?? false)) {
                 throw new RuntimeException($verify['message'] ?? 'لایسنس منقضی یا نامعتبر است.');
             }

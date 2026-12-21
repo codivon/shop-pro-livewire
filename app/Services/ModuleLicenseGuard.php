@@ -215,6 +215,17 @@ class ModuleLicenseGuard
 
             // حکم قطعی امضاشده: بسته‌شدن‌ها بی‌شرط اعمال می‌شوند
             if ($verdict['ok'] === false) {
+                // فاز ۲۹۸ — رفع بن‌بستِ تمدید: حکم منفیِ پاکتِ ذخیره‌شده دیگر «حکمِ
+                // قطعیِ بی‌چک» نیست؛ قبل از بستنِ نهایی یک چک آنلاینِ محدود انجام
+                // می‌شود تا خرید/تمدید تازهٔ اشتراک یا لایسنس روی بازار بدون
+                // دست‌کاری دیده شود (گزارش کاربر: «اشتراک تازه خریدم ولی پکیج‌ها
+                // هنوز بسته‌اند و پیغام اشتراک می‌دهند»)
+                $reopened = $this->tryReopenAfterNegativeVerdict($module, $manifestMissing, $verdict);
+
+                if ($reopened !== null) {
+                    return $reopened;
+                }
+
                 $this->markClosed($module, $verdict['reason'], $verdict['message']);
 
                 return $this->pack(false, self::STATE_CLOSED, $verdict['reason'], $verdict['message'], null, $verdict['expires_at'], $module, $verdict['subscription_expires_at'] ?? null);
@@ -296,6 +307,17 @@ class ModuleLicenseGuard
             $verdict = $this->judgeEnvelope($module, $envelope);
 
             if ($verdict['ok'] === false) {
+                // فاز ۲۹۸ — رفع بن‌بستِ تمدید (ریشهٔ اصلی گزارش کاربر): پاکتِ «ردِ
+                // امضاشده» که هنگام انقضای اشتراک قبلی ذخیره شده بود، در هر فراخوانی
+                // آفلاین قضاوت می‌شد و مسیر چک آنلاین هرگز اجرا نمی‌شد ⇒ خرید اشتراک
+                // تازه روی بازار هرگز دیده نمی‌شد؛ حالا قبل از بستنِ نهایی، چک آنلاینِ
+                // محدود (پوشش اشتراک طرح‌محور — «اول اشتراک، بعد لایسنس») انجام می‌شود
+                $reopened = $this->tryReopenAfterNegativeVerdict($module, $manifestMissing, $verdict);
+
+                if ($reopened !== null) {
+                    return $reopened;
+                }
+
                 $this->markClosed($module, $verdict['reason'], $verdict['message']);
 
                 return $this->pack(false, self::STATE_CLOSED, $verdict['reason'], $verdict['message'], null, $verdict['expires_at'], $module, $verdict['subscription_expires_at'] ?? null);
@@ -372,6 +394,112 @@ class ModuleLicenseGuard
         $this->markClosed($module, self::REASON_NO_LICENSE, 'ماژول فاقد لایسنس است.');
 
         return $this->pack(false, self::STATE_CLOSED, self::REASON_NO_LICENSE, 'ماژول فاقد لایسنس است — برای فعال‌سازی، اتصال به سرور بازار لازم است (اشتراکِ فعال) یا خرید لایسنسِ تکی.', null, null, $module);
+    }
+
+    /* ===================================================================
+     *  فاز ۲۹۸ — بازشدن پس از حکم منفیِ پاکتِ ذخیره‌شده (رفع بن‌بستِ تمدید)
+     * =================================================================== */
+
+    /**
+     * تلاشِ «بازشدن» قبل از بستنِ نهایی با حکم منفیِ پاکتِ ذخیره‌شده.
+     *
+     * ریشهٔ گزارش کاربر: «اشتراک منقضی شد ⇒ پکیج‌های رایگانِ اشتراک بسته شدند؛
+     * اشتراک تازه خریدم ولی پکیج‌ها هنوز بسته‌اند و پیغام اشتراک می‌دهند».
+     * پاکتِ امضاشدهٔ منفی/منقضی که هنگام انقضای اشتراک قبلی ذخیره شده بود، در
+     * status() مثل حکمِ قطعیِ بی‌چک قضاوت می‌شد و چک آنلاین هرگز اجرا نمی‌شد ⇒
+     * خرید تازه روی بازار هرگز دیده نمی‌شد و پکیج برای همیشه بسته می‌ماند.
+     *
+     * رفتار:
+     *   ۱) چک آنلاین با کلید محلی؛ اگر سرور آن را رد کرد و کلید محلی وجود داشت،
+     *      «اول اشتراک، بعد لایسنس» — یک پرسشِ بی‌کلید (پوشش اشتراک طرح‌محور).
+     *   ۲) پاکتِ تازهٔ معتبر ⇒ بازشدن (clearGrace + STATE_ACTIVE)؛ کلیدِ صادرشدهٔ
+     *      تازه در runOnlineCheck روی ماژول provision می‌شود (چرخش کلید).
+     *   ۳) سرور در دسترس نبود ⇒ null — حکم قبلی محفوظ می‌ماند (fail-closed).
+     *   ۴) سرور باز هم رد کرد ⇒ بسته با حکم/پیامِ تازهٔ سرور.
+     *
+     * امنیت: هیچ مسیر دورزدنی وجود ندارد — بازشدن فقط با پاکتِ امضاشدهٔ تازهٔ
+     * سرور ممکن است؛ حکم منفیِ امضاشده بدون پاسخِ موفقِ سرور هرگز باز نمی‌شود.
+     * فراوانی تماس: ضد-استورم ۹۰ ثانیهٔ خودِ runOnlineCheck (حداکثر ۲ پرسش در
+     * هر پنجرهٔ بازشدن) — چکِ دوره‌ایِ عادی برای پاکت‌های سالم دست‌نخورده است.
+     *
+     * @param  array{ok: bool, reason: ?string, message: ?string, expires_at: ?string, subscription_expires_at?: ?string}  $prevVerdict  حکم منفیِ قبلی (فقط برای رویداد لاگ)
+     * @return array|null null یعنی «حکم قبلی بماند»
+     */
+    private function tryReopenAfterNegativeVerdict(InstalledModule $module, bool $manifestMissing, array $prevVerdict = []): ?array
+    {
+        $result = $this->runOnlineCheck($module, $manifestMissing);
+
+        // «اول اشتراک، بعد لایسنس» — کلیدِ محلی (مثلاً صدورِ اشتراکِ منقضی) رد شد؛
+        // پرسش دوم بی‌کلید تا پوششِ اشتراکِ تازه دیده شود. امضای نامعتبر (tamper)
+        // استثناست — در آن مسیر تلاش دوم بی‌معنا و ناامن است.
+        if ($result !== null
+            && ($result['ok'] ?? false) === false
+            && !in_array($result['reason'] ?? '', [self::REASON_ENVELOPE_INVALID], true)
+            && filled($module->license_key)) {
+            try {
+                Cache::forget($this->checkAttemptKey($module));
+            } catch (Throwable) {
+            }
+
+            $result = $this->runOnlineCheck($module, $manifestMissing, true);
+        }
+
+        // سرور در دسترس نبود — حکم قبلی محفوظ (fail-closed، بدون تغییر رفتار)
+        if ($result === null) {
+            return null;
+        }
+
+        if ($result['ok']) {
+            $fresh        = $this->readEnvelope($module);
+            $freshVerdict = $fresh !== null ? $this->judgeEnvelope($module, $fresh) : null;
+
+            if ($freshVerdict === null || $freshVerdict['ok']) {
+                $this->clearGrace($module);
+                $this->markState($module, self::STATE_ACTIVE, null);
+
+                $this->logEvent($module, 'reopened_after_negative_verdict', [
+                    'prev_reason' => $prevVerdict['reason'] ?? null,
+                ]);
+
+                return $this->pack(
+                    true,
+                    self::STATE_ACTIVE,
+                    null,
+                    null,
+                    null,
+                    $freshVerdict['expires_at'] ?? ($result['expires_at'] ?? null),
+                    $module,
+                    $freshVerdict['subscription_expires_at'] ?? null
+                );
+            }
+
+            // پاکتِ تازه هم منفی است — حکمِ تازه ملاک است
+            $this->markClosed($module, $freshVerdict['reason'], $freshVerdict['message']);
+
+            return $this->pack(
+                false,
+                self::STATE_CLOSED,
+                $freshVerdict['reason'],
+                $freshVerdict['message'],
+                null,
+                $freshVerdict['expires_at'],
+                $module,
+                $freshVerdict['subscription_expires_at'] ?? null
+            );
+        }
+
+        // سرور جواب داد و باز هم رد کرد — بسته با حکم تازهٔ سرور (پیام واقعی)
+        $this->markClosed($module, (string) $result['reason'], (string) ($result['message'] ?? ''));
+
+        return $this->pack(
+            false,
+            self::STATE_CLOSED,
+            (string) $result['reason'],
+            (string) ($result['message'] ?? ''),
+            null,
+            $result['expires_at'] ?? null,
+            $module
+        );
     }
 
     /**
@@ -468,12 +596,12 @@ class ModuleLicenseGuard
      * @return array{ok: bool, reason: string, message: string, expires_at?: ?string}|null
      *         null یعنی سرور در دسترس نبود ⇒ مسیر مهلت (grace)
      */
-    private function runOnlineCheck(InstalledModule $module, bool $manifestMissing): ?array
+    private function runOnlineCheck(InstalledModule $module, bool $manifestMissing, bool $withoutLicenseKey = false): ?array
     {
         /* ضد-استورم: بعد از استقرار، همهٔ ماژول‌ها در یک بوت می‌خواهند چک کنند؛
          * هر ماژول حداکثر هر ۹۰ ثانیه یک تلاش شبکه — تلاش‌های بین‌آن‌ها بدون
          * تماس شبکه وارد مسیر مهلت (grace) می‌شوند. */
-        $attemptKey = 'packages.guard.check_attempt.' . Str::kebab($module->slug);
+        $attemptKey = $this->checkAttemptKey($module);
 
         try {
             if (Cache::has($attemptKey)) {
@@ -485,7 +613,9 @@ class ModuleLicenseGuard
         }
 
         try {
-            $response = $this->api->verifyLicense($module->slug, $module->license_key);
+            // $withoutLicenseKey — «اول اشتراک، بعد لایسنس»: پرسش بی‌کلید برای
+            // پوشش اشتراکِ طرح‌محور (مسیر بازشدن پس از حکم منفی — tryReopenAfterNegativeVerdict)
+            $response = $this->api->verifyLicense($module->slug, $withoutLicenseKey ? null : $module->license_key);
 
             $envelope  = $response['envelope'] ?? null;
             $signature = $response['envelope_signature'] ?? null;
@@ -514,9 +644,12 @@ class ModuleLicenseGuard
                 $mirror['license_expires_at'] = $envelope['expires_at'];
             }
 
-            // صدور خودکارِ اشتراک — کلیدِ صادرشدهٔ سرور روی ماژول provision می‌شود
-            // تا قضاوت‌های بعدی از مسیر عادی لایسنس بروند (و حکم بماند)
-            if (empty($module->license_key) && !empty($envelope['license_key'])) {
+            // صدور خودکارِ اشتراک / چرخش کلید پس از تمدید (فاز ۲۹۸) — کلیدِ صادرشدهٔ
+            // سرور (پاکت امضاشده = منبع حقیقت) روی ماژول provision می‌شود تا قضاوت‌های
+            // بعدی از مسیر عادی لایسنس بروند؛ اگر کلید صادرشدهٔ تازه با کلید محلی فرق
+            // دارد (مثلاً کلید صدورِ اشتراکِ منقضی باطل شده)، کلیدِ تازه جایگزین می‌شود
+            // تا بن‌بستِ «کلیدِ مرده» پیش نیاید
+            if (!empty($envelope['license_key']) && (string) $envelope['license_key'] !== (string) $module->license_key) {
                 $mirror['license_key'] = (string) $envelope['license_key'];
             }
 
@@ -911,6 +1044,15 @@ class ModuleLicenseGuard
     private function lastCheckKey(string $slug): string
     {
         return 'packages.guard.last_check.' . Str::kebab($slug);
+    }
+
+    /**
+     * کلید ضد-استورم چک آنلاین هر ماژول — منبع یکتا برای runOnlineCheck و
+     * مسیر بازشدن پس از حکم منفی (فاز ۲۹۸) تا رشتهٔ کلید یک‌جا تعریف شود.
+     */
+    private function checkAttemptKey(InstalledModule $module): string
+    {
+        return 'packages.guard.check_attempt.' . Str::kebab($module->slug);
     }
 
     /**

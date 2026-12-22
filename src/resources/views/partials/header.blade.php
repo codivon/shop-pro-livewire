@@ -135,31 +135,11 @@
         ];
     }
 
-    /* فاز ۲۸ — پرشدن ستون‌های مگا «از بالا، راست سپس چپ» (نمونهٔ دیجی‌کالا):
-       گروه‌ها مو‌به‌مو به‌ترتیبِ خودشان و بر اساس وزنِ تقریبی بین دو ستونِ
-       «صریح» پخش می‌شوند؛ ستون راست = نیمهٔ اولِ ترتیب پنل ادمین، ستون چپ =
-       ادامهٔ آن. بدون CSS multicol (رفتار نامطمئن RTL آن) و بدون حفره. */
-    $nxMegaWeight = function ($nxM) {
-        $nxW = 56;
-        foreach ($nxM['cols'] as $nxCol) {
-            $nxW += 36 + count($nxCol['kids']) * 24;
-        }
-        return $nxW;
-    };
-    $nxMegaTotal  = array_sum(array_map($nxMegaWeight, $nxMega));
-    $nxMegaTarget = $nxMegaTotal > 0 ? $nxMegaTotal / 2 : 0;
-    $nxMegaRight  = [];
-    $nxMegaLeft   = [];
-    $nxMegaAcc    = 0;
-    foreach ($nxMega as $nxM) {
-        $nxW = $nxMegaWeight($nxM);
-        if (empty($nxMegaRight) || $nxMegaAcc + $nxW <= $nxMegaTarget * 1.12) {
-            $nxMegaRight[] = $nxM;
-            $nxMegaAcc += $nxW;
-        } else {
-            $nxMegaLeft[] = $nxM;
-        }
-    }
+    /* فاز ۲۹ — دیگر بسته‌بندیِ وزنیِ دو ستونِ صریح وجود ندارد؛ هر پدرِ سطح ۲
+       (مثل «کامپیوتر و تجهیزات جانبی» و «لپ تاپ») خودش یک ستونِ مستقل است و
+       ستون‌ها به‌ترتیبِ پنل ادمین از راست به چپ کنار هم می‌نشینند (RTL flex
+       + wrap) — «لپ تاپ» سمت چپِ «کامپیوتر و تجهیزات جانبی» قرار می‌گیرد.
+       پرشدنِ محتوا از بالا و بدون حفره است؛ ترتیب هیچ‌جا معکوس نمی‌شود. */
 
     /* ---- منوی داینامیک هدر از مدیریت منوها (جدول menus) ---- */
     $nxNavMenus = nexus_menu_top($menus ?? []);
@@ -286,32 +266,16 @@
                         <div class="nx-mega nx-mega--cats" role="menu">
                             <div class="nx-mega-grid">
                                 <div class="nx-mega-cols">
-                                    {{-- فاز ۲۸ — دو ستون صریح: نیمهٔ اول ترتیبِ پنل در ستون
-                                        راست (RTL) و ادامهٔ آن در ستون چپ؛ پرشدن از بالا به
-                                        پایین، بدون حفره و بدون معکوس‌شدن ترتیب --}}
-                                    @if(count($nxMegaLeft))
-                                        <div class="nx-mega-col">
-                                            @foreach($nxMegaRight as $nxM)
-                                                @include('front::partials.nx-mega-group', ['nxM' => $nxM])
-                                            @endforeach
+                                    {{-- فاز ۲۹ — هر سرگروه یک سکشن؛ داخل هر سکشن، پدرهای سطح ۲
+                                        هرکدام ستونِ مستقل خودشان: اولی راست‌ترین، بعدی سمت چپش --}}
+                                    @forelse($nxMega as $nxM)
+                                        @include('front::partials.nx-mega-group', ['nxM' => $nxM])
+                                    @empty
+                                        <div class="nx-mega-group">
+                                            <b><svg width="16" height="16"><use href="#i-grid"/></svg> دسته‌بندی‌ها</b>
+                                            <ul><li><a href="{{ route('front.products.index') }}">همهٔ محصولات</a></li></ul>
                                         </div>
-                                        <div class="nx-mega-col">
-                                            @foreach($nxMegaLeft as $nxM)
-                                                @include('front::partials.nx-mega-group', ['nxM' => $nxM])
-                                            @endforeach
-                                        </div>
-                                    @else
-                                        <div class="nx-mega-col">
-                                            @forelse($nxMegaRight as $nxM)
-                                                @include('front::partials.nx-mega-group', ['nxM' => $nxM])
-                                            @empty
-                                                <div class="nx-mega-group">
-                                                    <b><svg width="16" height="16"><use href="#i-grid"/></svg> دسته‌بندی‌ها</b>
-                                                    <ul><li><a href="{{ route('front.products.index') }}">همهٔ محصولات</a></li></ul>
-                                                </div>
-                                            @endforelse
-                                        </div>
-                                    @endif
+                                    @endforelse
                                 </div>
                                 <div class="nx-mega-aside">
                                     <a href="{{ route('front.products.specials') }}" class="nx-btn nx-btn--primary nx-btn--sm nx-btn--block"><svg width="14" height="14"><use href="#i-flame"/></svg> پیشنهاد شگفت‌انگیز</a>
@@ -457,6 +421,16 @@
             @else
                 <a href="{{ route('login') }}" class="nx-btn nx-btn--primary nx-btn--block"><svg width="16" height="16"><use href="#i-user"/></svg> ورود / ثبت‌نام</a>
             @endif
+            {{-- فاز ۲۹ — دسته‌بندی کالاها بالای لیست منو (درخواست کاربر) --}}
+            @if(count($nxMegaTree))
+                <div class="nx-mnav-title">دسته‌بندی کالاها</div>
+                <div class="nx-mnav-cats">
+                    @foreach($nxMegaTree as $nxCatNode)
+                        @include('front::partials.nx-mnav-cat', ['nxNode' => $nxCatNode, 'nxLevel' => 1, 'nxIsMenu' => false])
+                    @endforeach
+                </div>
+            @endif
+
             {{-- فاز ۲۸ — منوی موبایل = عیناً منوی دسکتاپ (همان آیتم‌های پنل،
                 همان ترتیب ordering) با آکاردئون +؛ موارد ثابت اضافی حذف شد
                 (خانه/مجله/سبد/… چون در منوهای پایین و آیکون‌های هدر هستنند) --}}
@@ -466,17 +440,6 @@
                         @include('front::partials.nx-mnav-cat', ['nxNode' => $nxNavNode, 'nxLevel' => 1, 'nxIsMenu' => true])
                     @endforeach
                 </nav>
-            @endif
-
-            {{-- دسته‌بندی کالاها — آکاردئون + بازگشتی تا آخرین فرزند؛
-                گزینهٔ اول هر شاخه = لینک «همهٔ …» (مثل همهٔ کالای دیجیتال) --}}
-            @if(count($nxMegaTree))
-                <div class="nx-mnav-title">دسته‌بندی کالاها</div>
-                <div class="nx-mnav-cats">
-                    @foreach($nxMegaTree as $nxCatNode)
-                        @include('front::partials.nx-mnav-cat', ['nxNode' => $nxCatNode, 'nxLevel' => 1, 'nxIsMenu' => false])
-                    @endforeach
-                </div>
             @endif
 
             <div class="nx-mnav-foot">

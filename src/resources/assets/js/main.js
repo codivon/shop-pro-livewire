@@ -86,12 +86,16 @@
     /* یک فریم صبر تا display قبل از ترنزیشن اعمال شود */
     requestAnimationFrame(function () { ov.classList.add('is-open'); });
     document.body.style.overflow = 'hidden';
+    /* فاز ۲۹ — ویجت شناور پشتیبانی روی منوی موبایل نباید دیده شود */
+    if (ov.id === 'nxMobileNav') document.body.classList.add('nx-fw-hide');
   }
   function closeOverlay(ov) {
     ov.classList.remove('is-open');
     if (ov.__nxHideTimer) clearTimeout(ov.__nxHideTimer);
     ov.__nxHideTimer = setTimeout(function () { hardHide(ov); ov.__nxHideTimer = null; }, OVERLAY_CLOSE_MS);
     if (!$('.nx-modal.is-open,.nx-drawer.is-open,.nx-search-overlay.is-open,.nx-lightbox.is-open')) document.body.style.overflow = '';
+    /* فاز ۲۹ — با بسته شدن منوی موبایل، ویجت شناور برمی‌گردد */
+    document.body.classList.remove('nx-fw-hide');
   }
   window.nxOpenOverlay = openOverlay;
   window.nxCloseOverlay = closeOverlay;

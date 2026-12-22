@@ -234,13 +234,16 @@
 .nx-mega-group > b > a { transition: color .18s; }
 .nx-mega-group > b > a:hover { color: var(--volt); }
 
-/* پدر سطح ۲ — bold‌تر از فرزندان (درخواست کاربر)؛ بدون پرش هاور */
-.nx-mega-group ul li.nx-mega-par > a {
+/* پدر سطح ۲ — bold‌تر از فرزندان (درخواست کاربر)؛ بدون پرش هاور.
+   فاز ۲۹ — پدرِ سطح ۲ حالا سرِ ستونِ مستقل خودش است (‎<a class="nx-mega-par">‎) */
+.nx-mega-group .nx-mega-subcol > .nx-mega-par {
+  display: block;
   font-weight: 700;
+  font-size: 12.5px;
   color: var(--text);
+  padding: 2px 0 4px;
 }
-.nx-mega-group ul li.nx-mega-par { padding-bottom: 3px; }
-.nx-mega-group ul li.nx-mega-par > a:hover { color: var(--volt); padding-inline-start: 0; }
+.nx-mega-group .nx-mega-subcol > .nx-mega-par:hover { color: var(--volt); }
 
 /* زیرشاخه‌های سطح ۳ — تورفته زیر پدر با خط عمودی راهنما */
 .nx-mega-group .nx-mega-kids {
@@ -278,34 +281,60 @@
 .nx-mega-all a { color: var(--volt); font-weight: 700; }
 
 /* ============================================================
-   فاز ۲۸ — پنل مگای دسته‌ها: سایز «حالت قبل» + پرشدن از بالا، راست سپس چپ
+   فاز ۲۹ — مخفی‌کردن ویجت شناور پشتیبانی وقتی منوی موبایل باز است
+   (درخواست کاربر: «آیکون شناور پشتیبانی آنلاین را در حالتی که منو
+   باز هست نمایش نده») — کلاس body.nx-fw-hide از main.js موقع باز شدن
+   #nxMobileNav اضافه و موقع بسته شدن حذف می‌شود.
+   ============================================================ */
+body.nx-fw-hide .fw-wrapper {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity .18s ease, visibility .18s ease;
+}
+
+/* ============================================================
+   فاز ۲۹ — پنل مگای دسته‌ها: سایز «حالت قبل» + هر پدرِ سطح ۲ = یک ستون
    ------------------------------------------------------------
-   • سایز به حالت قبل برگشت: عرض ۸۰۰px و ارتفاع ثابت ۴۱۰px (مثل فاز ۸) —
-     نسخهٔ فاز ۲۶/۲۷ عریضِ ۱۰۸۰px با ارتفاع بی‌سقف بود.
-   • دو ستونِ صریح (بدون CSS multicol): نیمهٔ اولِ ترتیبِ پنل ادمین در ستون
-     راست و ادامهٔ آن در ستون چپ؛ هر دو ستون از بالا به پایین پر می‌شوند —
-     نه ترتیب معکوس می‌شود و نه حفره‌ای وسط ستون‌ها می‌ماند. اضافه شدنِ
-     محتوا هم مثل حالت قبل با اسکرول عمودیِ خود پنل حل می‌شود.
+   • سایز همان حالت قبل: عرض ۸۰۰px و ارتفاع ثابت ۴۱۰px (مثل فاز ۸).
+   • ساختار تازه: هر سرگروهِ سطح ۱ یک «سکشن» کامل است؛ داخل هر سکشن
+     پدرهای سطح ۲ هرکدام ستونِ مستقل خودشان را دارند و به‌ترتیبِ پنل
+     ادمین در flex با جهتِ RTL از راست به چپ کنار هم می‌نشینند —
+     «لپ تاپ» سمت چپِ «کامپیوتر و تجهیزات جانبی» (نمونهٔ کاربر).
+   • flex-wrap: در عرضِ محدود، ستون‌های بعدی به ردیف بعدی می‌روند و
+     باز هم از راست شروع می‌شود؛ پرشدن از بالا، بدون حفره و بدون
+     معکوس‌شدن ترتیب. اضافه‌شدنِ محتوا با اسکرول عمودیِ خود پنل حل می‌شود.
    ============================================================ */
 .nx-mega--cats { width: 800px; }
 .nx-mega--cats .nx-mega-cols {
   display: flex;
-  gap: 0 26px;
+  flex-direction: column;
+  gap: 4px;
   padding: 16px 22px;
   overflow-y: auto;
   overflow-x: hidden;
 }
-.nx-mega-col {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
 .nx-mega--cats .nx-mega-group { padding-block: 5px; margin-bottom: 8px; }
-/* فاصلهٔ منطقی بین دو گروه — جلوگیری از چسبیدن گروهِ ابتدای ستون بعدی */
+/* فاصلهٔ منطقی بین دو سکشن — جلوگیری از چسبیدن سرگروهِ بعدی */
 .nx-mega--cats .nx-mega-group > b { margin-top: 0; }
 .nx-mega--cats .nx-mega-group + .nx-mega-group > b { margin-top: 2px; }
+
+/* فاز ۲۹ — ردیفِ ستون‌های پدرها: RTL ⇒ اولین ستون راست‌ترین است */
+.nx-mega-subcols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  align-items: flex-start;
+}
+.nx-mega-subcol {
+  flex: 1 1 170px;
+  min-width: 150px;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+/* وقتی سرگروه زیرشاخهٔ واقعی ندارد، ستون‌بندی معنا ندارد؛ بدون subcols */
+.nx-mega-group .nx-mega-all { padding-top: 2px; }
 
 /* ============================================================
    فاز ۲۸ — منوی موبایل: آکاردئون «+» بازگشتی (تا آخرین فرزند)

@@ -13,9 +13,11 @@
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
 
     /* محصولات برای فالبکِ زمان پایان (ویژهٔ اولین محصول) */
-    $nxProducts = nexus_widget_products($widget, ['source' => 'special', 'count' => 1]);
+    /* فاز ۲۵ — فیلترهای استاندارد محصولات: مرتب‌سازی + دسته‌بندی + ویژه/تخفیف/موجود */
+    $nxDealFilters = nexus_widget_product_filters($widget, ['count' => 1], 'special', 'yes');
+    $nxProducts = nexus_widget_products($widget, $nxDealFilters);
     if (count($nxProducts) < 1) {
-        $nxProducts = nexus_widget_products($widget, ['count' => 1]);
+        $nxProducts = nexus_widget_products($widget, array_merge($nxDealFilters, ['source' => 'newest', 'only_special' => 'no']));
     }
 
     /* شمارش معکوس بنر — تاریخ شمسی + ساعت جدا؛ تبدیل با Morilog CalendarUtils */

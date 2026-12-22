@@ -10,9 +10,12 @@
 @php
     $attrs = nexus_section_attrs($widget);
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
-    $nxProducts = nexus_widget_products($widget, ['source' => 'special', 'count' => max(1, (int) nexus_copt($widget, 'count', 8))]);
+    /* فاز ۲۵ — فیلترهای استاندارد محصولات: مرتب‌سازی بر اساس + ویژه/تخفیف/موجود
+       (پیش‌فرض همین ویجت = شگفت‌انگیزها؛ اگر کم بود به تازه‌ترین‌ها فالبک می‌شود) */
+    $nxFdealsFilters = nexus_widget_product_filters($widget, ['count' => max(1, (int) nexus_copt($widget, 'count', 8))], 'special');
+    $nxProducts = nexus_widget_products($widget, $nxFdealsFilters);
     if (count($nxProducts) < 2) {
-        $nxProducts = nexus_widget_products($widget, ['count' => max(1, (int) nexus_copt($widget, 'count', 8))]);
+        $nxProducts = nexus_widget_products($widget, array_merge($nxFdealsFilters, ['source' => 'newest', 'only_special' => 'no', 'only_discount' => 'no']));
     }
 
     /* فاز ۲۰ — تعداد نمایش دسکتاپ/موبایل ریل (پیش‌فرض ۶/۲) */

@@ -32,11 +32,8 @@
             ->take($nxCount)
             ->values();
     } else {
-        $nxProducts = nexus_widget_products($widget, [
-            'source'       => (string) nexus_copt($widget, 'sort', 'mostsale'),
-            'only_special' => nexus_copt($widget, 'special_only', 'yes') === 'yes' ? 'yes' : 'no',
-            'count'        => $nxCount,
-        ]);
+        /* فاز ۲۵ — فیلترهای استاندارد محصولات؛ special_only قدیمی داخل helper فالبک می‌شود */
+        $nxProducts = nexus_widget_products($widget, nexus_widget_product_filters($widget, ['count' => $nxCount], 'mostsale', 'yes'));
     }
 
     /* رنگ چرخشی کارت‌ها + سربرگ */

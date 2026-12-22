@@ -105,7 +105,8 @@ class ProductController extends Controller
             })
             ->with(['lowestPrice', 'category:id,title,slug', 'labels'])
             ->latest()
-            ->paginate(20);
+            /* فاز ۲۵ — تعداد نمایش هر صفحهٔ فروشگاه: ۲۰ ← ۴۰ */
+            ->paginate(40);
 
         /* همان گسترش برای بازهٔ قیمت فیلتر — pivot یا category_id مستقیم */
         $priceScope = function ($query) use ($treeIds) {
@@ -141,7 +142,8 @@ class ProductController extends Controller
             ->special()
             ->whereIn('category_id', $category->allChildCategories())
             ->latest()
-            ->paginate(20);
+            /* فاز ۲۵ — تعداد نمایش هر صفحه: ۲۰ ← ۴۰ */
+            ->paginate(40);
 
         return view('front::products.category-products', compact(
             'products',
@@ -169,7 +171,8 @@ class ProductController extends Controller
             ->with(['lowestPrice', 'category:id,title,slug', 'labels'])
             ->orderByStock()
             ->latest()
-            ->paginate(20);
+            /* فاز ۲۵ — تعداد نمایش هر صفحهٔ جستجو: ۲۰ ← ۴۰ */
+            ->paginate(40);
 
         // ========== دسته‌بندی‌ها ==========
         $categories = Category::published()
@@ -211,7 +214,8 @@ class ProductController extends Controller
             ->special()
             ->with(['lowestPrice', 'category:id,title,slug', 'labels'])
             ->latest()
-            ->paginate(20);
+            /* فاز ۲۵ — تعداد نمایش هر صفحهٔ شگفت‌انگیزها: ۲۰ ← ۴۰ */
+            ->paginate(40);
 
         return view('front::products.specials', compact('products'));
     }
@@ -222,7 +226,7 @@ class ProductController extends Controller
             ->where('moment', true)
             ->with(['lowestPrice', 'category:id,title,slug', 'labels'])
             ->latest()
-            ->paginate(20);
+            ->paginate(40);
         return view('front::products.specials', compact('products'));
     }
 
@@ -233,7 +237,8 @@ class ProductController extends Controller
             ->discount()
             ->with(['lowestPrice', 'category:id,title,slug', 'labels'])
             ->latest()
-            ->paginate(20);
+            /* فاز ۲۵ — تعداد نمایش هر صفحهٔ تخفیف‌ها: ۲۰ ← ۴۰ */
+            ->paginate(40);
 
         return view('front::products.discounts', compact('products'));
     }

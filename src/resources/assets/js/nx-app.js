@@ -166,12 +166,72 @@
       play();
     });
   }
+  /* فاز ۲۵ — فلوئوت زیرشاخه‌های سطح ۳ مگامنو «همه دسته‌بندی‌ها»
+     ----------------------------------------------------------------
+     پنل مگا (nx-mega/nx-mega-cols) height ثابت + overflow برش دارد،
+     پس پاپ‌اُور سطح ۳ بیرونِ درخت با position:fixed ساخته می‌شود:
+     با هاور (یا فوکوس کیبورد) روی li.nx-has-fly محتوای مخفی nx-fly-src
+     داخلش کلون و کنار همان آیتم جاگذاری می‌شود (RTL: سمت چپِ آیتم؛
+     اگر جا نبود برمی‌گردد سمت راست). بستن با تأخیر برای عبور ماوس. */
+  function bindCategoryFly() {
+    var pop = $('#nxFlyPop');
+    if (!pop || pop.__nxfly) return;
+    pop.__nxfly = true;
+    var current = null, hideT = null;
+
+    function hide() {
+      clearTimeout(hideT); hideT = null; current = null;
+      pop.classList.remove('is-on');
+      pop.setAttribute('aria-hidden', 'true');
+    }
+    function show(li) {
+      var src = li.querySelector('.nx-fly-src');
+      if (!src) { hide(); return; }
+      pop.innerHTML = src.innerHTML;
+      pop.style.visibility = 'hidden';
+      pop.classList.add('is-on');
+      pop.removeAttribute('aria-hidden');
+      var r = li.getBoundingClientRect();
+      var pw = pop.offsetWidth, ph = pop.offsetHeight, pad = 12;
+      var x = r.left - pw - 10; /* RTL: چپِ آیتم — به سمت داخل پنل مگا */
+      if (x < pad) x = Math.min(r.right + 10, window.innerWidth - pw - pad);
+      if (x < pad) x = pad;
+      var y = Math.max(pad, Math.min(r.top - 6, window.innerHeight - ph - pad));
+      pop.style.left = Math.round(x) + 'px';
+      pop.style.top = Math.round(y) + 'px';
+      pop.style.visibility = '';
+    }
+    function enter(li) {
+      clearTimeout(hideT);
+      if (current !== li) { current = li; show(li); }
+    }
+    document.addEventListener('mouseover', function (e) {
+      if (e.target.closest('#nxFlyPop')) { clearTimeout(hideT); return; }
+      var li = e.target.closest('.nx-mega-group li.nx-has-fly');
+      if (li) {
+        enter(li);
+      } else if (current) {
+        clearTimeout(hideT);
+        hideT = setTimeout(hide, 160);
+      }
+    });
+    /* کیبورد — فوکوس هم فلوئوت را باز می‌کند */
+    document.addEventListener('focusin', function (e) {
+      var li = e.target.closest('.nx-mega-group li.nx-has-fly');
+      if (li) enter(li);
+    });
+    document.addEventListener('focusout', function (e) {
+      if (current && !current.contains(e.relatedTarget) && !pop.contains(e.relatedTarget)) hide();
+    });
+    window.addEventListener('scroll', function () { if (current) hide(); }, { passive: true });
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { bindSuggest(); bindSearchSlider(); });
+    document.addEventListener('DOMContentLoaded', function () { bindSuggest(); bindSearchSlider(); bindCategoryFly(); });
   } else {
-    bindSuggest(); bindSearchSlider();
+    bindSuggest(); bindSearchSlider(); bindCategoryFly();
   }
   document.addEventListener('nexus:navigated', function () {
-    requestAnimationFrame(function () { bindSuggest(); bindSearchSlider(); });
+    requestAnimationFrame(function () { bindSuggest(); bindSearchSlider(); bindCategoryFly(); });
   });
 })();

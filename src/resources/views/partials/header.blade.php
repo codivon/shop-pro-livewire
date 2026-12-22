@@ -87,10 +87,14 @@
             foreach (front_category_children($nxChild) as $nxSub) {
                 $nxItems[] = ['t' => $nxSub->title, 'href' => $nxSub->link];
             }
+            /* فاز ۲۵ — زیرشاخه‌های واقعی سطح ۳ جدا نگه داشته می‌شوند تا فلوئوت
+               دسکتاپ فقط برای دسته‌هایی که واقعاً فرزند دارند ساخته شود؛
+               آیتم جایگزین «همه محصولات …» فقط برای منوی موبایل است. */
+            $nxReal = count($nxItems) > 0;
             if (empty($nxItems)) {
                 $nxItems = [['t' => 'همه محصولات ' . $nxChild->title, 'href' => $nxChild->link]];
             }
-            $nxCols[] = ['t' => $nxChild->title, 'href' => $nxChild->link, 'items' => $nxItems];
+            $nxCols[] = ['t' => $nxChild->title, 'href' => $nxChild->link, 'items' => $nxItems, 'real' => $nxReal];
         }
         if (empty($nxCols)) {
             $nxCols = [['t' => $nxCat->title, 'href' => $nxCat->link, 'items' => [['t' => 'همه محصولات ' . $nxCat->title, 'href' => $nxCat->link]]]];
@@ -218,10 +222,26 @@
                                 <div class="nx-mega-cols">
                                     @forelse($nxMega as $nxM)
                                         <div class="nx-mega-group">
-                                            <b><svg width="16" height="16"><use href="#i-{{ $nxM['icon'] ?: 'grid' }}"/></svg> {{ $nxM['t'] }}</b>
+                                            {{-- فاز ۲۵ — همهٔ سطح‌ها لینک‌دار: عنوان گروه (سطح ۱) هم لینک شد --}}
+                                            <b><a href="{{ $nxM['href'] }}" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><svg width="16" height="16"><use href="#i-{{ $nxM['icon'] ?: 'grid' }}"/></svg> {{ $nxM['t'] }}</a></b>
                                             <ul>
                                                 @foreach(array_slice($nxM['cols'], 0, 6) as $nxCol)
-                                                    <li><a href="{{ $nxCol['href'] }}">{{ $nxCol['t'] }}</a></li>
+                                                    @if($nxCol['real'] ?? false)
+                                                        {{-- سطح ۲ با زیرشاخهٔ سطح ۳ — فلوئوت با JS باز می‌شود (برش overflow پنل مگا) --}}
+                                                        <li class="nx-has-fly">
+                                                            <a href="{{ $nxCol['href'] }}">{{ $nxCol['t'] }}<svg class="nx-fly-caret" width="11" height="11"><use href="#i-chev-left"/></svg></a>
+                                                            <div class="nx-fly-src" hidden>
+                                                                @foreach(array_slice($nxCol['items'], 0, 12) as $nxSub)
+                                                                    <a href="{{ $nxSub['href'] }}">{{ $nxSub['t'] }}</a>
+                                                                @endforeach
+                                                                @if(count($nxCol['items']) > 12)
+                                                                    <a class="nx-fly-more" href="{{ $nxCol['href'] }}">همهٔ زیرشاخه‌های {{ $nxCol['t'] }} ←</a>
+                                                                @endif
+                                                            </div>
+                                                        </li>
+                                                    @else
+                                                        <li><a href="{{ $nxCol['href'] }}">{{ $nxCol['t'] }}</a></li>
+                                                    @endif
                                                 @endforeach
                                                 <li><a href="{{ $nxM['href'] }}" style="color:var(--volt);font-weight:700">همهٔ {{ $nxM['t'] }} ←</a></li>
                                             </ul>
@@ -441,3 +461,7 @@
         suggest: "{{ route('front.products.suggest') }}"
     };
 </script>
+
+@php /* فاز ۲۵ — پاپ‌اُور شناور زیرشاخه‌های سطح ۳ مگامنو (خودِ پنل مگا overflow برش دارد؛
+        پاپ بیرون درخت با position:fixed و جاگذاری JS کنار آیتمِ هاورشده باز می‌شود) */ @endphp
+<div class="nx-fly-pop" id="nxFlyPop" aria-hidden="true"></div>

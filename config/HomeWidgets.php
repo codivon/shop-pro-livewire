@@ -442,6 +442,96 @@ if (!function_exists('nx_prodcat_opts')) {
     }
 }
 
+/* فاز ۲۵ — بستهٔ استاندارد فیلترهای محصولات ویجت‌های محصولی:
+   «مرتب‌سازی بر اساس» + «بر اساس دسته‌بندی» + «محصولات ویژه» +
+   «محصولات تخفیف‌خورده» + «فقط کالاهای موجود» + «تعداد نمایش».
+   با پارامترها فقط فیلدهای لازم ساخته می‌شود تا فیلد تکراری در فرم نیفتد
+   (ویجت‌هایی که count/product_categories اختصاصی خودشان را دارند false می‌دهند). */
+if (!function_exists('nx_product_filter_opts')) {
+    function nx_product_filter_opts(
+        string $sortDefault = 'newest',
+        bool $withSort = true,
+        bool $withCats = true,
+        bool $withCount = true,
+        int $countDefault = 8,
+        string $sortHelp = '',
+        string $specialDefault = 'no'
+    ): array {
+        $opts = [];
+        if ($withSort) {
+            $sortField = [
+                'title' => 'مرتب‌سازی بر اساس',
+                'key' => 'sort',
+                'input-type' => 'select',
+                'class' => 'col-md-4 col-6',
+                'options' => [
+                    ['value' => 'newest', 'title' => 'جدیدترین'],
+                    ['value' => 'mostviewed', 'title' => 'پربازدیدترین'],
+                    ['value' => 'mostsale', 'title' => 'پرفروش‌ترین'],
+                    ['value' => 'cheapest', 'title' => 'ارزان‌ترین'],
+                    ['value' => 'expensive', 'title' => 'گران‌ترین'],
+                    ['value' => 'rating', 'title' => 'بهترین امتیاز'],
+                    ['value' => 'special', 'title' => 'فقط شگفت‌انگیزها (ویژه‌ها)'],
+                    ['value' => 'discount', 'title' => 'فقط تخفیف‌خورده‌ها'],
+                    ['value' => 'preorder', 'title' => 'پیش‌فروش‌ها'],
+                ],
+                'default' => $sortDefault,
+            ];
+            $sortField['help'] = $sortHelp !== ''
+                ? $sortHelp
+                : 'چیدمان محصولات بر اساس همین معیار انتخاب می‌شود';
+            $opts[] = $sortField;
+        }
+        if ($withCats) {
+            $opts[] = nx_prodcat_opts('product_categories', 'بر اساس دسته‌بندی (خالی = همهٔ دسته‌ها)');
+        }
+        $opts[] = [
+            'title' => 'محصولات ویژه',
+            'key' => 'only_special',
+            'input-type' => 'select',
+            'class' => 'col-md-4 col-6',
+            'options' => [
+                ['value' => 'yes', 'title' => 'بله — فقط کالاهای شگفت‌انگیز (ویژه)'],
+                ['value' => 'no', 'title' => 'خیر — همهٔ کالاها'],
+            ],
+            'default' => $specialDefault,
+        ];
+        $opts[] = [
+            'title' => 'محصولات تخفیف‌خورده',
+            'key' => 'only_discount',
+            'input-type' => 'select',
+            'class' => 'col-md-4 col-6',
+            'options' => [
+                ['value' => 'yes', 'title' => 'بله — فقط کالاهای دارای تخفیف'],
+                ['value' => 'no', 'title' => 'خیر — همهٔ کالاها'],
+            ],
+            'default' => 'no',
+        ];
+        $opts[] = [
+            'title' => 'فقط کالاهای موجود',
+            'key' => 'only_available',
+            'input-type' => 'select',
+            'class' => 'col-md-4 col-6',
+            'options' => [
+                ['value' => 'yes', 'title' => 'بله — کالاهای ناموجود حذف می‌شوند'],
+                ['value' => 'no', 'title' => 'خیر — ناموجودها هم نمایش داده می‌شوند'],
+            ],
+            'default' => 'yes',
+        ];
+        if ($withCount) {
+            $opts[] = [
+                'title' => 'تعداد نمایش',
+                'key' => 'count',
+                'input-type' => 'input',
+                'type' => 'number',
+                'default' => (string) $countDefault,
+                'class' => 'col-md-2 col-6 dir-ltr',
+            ];
+        }
+        return $opts;
+    }
+}
+
 return [
 
     /* ═══════════ ۱۳ — تیکر اخبار لحظه‌ای (بالای اسلایدر) ═══════════ */
@@ -715,6 +805,8 @@ return [
                     'default' => 'DEALS FEED',
                     'class' => 'col-md-3 col-6 dir-ltr',
                 ],
+                /* فاز ۲۵ — فیلترهای استاندارد محصولات: مرتب‌سازی + ویژه/تخفیف/موجود */
+                ...nx_product_filter_opts('special', true, false, false, 8, 'پیش‌فرض این ویجت = شگفت‌انگیزها (ویژه‌ها)'),
                 [
                     'title' => 'تعداد محصولات',
                     'key' => 'count',
@@ -838,6 +930,8 @@ return [
                 'default' => '/product/specials',
                 'class' => 'col-md-4 col-6 dir-ltr',
             ],
+            /* فاز ۲۵ — فیلترهای استاندارد محصولات: کدام کالا روی بنر بیاید + مرتب‌سازی/دسته */
+            ...nx_product_filter_opts('special', true, true, false, 1, 'کالای نمایش‌داده‌شده روی بنر با همین معیار انتخاب می‌شود', 'yes'),
             [
                 'title' => 'رسانهٔ بنر — گروه بنرها (اولویت پایین‌تر از فایل/URL)',
                 'key' => 'banner_group',
@@ -907,6 +1001,8 @@ return [
                     ],
                     'default' => 'yes',
                 ],
+                /* فاز ۲۵ — فیلترهای استاندارد محصولات: مرتب‌سازی + ویژه/تخفیف/موجود */
+                ...nx_product_filter_opts('newest', true, false, false, 8, 'ترتیب پایهٔ ریل؛ تب‌های بالای ریل می‌توانند مرتب‌سازی را روی همان مجموعه عوض کنند'),
                 [
                     'title' => 'تعداد محصولات',
                     'key' => 'count',
@@ -934,33 +1030,9 @@ return [
            منبع محصولات: شگفت‌انگیزها (تیک)، دسته‌ها، مرتب‌سازی، تعداد یا
            شناسهٔ مشخص محصولات (با کاما) — شناسهٔ پرشده بر بقیه اولویت دارد. */
         'options' => array_merge(nx_shared_opts('none'), [
-            [
-                'title' => 'نمایش محصولات شگفت‌انگیز',
-                'key' => 'special_only',
-                'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
-                'options' => [
-                    ['value' => 'yes', 'title' => 'بله — فقط شگفت‌انگیزها'],
-                    ['value' => 'no', 'title' => 'خیر — همهٔ محصولات'],
-                ],
-                'default' => 'yes',
-            ],
-            [
-                'title' => 'مرتب‌سازی محصولات',
-                'key' => 'sort',
-                'input-type' => 'select',
-                'class' => 'col-md-3 col-6',
-                'options' => [
-                    ['value' => 'newest', 'title' => 'جدیدترین'],
-                    ['value' => 'mostviewed', 'title' => 'پربازدیدترین'],
-                    ['value' => 'mostsale', 'title' => 'پرفروش‌ترین'],
-                    ['value' => 'discount', 'title' => 'بیشترین تخفیف'],
-                    ['value' => 'rating', 'title' => 'بهترین امتیاز'],
-                    ['value' => 'cheapest', 'title' => 'ارزان‌ترین'],
-                    ['value' => 'expensive', 'title' => 'گران‌ترین'],
-                ],
-                'default' => 'mostsale',
-            ],
+            /* فاز ۲۵ — فیلترهای استاندارد محصولات جایگزین special_only/sort پراکنده شدند
+               (special_only قدیمی همچنان در ویو به‌عنوان فالبک خوانده می‌شود) */
+            ...nx_product_filter_opts('mostsale', true, false, false, 6, '', 'yes'),
             [
                 'title' => 'تعداد نمایش',
                 'key' => 'count',
@@ -1850,6 +1922,8 @@ return [
                 'class' => 'col-md-4 col-6',
             ],
             nx_source_opts(['page','products'], 'page'),
+            /* فاز ۲۵ — فیلترهای استاندارد محصولات: مرتب‌سازی + ویژه/تخفیف/موجود */
+            ...nx_product_filter_opts('newest', true, false, false, 6, 'ترتیب انتخاب جوایز از کالاهای فروشگاه (وقتی منبع = کالاهای واقعی)'),
             [
                 'title' => 'دستهٔ کالاهای جعبهٔ شانس',
                 'key' => 'product_categories',

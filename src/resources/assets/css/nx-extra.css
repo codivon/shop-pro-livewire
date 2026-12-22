@@ -225,6 +225,69 @@
 .nx-mega { width: 800px; max-width: calc(100vw - 40px); }
 
 /* ============================================================
+   فاز ۲۵ — فلوئوت زیرشاخه‌های سطح ۳ مگامنو «همه دسته‌بندی‌ها»
+   ------------------------------------------------------------
+   پاپ‌اُور شناور fixed که JS با هاور/فوکوس روی li.nx-has-fly آن را
+   از nx-fly-src پر و کنار آیتم جاگذاری می‌کند (برش overflow پنل مگا
+   دور زده می‌شود). ظاهر: پنل گرد با سایهٔ نرم، آیتم‌های هاورشونده.
+   ============================================================ */
+.nx-fly-src { display: none !important; }
+.nx-mega-group ul li.nx-has-fly > a .nx-fly-caret {
+  margin-inline-start: auto;
+  color: var(--muted);
+  opacity: .65;
+  transition: .18s;
+}
+.nx-mega-group ul li.nx-has-fly > a:hover .nx-fly-caret {
+  color: var(--volt);
+  opacity: 1;
+  transform: translateX(-3px);
+}
+.nx-mega-group > b > a { transition: color .18s; }
+.nx-mega-group > b > a:hover { color: var(--volt); }
+.nx-fly-pop {
+  position: fixed;
+  /* هدر sticky با z-index ۹۰۰ است — پاپ باید بالای هدر و زیر اورلی جستجو
+     (۱۲۰۰) و مودال‌ها باشد */
+  z-index: 950;
+  min-width: 216px;
+  max-width: 300px;
+  max-height: min(430px, calc(100vh - 24px));
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 8px;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: opacity .18s, transform .18s;
+  pointer-events: none;
+}
+.nx-fly-pop.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.nx-fly-pop a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  border-radius: 9px;
+  line-height: 1.7;
+  transition: background .15s, color .15s;
+}
+.nx-fly-pop a:hover { background: var(--bg-2); color: var(--volt); }
+.nx-fly-pop a.nx-fly-more {
+  color: var(--volt);
+  font-weight: 800;
+  border-top: 1px dashed var(--line);
+  border-radius: 0;
+  margin-top: 4px;
+  padding-top: 10px;
+}
+
+/* ============================================================
    منوی موبایل — آکاردئون دسته‌ها + عناوین بخش‌ها
    ============================================================ */
 .nx-mnav-title {

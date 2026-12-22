@@ -273,7 +273,7 @@
   .nx-pdp-lower-content{min-width:0}
   .nx-p3-side{display:none}
 }
-.nx-p3-side{position:sticky;top:calc(var(--header-h) + 14px)}
+.nx-p3-side{position:sticky;top:calc(var(--header-h) + 110px)}
 .nx-float-card{text-align:center}
 .nx-float-img{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2);aspect-ratio:1/.85}
 .nx-float-img img{width:100%;height:100%;object-fit:cover}

@@ -630,6 +630,37 @@ function nexus_widget_products_uncached($widget, \Closure $opt)
 }
 }
 
+if (!function_exists('nexus_widget_product_filters')) {
+/**
+ * فاز ۲۵ — گزینه‌های استاندارد فیلتر محصولات یک ویجت → آرایهٔ override
+ * برای nexus_widget_products: «مرتب‌سازی بر اساس» (sort) + فیلترهای
+ * ویژه/تخفیف‌خورده/فقط‌موجود + هر override صریح ویو.
+ * سازگاری روبه‌جلو:
+ *  • ویجت‌های قدیمی فقط «special_only» دارند → فالبک می‌شود؛
+ *  • کلید sort ذخیره‌نشده یا نامعتبر → فالبک به $defaultSort (و نه به
+ *    کلید source، چون بعضی ویجت‌ها مثل nx20 معنای دیگری برای source دارند).
+ */
+function nexus_widget_product_filters($widget, array $base = [], string $defaultSort = 'newest', string $defaultSpecial = 'no'): array
+{
+    $opt = static fn (string $k, string $d = ''): string => (string) nexus_copt($widget, $k, $d);
+    $yes = static fn (string $v, string $d): string => $v === 'yes' ? 'yes' : ($v === 'no' ? 'no' : $d);
+
+    $known = ['newest', 'mostviewed', 'mostsale', 'cheapest', 'expensive', 'rating', 'special', 'discount', 'preorder', 'recent'];
+    $sort = $opt('sort');
+    if (! in_array($sort, $known, true)) {
+        $legacy = $opt('source');
+        $sort = in_array($legacy, $known, true) ? $legacy : $defaultSort;
+    }
+
+    return array_merge([
+        'source'         => $sort,
+        'only_special'   => $yes($opt('only_special'), $yes($opt('special_only'), $defaultSpecial)),
+        'only_discount'  => $yes($opt('only_discount'), 'no'),
+        'only_available' => $yes($opt('only_available'), 'yes'),
+    ], $base);
+}
+}
+
 if (!function_exists('nexus_recent_product_ids')) {
 /**
  * شناسه‌های کالاهایی که کاربر اخیراً دیده (کوکی vit_recent_products —

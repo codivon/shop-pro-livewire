@@ -17,7 +17,8 @@
     $nxCustom = trim((string) nexus_copt($widget, 'custom_class', ''));
     $head = nexus_nx_head($widget, 'سیستم‌های آماده', 'PREBUILT ARSENAL', 'تست‌شده، مونتاژشده، آماده‌ی جنگ', '', '', true);
     $nxCount = max(1, (int) nexus_copt($widget, 'count', 8) ?: 8);
-    $nxProducts = nexus_widget_products($widget, ['count' => max($nxCount, 24)]);
+    /* فاز ۲۵ — فیلترهای استاندارد محصولات: مرتب‌سازی بر اساس + ویژه/تخفیف/موجود */
+    $nxProducts = nexus_widget_products($widget, nexus_widget_product_filters($widget, ['count' => max($nxCount, 24)], 'newest'));
     $nxRailId = 'nxPre' . ($widget->id ?? uniqid());
 
     /* فاز ۲۰ — تعداد نمایش دسکتاپ/موبایل ریل (پیش‌فرض ۶/۲) */

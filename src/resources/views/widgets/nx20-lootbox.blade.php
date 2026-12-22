@@ -15,6 +15,8 @@
     /* فاز ۹ — منبع جوایز: صفحهٔ امکانات قالب یا کالاهای فروشگاه؛ خطوط دستی حذف شدند */
     $nxHasPrizes = false;
     $nxLootSource = (string) nexus_copt($widget, 'source', 'page');
+    /* فاز ۲۵ — فیلترهای استاندارد محصولات برای منبع «کالاهای فروشگاه» */
+    $nxLootFilters = nexus_widget_product_filters($widget, ['count' => max(2, (int) nexus_copt($widget, 'count', 6) ?: 6)], 'newest');
     if ($nxLootSource === 'page') {
         $nxPageDef = function_exists('theme_admin_page') ? theme_admin_page('nx20-lootbox') : null;
         $nxPageEntries = $nxPageDef !== null ? theme_admin_page_entries($nxPageDef['option_key'], $nxPageDef['entries']['defaults']) : [];
@@ -29,9 +31,7 @@
     } else {
         /* منبع کالاهای فروشگاه — جوایز سمت سرور از همین ویجت ساخته می‌شود؛
            اینجا فقط «داشتن کالا» چک می‌شود */
-        $nxHasPrizes = nexus_widget_products($widget, [
-            'count' => max(2, (int) nexus_copt($widget, 'count', 6) ?: 6),
-        ])->isNotEmpty();
+        $nxHasPrizes = nexus_widget_products($widget, $nxLootFilters)->isNotEmpty();
     }
 
     /* محدودیت روزانه — وضعیت فعلی بازدیدکننده (کاربر/کوکی) */
@@ -43,9 +43,7 @@
        منبع «صفحهٔ امکانات قالب» جایزه را فقط سرور می‌سازد (محدودیت روزانه) */
     $nxPrizes = [];
     if ($nxLootSource !== 'page') {
-        $nxLootProducts = nexus_widget_products($widget, [
-            'count' => max(2, (int) nexus_copt($widget, 'count', 6) ?: 6),
-        ]);
+        $nxLootProducts = nexus_widget_products($widget, $nxLootFilters);
         foreach ($nxLootProducts as $nxLootProd) {
             $nxLootPrice = $nxLootProd->getLowestPrice(true);
             $nxPrizes[] = [

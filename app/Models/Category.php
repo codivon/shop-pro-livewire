@@ -196,6 +196,12 @@ class Category extends Model
      * FIX مقیاس: قبلاً داخل حلقه، $all_categories->where(...) روی کل کالکشن
      * اجرا می‌شد = O(n²)؛ برای هزاران دسته در هر بازسازی منو سنگین بود.
      * حالا یک‌بار groupBy می‌شود = O(n).
+     *
+     * فاز ۲۷ — ریشهٔ «ترتیب دسته‌ها در فرانت مثل پنل نیست»: groupBy ترتیبِ
+     * وارده (ترتیب id) را نگه می‌داشت و ستون orderingِ جابه‌جاشدهٔ مدیر در
+     * پنل (درگ‌انددراپ دسته‌ها) هرگز در درخت مگامنو/منوها دیده نمی‌شد.
+     * حالا فرزندانِ هر پدر با همان قرارداد پنل مرتب می‌شوند:
+     * ordering صعودی (null = آخر) و در تساوی، id صعودی.
      */
     private function setCategoriesRelations($categories, $all_categories)
     {
@@ -205,6 +211,15 @@ class Category extends Model
             $children = $byParent->get($category->id);
 
             if ($children && $children->count()) {
+                $children = $children->sort(function ($a, $b) {
+                    $ao = $a->ordering ?? PHP_INT_MAX;
+                    $bo = $b->ordering ?? PHP_INT_MAX;
+                    if ($ao !== $bo) {
+                        return $ao <=> $bo;
+                    }
+                    return $a->id <=> $b->id;
+                })->values();
+
                 $category->setRelation('categories', $children);
                 $this->setCategoriesRelations($children, $all_categories);
             }

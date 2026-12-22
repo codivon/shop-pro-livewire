@@ -1022,13 +1022,15 @@ body:has(.nx-search-overlay.is-open) .nx-bnav{opacity:0;pointer-events:none}
 .nx-mnav-hero b i{color:var(--volt);font-style:normal}
 .nx-mnav-hero small{display:block;font-size:10px;color:var(--muted);letter-spacing:.5px;margin-top:2px}
 .nx-mnav-body{overflow-x:hidden}
+/* فاز ۲۸ — ردیف‌های قدیمی فقط برای <a>های مستقیم باقی‌مانده‌اند؛ ساختار
+   آکاردئونی جدید (nx-mnav-cat با دکمهٔ +) استایل خودش را در nx-extra.css دارد */
 .nx-mnav-list{display:flex;flex-direction:column;margin-top:14px}
-.nx-mnav-list a{display:flex;align-items:center;gap:13px;padding:13px 4px;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:700;color:var(--text-2);transition:.2s}
-.nx-mnav-list a:last-child{border-bottom:0}
-.nx-mnav-list a:hover{color:var(--volt);padding-inline-start:8px}
-.nx-mnav-list a>svg:first-child{flex-shrink:0;color:var(--volt)}
-.nx-mnav-list a.is-hot>svg:first-child{color:var(--amber)}
-.nx-mnav-list a.is-volt{color:var(--volt)}
+.nx-mnav-list > a{display:flex;align-items:center;gap:13px;padding:13px 4px;border-bottom:1px dashed var(--line);font-size:13.5px;font-weight:700;color:var(--text-2);transition:.2s}
+.nx-mnav-list > a:last-child{border-bottom:0}
+.nx-mnav-list > a:hover{color:var(--volt);padding-inline-start:8px}
+.nx-mnav-list > a > svg:first-child{flex-shrink:0;color:var(--volt)}
+.nx-mnav-list > a.is-hot > svg:first-child{color:var(--amber)}
+.nx-mnav-list > a.is-volt{color:var(--volt)}
 .nx-mnav-chev{margin-inline-start:auto;transform:rotate(-90deg);opacity:.45}
 [dir="ltr"] .nx-mnav-chev{transform:rotate(90deg)}
 .nx-mnav-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}

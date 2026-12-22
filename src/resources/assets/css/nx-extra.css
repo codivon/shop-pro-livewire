@@ -278,49 +278,45 @@
 .nx-mega-all a { color: var(--volt); font-weight: 700; }
 
 /* ============================================================
-   فاز ۲۷ — پنل مگای دسته‌ها: «پرشدن از بالا، راست و چپ» (نمونهٔ دیجی‌کالا)
+   فاز ۲۸ — پنل مگای دسته‌ها: سایز «حالت قبل» + پرشدن از بالا، راست سپس چپ
    ------------------------------------------------------------
-   قبلاً گریدِ دوستونه سطری بود: هر گروه در ردیف خودش کش می‌آمد و زیرِ
-   گروه‌های کوتاه حفره‌های بزرگ می‌ماند (گروهِ «خودرو» تا ۴۲۱px کشیده
-   می‌شد و ۸ سرگروهِ دیگر زیرِ ناحیهٔ اسکرول پنهان بود).
-   حالا multi-column واقعی: سرگروه‌ها به‌ترتیب از بالای ستونِ راست (RTL)
-   پر می‌شوند، ستونِ بعدی و بعدی — بدون هیچ حفره؛ ارتفاع ستون‌ها متوازن.
+   • سایز به حالت قبل برگشت: عرض ۸۰۰px و ارتفاع ثابت ۴۱۰px (مثل فاز ۸) —
+     نسخهٔ فاز ۲۶/۲۷ عریضِ ۱۰۸۰px با ارتفاع بی‌سقف بود.
+   • دو ستونِ صریح (بدون CSS multicol): نیمهٔ اولِ ترتیبِ پنل ادمین در ستون
+     راست و ادامهٔ آن در ستون چپ؛ هر دو ستون از بالا به پایین پر می‌شوند —
+     نه ترتیب معکوس می‌شود و نه حفره‌ای وسط ستون‌ها می‌ماند. اضافه شدنِ
+     محتوا هم مثل حالت قبل با اسکرول عمودیِ خود پنل حل می‌شود.
    ============================================================ */
-.nx-mega--cats { height: auto; width: 1080px; }
+.nx-mega--cats { width: 800px; }
 .nx-mega--cats .nx-mega-cols {
-  display: block;
-  columns: 3;
-  column-gap: 26px;
-  column-fill: balance;
-  max-height: none;
-  overflow: visible;
-  padding: 18px 22px;
+  display: flex;
+  gap: 0 26px;
+  padding: 16px 22px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
-.nx-mega--cats .nx-mega-group {
-  break-inside: avoid;
-  -webkit-column-break-inside: avoid;
-  page-break-inside: avoid;
-  padding-block: 5px;
-  margin-bottom: 10px;
+.nx-mega-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
 }
-/* فاصلهٔ منطقی بین دو ستون — جلوگیری از چسبیدن گروهِ ابتدای ستون بعدی */
+.nx-mega--cats .nx-mega-group { padding-block: 5px; margin-bottom: 8px; }
+/* فاصلهٔ منطقی بین دو گروه — جلوگیری از چسبیدن گروهِ ابتدای ستون بعدی */
 .nx-mega--cats .nx-mega-group > b { margin-top: 0; }
 .nx-mega--cats .nx-mega-group + .nx-mega-group > b { margin-top: 2px; }
 
-@media (max-width: 1365px) {
-  .nx-mega--cats { width: 980px; }
-}
-/* نمایشگرهای کوتاه — ۴ ستون تا پنل از پایین ویوپورت بیرون نزند */
-@media (min-width: 1366px) and (max-height: 820px) {
-  .nx-mega--cats { width: 1240px; }
-  .nx-mega--cats .nx-mega-cols { columns: 4; }
-}
-
-/* منوی موبایل — پدرِ سطح ۲ bold، فرزندِ سطح ۳ نازک و تورفته (از قبل) */
-.nx-mnav-sub a.nx-mnav-par { font-weight: 700; color: var(--text); }
-
 /* ============================================================
-   منوی موبایل — آکاردئون دسته‌ها + عناوین بخش‌ها
+   فاز ۲۸ — منوی موبایل: آکاردئون «+» بازگشتی (تا آخرین فرزند)
+   ------------------------------------------------------------
+   • منوی موبایل = عیناً منوی دسکتاپ (آیتم‌های پنل با ترتیب ordering) +
+     بخش دسته‌بندی کالاها با درخت کامل.
+   • هر شاخه‌ای که فرزند دارد یک دکمهٔ + دارد؛ با کلیک، زیرشاخه‌های همان
+     گره باز می‌شود و اگر خودش فرزند داشت، باز هم + دارد — تا آخرین فرزند.
+   • گزینهٔ اول بدنهٔ بازشدهٔ هر شاخه = لینک «همهٔ …» همان شاخه.
+   • سلسله‌مراتب بصری مثل مگای دسکتاپ: ل۱ درشت‌ترین، ل۲ bold، ل۳ نازک‌تر
+     و تورفته با خط راهنمای عمودی.
    ============================================================ */
 .nx-mnav-title {
   font-size: 11.5px;
@@ -332,39 +328,51 @@
 
 .nx-mnav-cats { display: flex; flex-direction: column; gap: 6px; }
 
-.nx-mnav-cats details {
+/* گرهٔ آکاردئون — سطح ۱ کادرِ مشخص دارد؛ سطوح بعدی تخت و تورفته‌اند */
+.nx-mnav-cat { min-width: 0; }
+.nx-mnav-cat.nx-mnav-l1 {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-2);
   overflow: hidden;
+  transition: border-color .2s;
 }
+.nx-mnav-cat.nx-mnav-l1.is-open { border-color: color-mix(in srgb, var(--volt) 45%, var(--line)); }
 
-.nx-mnav-cats summary {
-  list-style: none;
-  cursor: pointer;
+.nx-mnav-cat-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 14px;
+  gap: 6px;
+  padding: 3px 6px 3px 10px;
+}
+.nx-mnav-l1 > .nx-mnav-cat-row { padding: 5px 8px 5px 12px; }
+
+.nx-mnav-cat-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 4px;
+  font-weight: 600;
   font-size: 13px;
-  font-weight: 700;
   color: var(--text);
+  border-radius: 8px;
+  transition: color .18s;
 }
+.nx-mnav-cat-link:hover { color: var(--volt); }
+.nx-mnav-cat-t { min-width: 0; overflow-wrap: break-word; }
 
-.nx-mnav-cats details summary::-webkit-details-marker { display: none; }
+/* سلسله‌مراتب: ل۱ درشت‌ترین — ل۲ bold — ل۳ به بعد نازک و تورفته */
+.nx-mnav-l1 > .nx-mnav-cat-row > .nx-mnav-cat-link { font-weight: 800; font-size: 13.5px; }
+.nx-mnav-l2 > .nx-mnav-cat-row > .nx-mnav-cat-link { font-weight: 700; font-size: 12.5px; }
+.nx-mnav-l3 > .nx-mnav-cat-row > .nx-mnav-cat-link,
+.nx-mnav-l4 > .nx-mnav-cat-row > .nx-mnav-cat-link,
+.nx-mnav-l5 > .nx-mnav-cat-row > .nx-mnav-cat-link { font-weight: 500; font-size: 12px; color: var(--text-2); }
 
-/* فاز ۲۷ — بازشدن آکاردئون در موبایل واضح باشد: چرخش کرِت + رنگ ولتی
-   + اسکرول لمسی نرم پنل (ریشهٔ «زیرمنوها در حالت گوشی دیده نمی‌شوند»؛
-   JS همراه: scrollBy خودکار روی toggle در main.js) */
-.nx-mnav-cats details summary > svg { transition: transform .28s var(--ease, ease); }
-.nx-mnav-cats details[open] summary > svg { transform: rotate(180deg); color: var(--volt); }
-.nx-mnav-cats details[open] summary { color: var(--volt); }
-.nx-mnav-cats details[open] { border-color: color-mix(in srgb, var(--volt) 45%, var(--line)); }
-.nx-modal-panel { -webkit-overflow-scrolling: touch; }
-@media (prefers-reduced-motion: no-preference) {
-  .nx-mnav-cats details[open] .nx-mnav-sub { animation: nxAccOpen .28s var(--ease, ease); }
-  @keyframes nxAccOpen { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-}
+/* آیکون دلخواه آیتم‌های منو (سطح ۱ فهرست منوهای پنل) */
+.nx-mnav-mic { display: inline-flex; width: 18px; height: 18px; color: var(--volt); }
+.nx-mnav-mic svg, .nx-mnav-mic i, .nx-mnav-mic img { width: 18px; height: 18px; }
 
 .nx-mnav-cic {
   width: 30px; height: 30px; flex: none;
@@ -374,33 +382,59 @@
   border-radius: 9px;
 }
 
-.nx-mnav-sub { display: flex; flex-direction: column; padding: 4px 14px 12px 14px; }
-
-.nx-mnav-sub a {
-  padding: 7px 10px;
-  font-size: 12.5px;
+/* دکمهٔ + — چرخش ۴۵ درجه = تبدیل به × وقتی شاخه باز است */
+.nx-mnav-plus {
+  flex: none;
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
   color: var(--text-2);
+  cursor: pointer;
+  transition: transform .25s var(--ease, ease), color .18s, border-color .18s;
+}
+.nx-mnav-plus:hover { color: var(--volt); border-color: color-mix(in srgb, var(--volt) 45%, var(--line)); }
+.nx-mnav-cat.is-open > .nx-mnav-cat-row .nx-mnav-plus {
+  transform: rotate(45deg);
+  color: var(--volt);
+  border-color: color-mix(in srgb, var(--volt) 55%, var(--line));
+}
+
+/* بدنهٔ زیرشاخه — با خط عمودی راهنما؛ سطوح عمیق‌تر خودبه‌خود تورفت می‌گیرند */
+.nx-mnav-cat-body {
+  display: none;
+  margin-inline-start: 16px;
+  margin-inline-end: 6px;
+  padding: 0 10px 6px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--volt) 30%, transparent);
+}
+.nx-mnav-cat.is-open > .nx-mnav-cat-body { display: block; }
+.nx-modal-panel { -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: no-preference) {
+  .nx-mnav-cat.is-open > .nx-mnav-cat-body { animation: nxAccOpen .28s var(--ease, ease); }
+  @keyframes nxAccOpen { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+}
+
+/* لینک «همهٔ …» — گزینهٔ اول بدنهٔ هر شاخه */
+.nx-mnav-cat-body .nx-mnav-all {
+  display: flex;
+  align-items: center;
+  padding: 7px 6px;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--volt);
   border-radius: 8px;
 }
+.nx-mnav-cat-body .nx-mnav-all:hover { background: var(--surface-3); }
 
-.nx-mnav-sub a:hover { background: var(--surface-3); color: var(--text); }
-
-.nx-mnav-subitem {
-  margin-inline-start: 14px;
-  position: relative;
-}
-
-.nx-mnav-subitem::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: -2px;
-  top: 50%;
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: var(--volt);
-  transform: translateY(-50%);
-  opacity: .55;
-}
+/* خنثی‌سازی استایل ردیفی قدیمی nx-mnav-list برای ساختار آکاردئونی جدید */
+.nx-mnav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.nx-mnav-list .nx-mnav-cat a,
+.nx-mnav-list .nx-mnav-cat a:hover { border-bottom: 0; }
+.nx-mnav-list .nx-mnav-cat-link { padding-inline-start: 0; }
+.nx-mnav-list .nx-mnav-cat-link:hover { padding-inline-start: 0; }
 
 /* ============================================================
    فوتر — نوار اعتماد و نشان‌ها
@@ -452,6 +486,3 @@
   filter: invert(.93) hue-rotate(180deg);
   opacity: .82;
 }
-
-/* فاز ۲۶ — لینک «همهٔ …» سرگروه در منوی موبایل */
-.nx-mnav-sub a.nx-mnav-all { color: var(--volt); font-weight: 700; }

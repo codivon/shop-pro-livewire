@@ -81,32 +81,101 @@
     /* ---- دیتای مگامنو از درخت دسته‌های واقعی فروشگاه (سرور-رندر) ----
        فاز ۲۶ — بازطراحی به سبک «زیرمنو زیر پدرش» (نمونهٔ دیجی‌کالا):
        فرزندان سطح ۳ دیگر فلوئوت هاوری نیستند؛ مستقیم زیرِ پدرِ سطح ۲
-       رندر می‌شوند و پدرها bold‌تر از فرزندان‌اند. کلید kids = زیرشاخهٔ
-       واقعی سطح ۳ (بدون آیتم جایگزین). */
+       رندر می‌شوند و پدرها bold‌تر از فرزندان‌اند.
+       فاز ۲۸ — ترتیب دسته‌ها = دقیقاً ترتیب پنل ادمین: در «هر سطحِ» درخت
+       صریحاً با ordering صعودی (null = آخر، تساوی = id) مرتب می‌شود تا هیچ
+       حالت کش/ریلیشن نتواند ترتیب را جابه‌جا یا معکوس نشان دهد. */
+    $nxSortCats = function ($nxCats) {
+        return collect($nxCats ?? [])->sort(function ($vitA, $vitB) {
+            $vitAo = $vitA->ordering ?? PHP_INT_MAX;
+            $vitBo = $vitB->ordering ?? PHP_INT_MAX;
+            return $vitAo === $vitBo ? $vitA->id <=> $vitB->id : $vitAo <=> $vitBo;
+        })->values();
+    };
+
+    /* گرهٔ بازگشتی درخت دسته‌ها — تا آخرین فرزند (پایهٔ مگای دسکتاپ و
+       آکاردئون منوی موبایل) */
+    $nxTreeNode = function ($nxCat) use (&$nxTreeNode, $nxSortCats) {
+        $nxKids = [];
+        foreach ($nxSortCats(front_category_children($nxCat)) as $nxSub) {
+            $nxKids[] = $nxTreeNode($nxSub);
+        }
+        return [
+            't'    => $nxCat->title,
+            'href' => $nxCat->link,
+            'icon' => nexus_cat_icon($nxCat->icon ?? ''),
+            'kids' => $nxKids,
+        ];
+    };
+
+    $nxMegaTree = [];
+    foreach ($nxSortCats($productcats ?? []) as $nxCat) {
+        $nxMegaTree[] = $nxTreeNode($nxCat);
+    }
+
+    /* ساختار مگای دسکتاپ: سرگروه + پدرهای سطح ۲ با زیرشاخه‌های سطح ۳ */
     $nxMega = [];
-    foreach ($productcats as $nxCat) {
+    foreach ($nxMegaTree as $nxNode) {
         $nxCols = [];
-        foreach (front_category_children($nxCat) as $nxChild) {
-            $nxKids = [];
-            foreach (front_category_children($nxChild) as $nxSub) {
-                $nxKids[] = ['t' => $nxSub->title, 'href' => $nxSub->link];
-            }
-            $nxCols[] = ['t' => $nxChild->title, 'href' => $nxChild->link, 'kids' => $nxKids];
+        foreach (array_slice($nxNode['kids'], 0, 5) as $nxChild) {
+            $nxCols[] = [
+                't'    => $nxChild['t'],
+                'href' => $nxChild['href'],
+                'kids' => array_slice($nxChild['kids'], 0, 6),
+            ];
         }
         if (empty($nxCols)) {
-            $nxCols = [['t' => $nxCat->title, 'href' => $nxCat->link, 'kids' => []]];
+            $nxCols = [['t' => $nxNode['t'], 'href' => $nxNode['href'], 'kids' => []]];
         }
-
         $nxMega[] = [
-            't'      => $nxCat->title,
-            'icon'   => nexus_cat_icon($nxCat->icon ?? ''),
-            'href'   => $nxCat->link,
-            'cols'   => $nxCols,
+            't'    => $nxNode['t'],
+            'icon' => $nxNode['icon'],
+            'href' => $nxNode['href'],
+            'cols' => $nxCols,
         ];
+    }
+
+    /* فاز ۲۸ — پرشدن ستون‌های مگا «از بالا، راست سپس چپ» (نمونهٔ دیجی‌کالا):
+       گروه‌ها مو‌به‌مو به‌ترتیبِ خودشان و بر اساس وزنِ تقریبی بین دو ستونِ
+       «صریح» پخش می‌شوند؛ ستون راست = نیمهٔ اولِ ترتیب پنل ادمین، ستون چپ =
+       ادامهٔ آن. بدون CSS multicol (رفتار نامطمئن RTL آن) و بدون حفره. */
+    $nxMegaWeight = function ($nxM) {
+        $nxW = 56;
+        foreach ($nxM['cols'] as $nxCol) {
+            $nxW += 36 + count($nxCol['kids']) * 24;
+        }
+        return $nxW;
+    };
+    $nxMegaTotal  = array_sum(array_map($nxMegaWeight, $nxMega));
+    $nxMegaTarget = $nxMegaTotal > 0 ? $nxMegaTotal / 2 : 0;
+    $nxMegaRight  = [];
+    $nxMegaLeft   = [];
+    $nxMegaAcc    = 0;
+    foreach ($nxMega as $nxM) {
+        $nxW = $nxMegaWeight($nxM);
+        if (empty($nxMegaRight) || $nxMegaAcc + $nxW <= $nxMegaTarget * 1.12) {
+            $nxMegaRight[] = $nxM;
+            $nxMegaAcc += $nxW;
+        } else {
+            $nxMegaLeft[] = $nxM;
+        }
     }
 
     /* ---- منوی داینامیک هدر از مدیریت منوها (جدول menus) ---- */
     $nxNavMenus = nexus_menu_top($menus ?? []);
+
+    /* درخت بازگشتی منوها برای منوی موبایل — همان آیتم‌ها و همان ترتیبِ
+       منوی دسکتاپ (فاز ۲۸: حذف موارد ثابت اضافی از منوی موبایل) */
+    $nxMenuNode = function ($nxMenu) use (&$nxMenuNode) {
+        return [
+            't'      => $nxMenu->title,
+            'href'   => nexus_menu_url($nxMenu),
+            'target' => nexus_menu_target($nxMenu),
+            'icon'   => $nxMenu->icon ?? '',
+            'kids'   => nexus_menu_children($nxMenu)->map($nxMenuNode)->values()->all(),
+        ];
+    };
+    $nxNavTree = $nxNavMenus->map($nxMenuNode)->values()->all();
 
     /* ---- بج سبد ---- */
     $nxCartBadge = $nxCartCount > 0 ? nexus_fa_num($nxCartCount) : '';
@@ -217,37 +286,32 @@
                         <div class="nx-mega nx-mega--cats" role="menu">
                             <div class="nx-mega-grid">
                                 <div class="nx-mega-cols">
-                                    @forelse($nxMega as $nxM)
-                                        <div class="nx-mega-group">
-                                            {{-- سطح ۱ — سرگروه پدر (پررنگ‌ترین ردیف) --}}
-                                            <b><a href="{{ $nxM['href'] }}" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><svg width="16" height="16"><use href="#i-{{ $nxM['icon'] ?: 'grid' }}"/></svg> {{ $nxM['t'] }}</a></b>
-                                            <ul>
-                                                {{-- فاز ۲۶ — فرزندان سطح ۲ bold‌تر؛ سطح ۳ مستقیم زیر همان پدر --}}
-                                                @foreach(array_slice($nxM['cols'], 0, 5) as $nxCol)
-                                                    @php $nxCut = array_slice($nxCol['kids'], 0, 6); @endphp
-                                                    <li class="nx-mega-par">
-                                                        <a href="{{ $nxCol['href'] }}">{{ $nxCol['t'] }}</a>
-                                                        @if(count($nxCut))
-                                                            <ul class="nx-mega-kids">
-                                                                @foreach($nxCut as $nxSub)
-                                                                    <li><a href="{{ $nxSub['href'] }}">{{ $nxSub['t'] }}</a></li>
-                                                                @endforeach
-                                                                @if(count($nxCol['kids']) > 6)
-                                                                    <li><a class="nx-mega-kids-more" href="{{ $nxCol['href'] }}">همهٔ زیرشاخه‌های {{ $nxCol['t'] }} ←</a></li>
-                                                                @endif
-                                                            </ul>
-                                                        @endif
-                                                    </li>
-                                                @endforeach
-                                                <li class="nx-mega-all"><a href="{{ $nxM['href'] }}">همهٔ {{ $nxM['t'] }} ←</a></li>
-                                            </ul>
+                                    {{-- فاز ۲۸ — دو ستون صریح: نیمهٔ اول ترتیبِ پنل در ستون
+                                        راست (RTL) و ادامهٔ آن در ستون چپ؛ پرشدن از بالا به
+                                        پایین، بدون حفره و بدون معکوس‌شدن ترتیب --}}
+                                    @if(count($nxMegaLeft))
+                                        <div class="nx-mega-col">
+                                            @foreach($nxMegaRight as $nxM)
+                                                @include('front::partials.nx-mega-group', ['nxM' => $nxM])
+                                            @endforeach
                                         </div>
-                                    @empty
-                                        <div class="nx-mega-group">
-                                            <b><svg width="16" height="16"><use href="#i-grid"/></svg> دسته‌بندی‌ها</b>
-                                            <ul><li><a href="{{ route('front.products.index') }}">همهٔ محصولات</a></li></ul>
+                                        <div class="nx-mega-col">
+                                            @foreach($nxMegaLeft as $nxM)
+                                                @include('front::partials.nx-mega-group', ['nxM' => $nxM])
+                                            @endforeach
                                         </div>
-                                    @endforelse
+                                    @else
+                                        <div class="nx-mega-col">
+                                            @forelse($nxMegaRight as $nxM)
+                                                @include('front::partials.nx-mega-group', ['nxM' => $nxM])
+                                            @empty
+                                                <div class="nx-mega-group">
+                                                    <b><svg width="16" height="16"><use href="#i-grid"/></svg> دسته‌بندی‌ها</b>
+                                                    <ul><li><a href="{{ route('front.products.index') }}">همهٔ محصولات</a></li></ul>
+                                                </div>
+                                            @endforelse
+                                        </div>
+                                    @endif
                                 </div>
                                 <div class="nx-mega-aside">
                                     <a href="{{ route('front.products.specials') }}" class="nx-btn nx-btn--primary nx-btn--sm nx-btn--block"><svg width="14" height="14"><use href="#i-flame"/></svg> پیشنهاد شگفت‌انگیز</a>
@@ -393,50 +457,28 @@
             @else
                 <a href="{{ route('login') }}" class="nx-btn nx-btn--primary nx-btn--block"><svg width="16" height="16"><use href="#i-user"/></svg> ورود / ثبت‌نام</a>
             @endif
-            <nav class="nx-mnav-list" aria-label="منوی اصلی موبایل">
-                <a href="{{ route('front.index') }}"><svg width="20" height="20"><use href="#i-home"/></svg><span>خانه</span><svg class="nx-mnav-chev" width="14" height="14"><use href="#i-chev-left"/></svg></a>
-                <a href="{{ route('front.products.index') }}"><svg width="20" height="20"><use href="#i-grid"/></svg><span>همه دسته‌بندی‌ها</span><svg class="nx-mnav-chev" width="14" height="14"><use href="#i-chev-left"/></svg></a>
-                <a href="{{ route('front.products.specials') }}" class="is-hot"><svg width="20" height="20"><use href="#i-flame"/></svg><span>شگفت‌انگیز</span><svg class="nx-mnav-chev" width="14" height="14"><use href="#i-chev-left"/></svg></a>
-                <a href="{{ route('front.products.discount') }}"><svg width="20" height="20"><use href="#i-percent"/></svg><span>تخفیف‌ها و پیشنهادها</span><svg class="nx-mnav-chev" width="14" height="14"><use href="#i-chev-left"/></svg></a>
-                <a href="{{ route('front.blog.index') }}"><svg width="20" height="20"><use href="#i-globe"/></svg><span>مجله</span><svg class="nx-mnav-chev" width="14" height="14"><use href="#i-chev-left"/></svg></a>
-                <a href="{{ $nxUser ? route('front.user.profile') : route('login') }}"><svg width="20" height="20"><use href="#i-user"/></svg><span>پنل کاربری</span><svg class="nx-mnav-chev" width="14" height="14"><use href="#i-chev-left"/></svg></a>
-                <a href="{{ route('front.cart') }}"><svg width="20" height="20"><use href="#i-cart"/></svg><span>سبد خرید</span><svg class="nx-mnav-chev" width="14" height="14"><use href="#i-chev-left"/></svg></a>
-            </nav>
+            {{-- فاز ۲۸ — منوی موبایل = عیناً منوی دسکتاپ (همان آیتم‌های پنل،
+                همان ترتیب ordering) با آکاردئون +؛ موارد ثابت اضافی حذف شد
+                (خانه/مجله/سبد/… چون در منوهای پایین و آیکون‌های هدر هستنند) --}}
+            @if(count($nxNavTree))
+                <nav class="nx-mnav-list" aria-label="منوی اصلی موبایل">
+                    @foreach($nxNavTree as $nxNavNode)
+                        @include('front::partials.nx-mnav-cat', ['nxNode' => $nxNavNode, 'nxLevel' => 1, 'nxIsMenu' => true])
+                    @endforeach
+                </nav>
+            @endif
 
-            {{-- دسته‌بندی کالاها — آکاردئونی از درخت واقعی (سبک «زیرمنو زیر پدرش») --}}
-            @if(count($nxMega))
+            {{-- دسته‌بندی کالاها — آکاردئون + بازگشتی تا آخرین فرزند؛
+                گزینهٔ اول هر شاخه = لینک «همهٔ …» (مثل همهٔ کالای دیجیتال) --}}
+            @if(count($nxMegaTree))
                 <div class="nx-mnav-title">دسته‌بندی کالاها</div>
                 <div class="nx-mnav-cats">
-                    @foreach($nxMega as $nxM)
-                        <details>
-                            <summary>
-                                <span class="nx-mnav-cic"><svg width="16" height="16"><use href="#i-{{ $nxM['icon'] ?: 'grid' }}"/></svg></span>
-                                {{ $nxM['t'] }}
-                                <svg width="14" height="14" style="margin-inline-start:auto;color:var(--muted)"><use href="#i-chev-down"/></svg>
-                            </summary>
-                            <div class="nx-mnav-sub">
-                                {{-- فاز ۲۶ — همهٔ سطح‌ها لینک‌دار: سرگروه هم داخل آکاردئون لینک شد --}}
-                                <a href="{{ $nxM['href'] }}" class="nx-mnav-par nx-mnav-all">همهٔ {{ $nxM['t'] }} ←</a>
-                                @foreach(array_slice($nxM['cols'], 0, 8) as $nxCol)
-                                    {{-- فاز ۲۶ — پدرِ سطح ۲ bold؛ سطح ۳ زیر همان پدر با تورفتگی --}}
-                                    <a href="{{ $nxCol['href'] }}" class="nx-mnav-par">{{ $nxCol['t'] }}</a>
-                                    @foreach(array_slice($nxCol['kids'], 0, 6) as $nxItem)
-                                        <a href="{{ $nxItem['href'] ?? '#' }}" class="nx-mnav-subitem">{{ $nxItem['t'] }}</a>
-                                    @endforeach
-                                @endforeach
-                            </div>
-                        </details>
+                    @foreach($nxMegaTree as $nxCatNode)
+                        @include('front::partials.nx-mnav-cat', ['nxNode' => $nxCatNode, 'nxLevel' => 1, 'nxIsMenu' => false])
                     @endforeach
                 </div>
             @endif
 
-            {{-- لینک‌های بیشتر --}}
-            <div class="nx-mnav-title">لینک‌های بیشتر</div>
-            <div class="nx-mnav-chips">
-                <a href="{{ url('pages/faq') }}" class="nx-chip">پرسش‌های متداول</a>
-                <a href="{{ route('front.contact.index') }}" class="nx-chip">تماس با ما</a>
-                <a href="{{ route('front.showStore') }}" class="nx-chip">فروشنده شوید</a>
-            </div>
             <div class="nx-mnav-foot">
                 <button class="nx-icon-btn nx-theme-btn" data-theme-toggle aria-label="تغییر تم">
                     <svg class="i-moon" width="18" height="18"><use href="#i-moon"/></svg>

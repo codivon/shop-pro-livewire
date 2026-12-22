@@ -427,22 +427,41 @@
       });
     });
 
-    /* فاز ۲۷ — منوی موبایل: «بازشدن» آکاردئون دسته‌ها باید دیده شود
-       (ریشهٔ «زیرمنوهای دسته‌بندی در حالت گوشی باز نمی‌شود»): آکاردئونِ
-       بزرگ (مثل کالای دیجیتال) زیرِ لبهٔ پایین پنل باز می‌شد و پنل
-       اسکرول نمی‌شد ⇒ کاربر انگار هیچ اتفاقی نیفتاده. با رخداد toggle،
-       پنل به‌نرمی طوری اسکرول می‌شود که زیرشاخه‌های بازشده در دید باشند. */
-    $$('#nxMobileNav .nx-mnav-cats details').forEach(function (det) {
-      if (det.__nxAccBound) return; det.__nxAccBound = true;
-      det.addEventListener('toggle', function () {
-        if (!det.open) return;
-        var sub = det.querySelector('.nx-mnav-sub');
-        var panel = det.closest('.nx-modal-panel');
-        if (!sub || !panel) return;
-        var sr = sub.getBoundingClientRect(), pr = panel.getBoundingClientRect();
-        if (sr.bottom > pr.bottom - 8) {
-          panel.scrollBy({ top: (sr.bottom - pr.bottom) + 28, behavior: 'smooth' });
+    /* فاز ۲۸ — منوی موبایل: آکاردئون «+» بازگشتی (دسته‌ها + منوهای پنل).
+       ریشهٔ «زیرمنوها/دسته‌بندی‌های فرزند در حالت گوشی باز نمی‌شوند»: هر
+       گره‌ای که فرزند دارد دکمهٔ + دارد و با کلیک، بدنهٔ زیرشاخهٔ همان گره
+       باز می‌شود (تا آخرین فرزند). لینکِ عنوان همیشه به مقصدش می‌رود؛ فقط
+       اگر گره مقصد نداشت (#)، کلیک روی عنوان هم نقش تاگل را می‌گیرد. */
+    function nxMnavAccToggle(cat, btn) {
+      if (!cat) return;
+      var open = !cat.classList.contains('is-open');
+      cat.classList.toggle('is-open', open);
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!open) return;
+      /* بازشدن باید دیده شود: پنل طوری اسکرول می‌شود که سرستونِ گره در دید بماند */
+      var panel = cat.closest('.nx-modal-panel');
+      var row = cat.querySelector(':scope > .nx-mnav-cat-row');
+      if (!panel || !row) return;
+      requestAnimationFrame(function () {
+        var rr = row.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+        if (rr.bottom > pr.bottom - 8) {
+          panel.scrollBy({ top: (rr.bottom - pr.bottom) + 28, behavior: 'smooth' });
         }
+      });
+    }
+    $$('#nxMobileNav [data-nx-acc-btn]').forEach(function (btn) {
+      if (btn.__nxBound) return; btn.__nxBound = true;
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        nxMnavAccToggle(btn.closest('.nx-mnav-cat'), btn);
+      });
+    });
+    $$('#nxMobileNav .nx-mnav-nolink > .nx-mnav-cat-row > .nx-mnav-cat-link').forEach(function (a) {
+      if (a.__nxBound) return; a.__nxBound = true;
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        nxMnavAccToggle(a.closest('.nx-mnav-cat'), a.parentElement.querySelector('.nx-mnav-plus'));
       });
     });
 

@@ -7,7 +7,7 @@ return [
        ThemeAssetSync این مقدار را با مُهرِ داخل مارکر .shoplink-copy در public
        مقایسه می‌کند؛ در صورت اختلاف، دارایی‌ها بدون توجه به mtime از نو کپی
        می‌شوند تا «کپیِ کهنه» بعد از هر به‌روزرسانی تم خودکار ترمیم شود. */
-    'version' => '1.25.0',
+    'version' => '1.26.0',
 
     /* فاز ۴ — شناسهٔ نمایشی قالب در پنل ادمین:
        • asset_path — پیشوند URL دارایی‌های منتشرشدهٔ تم در public (الگوی VitrinTheme)
@@ -771,7 +771,10 @@ return [
         'categories' => [
             'front.productcats',
             'front.index.categories',
-            'front.category.map'
+            'front.category.map',
+            /* فاز ۲۷ — با جابه‌جایی دسته در پنل، منوی هدر هم بی‌درنگ تازه شود
+               (front.menu.data بستهٔ ۳۰۰ثانیه‌ایِ کامپوزر هدر است) */
+            'front.menu.data'
         ],
         'products' => [
             'front.user_layout.random_products'

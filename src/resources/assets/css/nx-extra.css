@@ -277,9 +277,44 @@
 /* لینک پایانی «همهٔ …» هر سرگروه */
 .nx-mega-all a { color: var(--volt); font-weight: 700; }
 
-/* پنل مگای دسته‌ها با محتوای بلندتر — ارتفاع خودکار؛ ستون‌ها اسکرول می‌گیرند */
-.nx-mega--cats { height: auto; }
-.nx-mega--cats .nx-mega-cols { max-height: 460px; }
+/* ============================================================
+   فاز ۲۷ — پنل مگای دسته‌ها: «پرشدن از بالا، راست و چپ» (نمونهٔ دیجی‌کالا)
+   ------------------------------------------------------------
+   قبلاً گریدِ دوستونه سطری بود: هر گروه در ردیف خودش کش می‌آمد و زیرِ
+   گروه‌های کوتاه حفره‌های بزرگ می‌ماند (گروهِ «خودرو» تا ۴۲۱px کشیده
+   می‌شد و ۸ سرگروهِ دیگر زیرِ ناحیهٔ اسکرول پنهان بود).
+   حالا multi-column واقعی: سرگروه‌ها به‌ترتیب از بالای ستونِ راست (RTL)
+   پر می‌شوند، ستونِ بعدی و بعدی — بدون هیچ حفره؛ ارتفاع ستون‌ها متوازن.
+   ============================================================ */
+.nx-mega--cats { height: auto; width: 1080px; }
+.nx-mega--cats .nx-mega-cols {
+  display: block;
+  columns: 3;
+  column-gap: 26px;
+  column-fill: balance;
+  max-height: none;
+  overflow: visible;
+  padding: 18px 22px;
+}
+.nx-mega--cats .nx-mega-group {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+  padding-block: 5px;
+  margin-bottom: 10px;
+}
+/* فاصلهٔ منطقی بین دو ستون — جلوگیری از چسبیدن گروهِ ابتدای ستون بعدی */
+.nx-mega--cats .nx-mega-group > b { margin-top: 0; }
+.nx-mega--cats .nx-mega-group + .nx-mega-group > b { margin-top: 2px; }
+
+@media (max-width: 1365px) {
+  .nx-mega--cats { width: 980px; }
+}
+/* نمایشگرهای کوتاه — ۴ ستون تا پنل از پایین ویوپورت بیرون نزند */
+@media (min-width: 1366px) and (max-height: 820px) {
+  .nx-mega--cats { width: 1240px; }
+  .nx-mega--cats .nx-mega-cols { columns: 4; }
+}
 
 /* منوی موبایل — پدرِ سطح ۲ bold، فرزندِ سطح ۳ نازک و تورفته (از قبل) */
 .nx-mnav-sub a.nx-mnav-par { font-weight: 700; color: var(--text); }
@@ -316,7 +351,20 @@
   color: var(--text);
 }
 
-.nx-mnav-cats summary::-webkit-details-marker { display: none; }
+.nx-mnav-cats details summary::-webkit-details-marker { display: none; }
+
+/* فاز ۲۷ — بازشدن آکاردئون در موبایل واضح باشد: چرخش کرِت + رنگ ولتی
+   + اسکرول لمسی نرم پنل (ریشهٔ «زیرمنوها در حالت گوشی دیده نمی‌شوند»؛
+   JS همراه: scrollBy خودکار روی toggle در main.js) */
+.nx-mnav-cats details summary > svg { transition: transform .28s var(--ease, ease); }
+.nx-mnav-cats details[open] summary > svg { transform: rotate(180deg); color: var(--volt); }
+.nx-mnav-cats details[open] summary { color: var(--volt); }
+.nx-mnav-cats details[open] { border-color: color-mix(in srgb, var(--volt) 45%, var(--line)); }
+.nx-modal-panel { -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: no-preference) {
+  .nx-mnav-cats details[open] .nx-mnav-sub { animation: nxAccOpen .28s var(--ease, ease); }
+  @keyframes nxAccOpen { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+}
 
 .nx-mnav-cic {
   width: 30px; height: 30px; flex: none;

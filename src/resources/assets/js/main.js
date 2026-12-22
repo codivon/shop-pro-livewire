@@ -427,6 +427,25 @@
       });
     });
 
+    /* فاز ۲۷ — منوی موبایل: «بازشدن» آکاردئون دسته‌ها باید دیده شود
+       (ریشهٔ «زیرمنوهای دسته‌بندی در حالت گوشی باز نمی‌شود»): آکاردئونِ
+       بزرگ (مثل کالای دیجیتال) زیرِ لبهٔ پایین پنل باز می‌شد و پنل
+       اسکرول نمی‌شد ⇒ کاربر انگار هیچ اتفاقی نیفتاده. با رخداد toggle،
+       پنل به‌نرمی طوری اسکرول می‌شود که زیرشاخه‌های بازشده در دید باشند. */
+    $$('#nxMobileNav .nx-mnav-cats details').forEach(function (det) {
+      if (det.__nxAccBound) return; det.__nxAccBound = true;
+      det.addEventListener('toggle', function () {
+        if (!det.open) return;
+        var sub = det.querySelector('.nx-mnav-sub');
+        var panel = det.closest('.nx-modal-panel');
+        if (!sub || !panel) return;
+        var sr = sub.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+        if (sr.bottom > pr.bottom - 8) {
+          panel.scrollBy({ top: (sr.bottom - pr.bottom) + 28, behavior: 'smooth' });
+        }
+      });
+    });
+
     /* آکاردئون */
     $$('[data-acc] .nx-acc-btn').forEach(function (btn) {
       if (btn.__nxBound) return; btn.__nxBound = true;

@@ -78,26 +78,23 @@
     $nxHstripStart = array_values(array_filter($nxHstripItems, fn ($nxRow) => $nxRow['side'] === 'start'));
     $nxHstripEnd   = array_values(array_filter($nxHstripItems, fn ($nxRow) => $nxRow['side'] === 'end'));
 
-    /* ---- دیتای مگامنو از درخت دسته‌های واقعی فروشگاه (سرور-رندر) ---- */
+    /* ---- دیتای مگامنو از درخت دسته‌های واقعی فروشگاه (سرور-رندر) ----
+       فاز ۲۶ — بازطراحی به سبک «زیرمنو زیر پدرش» (نمونهٔ دیجی‌کالا):
+       فرزندان سطح ۳ دیگر فلوئوت هاوری نیستند؛ مستقیم زیرِ پدرِ سطح ۲
+       رندر می‌شوند و پدرها bold‌تر از فرزندان‌اند. کلید kids = زیرشاخهٔ
+       واقعی سطح ۳ (بدون آیتم جایگزین). */
     $nxMega = [];
     foreach ($productcats as $nxCat) {
         $nxCols = [];
         foreach (front_category_children($nxCat) as $nxChild) {
-            $nxItems = [];
+            $nxKids = [];
             foreach (front_category_children($nxChild) as $nxSub) {
-                $nxItems[] = ['t' => $nxSub->title, 'href' => $nxSub->link];
+                $nxKids[] = ['t' => $nxSub->title, 'href' => $nxSub->link];
             }
-            /* فاز ۲۵ — زیرشاخه‌های واقعی سطح ۳ جدا نگه داشته می‌شوند تا فلوئوت
-               دسکتاپ فقط برای دسته‌هایی که واقعاً فرزند دارند ساخته شود؛
-               آیتم جایگزین «همه محصولات …» فقط برای منوی موبایل است. */
-            $nxReal = count($nxItems) > 0;
-            if (empty($nxItems)) {
-                $nxItems = [['t' => 'همه محصولات ' . $nxChild->title, 'href' => $nxChild->link]];
-            }
-            $nxCols[] = ['t' => $nxChild->title, 'href' => $nxChild->link, 'items' => $nxItems, 'real' => $nxReal];
+            $nxCols[] = ['t' => $nxChild->title, 'href' => $nxChild->link, 'kids' => $nxKids];
         }
         if (empty($nxCols)) {
-            $nxCols = [['t' => $nxCat->title, 'href' => $nxCat->link, 'items' => [['t' => 'همه محصولات ' . $nxCat->title, 'href' => $nxCat->link]]]];
+            $nxCols = [['t' => $nxCat->title, 'href' => $nxCat->link, 'kids' => []]];
         }
 
         $nxMega[] = [
@@ -217,33 +214,32 @@
                     {{-- مگامنوی اصلی دسته‌بندی کالاها — سرور-رندر از درخت واقعی --}}
                     <li data-mega>
                         <a href="{{ route('front.products.index') }}"><svg width="15" height="15"><use href="#i-grid"/></svg> همه دسته‌بندی‌ها <svg class="nx-caret" width="12" height="12"><use href="#i-chev-down"/></svg></a>
-                        <div class="nx-mega" role="menu">
+                        <div class="nx-mega nx-mega--cats" role="menu">
                             <div class="nx-mega-grid">
                                 <div class="nx-mega-cols">
                                     @forelse($nxMega as $nxM)
                                         <div class="nx-mega-group">
-                                            {{-- فاز ۲۵ — همهٔ سطح‌ها لینک‌دار: عنوان گروه (سطح ۱) هم لینک شد --}}
+                                            {{-- سطح ۱ — سرگروه پدر (پررنگ‌ترین ردیف) --}}
                                             <b><a href="{{ $nxM['href'] }}" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><svg width="16" height="16"><use href="#i-{{ $nxM['icon'] ?: 'grid' }}"/></svg> {{ $nxM['t'] }}</a></b>
                                             <ul>
-                                                @foreach(array_slice($nxM['cols'], 0, 6) as $nxCol)
-                                                    @if($nxCol['real'] ?? false)
-                                                        {{-- سطح ۲ با زیرشاخهٔ سطح ۳ — فلوئوت با JS باز می‌شود (برش overflow پنل مگا) --}}
-                                                        <li class="nx-has-fly">
-                                                            <a href="{{ $nxCol['href'] }}">{{ $nxCol['t'] }}<svg class="nx-fly-caret" width="11" height="11"><use href="#i-chev-left"/></svg></a>
-                                                            <div class="nx-fly-src" hidden>
-                                                                @foreach(array_slice($nxCol['items'], 0, 12) as $nxSub)
-                                                                    <a href="{{ $nxSub['href'] }}">{{ $nxSub['t'] }}</a>
+                                                {{-- فاز ۲۶ — فرزندان سطح ۲ bold‌تر؛ سطح ۳ مستقیم زیر همان پدر --}}
+                                                @foreach(array_slice($nxM['cols'], 0, 5) as $nxCol)
+                                                    @php $nxCut = array_slice($nxCol['kids'], 0, 6); @endphp
+                                                    <li class="nx-mega-par">
+                                                        <a href="{{ $nxCol['href'] }}">{{ $nxCol['t'] }}</a>
+                                                        @if(count($nxCut))
+                                                            <ul class="nx-mega-kids">
+                                                                @foreach($nxCut as $nxSub)
+                                                                    <li><a href="{{ $nxSub['href'] }}">{{ $nxSub['t'] }}</a></li>
                                                                 @endforeach
-                                                                @if(count($nxCol['items']) > 12)
-                                                                    <a class="nx-fly-more" href="{{ $nxCol['href'] }}">همهٔ زیرشاخه‌های {{ $nxCol['t'] }} ←</a>
+                                                                @if(count($nxCol['kids']) > 6)
+                                                                    <li><a class="nx-mega-kids-more" href="{{ $nxCol['href'] }}">همهٔ زیرشاخه‌های {{ $nxCol['t'] }} ←</a></li>
                                                                 @endif
-                                                            </div>
-                                                        </li>
-                                                    @else
-                                                        <li><a href="{{ $nxCol['href'] }}">{{ $nxCol['t'] }}</a></li>
-                                                    @endif
+                                                            </ul>
+                                                        @endif
+                                                    </li>
                                                 @endforeach
-                                                <li><a href="{{ $nxM['href'] }}" style="color:var(--volt);font-weight:700">همهٔ {{ $nxM['t'] }} ←</a></li>
+                                                <li class="nx-mega-all"><a href="{{ $nxM['href'] }}">همهٔ {{ $nxM['t'] }} ←</a></li>
                                             </ul>
                                         </div>
                                     @empty
@@ -407,7 +403,7 @@
                 <a href="{{ route('front.cart') }}"><svg width="20" height="20"><use href="#i-cart"/></svg><span>سبد خرید</span><svg class="nx-mnav-chev" width="14" height="14"><use href="#i-chev-left"/></svg></a>
             </nav>
 
-            {{-- دسته‌بندی کالاها — آکاردئونی از درخت واقعی --}}
+            {{-- دسته‌بندی کالاها — آکاردئونی از درخت واقعی (سبک «زیرمنو زیر پدرش») --}}
             @if(count($nxMega))
                 <div class="nx-mnav-title">دسته‌بندی کالاها</div>
                 <div class="nx-mnav-cats">
@@ -419,9 +415,12 @@
                                 <svg width="14" height="14" style="margin-inline-start:auto;color:var(--muted)"><use href="#i-chev-down"/></svg>
                             </summary>
                             <div class="nx-mnav-sub">
-                                @foreach($nxM['cols'] as $nxCol)
-                                    <a href="{{ $nxCol['href'] ?? '#' }}">{{ $nxCol['t'] }}</a>
-                                    @foreach(array_slice($nxCol['items'] ?? [], 0, 6) as $nxItem)
+                                {{-- فاز ۲۶ — همهٔ سطح‌ها لینک‌دار: سرگروه هم داخل آکاردئون لینک شد --}}
+                                <a href="{{ $nxM['href'] }}" class="nx-mnav-par nx-mnav-all">همهٔ {{ $nxM['t'] }} ←</a>
+                                @foreach(array_slice($nxM['cols'], 0, 8) as $nxCol)
+                                    {{-- فاز ۲۶ — پدرِ سطح ۲ bold؛ سطح ۳ زیر همان پدر با تورفتگی --}}
+                                    <a href="{{ $nxCol['href'] }}" class="nx-mnav-par">{{ $nxCol['t'] }}</a>
+                                    @foreach(array_slice($nxCol['kids'], 0, 6) as $nxItem)
                                         <a href="{{ $nxItem['href'] ?? '#' }}" class="nx-mnav-subitem">{{ $nxItem['t'] }}</a>
                                     @endforeach
                                 @endforeach
@@ -461,7 +460,3 @@
         suggest: "{{ route('front.products.suggest') }}"
     };
 </script>
-
-@php /* فاز ۲۵ — پاپ‌اُور شناور زیرشاخه‌های سطح ۳ مگامنو (خودِ پنل مگا overflow برش دارد؛
-        پاپ بیرون درخت با position:fixed و جاگذاری JS کنار آیتمِ هاورشده باز می‌شود) */ @endphp
-<div class="nx-fly-pop" id="nxFlyPop" aria-hidden="true"></div>

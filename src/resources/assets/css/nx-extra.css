@@ -225,67 +225,64 @@
 .nx-mega { width: 800px; max-width: calc(100vw - 40px); }
 
 /* ============================================================
-   فاز ۲۵ — فلوئوت زیرشاخه‌های سطح ۳ مگامنو «همه دسته‌بندی‌ها»
+   فاز ۲۶ — مگامنوی دسته‌بندی‌ها به سبک «زیرمنو زیر پدرش» (نمونهٔ دیجی‌کالا)
    ------------------------------------------------------------
-   پاپ‌اُور شناور fixed که JS با هاور/فوکوس روی li.nx-has-fly آن را
-   از nx-fly-src پر و کنار آیتم جاگذاری می‌کند (برش overflow پنل مگا
-   دور زده می‌شود). ظاهر: پنل گرد با سایهٔ نرم، آیتم‌های هاورشونده.
+   فلوئوت هاوری سطح ۳ حذف شد؛ زیرشاخه‌ها همیشه مستقیم زیر پدرِ خود
+   رندر می‌شوند. سلسله‌مراتب بصری: سرگروه سطح ۱ (پررنگ‌ترین، آیکون‌دار)
+   ← پدر سطح ۲ (bold) ← فرزند سطح ۳ (نازک‌تر، تورفته، نقطه‌راهنما).
    ============================================================ */
-.nx-fly-src { display: none !important; }
-.nx-mega-group ul li.nx-has-fly > a .nx-fly-caret {
-  margin-inline-start: auto;
-  color: var(--muted);
-  opacity: .65;
-  transition: .18s;
-}
-.nx-mega-group ul li.nx-has-fly > a:hover .nx-fly-caret {
-  color: var(--volt);
-  opacity: 1;
-  transform: translateX(-3px);
-}
 .nx-mega-group > b > a { transition: color .18s; }
 .nx-mega-group > b > a:hover { color: var(--volt); }
-.nx-fly-pop {
-  position: fixed;
-  /* هدر sticky با z-index ۹۰۰ است — پاپ باید بالای هدر و زیر اورلی جستجو
-     (۱۲۰۰) و مودال‌ها باشد */
-  z-index: 950;
-  min-width: 216px;
-  max-width: 300px;
-  max-height: min(430px, calc(100vh - 24px));
-  overflow: auto;
-  background: var(--surface);
-  border: 1px solid var(--line-2);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  padding: 8px;
-  opacity: 0;
-  transform: translateX(10px);
-  transition: opacity .18s, transform .18s;
-  pointer-events: none;
-}
-.nx-fly-pop.is-on { opacity: 1; transform: none; pointer-events: auto; }
-.nx-fly-pop a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 11px;
-  font-size: 12.5px;
+
+/* پدر سطح ۲ — bold‌تر از فرزندان (درخواست کاربر)؛ بدون پرش هاور */
+.nx-mega-group ul li.nx-mega-par > a {
   font-weight: 700;
+  color: var(--text);
+}
+.nx-mega-group ul li.nx-mega-par { padding-bottom: 3px; }
+.nx-mega-group ul li.nx-mega-par > a:hover { color: var(--volt); padding-inline-start: 0; }
+
+/* زیرشاخه‌های سطح ۳ — تورفته زیر پدر با خط عمودی راهنما */
+.nx-mega-group .nx-mega-kids {
+  margin: 1px 0 6px;
+  padding-inline-start: 13px;
+  border-inline-start: 2px solid color-mix(in srgb, var(--volt) 30%, transparent);
+  display: flex;
+  flex-direction: column;
+}
+.nx-mega-group .nx-mega-kids li a {
+  padding: 3px 0;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--text-2);
-  border-radius: 9px;
-  line-height: 1.7;
-  transition: background .15s, color .15s;
 }
-.nx-fly-pop a:hover { background: var(--bg-2); color: var(--volt); }
-.nx-fly-pop a.nx-fly-more {
+.nx-mega-group .nx-mega-kids li a::before {
+  content: "";
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: .55;
+  flex: 0 0 auto;
+  transition: .15s;
+}
+.nx-mega-group .nx-mega-kids li a:hover { padding-inline-start: 0; color: var(--volt); }
+.nx-mega-group .nx-mega-kids li a:hover::before { background: var(--volt); opacity: 1; }
+.nx-mega-group .nx-mega-kids .nx-mega-kids-more {
   color: var(--volt);
-  font-weight: 800;
-  border-top: 1px dashed var(--line);
-  border-radius: 0;
-  margin-top: 4px;
-  padding-top: 10px;
+  font-weight: 700;
+  font-size: 11px;
 }
+.nx-mega-group .nx-mega-kids .nx-mega-kids-more::before { display: none; }
+
+/* لینک پایانی «همهٔ …» هر سرگروه */
+.nx-mega-all a { color: var(--volt); font-weight: 700; }
+
+/* پنل مگای دسته‌ها با محتوای بلندتر — ارتفاع خودکار؛ ستون‌ها اسکرول می‌گیرند */
+.nx-mega--cats { height: auto; }
+.nx-mega--cats .nx-mega-cols { max-height: 460px; }
+
+/* منوی موبایل — پدرِ سطح ۲ bold، فرزندِ سطح ۳ نازک و تورفته (از قبل) */
+.nx-mnav-sub a.nx-mnav-par { font-weight: 700; color: var(--text); }
 
 /* ============================================================
    منوی موبایل — آکاردئون دسته‌ها + عناوین بخش‌ها
@@ -407,3 +404,6 @@
   filter: invert(.93) hue-rotate(180deg);
   opacity: .82;
 }
+
+/* فاز ۲۶ — لینک «همهٔ …» سرگروه در منوی موبایل */
+.nx-mnav-sub a.nx-mnav-all { color: var(--volt); font-weight: 700; }

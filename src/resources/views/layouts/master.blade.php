@@ -232,6 +232,12 @@
     @include('front::partials.seo-head')
 
     @stack('styles')
+
+    {{-- فاز ۳۰ — هماهنگ‌سازی پکیج SmartAssembly با تم (صفحات sav2-* + ویجت saw-*):
+         ریشه‌ها: متغیرهای روشنِ هاردکدِ پکیج روی دارک‌مود + کلاس‌های بوت‌استرپِ
+         لودنشدنی (container-xxl/col/pull-right). این فایل عمداً بعد از
+         @stack('styles') است تا روی CSS خودِ پکیج (که آنجا push می‌شود) برنده باشد. --}}
+    <link rel="stylesheet" href="{{ theme_asset('css/extra-smartassembly.css') }}?v={{ config('front.version') }}">
 </head>
 
 <body data-nexus-page="{{ request()->route() ? request()->route()->getName() : '' }}">

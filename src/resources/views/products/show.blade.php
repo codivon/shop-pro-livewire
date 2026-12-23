@@ -152,8 +152,23 @@
                 $vitColorNames = $selected_price->get_attributes()->whereIn('attribute_group_id', $vitColorGroupIds)->pluck('name')->filter()->values();
             } catch (\Throwable $e) { $vitColorNames = collect(); }
             $vitWarranty = $vitAttrNames->diff($vitColorNames)->implode(' ، ');
+
+            /* فاز ۳۰ — مشخصات انتخابیِ نوار خرید چسبانِ موبایل: فقط
+               «رنگ / گارانتی / سایر ویژگی‌های انتخابیِ تنوع» با نام گروه‌شان؛
+               عنوانِ محصول دیگر در نوار نمایش داده نمی‌شود (درخواست کاربر) */
+            $vitStickySpecs = collect();
+            try {
+                $vitSelAttrs = $selected_price->get_attributes();
+                foreach ($attributeGroups as $vitSpecGrp) {
+                    $vitGrpNames = $vitSelAttrs->where('attribute_group_id', $vitSpecGrp->id)->pluck('name')->filter()->values();
+                    if ($vitGrpNames->isNotEmpty()) {
+                        $vitStickySpecs->push($vitSpecGrp->name . ': ' . $vitGrpNames->implode(' ، '));
+                    }
+                }
+            } catch (\Throwable $e) { $vitStickySpecs = collect(); }
         }
         $vitWarranty = $vitWarranty ?: 'ضمانت اصالت و سلامت فیزیکی کالا';
+        $vitStickySpecs = $vitStickySpecs ?? collect();
 
         /* ---------- جزیرهٔ تنوع‌ها یک‌بار و زودتر ساخته می‌شود ----------
            هم JSON تگ جزیره و هم شمارندهٔ «N فروشنده دیگر» باکس خرید از همین
@@ -588,9 +603,13 @@
                         @if (count($constantVariants))
                             <div class="nx-variants-constant js-product-variants-constant" aria-hidden="true">
                                 @foreach ($constantVariants as $constantVariant)
+                                    {{-- فاز ۳۰ — data-group-name/data-attr-name تا JS متن
+                                         مشخصات انتخابیِ نوار خرید چسبان را همین‌جا بخواند --}}
                                     <input type="radio" value="{{ $constantVariant['attribute']->id }}"
                                            name="attributes_group[{{ $constantVariant['group']->id }}][]"
                                            data-product="{{ $product->slug }}"
+                                           data-group-name="{{ $constantVariant['group']->name }}"
+                                           data-attr-name="{{ $constantVariant['attribute']->name }}"
                                            id="attribute-constant-{{ $constantVariant['attribute']->id }}" checked>
                                 @endforeach
                             </div>
@@ -1421,7 +1440,12 @@
             <div class="nx-container">
                 <div class="nx-sticky-price">
                     <b class="nx-num"><span class="js-vit-price">{{ nexus_fa_num(number_format($vitSalePrice)) }}</span> <small>تومان</small></b>
-                    <small>{{ $product->title }}</small>
+                    {{-- فاز ۳۰ — فقط مشخصات انتخابی (رنگ/گارانتی/…)؛ بدون عنوان محصول --}}
+                    @if($vitStickySpecs->isNotEmpty())
+                        <small class="js-vit-sticky-specs">{{ $vitStickySpecs->implode(' | ') }}</small>
+                    @else
+                        <small class="js-vit-sticky-specs" style="display:none"></small>
+                    @endif
                 </div>
                 <button type="button"
                         class="nx-btn nx-btn--primary add-to-cart js-vit-cart-btn"
@@ -1629,6 +1653,30 @@
                 var rest = names.filter(function (n) { return colors.indexOf(n) === -1; });
                 return rest.length ? rest.join(' ، ') : 'ضمانت اصالت و سلامت فیزیکی کالا';
             }
+            /* فاز ۳۰ — متن مشخصات انتخابیِ نوار خرید چسبان: هر گروه ویژگی
+               (رنگ/گارانتی/سایز/…) با مقدار انتخابی‌اش؛ گروه‌های ثابتِ
+               تک‌گزینه‌ای هم از data-group-name/data-attr-name اینپوت مخفی
+               می‌آیند تا خروجی عینِ رندر سرور باشد. */
+            function vitStickySpecsText() {
+                var parts = [];
+                root.querySelectorAll('.nx-vg').forEach(function (grp) {
+                    var checked = grp.querySelector('input.variant-selector:checked');
+                    if (!checked) return;
+                    var lbl = checked.closest('label');
+                    var name = lbl ? lbl.textContent.trim() : '';
+                    var headEl = grp.querySelector('.nx-vg-label');
+                    var groupName = headEl ? headEl.textContent.split(':')[0].trim() : '';
+                    if (!groupName || !name) return;
+                    if (name.indexOf(groupName + ' ') === 0) name = name.slice(groupName.length + 1);
+                    parts.push(groupName + ': ' + name);
+                });
+                root.querySelectorAll('.js-product-variants-constant input[data-group-name]').forEach(function (inp) {
+                    var g = inp.getAttribute('data-group-name');
+                    var n = inp.getAttribute('data-attr-name') || '';
+                    if (g && n) { parts.push(g + ': ' + n); }
+                });
+                return parts;
+            }
             function setStockUI(stock) {
                 var box = root.querySelector('[data-vit-stockbox]');
                 if (!box) return;
@@ -1723,6 +1771,12 @@
                     var icon = el.querySelector('svg');
                     el.textContent = warrantyText(row);
                     if (icon) el.insertBefore(icon, el.firstChild);
+                });
+                /* فاز ۳۰ — نوار خرید چسبان: فقط مشخصات انتخابی (بدون عنوان محصول) */
+                document.querySelectorAll('.js-vit-sticky-specs').forEach(function (el) {
+                    var parts = vitStickySpecsText();
+                    el.textContent = parts.join(' | ');
+                    el.style.display = parts.length ? '' : 'none';
                 });
                 document.querySelectorAll('.js-vit-cart-btn').forEach(function (btn) {
                     btn.setAttribute('data-price_id', row.id);

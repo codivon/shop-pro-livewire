@@ -598,5 +598,25 @@
 /* ═══ فاز ۱۲ — فلش قبلی/بعدی گالری تک‌محصول (سبک دیجی‌کالا) ═══ */
 
 
+/* ═══ فاز ۳۰ — نوارهای چسبانِ تک‌محصول در حالت موبایل (درخواست کاربر) ═══
+   فقط در بریک‌پوینت موبایل قالب (زیر 1024px) اعمال می‌شود. */
+@media (max-width:1024px){
+  /* نوار نام محصولِ بالای صفحه — پایین‌تر از هدرِ کوتاه‌شدهٔ موبایل */
+  .nx-pdp-appbar{ top: 62px; }
+  /* نوار برگه‌های بخش‌ها — با فاصلهٔ بیشتر از هدر */
+  .nx-ptabs-wrap{ top: calc(var(--header-h) + 40px); }
+  /* منوی پایین موبایل در صفحهٔ تک‌محصول نمایش داده نمی‌شود؛
+     جای‌گاهش را نوار خرید چسبانِ «افزودن به سبد» می‌گیرد */
+  body[data-nexus-page="front.products.show"] .nx-bnav{ display:none !important; }
+}
+
+/* فاز ۳۰ — مشخصات انتخابیِ نوار خرید چسبان (رنگ/گارانتی/…):
+   یک خطِ تک‌سطری با برش سه‌نقطه‌ای؛ عنوان محصول دیگر آنجا نیست */
+.nx-sticky-cta .nx-sticky-price .js-vit-sticky-specs{
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.nx-sticky-cta .nx-sticky-price .js-vit-sticky-specs:empty{ display:none !important; }
+
+
 
 

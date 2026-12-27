@@ -488,6 +488,10 @@ return [
         // زبانی که ذخیره شده خوانده می‌شود و صفحاتِ زبان دیگر (مثل صفحات فروشنده) کپچا را
         // «خاموش» می‌بینند — پس حتماً همهٔ کلیدهای کپچا اینجا باشند.
         'security_captcha_seller_login',
+        // فاز بعدی ۳۲ — نقطهٔ forgot_password و کلیدهای reCAPTCHA از لیست جا مانده بودند؛
+        // در سایت‌های چندزبانه مقدارِ ذخیره‌شده فقط برای همان زبان خوانده می‌شد
+        'security_captcha_forgot_password',
+        'security_captcha_driver_forgot_password',
         'security_captcha_driver_admin_login',
         'security_captcha_driver_register',
         'security_captcha_driver_customer_login',
@@ -497,6 +501,8 @@ return [
         'captcha_hcaptcha_secret',
         'captcha_turnstile_site_key',
         'captcha_turnstile_secret',
+        'captcha_recaptcha_site_key',
+        'captcha_recaptcha_secret',
         'captcha_math_operands',
         'security_time_trap_seconds',
         'security_honeypot_enabled',

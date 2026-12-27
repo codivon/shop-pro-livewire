@@ -47,4 +47,72 @@
 @endsection
 
 @push('scripts')
+    {{-- ارسال آجاکسی — عینِ جریان قدیمی js/pages/forgot-password.js:
+       POST موفق ⇒ ریدایرکت به data-redirect همراه با ?mobile= تا صفحهٔ
+       «تغییر رمز با کد تایید» باز شود؛ خطا ⇒ توست قرمز + کپچای تازه.
+       اگر شبکه/سرور پاسخ نداد، برگشت به ارسال معمولی تا جریان هرگز نشکند. --}}
+    <script>
+/* NexusTheme — فراموشی رمز عبور: درخواست کد */
+(function () {
+    'use strict';
+    var form = document.getElementById('forgot-password-form');
+    if (!form) return;
+
+    function refreshCaptcha() {
+        try {
+            if (typeof window.spCaptchaRefreshAll === 'function') { window.spCaptchaRefreshAll(); }
+            else if (typeof window.spCaptchaReset === 'function') { window.spCaptchaReset(); }
+        } catch (e) { /* noop */ }
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var mobile = form.querySelector('input[name="mobile"]');
+        var btn    = form.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; }
+
+        fetch(form.getAttribute('action'), {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new FormData(form)
+        }).then(function (r) {
+            return r.text().then(function (t) {
+                var j = null;
+                try { j = JSON.parse(t); } catch (e2) { /* پاسخ متنی (success) */ }
+                return { status: r.status, json: j, text: t };
+            });
+        }).then(function (res) {
+            if (res.status >= 200 && res.status < 300) {
+                /* جریان قدیمی: ریدایرکت به صفحهٔ تغییر رمز همراه با شمارهٔ موبایل */
+                var url = new URL(form.getAttribute('data-redirect'), window.location.href);
+                if (mobile) { url.searchParams.set('mobile', mobile.value || ''); }
+                window.location.href = url.toString();
+                return;
+            }
+
+            var msgs = [];
+            if (res.json && res.json.errors) {
+                Object.keys(res.json.errors).forEach(function (k) {
+                    (res.json.errors[k] || []).forEach(function (m) {
+                        if (msgs.indexOf(m) === -1) { msgs.push(m); }
+                    });
+                });
+            }
+            if (!msgs.length && res.json && res.json.message) { msgs.push(String(res.json.message)); }
+            if (!msgs.length && res.text) { msgs.push(String(res.text).substring(0, 220)); }
+            if (!msgs.length) { msgs.push('ارسال کد تایید ناموفق بود؛ لطفاً دوباره تلاش کنید.'); }
+
+            var first = msgs[0] || '';
+            if (first && window.nxToast) { window.nxToast(first, 'error'); }
+            refreshCaptcha();
+            if (btn) { btn.disabled = false; }
+        }).catch(function () {
+            /* شبکه/سرور پاسخ نداد — ارسال معمولی (form.submit رویداد submit را fire نمی‌کند) */
+            if (btn) { btn.disabled = false; }
+            form.submit();
+        });
+    });
+})();
+    </script>
 @endpush

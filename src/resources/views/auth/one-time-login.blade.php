@@ -115,4 +115,81 @@
     });
 })();
     </script>
+
+    {{-- ارسال آجاکسی مرحلهٔ دوم — عینِ جریان قدیمی js/pages/one-time-login.js:
+       کد درست ⇒ ریدایرکت به redirect_url (ورود واقعی کاربر بدون صفحهٔ success خام)؛
+       کد اشتباه/نشست منقضی ⇒ جعبهٔ قرمز #vit-otp-error + توست؛
+       اگر شبکه پاسخ نداد، برگشت به ارسال معمولی تا ورود هرگز نشکند. --}}
+    <script>
+/* NexusTheme — ورود با رمز یکبار مصرف: مرحلهٔ دوم (تایید کد) */
+(function () {
+    'use strict';
+    var form = document.getElementById('one-time-login-form');
+    if (!form) return;
+
+    var errBox  = document.getElementById('vit-otp-error');
+    var errText = errBox ? errBox.querySelector('span') : null;
+
+    function showErrors(msgs) {
+        if (errBox && errText) {
+            errText.textContent = '';
+            (msgs || []).forEach(function (m) {
+                if (errText.textContent) { errText.appendChild(document.createElement('br')); }
+                errText.appendChild(document.createTextNode(m));
+            });
+            errBox.hidden = !errText.textContent;
+        }
+        var first = (msgs && msgs[0]) || '';
+        if (first && window.nxToast) { window.nxToast(first, 'error'); }
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var target = form.querySelector('input[name="verify_code"]');
+        var btn    = form.querySelector('button[type="submit"]');
+        if (target && !String(target.value || '').trim()) {
+            showErrors(['کد تایید را وارد کنید.']);
+            return;
+        }
+        if (btn) { btn.disabled = true; }
+
+        fetch(form.getAttribute('action'), {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new FormData(form)
+        }).then(function (r) {
+            return r.text().then(function (t) {
+                var j = null;
+                try { j = JSON.parse(t); } catch (e2) { /* پاسخ متنی (success/خطای متنی) */ }
+                return { status: r.status, json: j, text: t };
+            });
+        }).then(function (res) {
+            if (res.status >= 200 && res.status < 300) {
+                window.location.href = (typeof redirect_url === 'string' && redirect_url) ? redirect_url : '/';
+                return;
+            }
+
+            var msgs = [];
+            if (res.json && res.json.errors) {
+                Object.keys(res.json.errors).forEach(function (k) {
+                    (res.json.errors[k] || []).forEach(function (m) {
+                        if (msgs.indexOf(m) === -1) { msgs.push(m); }
+                    });
+                });
+            }
+            if (!msgs.length && res.json && res.json.message) { msgs.push(String(res.json.message)); }
+            if (!msgs.length && res.text) { msgs.push(String(res.text).substring(0, 220)); }
+            if (!msgs.length) { msgs.push('تایید کد ناموفق بود؛ لطفاً دوباره تلاش کنید.'); }
+
+            showErrors(msgs);
+            if (btn) { btn.disabled = false; }
+        }).catch(function () {
+            /* شبکه/سرور پاسخ نداد — ارسال معمولی (form.submit رویداد submit را fire نمی‌کند) */
+            if (btn) { btn.disabled = false; }
+            form.submit();
+        });
+    });
+})();
+    </script>
 @endpush

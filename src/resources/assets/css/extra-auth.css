@@ -49,6 +49,10 @@
 .nxa-error { display: flex; align-items: flex-start; gap: 8px; color: var(--red); font-size: 12px; font-weight: 700; line-height: 1.9; background: rgba(255, 71, 87, .08); border: 1px solid rgba(255, 71, 87, .25); border-radius: 12px; padding: 10px 14px; margin-top: 10px; }
 .nxa-error svg { flex-shrink: 0; margin-top: 3px; }
 .nxa-error-inline { color: var(--red); font-size: 11px; font-weight: 700; display: block; margin-top: 8px; }
+/* جعبه‌های خطای AJAX که JS آن‌ها را با اتریبیوت hidden مخفی می‌کند —
+   display:flex کلاس، display:none مرورگرِ hidden را خنثی می‌کرد و
+   جعبهٔ خالیِ قرمز زیر فیلد شماره دیده می‌شد؛ این گارد hidden را برمی‌گرداند */
+.nxa-error[hidden], .nxa-error-inline[hidden], .nxm-alert[hidden] { display: none !important; }
 
 /* ---------- تایمر ارسال مجدد ---------- */
 .nxa-resend { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-2); margin-top: 12px; }

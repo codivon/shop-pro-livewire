@@ -12,8 +12,9 @@ use Livewire\Component;
  * کلیدهای options دقیقاً همان قدیمی‌ها هستند:
  *  - اصلی: sms_panel_provider / admin_mobile_number
  *  - اطلاعات هر پنل: SMS_PANEL_USERNAME/PASSWORD/FROM ، KAVENEGAR_PANEL_APIKEY ،
- *    MELIPAYAMAK_PANEL_USERNAME/PASSWORD ، IDEHPARDAZAN_PANEL_APIKEY/SECRET_KEY ،
- *    FARAZSMS_PANEL_API_KEY/FROM
+ *    MELIPAYAMAK_PANEL_USERNAME/API_KEY (الزام ApiKey ملی‌پیامک؛ پورت
+ *    insta-shop — رمز قدیمی MELIPAYAMAK_PANEL_PASSWORD فقط فال‌بک است) ،
+ *    IDEHPARDAZAN_PANEL_APIKEY/SECRET_KEY ، FARAZSMS_PANEL_API_KEY/FROM
  *  - چک‌باکس‌ها: ۱۴ کلید قدیمی ($except) با مقدار on/off + happy_birthday_sms
  *  - پترن‌ها: {name}_pattern_code[_{provider}] دقیقاً مطابق پارشیال‌های قدیمی
  *
@@ -35,6 +36,15 @@ class SmsSettings extends Component
 
         foreach (array_keys($this->textKeys()) as $key) {
             $this->sms[$key] = (string) option($key, $key === 'sms_panel_provider' ? 'ippanel' : '');
+        }
+
+        /* مهاجرت MeliPayamak به ApiKey — پورت مهاجرت insta-shop:
+           رمز قدیمی ثبت‌شده در فیلد جدید «کلید API (ApiKey)» پیش‌بارگذاری می‌شود
+           تا اعتبار از بین نرود؛ مدیر بعد از گرفتن کلید واقعی از
+           پنل ملی‌پیامک → تنظیمات وب‌سرویس، همین‌جا جایگزینش می‌کند. */
+        if (trim($this->sms['MELIPAYAMAK_PANEL_API_KEY'] ?? '') === ''
+            && trim((string) option('MELIPAYAMAK_PANEL_PASSWORD', '')) !== '') {
+            $this->sms['MELIPAYAMAK_PANEL_API_KEY'] = (string) option('MELIPAYAMAK_PANEL_PASSWORD');
         }
 
         foreach ($this->toggleKeys() as $key) {
@@ -125,7 +135,9 @@ class SmsSettings extends Component
             ],
             'melipayamak' => [
                 ['key' => 'MELIPAYAMAK_PANEL_USERNAME', 'label' => 'نام کاربری'],
-                ['key' => 'MELIPAYAMAK_PANEL_PASSWORD', 'label' => 'رمز عبور'],
+                /* ملی‌پیامک فقط با ApiKey احراز هویت می‌کند (الزام جدید) —
+                   پارامتر «password» REST باید کلید API وب‌سرویس باشد */
+                ['key' => 'MELIPAYAMAK_PANEL_API_KEY', 'label' => 'کلید API (ApiKey)', 'hint' => 'الزام جدید ملی‌پیامک: ارسال فقط با کلید API انجام می‌شود و رمز ورود پنل قبلاً پذیرفته نمی‌شود (خطای RetStatus=35). کلید API را از پنل ملی‌پیامک → تنظیمات وب‌سرویس بسازید/کپی کنید و همین‌جا وارد کنید.'],
             ],
             'idehpardazan' => [
                 ['key' => 'IDEHPARDAZAN_PANEL_APIKEY', 'label' => 'کلید وب سرویس (Api key)'],
@@ -305,40 +317,66 @@ class SmsSettings extends Component
     {
         auth('adminPanel')->user()?->can('settings.sms') ?: abort(403);
 
-        $except = $this->toggleKeys();
+        $adminName = auth('adminPanel')->user()->full_name ?? auth('adminPanel')->user()->name ?? 'مدیر';
+
+        /* مقادیر قدیمی برای لاگ تغییرات — فقط «یک» SELECT برای همهٔ کلیدها
+           (به‌جای یک SELECT به‌ازای هر کلید در حلقهٔ قدیمی) */
+        $textKeys   = array_keys($this->sms);
+        $toggleKeys = $this->toggleKeys();
+
+        $nonLanguageOptions = (array) config('general.non_language_options', []);
+        $lang = app()->getLocale();
+
+        $byLanguage = [];
+        foreach (array_merge($textKeys, $toggleKeys) as $key) {
+            $byLanguage[in_array($key, $nonLanguageOptions) ? 'fa' : $lang][] = $key;
+        }
+
+        $oldValues = [];
+        foreach ($byLanguage as $language => $names) {
+            $oldValues += \App\Models\Option::query()
+                ->where('lang', $language)
+                ->whereIn('option_name', $names)
+                ->pluck('option_value', 'option_name')
+                ->all();
+        }
 
         $allChanges = [];
-        $adminName = auth('adminPanel')->user()->full_name ?? auth('adminPanel')->user()->name ?? 'مدیر';
+        $pairs = [];
 
         // تنظیمات اصلی (sms_panel_provider, admin_mobile_number, اطلاعات پنل‌ها، پترن‌ها)
         foreach ($this->sms as $key => $value) {
             $value = (string) $value;
-            $oldValue = option($key);
-            if ($oldValue != $value) {
+            $pairs[$key] = $value;
+
+            if (($oldValues[$key] ?? '') != $value) {
                 $allChanges[$key] = [
-                    'old' => $oldValue,
+                    'old' => $oldValues[$key] ?? '',
                     'new' => $value,
                     'title' => $this->getSmsFieldTitle($key),
                 ];
             }
-            option_update($key, $value);
         }
 
         // چک‌باکس‌ها — on/off (پورت دقیق)
-        foreach ($except as $option) {
+        foreach ($toggleKeys as $option) {
             $newValue = ($this->toggles[$option] ?? false) ? 'on' : 'off';
-            $oldValue = option($option);
+            $pairs[$option] = $newValue;
 
-            if ($oldValue != $newValue) {
+            if (($oldValues[$option] ?? '') != $newValue) {
                 $allChanges[$option] = [
-                    'old' => $oldValue == 'on' ? 'فعال' : 'غیرفعال',
+                    'old' => ($oldValues[$option] ?? '') == 'on' ? 'فعال' : 'غیرفعال',
                     'new' => $newValue == 'on' ? 'فعال' : 'غیرفعال',
                     'title' => $this->getSmsFieldTitle($option),
                 ];
             }
-
-            option_update($option, $newValue);
         }
+
+        /* ذخیرهٔ گروهی — عینِ الگوی option_update_many:
+           یک SELECT + یک تراکنش فقط برای کلیدهای واقعاً تغییرکرده.
+           فرم قدیمی ~۱۱۸ کلید داشت و برای هر کدام SELECT+UPDATE می‌زد
+           (۲۳۶ رفت‌وبرگشت به دیتابیس) — روی هاست اشتراکی همان دلیل کندیِ ذخیره است. */
+        option_update_many($pairs);
 
         // لاگ (پورت دقیق)
         if (! empty($allChanges)) {
@@ -390,7 +428,10 @@ class SmsSettings extends Component
             'kavenegar_api_key' => 'API Key کاوه نگار',
             'kavenegar_sender_number' => 'شماره فرستنده کاوه نگار',
             'melipayamak_username' => 'نام کاربری ملی پیامک',
-            'melipayamak_password' => 'رمز عبور ملی پیامک',
+            'melipayamak_password' => 'رمز عبور ملی پیامک (قدیمی — جایگزین با کلید API)',
+            'MELIPAYAMAK_PANEL_API_KEY' => 'کلید API (ApiKey) ملی پیامک',
+            'MELIPAYAMAK_PANEL_USERNAME' => 'نام کاربری ملی پیامک',
+            'MELIPAYAMAK_PANEL_PASSWORD' => 'رمز عبور ملی پیامک (قدیمی)',
             'melipayamak_sender_number' => 'شماره فرستنده ملی پیامک',
             'idehpardazan_api_key' => 'API Key ایده پردازان',
             'idehpardazan_sender_number' => 'شماره فرستنده ایده پردازان',

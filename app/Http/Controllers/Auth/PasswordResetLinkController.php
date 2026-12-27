@@ -6,6 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\OneTimeCode;
 use App\Models\User;
 use App\Notifications\Sms\VerifyCodeSent;
+use App\Services\Captcha\CaptchaManager;
+use App\Services\Captcha\MathCaptchaService;
+use App\Services\CaptchaService;
+use App\Services\SecuritySettings;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +17,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PasswordResetLinkController extends Controller
 {
@@ -29,10 +34,32 @@ class PasswordResetLinkController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        /* کپچای نقطهٔ «forgot_password» — عینِ LoginRequest:
+           روشن/خاموش و درایور از تب «امنیت» پنل مدیریت (ویو هم با point رندر می‌کند)؛
+           قبلاً کپچای تصویریِ هاردکد بود و تنظیمات امنیت را نادیده می‌گرفت. */
+        $rules = [
             'mobile' => 'required|exists:users,username',
-            'captcha' => ['required', 'captcha'],
-        ]);
+        ];
+
+        $captchaDriver = null;
+
+        if (SecuritySettings::captchaEnabled('forgot_password')) {
+            $captchaDriver = CaptchaManager::driver('forgot_password');
+            $rules[CaptchaManager::fieldFor($captchaDriver)] = ['required', 'string', 'max:512'];
+        }
+
+        $request->validate($rules);
+
+        if ($captchaDriver !== null) {
+            if (! CaptchaManager::verifyDriver($captchaDriver, CaptchaManager::requestValue($captchaDriver, $request))) {
+                app(CaptchaService::class)->flush();
+                app(MathCaptchaService::class)->flush();
+
+                throw ValidationException::withMessages([
+                    CaptchaManager::fieldFor($captchaDriver) => CaptchaManager::failureMessage($captchaDriver),
+                ]);
+            }
+        }
 
         $user = User::where('username', $request->mobile)->first();
 

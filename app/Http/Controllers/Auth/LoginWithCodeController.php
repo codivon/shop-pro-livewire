@@ -5,11 +5,17 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\OneTimeCode;
 use App\Models\User;
+use App\Services\Captcha\CaptchaManager;
+use App\Services\Captcha\MathCaptchaService;
+use App\Services\CaptchaService;
+use App\Services\SecuritySettings;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class LoginWithCodeController extends Controller
 {
@@ -28,14 +34,40 @@ class LoginWithCodeController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        /* کپچای نقطهٔ «customer_login» — عینِ LoginRequest:
+           روشن/خاموش و درایور (تصویری/ریاضی/ابری) از تب «امنیت» پنل مدیریت؛
+           وقتی مدیر خاموشش کند نه فیلدی الزام است و نه ویجتی نمایش داده می‌شود. */
+        $rules = [
             'mobile' => 'required|exists:users,username',
-            'captcha' => ['required', 'captcha'],
-        ], [
+        ];
+
+        $messages = [
             /* امنیتی: شمارهٔ کاربر داخل پیام برنمی‌گردد (نه افشای بازتاب ورودی،
              * نه منبع رندر HTML در قالب‌های فرانت) */
             'mobile.exists' => 'حساب کاربری با این شماره موبایل یافت نشد؛ لطفاً شماره را بررسی یا ابتدا ثبت‌نام کنید.'
-        ]);
+        ];
+
+        $captchaDriver = null;
+
+        if (SecuritySettings::captchaEnabled('customer_login')) {
+            $captchaDriver = CaptchaManager::driver('customer_login');
+            $rules[CaptchaManager::fieldFor($captchaDriver)] = ['required', 'string', 'max:512'];
+            $messages[CaptchaManager::fieldFor($captchaDriver).'.required'] = CaptchaManager::requiredMessage($captchaDriver);
+        }
+
+        $request->validate($rules, $messages);
+
+        /* راستی‌آزمایی واقعی بعد از validate (حضور فیلد) — درایورمحور */
+        if ($captchaDriver !== null) {
+            if (! CaptchaManager::verifyDriver($captchaDriver, CaptchaManager::requestValue($captchaDriver, $request))) {
+                app(CaptchaService::class)->flush();
+                app(MathCaptchaService::class)->flush();
+
+                throw ValidationException::withMessages([
+                    CaptchaManager::fieldFor($captchaDriver) => CaptchaManager::failureMessage($captchaDriver),
+                ]);
+            }
+        }
 
         $user = User::where('username', $request->mobile)->first();
 

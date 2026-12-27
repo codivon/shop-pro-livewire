@@ -110,7 +110,9 @@
 
             .cap-field[data-captcha] .cap-row {
                 display: flex !important;
-                flex-wrap: wrap !important;
+                /* همهٔ اجزا (فیلد + تصویر + دکمهٔ گردش تازه) همیشه در یک سطر —
+                   خواستهٔ کاربر: هیچ جزئی به سطر بعدی نرود؛ در عرض کم، تصویر جمع می‌شود */
+                flex-wrap: nowrap !important;
                 gap: 10px !important;
                 align-items: stretch !important;
                 float: none !important;
@@ -121,8 +123,8 @@
             /* ---- فیلد پاسخ ---- */
             .cap-field[data-captcha] .cap-input {
                 position: relative !important;
-                flex: 1 1 150px !important;
-                min-width: 140px !important;
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
                 float: none !important;
                 margin: 0 !important;
                 padding: 0 !important;
@@ -222,7 +224,9 @@
                بیرون آمده و به‌صورت المان مستقل کنار تصویر قرار گرفته است. */
             .cap-field[data-captcha] .cap-image {
                 position: relative !important;
-                flex: 0 0 auto !important;
+                /* انعطاف‌پذیر: با تنگ‌شدن فرم جمع می‌شود ولی هرگز به سطر بعدی نمی‌رود */
+                flex: 0 1 190px !important;
+                min-width: 110px !important;
                 width: 190px !important;
                 height: 52px !important;
                 border-radius: 14px !important;
@@ -235,7 +239,7 @@
                 padding: 0 !important;
             }
             /* حالت ریاضی — تصویر پهن‌تر تا کل عبارت خوانا بماند */
-            .cap-field[data-captcha] .cap-image--math { width: 215px !important; }
+            .cap-field[data-captcha] .cap-image--math { flex-basis: 215px !important; width: 215px !important; }
             .cap-field[data-captcha] .cap-image__img {
                 display: block !important;
                 width: 100% !important;
@@ -332,12 +336,20 @@
                 float: none !important;
             }
 
-            /* ---- موبایل: تصویر زیر فیلد، تمام‌عرض ---- */
+            /* ---- موبایل: همان یک سطر — فیلد جمع‌تر می‌شود، تصویر و دکمه کنارش می‌مانند ---- */
             @media (max-width: 480px) {
-                .cap-field[data-captcha] .cap-input { flex: 1 1 100% !important; min-width: 100% !important; }
+                .cap-field[data-captcha] .cap-row { gap: 8px !important; }
+                .cap-field[data-captcha] .cap-input > i { display: none !important; }
+                .cap-field[data-captcha] .cap-input__field {
+                    padding-inline: 12px !important;
+                    font-size: 15px !important;
+                    letter-spacing: 2px !important;
+                    height: 46px !important;
+                }
+                .cap-field[data-captcha] .cap-input__field--math { font-size: 16px !important; letter-spacing: 1px !important; }
                 .cap-field[data-captcha] .cap-image,
-                .cap-field[data-captcha] .cap-image--math { flex: 1 1 auto !important; width: auto !important; }
-                .cap-field[data-captcha] .cap-refresh { width: 48px !important; }
+                .cap-field[data-captcha] .cap-image--math { flex-basis: 132px !important; min-width: 96px !important; width: 132px !important; height: 46px !important; }
+                .cap-field[data-captcha] .cap-refresh { width: 46px !important; height: 46px !important; }
             }
 
             /* احترام به کاهش انیمیشن */

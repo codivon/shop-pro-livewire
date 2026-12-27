@@ -123,6 +123,12 @@
                                 <div>
                                     <label class="mb-1.5 block text-xs font-semibold" for="cred-general-{{ $providerKey }}-{{ $loop->index }}">{{ $credential['label'] }}</label>
                                     <input id="cred-general-{{ $providerKey }}-{{ $loop->index }}" type="text" dir="ltr" wire:model="sms.{{ $credential['key'] }}" class="ap-input font-mono" autocomplete="off">
+                                    @if (! empty($credential['hint']))
+                                        <p class="mt-1.5 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-2 text-[11px] leading-5 text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
+                                            <x-admin-panel::icon name="info" class="mt-0.5 size-3.5 shrink-0" />
+                                            <span>{{ $credential['hint'] }}</span>
+                                        </p>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>

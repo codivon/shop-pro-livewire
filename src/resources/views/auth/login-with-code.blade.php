@@ -28,7 +28,7 @@
             <label class="nx-label" for="mobile">شماره موبایل</label>
             <div class="nx-input-wrap nx-phone-wrap">
                 <svg class="nx-input-icon" aria-hidden="true"><use href="#i-phone"/></svg>
-                <input class="nx-input" type="text" name="mobile" id="mobile" value="{{ old('mobile') }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
+                <input class="nx-input" type="text" name="mobile" id="mobile" value="{{ old('mobile') }}" placeholder="&#8294;۰۹۱۲ ۳۴۵ ۶۷۸۹&#8297;" inputmode="numeric">
             </div>
         </div>
         @error('mobile')

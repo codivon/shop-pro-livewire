@@ -32,7 +32,7 @@
 
         <div class="nx-field mt12">
             <label class="nx-label" for="reg-username">شماره موبایل</label>
-            <input class="nx-input" type="text" id="reg-username" name="username" value="{{ old('username') }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric">
+            <input class="nx-input" type="text" id="reg-username" name="username" value="{{ old('username') }}" placeholder="&#8294;۰۹۱۲ ۳۴۵ ۶۷۸۹&#8297;" inputmode="numeric">
         </div>
         @error('username')
             <span class="nxa-error-inline" role="alert"><strong>{{ $message }}</strong></span>

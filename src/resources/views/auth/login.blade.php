@@ -47,7 +47,7 @@
             <label class="nx-label" for="email-phone">شماره موبایل یا ایمیل</label>
             <div class="nx-input-wrap nx-phone-wrap">
                 <svg class="nx-input-icon" aria-hidden="true"><use href="#i-phone"/></svg>
-                <input class="nx-input" name="username" type="text" id="email-phone" value="{{ old('username') }}" placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹" inputmode="numeric" required>
+                <input class="nx-input" name="username" type="text" id="email-phone" value="{{ old('username') }}" placeholder="&#8294;۰۹۱۲ ۳۴۵ ۶۷۸۹&#8297;" inputmode="numeric" required>
             </div>
         </div>
         @error('username')
